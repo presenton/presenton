@@ -27,7 +27,7 @@ Run from the repo root. `deck.py X` means `python3 .claude/skills/slideshows-dec
 
 | tool | use |
 |---|---|
-| `deck.py` | every API call: generate, pull, edit, slide-edit, upload, notes, tts, avatars, video, export, gate (`--help`) |
+| `deck.py` | every API call: generate, pull, edit, set-content, slide-edit, upload, notes, tts, avatars, video, export, gate (`--help`) |
 | `render_deck.mjs` | each slide → PNG with the app's renderer, contact sheet, measured overflow / broken images / text over presenter |
 | `shoot.mjs` | UI screenshots (crop, mask, highlight, browser frame), rasterise local HTML/SVG, refit a master to a slot |
 | other skills | `dataviz` and `artifact-diagramming` (guidance for charts and diagrams), `chrome-browser` (screenshot fallback), `deep-research` (web), `pdf`/`docx`/`xlsx`/`pptx` (user files), `slideshows-templates`'s `render_layouts.mjs` (preview templates) |
@@ -68,7 +68,8 @@ check counts against the live API.
   a takeaway headline, 2–4 points, source ids, a visual, a layout hint, `avatar` true/false and a
   note intent.
 - **Template:** `deck.py templates`, then `deck.py layouts <t>` for candidates. Look at them:
-  `node .claude/skills/slideshows-templates/scripts/render_layouts.mjs <t> --variants sample --out <run>/templates/<t>`,
+  `PRESENTON_API_KEY= node .claude/skills/slideshows-templates/scripts/render_layouts.mjs <t> --variants sample --out <run>/templates/<t>`
+  (bundled templates render from disk; keep the key out of that script, which would send it to Google Fonts),
   then Read the contact sheet. Choose the template whose layouts cover the outline's needs (chart, table,
   steps, image, `[avatar]` slots) and whose look fits the audience.
 - **Visuals plan:** one row per visual (slide, type, tool, source data or screen). See
@@ -83,8 +84,8 @@ Show, compactly:
 3. the template and why
 4. the visuals plan
 5. the presenter plan
-6. the paid operations as **counts**: "1 generation (12 slides), ≤3 slide re-layouts, 0 AI images,
-   12 narrated slides, 4 avatar slides, 1 MP4"
+6. the paid operations as **counts**: "1 generation (12 slides), 5 provider images (stock or AI,
+   depending on the server's image provider), ≤3 slide re-layouts, 12 narrated slides, 4 avatar slides, 1 MP4"
 
 Apply the user's edits. Their OK covers exactly this plan. Set `state.phase = "approved"`.
 
@@ -102,27 +103,33 @@ Write `<run>/spec.json`, one markdown block per outline slide (title slide = blo
  "slides_markdown": ["# Headline\n- point\n- point\nLayout: title with large image", "..."],
  "instructions": "Audience: ... Tone: ... Keep headlines as written.",
  "include_title_slide": true, "include_table_of_contents": false,
- "n_images": 0, "n_videos": 4, "language": "English", "tone": "professional", "verbosity": "concise"}
+ "n_images": 5, "n_videos": 4, "language": "English", "tone": "professional", "verbosity": "concise"}
 ```
 ```bash
 python3 .claude/skills/slideshows-decks/scripts/deck.py generate --spec <run>/spec.json --wait --yes
 ```
-`deck.py` appends the rule "use only numbers given in the slide markdown". Set `n_images: 0` when you
-supply the images; otherwise the app fetches stock photos for image slots. Record the presentation id
-in `state.json`.
+`deck.py` appends the rule "use only numbers given in the slide markdown". Set `n_images` to the number
+of slides in the visuals plan that carry an image (screenshots, diagrams, photos). The app picks image
+layouts for that many slides and fills them from its image provider; step 7 replaces those images with
+yours. Never use 0 when you have visuals: it swaps every image layout away and leaves them nowhere to go.
+Record the presentation id in `state.json`.
 
 ## 7. Place and rewrite (this order, every round)
 1. `deck.py pull <id> --out <run>/deck.json`. Check slides against `outline.json` **by index**.
 2. **Layout swaps first.** For a slide whose layout can't carry its content:
-   `deck.py slide-edit <id> <index> "<what layout and content it needs>" --yes`. This rewrites that
-   slide entirely. Then re-pull.
+   `deck.py slide-edit <id> <index> "<what layout and content it needs>" --yes`. The backend rewrites
+   that slide entirely, and `deck.py` rebuilds its rendered ui from the new layout. If it prints that a
+   presenter slot was lost, re-add it with `deck.py placeholder`. Then re-pull.
 3. **Fit visuals.** Run `render_deck.mjs --file <run>/deck.json --out <run>/renders/round-0`, then
    `deck.py slots <run>/deck.json <run>/renders/round-0/report.json`. Fit each master to its slot box with
    `shoot.mjs --image <master> --fit <w>x<h> --scale 2 --frame browser --out <run>/assets/final/<name>.png`,
    then `deck.py upload` it.
 4. **One batched patch** `<run>/patch-N.json`, `{"slides": [{"index": N, "content": {...}}]}`, holding
    image URLs, native chart/table data, and your rewrites of weak headlines and points (shapes:
-   `references/api.md` §3). Then run `deck.py edit <id> <run>/patch-N.json`.
+   `references/api.md` §3). Then run `deck.py edit <id> <run>/patch-N.json`. **Lists merge item by item,
+   so a patch keeps each list's item count.** To change a count (fewer bullets, more chart categories),
+   write the slide's whole content and run `deck.py set-content <id> <index> <run>/content-<index>.json`
+   instead. It replaces the content and rebuilds the slide from its layout.
 5. **Re-pull.** Every patched slide now has a new id.
 
 Never use slide ids from before an `edit`. Never `slide-edit` a slide after patching it in the same round.
@@ -175,6 +182,8 @@ pdftoppm -r 50 -png <run>/exports/deck.pdf <run>/exports/pdf
 - **No portrait:** ask the user for one (`deck.py portrait <id> --set face.png`) or skip avatars and say so.
 - **PDF spot-check:** compare the `pdftoppm` pages with the renders. The export uses a different renderer;
   report any slide that differs.
+- **Waiting fails:** if a `--wait` loses contact, the task may still be running. Check it with
+  `deck.py task <task_id> --wait`. Never re-run a paid command to recover; it would pay again.
 - **MP4:** the finished `video` task's data holds the video's `url` (`/app_data/...`). Download it with
   `deck.py download <url> --out <run>/exports/deck.mp4`.
 
@@ -190,18 +199,26 @@ Write `<run>/report.md` and give the user a short summary:
 ## Edit mode (update or improve an existing deck)
 1. Find the deck: `deck.py list --query "<title words>"`, then `deck.py show <id>`.
 2. Copy it: `deck.py duplicate <id>`. Record `original_id` and the new id in `state.json`, and work only
-   on the copy.
+   on the copy. **The copy has no narration, no avatar videos and no portrait.** Check the original's
+   portrait (`deck.py portrait <original_id>`). Plan narration and avatars for every slide of the copy,
+   and re-upload the portrait: `deck.py download <its url> --out <run>/portrait.png`, then
+   `deck.py portrait <copy_id> --set <run>/portrait.png`.
 3. Baseline: pull, render (`renders/round-0`), and run the reviewer (`scorecard-0.json`) on the copy.
 4. Research only what the change needs. Add new facts to `sources.md`.
 5. CHECKPOINT with a change plan: slides to rewrite, add (`deck.py clone-slide <id> <i> --after <j>`, then
-   rewrite it) or drop (`deck.py drop-slide <id> <i>`), visuals to replace, and the paid counts.
-6. Run steps 7–10 on the copy, then step 11 only for what changed: notes, `tts --slides`,
-   `avatars --slides`, a fresh MP4, and exports.
+   rewrite it) or drop (`deck.py drop-slide <id> <i>`), visuals to replace, and the paid counts, including
+   narration and avatars for every slide. Warn that **hand edits** the user made in the app editor (moved or
+   restyled elements) are lost on every slide you patch. Patch only the slides that need it, and have the
+   reviewer compare each patched slide before and after.
+6. Run steps 7–10 on the copy, then step 11: notes for the changed slides, narration and avatars for every
+   slide (the copy starts with none), a fresh MP4, and exports.
 7. The report has before and after contact sheets, and confirms the original is untouched
    (`deck.py show <original_id>` is unchanged).
 
-**Imported PowerPoint decks** (`show` prints `source=pptx`): `slide-edit` is refused. Use `edit` patches
-only, and never rebuild them from a template.
+**Imported PowerPoint decks** (`show` prints `source=pptx`) have no template layout, so this skill can't
+change their slides: `edit`, `set-content` and `slide-edit` refuse them. Content changes happen in the app
+editor. This skill can still write notes, narrate, add avatars, render the MP4 and export them. Never
+rebuild an imported deck from a template.
 
 ## Common mistakes
 | mistake | consequence | do instead |
@@ -216,3 +233,6 @@ only, and never rebuild them from a template.
 | publishing an Artifact for a chart | leaks the visual, wrong medium | local HTML/SVG + `shoot.mjs --url` |
 | grading your own slides | self-approval | fresh reviewer subagent + `deck.py gate` |
 | several `edit` calls per round | slower (full export each time), id churn | one batched patch per round |
+| a patch that changes a list's item count | stale items stay or new ones are dropped | keep the count, or `set-content` |
+| `n_images: 0` while you have visuals | image layouts are swapped away; nowhere to place them | `n_images` = image slides in the plan |
+| re-running a paid command after a failed `--wait` | pays twice | `deck.py task <task_id> --wait` |

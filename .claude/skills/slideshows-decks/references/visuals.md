@@ -43,6 +43,8 @@ You make visuals *before* generation (step 5), but slot sizes are only known aft
 - Make **masters** in `<run>/assets/masters/`: uncropped, at 2× density, generous size
   (charts and diagrams 1600×1000 CSS px or more; screenshots with `--scale 2`).
 - After generation, `deck.py slots` gives each image slot's real box, and §5 fits the master to it.
+- Image slots exist only on the slides the app gave an image layout, and it gives `n_images` of them
+  (SKILL.md step 6). Set `n_images` to the number of image slides in your plan.
 
 ## 3. Charts and diagrams as local files
 
@@ -105,7 +107,9 @@ The user chose to screenshot their own account as-is, so every capture must be c
 leaves the machine:
 - Crop to the feature.
 - `--mask` other decks' titles and thumbnails, names, emails, avatars of real people,
-  API keys and settings values.
+  API keys and settings values. `--mask` and `--hide` also reach inside shadow roots (the app renders
+  slides in one), and `shoot.mjs` exits 1 when one of them matches nothing, so a typo can't leave data
+  visible.
 - `--hide` toasts and dev banners.
 - Open every master with the Read tool and check it before using it. The reviewer also checks.
 

@@ -35,7 +35,8 @@ if you call them in the wrong order.
 | generate (template mode) | `POST /presentation/generate/async` → `GET /api/v1/async-tasks/status/{id}` | `generate --spec --wait --yes` |
 | copy a deck | `POST /presentation/{id}/duplicate` | `duplicate` |
 | patch slide content | `POST /presentation/edit` `{presentation_id, slides:[{index, content}], export_as}` | `edit` |
-| AI re-layout of one slide | `POST /slide/edit` `{id, prompt}` | `slide-edit --yes` |
+| replace one slide's whole content | `PATCH /presentation/update` (that slide `ui: null`, new `content`), then `POST /presentation/edit` with `{index, content: {}}` | `set-content` |
+| AI re-layout of one slide | `POST /slide/edit` `{id, prompt}`, then the same ui rebuild | `slide-edit --yes` |
 | add / remove / reorder slides | `PATCH /presentation/update` `{id, title, theme, slides}` | `clone-slide`, `drop-slide` |
 | upload an image | `POST /images/upload` (multipart `file`) → `file_url` | `upload` |
 | stock / AI images | `GET /images/search?query=&limit=`, `GET /images/generate?prompt=` | `images-search`, `image-generate --yes` |
@@ -51,7 +52,14 @@ Template generation only. Never call Smart generation (`generate/smart*`) or `sl
 ## 3. Content shapes for patches
 
 `deck.py pull` shows each slide's `content`. Patch **only keys that already exist** there
-(`deck.py edit` refuses unknown keys), keeping the same nesting. Lists are replaced wholesale.
+(`deck.py edit` refuses unknown keys), keeping the same nesting. `/presentation/edit` merges with
+`deep_update` (`servers/fastapi/utils/dict_utils.py`):
+- **Lists merge item by item.** Keep each list's item count. A shorter list leaves the old trailing
+  items in place, a longer one is cut, and an empty list is ignored. `deck.py edit` refuses all three.
+- New keys keep only plain values; objects and lists under a new key are dropped.
+- To change a list's length (fewer bullets, more chart categories, extra table rows), write the slide's
+  whole content and run `deck.py set-content <id> <index> content.json`. It must have the same keys as
+  now, but lists may be any length. It replaces the content and rebuilds the slide's ui from its layout.
 
 | element | value shape |
 |---|---|
@@ -72,9 +80,12 @@ Template generation only. Never call Smart generation (`generate/smart*`) or `sl
    - **Re-pull** before using any slide id (for `slide-edit`).
    - Finish every content change **before** `tts` / `avatars`. `deck.py edit` refuses (exit 2) to patch
      slides that have media unless you pass `--yes`, and then you must regenerate their media.
-2. **`POST /slide/edit` overwrites the whole slide.** The backend LLM picks a new layout and rewrites the
-   content, and may fetch new images (paid). Any direct edit you made to that slide is gone. Order:
-   layout swaps first, re-pull, then direct `edit` patches.
+2. **`POST /slide/edit` overwrites the whole slide but not its rendered `ui`.** The backend LLM picks a
+   new layout and rewrites the content, and may fetch new images (paid). It doesn't rebuild the `ui` the
+   app renders, so `deck.py slide-edit` rebuilds it (update with `ui: null`, then an empty `edit`). A
+   presenter slot added at generation (not part of the layout) is lost: re-add it with `placeholder`.
+   Any direct edit you made to that slide is gone. Order: layout swaps first, re-pull, then direct
+   `edit` patches. A slide with narration can't be re-laid-out (the request fails).
 3. **`PATCH /presentation/update` nulls the deck theme unless it is sent.** `clone-slide` and
    `drop-slide` always send it. Never call this endpoint by hand. It also deletes any slide whose id is
    missing from the list.
@@ -83,12 +94,18 @@ Template generation only. Never call Smart generation (`generate/smart*`) or `sl
 5. **`slides_markdown` skips the outline LLM.** One markdown block becomes one slide's outline. The
    structure LLM still picks the layout for each slide from the template, steered by the block's wording.
    Check the mapping by index after generation.
+6. **A duplicate starts without media.** `duplicate` copies slides, not narration audio, avatar videos or
+   the portrait. Plan narration and avatars for the whole copy.
+7. **`edit` and `set-content` re-apply content over the slide's `ui`.** Layout tweaks made by hand in the
+   app editor live only in `ui`, so on patched slides they are lost.
+8. **A paid task outlives a failed wait.** If `--wait` loses contact, check with `deck.py task <task_id> --wait`.
+   Never re-run the paid command.
 
 ## 5. Costs (what needs `--yes`)
 
 | command | spends |
 |---|---|
-| `generate` | backend LLM for every slide, plus stock/AI images for image slots (`n_images`) |
+| `generate` | backend LLM for every slide, plus one provider image per image slot (`n_images`): stock or AI, depending on the server's image provider |
 | `slide-edit` | backend LLM for one slide, plus possibly new images |
 | `image-generate` | one AI image from the configured provider |
 | `tts` | text-to-speech for each narrated slide |
@@ -102,6 +119,8 @@ At the CHECKPOINT, state these as **counts** (e.g. "1 generation of 12 slides, 0
 
 ## 6. Imported PowerPoint decks (`source = "pptx"`)
 
-- `slide-edit` and re-preparing are refused by the app. Use `edit` content patches only.
+- Imported decks have no template layout (`layout = null`) and empty `content`, so content patches can't
+  change what a slide shows. `deck.py edit`, `set-content` and `slide-edit` refuse them.
+- Content changes happen in the app editor.
 - Never rebuild an imported deck from a template; it keeps its own design.
-- Narration, avatars and export work as usual.
+- Notes, narration, avatars, MP4 and export work as usual.

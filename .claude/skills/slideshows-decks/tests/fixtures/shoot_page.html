@@ -20,6 +20,12 @@
     <section id="feature">Narrated decks<br>with a presenter avatar</section>
     <aside id="private">jane.doe@example.com<br>Board deck — confidential<br>Acme Corp Q4 numbers</aside>
     <div id="hide-me"></div>
+    <div id="shadow-host" style="width:280px;height:80px"></div>
   </main>
+  <script>
+    // Like the app's slides (TemplateSlideHost renders into a shadow root).
+    const root = document.getElementById('shadow-host').attachShadow({ mode: 'open' });
+    root.innerHTML = '<p id="secret" style="margin:0;font:22px system-ui;color:#c2185b">jane.doe@corp.example</p>';
+  </script>
 </body>
 </html>

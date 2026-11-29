@@ -109,6 +109,37 @@ class DocsTests(unittest.TestCase):
         for ref in ("api.md", "rubric.md", "visuals.md", "narratives.md", "research.md", "reviewer-prompt.md"):
             self.assertIn(f"references/{ref}", text)
 
+    # ---- final-review regressions: the playbook must match the backend's real behaviour
+
+    def test_skill_does_not_zero_images(self):
+        text = self._skill()
+        self.assertNotRegex(text, r'"n_images":\s*0')  # n_images 0 swaps every image layout away
+        self.assertIn("set-content", text)
+
+    def test_api_doc_states_list_merge_rule(self):
+        text = doc_text(SKILL / "references" / "api.md")
+        self.assertNotIn("replaced wholesale", text)
+        self.assertIn("item by item", text)
+        self.assertIn("set-content", text)
+
+    def test_template_preview_runs_without_key(self):
+        lines = [l for l in self._skill().splitlines() if "render_layouts.mjs" in l and "--variants" in l]
+        self.assertTrue(lines)
+        self.assertTrue(all("PRESENTON_API_KEY= node" in l for l in lines), lines)
+
+    def test_imported_decks_are_not_editable_here(self):
+        for path in (SKILL / "SKILL.md", SKILL / "references" / "api.md"):
+            text = doc_text(path)
+            self.assertNotIn("Use `edit` patches only", text, path.name)
+            self.assertIn("app editor", text, path.name)
+
+    def test_edit_mode_plans_full_media_and_warns_hand_edits(self):
+        text = self._skill()
+        section = text[text.index("## Edit mode"):text.index("## Common mistakes")]
+        self.assertIn("portrait", section)
+        self.assertIn("every slide", section)
+        self.assertIn("hand edits", section)
+
     def test_reviewer_prompt_placeholders(self):
         text = doc_text(SKILL / "references" / "reviewer-prompt.md")
         for ph in ("{{RUN_DIR}}", "{{ROUND}}", "{{RENDERS}}", "{{OUTLINE}}", "{{SOURCES}}", "{{REPORT}}"):

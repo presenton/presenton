@@ -21,7 +21,9 @@ Create and change (re-pull after every change: patched slides get NEW ids)
     deck.py edit <id> patch.json [--allow-new-keys] [--yes]
                                            ONE batched content patch {"slides":[{"index":N,"content":{...}}]};
                                            refuses (exit 2) to touch slides that have narration/avatars
-    deck.py slide-edit <id> <index> "<prompt>" --yes      PAID: backend LLM re-picks layout + rewrites
+    deck.py set-content <id> <index> content.json [--yes]  replace one slide's whole content (lists may change
+                                           length) and rebuild its ui from the layout
+    deck.py slide-edit <id> <index> "<prompt>" --yes      PAID: backend LLM re-picks layout + rewrites; ui rebuilt
     deck.py clone-slide <id> <index> --after N            copy a slide (keeps theme)
     deck.py drop-slide <id> <index>...                    remove slides (keeps theme)
     deck.py upload <file>                  upload an image; prints the URL to use as image_url
@@ -46,6 +48,7 @@ Templates only: this client never calls Smart generation endpoints.
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import sys
@@ -68,9 +71,10 @@ TASK_STATUS = "/api/v1/async-tasks/status"
 class ApiError(SystemExit):
     """A one-line, user-facing failure. main() prints it to stderr and returns 1."""
 
-    def __init__(self, message: str, status: int | None = None):
+    def __init__(self, message: str, status: int | None = None, transient: bool = False):
         super().__init__(message)
         self.status = status
+        self.transient = transient or (status is not None and status >= 500)
 
 
 class Refused(SystemExit):
@@ -107,17 +111,20 @@ def request(method: str, path: str, body: Any = None, *, files: dict | None = No
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode(errors="replace")[:1500]
         raise ApiError(f"{method} {path} -> HTTP {exc.code}: {detail}", status=exc.code) from None
-    except (urllib.error.URLError, ConnectionError, TimeoutError) as exc:
-        reason = getattr(exc, "reason", exc)
-        raise ApiError(f"cannot reach {_base()}: {reason}. Is the stack up? "
-                       "(docker compose up production)") from None
+    except (urllib.error.URLError, http.client.HTTPException, OSError) as exc:
+        reason = getattr(exc, "reason", None) or f"{type(exc).__name__}: {exc}"
+        raise ApiError(f"cannot reach {_base()} ({method} {path}): {reason}. Is the stack up? "
+                       "(docker compose up production)", transient=True) from None
     if raw:
         return payload
-    text = payload.decode() or "null"
+    text = payload.decode(errors="replace").strip() or "null"
     try:
         return json.loads(text)
     except ValueError:
-        return text
+        snippet = " ".join(text[:80].split())
+        raise ApiError(f"{method} {path}: the response from {_base()} is not JSON ({snippet!r}). "
+                       "Is PRESENTON_BASE_URL the Slideshows API (e.g. http://localhost:5001), "
+                       "not a login page or another site?") from None
 
 
 def out(obj: Any) -> None:
@@ -136,8 +143,19 @@ def wait_task(task_id: str, timeout: float = 3600, interval: float = 3) -> dict:
     interval = _poll_interval(interval)
     deadline = time.monotonic() + timeout
     last_message = None
+    failures = 0
     while True:
-        task = request("GET", f"{TASK_STATUS}/{urllib.parse.quote(task_id)}")
+        try:
+            task = request("GET", f"{TASK_STATUS}/{urllib.parse.quote(task_id)}")
+            failures = 0
+        except ApiError as exc:
+            failures += 1
+            if exc.transient and failures < 5 and time.monotonic() < deadline:
+                time.sleep(max(interval, 0.01) * failures)
+                continue
+            raise ApiError(f"lost track of task {task_id}: {exc.args[0] if exc.args else exc}. The task may still "
+                           f"be running: check it with `deck.py task {task_id} --wait`. Don't re-run the command "
+                           "that started it (a paid task would be paid again).") from None
         status = str(task.get("status", "")).lower()
         message = task.get("message")
         if message and message != last_message:
@@ -286,39 +304,102 @@ def cmd_duplicate(a) -> int:
     return 0
 
 
+IMPORTED = ("this deck was imported from PowerPoint: it has no template layout, so content patches, set-content "
+            "and slide-edit can't change what it shows. Change its slides in the app editor; this skill can still "
+            "write notes, narrate, add avatars, render the MP4 and export it.")
+
+
+def refuse_imported(deck: dict) -> None:
+    if deck.get("source") == "pptx":
+        raise ApiError(IMPORTED)
+
+
+def media_indexes(deck_id: str) -> set[int]:
+    quoted = urllib.parse.quote(deck_id)
+    return decklib.media_slide_indexes(try_get(f"{P}/{quoted}/speaker-notes/tts"), try_get(f"{P}/{quoted}/videos"))
+
+
+def guard_media(a, deck_id: str, targeted: set[int]) -> None:
+    media = media_indexes(deck_id) & targeted
+    if media and not getattr(a, "yes", False):
+        listed = ", ".join(map(str, sorted(media)))
+        raise Refused(f"slide(s) {listed} have narration audio or avatar videos. /presentation/edit recreates "
+                      "each patched slide, so that media would be deleted. Re-run with --yes, then regenerate "
+                      f"narration/avatars for slide(s) {listed}.")
+
+
+def post_edit(deck_id: str, slides: list[dict], export_as: str = "pptx") -> dict:
+    try:
+        return request("POST", f"{P}/edit", {"presentation_id": deck_id, "slides": slides, "export_as": export_as},
+                       timeout=1800)
+    except ApiError as exc:
+        raise ApiError(f"{exc.args[0] if exc.args else exc}. The edit may have been applied anyway (the export runs "
+                       f"after the save): re-pull (`deck.py pull {deck_id}`) and compare before retrying.") from None
+
+
+def rebuild_slide(deck: dict, index: int, content: dict | None = None, export_as: str = "pptx") -> dict:
+    """Replace a slide's ui (and optionally its whole content) and let the backend rebuild the ui from the
+    template layout: PATCH /presentation/update with ui=null, then an empty POST /presentation/edit."""
+    had_presenter = decklib._has_video_placeholder(slide_at(deck, index).get("ui"))  # noqa: SLF001
+    try:
+        slides = decklib.slides_with_rebuilt_ui(deck, index, content)
+    except ValueError as exc:
+        raise ApiError(str(exc)) from None
+    request("PATCH", f"{P}/update", decklib.update_body(deck, slides))
+    post_edit(str(deck.get("id")), [{"index": index, "content": {}}], export_as)
+    fresh = get_deck(str(deck.get("id")))
+    if had_presenter and not decklib._has_video_placeholder(slide_at(fresh, index).get("ui")):  # noqa: SLF001
+        print(f"note: slide {index} lost the presenter slot added at generation; re-add it with "
+              f"`deck.py placeholder {deck.get('id')} {index}` and re-render", file=sys.stderr)
+    return fresh
+
+
 def cmd_edit(a) -> int:
     deck = get_deck(a.id)
+    refuse_imported(deck)
     patch = load_json(a.patch)
     errors = decklib.check_patch(deck, patch, allow_new_keys=a.allow_new_keys)
     if errors:
         raise ApiError("patch rejected, nothing sent:\n  " + "\n  ".join(errors))
     targeted = {item["index"] for item in patch["slides"]}
-    quoted = urllib.parse.quote(a.id)
-    media = decklib.media_slide_indexes(try_get(f"{P}/{quoted}/speaker-notes/tts"),
-                                        try_get(f"{P}/{quoted}/videos")) & targeted
-    if media and not a.yes:
-        listed = ", ".join(map(str, sorted(media)))
-        raise Refused(f"slide(s) {listed} have narration audio or avatar videos. /presentation/edit recreates "
-                      "each patched slide, so that media would be deleted. Re-run with --yes, then regenerate "
-                      f"narration/avatars for slide(s) {listed}.")
-    res = request("POST", f"{P}/edit", {"presentation_id": a.id, "slides": patch["slides"],
-                                        "export_as": a.export_as})
+    guard_media(a, a.id, targeted)
+    res = post_edit(a.id, patch["slides"], a.export_as)
     print(f"edited {len(targeted)} slide(s); export: {res.get('path')}")
     print("slide ids changed for every patched slide; current ids:")
     print_slide_ids(get_deck(a.id))
     return 0
 
 
+def cmd_set_content(a) -> int:
+    deck = get_deck(a.id)
+    refuse_imported(deck)
+    current = slide_at(deck, a.index).get("content") or {}
+    new = load_json(a.content)
+    errors = decklib.check_content_replace(current, new)
+    if errors:
+        raise ApiError(f"content for slide {a.index} rejected, nothing sent:\n  " + "\n  ".join(errors))
+    guard_media(a, a.id, {a.index})
+    fresh = rebuild_slide(deck, a.index, content=new, export_as=a.export_as)
+    print(f"slide {a.index}: content replaced and ui rebuilt from its layout; current ids:")
+    print_slide_ids(fresh)
+    return 0
+
+
 def cmd_slide_edit(a) -> int:
     require_yes(a, f"backend LLM re-lays-out and rewrites slide {a.index} (may fetch new images)")
     deck = get_deck(a.id)
-    if deck.get("source") == "pptx":
-        raise ApiError("this deck was imported from PowerPoint: the app refuses AI slide edits on it. "
-                       "Use deck.py edit (content patches) instead.")
+    refuse_imported(deck)
     slide = slide_at(deck, a.index)
-    res = request("POST", f"{PPT}/slide/edit", {"id": slide.get("id"), "prompt": a.prompt})
-    print(f"slide {a.index}: new id {res.get('id')}  layout {res.get('layout')}  "
-          "(direct edits made to this slide before are gone; re-pull before patching)")
+    if a.index in media_indexes(a.id):
+        raise Refused(f"slide {a.index} has narration audio or an avatar video: /slide/edit fails on such a slide and "
+                      "the ui rebuild would delete them. Change layouts before narrating (step 11 comes last).")
+    res = request("POST", f"{PPT}/slide/edit", {"id": slide.get("id"), "prompt": a.prompt}, timeout=1800)
+    # /slide/edit stores the new layout and content but not the rendered ui: rebuild it from the layout.
+    fresh = rebuild_slide(get_deck(a.id), a.index)
+    layout = slide_at(fresh, a.index).get("layout") or res.get("layout")
+    print(f"slide {a.index}: layout {layout}, content rewritten by the backend and ui rebuilt "
+          "(earlier direct edits to this slide are gone); current ids:")
+    print_slide_ids(fresh)
     return 0
 
 
@@ -387,6 +468,7 @@ def _slides_desc(indexes: list[int] | None, default: str) -> str:
 
 
 def _task_or_wait(a, task: dict) -> int:
+    print(f"task {task.get('id')} started", file=sys.stderr)
     if a.wait:
         task = wait_task(str(task.get("id")), timeout=a.timeout)
     else:
@@ -529,6 +611,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = s.add_parser("edit"); p.add_argument("id"); p.add_argument("patch")
     p.add_argument("--allow-new-keys", action="store_true"); p.add_argument("--yes", action="store_true")
     p.add_argument("--export-as", choices=("pptx", "pdf"), default="pptx"); p.set_defaults(fn=cmd_edit)
+    p = s.add_parser("set-content"); p.add_argument("id"); p.add_argument("index", type=int)
+    p.add_argument("content"); p.add_argument("--yes", action="store_true")
+    p.add_argument("--export-as", choices=("pptx", "pdf"), default="pptx"); p.set_defaults(fn=cmd_set_content)
     p = s.add_parser("slide-edit"); p.add_argument("id"); p.add_argument("index", type=int); p.add_argument("prompt")
     p.add_argument("--yes", action="store_true"); p.set_defaults(fn=cmd_slide_edit)
     p = s.add_parser("clone-slide"); p.add_argument("id"); p.add_argument("index", type=int)
@@ -583,6 +668,11 @@ def main(argv: list[str] | None = None) -> int:
     except Refused as exc:
         print(f"refused: {exc.args[0] if exc.args else exc}", file=sys.stderr)
         return 2
+    except Exception as exc:  # last resort: one readable line, never a traceback
+        if os.environ.get("DECK_DEBUG"):
+            raise
+        print(f"error: unexpected {type(exc).__name__}: {exc} (set DECK_DEBUG=1 for a traceback)", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

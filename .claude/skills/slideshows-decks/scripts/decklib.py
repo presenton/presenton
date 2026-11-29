@@ -127,26 +127,90 @@ def _sorted_slides(deck: dict) -> list[dict]:
     return sorted(deck.get("slides") or [], key=lambda s: s.get("index", 0))
 
 
+def _kind(value: Any) -> str:
+    return "object" if isinstance(value, dict) else "list" if isinstance(value, list) else "value"
+
+
+def _image_url_problem(patch: Any, current: Any, path: list[str], where: str) -> str | None:
+    if (_is_image(current) or _is_image(patch)) and isinstance(patch, dict) \
+            and not any(k in patch for k in IMAGE_URL_KEYS):
+        return (f"{where}: {'.'.join(path)} is an image; include image_url "
+                "(upload the file with deck.py upload)")
+    return None
+
+
 def _check_content(patch: Any, current: Any, path: list[str], allow_new_keys: bool, where: str,
                    errors: list[str]) -> None:
+    """Mirror utils/dict_utils.py deep_update: dicts merge by key, lists merge item by item (so the
+    length must not change), new keys keep only plain values, and a value never replaces an object."""
+    dotted = ".".join(path)
+    if _kind(patch) != _kind(current):
+        errors.append(f"{where}: {dotted} is a {_kind(current)} in the slide but the patch gives a {_kind(patch)}")
+        return
+    problem = _image_url_problem(patch, current, path, where)
+    if problem:
+        errors.append(problem)
+        return
+    if isinstance(patch, list):
+        if not patch:
+            errors.append(f"{where}: {dotted} is an empty list, which /presentation/edit ignores; to remove "
+                          "items replace the whole content with deck.py set-content")
+        elif len(patch) != len(current):
+            errors.append(f"{where}: {dotted} has {len(current)} item(s) in the slide but {len(patch)} in the patch. "
+                          "/presentation/edit merges lists item by item, so a different count leaves stale items "
+                          "or drops new ones. Keep the count, or replace the slide's whole content with "
+                          "deck.py set-content")
+        else:
+            for i, (p, c) in enumerate(zip(patch, current)):
+                if isinstance(p, (dict, list)) or isinstance(c, (dict, list)):
+                    _check_content(p, c, path + [str(i)], allow_new_keys, where, errors)
+        return
     if not isinstance(patch, dict):
         return
-    if _is_image(current) or _is_image(patch):
-        if not any(k in patch for k in IMAGE_URL_KEYS):
-            errors.append(f"{where}: {'.'.join(path)} is an image; include image_url "
-                          "(upload the file with deck.py upload)")
-        return
-    current = current if isinstance(current, dict) else {}
     for key, value in patch.items():
         key_path = path + [str(key)]
         if key not in current:
-            if not allow_new_keys:
-                existing = ", ".join(sorted(map(str, current))) or "none"
-                errors.append(f"{where}: content key {'.'.join(key_path)} is not in the slide's current content "
-                              f"(existing keys here: {existing}); pass --allow-new-keys if that is intended")
+            if allow_new_keys and not isinstance(value, (dict, list)):
+                continue
+            if allow_new_keys:
+                errors.append(f"{where}: new key {'.'.join(key_path)} holds a {_kind(value)}; /presentation/edit "
+                              "drops new keys unless they hold a plain value")
+                continue
+            existing = ", ".join(sorted(map(str, current))) or "none"
+            errors.append(f"{where}: content key {'.'.join(key_path)} is not in the slide's current content "
+                          f"(existing keys here: {existing}); pass --allow-new-keys if that is intended")
             continue
-        if isinstance(value, dict):
-            _check_content(value, current[key], key_path, allow_new_keys, where, errors)
+        _check_content(value, current[key], key_path, allow_new_keys, where, errors)
+
+
+def check_content_replace(current: Any, new: Any, path: list[str] | None = None) -> list[str]:
+    """Problems with a full replacement of a slide's content (deck.py set-content): same keys as now
+    (so the layout's fields are all filled and none is misspelled), lists may change length, and list
+    items keep the shape of the current items."""
+    path = path or []
+    dotted = ".".join(path) or "content"
+    errors: list[str] = []
+    if _kind(new) != _kind(current):
+        return [f"{dotted} is a {_kind(current)} in the slide but the new content gives a {_kind(new)}"]
+    problem = _image_url_problem(new, current, path, "set-content")
+    if problem:
+        return [problem]
+    if isinstance(new, dict):
+        for key, value in new.items():
+            if key not in current:
+                existing = ", ".join(sorted(map(str, current))) or "none"
+                errors.append(f"{'.'.join(path + [str(key)])} is not in the slide's current content "
+                              f"(existing keys here: {existing})")
+            else:
+                errors += check_content_replace(current[key], value, path + [str(key)])
+        for key in current:
+            if key not in new and not str(key).startswith("__"):
+                errors.append(f"{'.'.join(path + [str(key)])} is missing: every field of the layout needs a value "
+                              "or its template sample text shows")
+    elif isinstance(new, list) and current and isinstance(current[0], (dict, list)):
+        for i, item in enumerate(new):
+            errors += check_content_replace(current[0], item, path + [str(i)])
+    return errors
 
 
 def check_patch(deck: dict, patch: dict, allow_new_keys: bool = False) -> list[str]:
@@ -263,6 +327,22 @@ def slides_clone(deck: dict, index: int, after: int) -> list[dict]:
                   "html_content": None})
     position = next(i for i, s in enumerate(slides) if s.get("index") == after) + 1 if after >= 0 else 0
     return _reindexed(slides[:position] + [clone] + slides[position:])
+
+
+def slides_with_rebuilt_ui(deck: dict, index: int, content: dict | None = None) -> list[dict]:
+    """The deck's slides with slide `index` set to ui=None (and its content replaced when given).
+    Sent through PATCH /presentation/update, then an empty POST /presentation/edit for that index
+    makes the backend rebuild the slide's ui from its template layout and content."""
+    import copy
+
+    slides = copy.deepcopy(_sorted_slides(deck))
+    target = next((s for s in slides if s.get("index") == index), None)
+    if target is None:
+        raise ValueError(f"no slide at index {index}")
+    target["ui"] = None
+    if content is not None:
+        target["content"] = copy.deepcopy(content)
+    return slides
 
 
 def update_body(deck: dict, slides: list[dict]) -> dict:

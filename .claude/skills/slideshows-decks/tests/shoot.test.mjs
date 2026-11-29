@@ -28,6 +28,25 @@ test('mask changes pixels', () => {
   assert.notDeepEqual(fs.readFileSync(plain), fs.readFileSync(masked));
 });
 
+test('mask reaches inside shadow roots', () => {
+  const dir = tmpdir();
+  const plain = path.join(dir, 'plain.png');
+  const masked = path.join(dir, 'masked.png');
+  assert.equal(runScript('shoot.mjs', ['--url', PAGE, '--selector', '#shadow-host', '--out', plain]).code, 0);
+  const res = runScript('shoot.mjs', ['--url', PAGE, '--selector', '#shadow-host', '--mask', '#secret', '--out', masked]);
+  assert.equal(res.code, 0, res.out + res.err);
+  assert.notDeepEqual(fs.readFileSync(plain), fs.readFileSync(masked));
+});
+
+test('mask or hide selector that matches nothing exits 1', () => {
+  for (const flag of ['--mask', '--hide']) {
+    const res = runScript('shoot.mjs', ['--url', PAGE, '--selector', 'main', flag, '#not-there',
+      '--out', path.join(tmpdir(), 'x.png')]);
+    assert.equal(res.code, 1, `${flag}: ${res.out}${res.err}`);
+    assert.match(res.err, /#not-there/);
+  }
+});
+
 test('missing selector exits 1', () => {
   const res = runScript('shoot.mjs', ['--url', PAGE, '--selector', '#nope', '--out', path.join(tmpdir(), 'x.png')]);
   assert.equal(res.code, 1);
@@ -98,6 +117,25 @@ test('path mode refuses the old Next.js frontend', async () => {
     assert.match(res.err, /Next\.js/);
     assert.match(res.err, /5173/);
   });
+});
+
+test('the key does not follow a redirect to another origin', async () => {
+  const seenOther = [];
+  await withServer((req, res) => {
+    seenOther.push(req.headers.authorization);
+    res.writeHead(200, { 'content-type': 'text/html' });
+    res.end('<!doctype html><title>idp</title><h1>Identity provider</h1>');
+  }, async (otherUrl) => {
+    await withServer((req, res) => {
+      res.writeHead(302, { location: `${otherUrl}/sso` });
+      res.end();
+    }, async (appUrl) => {
+      await runAsync(['--path', '/', '--out', path.join(tmpdir(), 'x.png')],
+        { SLIDESHOWS_APP_URL: appUrl, PRESENTON_API_KEY: 'sk-presenton-test.secret' });
+    });
+  });
+  assert.ok(seenOther.length > 0, 'the redirect target was never requested');
+  assert.deepEqual(seenOther.filter(Boolean), []);
 });
 
 test('path mode sends the key to the app and detects a login redirect', async () => {

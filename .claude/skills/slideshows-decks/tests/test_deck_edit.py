@@ -92,8 +92,8 @@ class CheckPatchTests(unittest.TestCase):
         self.assertIn("title_block.title_text", errors[0])
         self.assertIn("title", errors[0])  # names the keys that do exist
         ok = {"slides": [{"index": 0, "content": {"title_block": {"title": "New"}}},
-                         {"index": 2, "content": {"stats": {"items": [{"value": "40", "label": "teams", "x": 1}]}}}]}
-        self.assertEqual(decklib.check_patch(deck(), ok), [])  # lists are replaced wholesale
+                         {"index": 2, "content": {"stats": {"items": [{"value": "40", "label": "teams"}]}}}]}
+        self.assertEqual(decklib.check_patch(deck(), ok), [])  # same-length lists merge element by element
 
     def test_check_patch_allows_new_keys_flag(self):
         patch = {"slides": [{"index": 0, "content": {"title_block": {"title_text": "New"}}}]}
@@ -240,7 +240,12 @@ class SlideEditAndMiscTests(unittest.TestCase):
             sent.append(req["json"])
             return 200, {"id": "new1", "index": 1, "layout": "chart_right"}
 
-        routes = {("GET", f"{P}/{DECK_ID}"): (200, deck()), ("POST", "/api/v1/ppt/slide/edit"): edit}
+        after = deck(ids=("s0", "new1", "s2"))
+        after["slides"][1]["layout"] = "chart_right"
+        routes = {("GET", f"{P}/{DECK_ID}"): sequence((200, deck()), (200, after)),
+                  ("POST", "/api/v1/ppt/slide/edit"): edit,
+                  ("PATCH", f"{P}/update"): (200, after),
+                  ("POST", f"{P}/edit"): (200, {"path": "/x.pptx"})}
         with StubServer(routes) as stub:
             code, out, err = run_deck(["slide-edit", DECK_ID, "1", "use a chart layout", "--yes"], base=stub.url)
         self.assertEqual(code, 0, err)

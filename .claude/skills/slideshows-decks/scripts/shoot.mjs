@@ -9,8 +9,9 @@
 //   Rasterise a local chart/diagram page:   shoot.mjs --url file:///abs/chart.html --selector svg --out chart.png
 //   Refit an existing master to a slot:     shoot.mjs --image master.png --fit 560x420 --frame browser --out fit.png
 //
-// --mask blurs (filter: blur(12px)) and --hide makes invisible; both apply before capture, so use
-// them for anything private (other decks, names, emails). --highlight draws an accent ring.
+// --mask blurs (filter: blur(12px)) and --hide makes invisible; both apply before capture (also inside
+// shadow roots) and exit 1 when they match nothing, so use them for anything private (other decks,
+// names, emails). --highlight draws an accent ring.
 // --fit WxH makes the output exactly (W*scale)x(H*scale) px, the capture contained inside with --pad.
 // Exit codes: 0 ok, 1 missing selector / redirected to /login / page error, 2 usage.
 
@@ -18,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { continueWithKey } from './keyroute.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '../../../..');
@@ -101,10 +103,8 @@ async function capture() {
   if (routePath) {
     const origin = new URL(base).origin;
     await page.route('**/*', (route) => {
-      const r = route.request();
-      if (KEY && new URL(r.url()).origin === origin) {
-        return route.continue({ headers: { ...r.headers(), authorization: `Bearer ${KEY}` } });
-      }
+      // The key goes to the app's origin only, and never follows a redirect elsewhere.
+      if (KEY && new URL(route.request().url()).origin === origin) return continueWithKey(route, KEY);
       return route.continue();
     });
   }
@@ -137,15 +137,26 @@ async function capture() {
     }
   }
   await page.evaluate(() => document.fonts?.ready);
-  const css = [
-    ...hide.map((s) => `${s}{visibility:hidden !important}`),
-    ...mask.map((s) => `${s}{filter:blur(12px) !important}`),
-    ...highlight.map((s) => `${s}{outline:4px solid ${accent} !important;outline-offset:4px !important;`
-      + `box-shadow:0 0 0 10px ${accent}33 !important;border-radius:8px}`),
-  ].join('\n');
-  if (css) await page.addStyleTag({ content: css });
-  for (const s of [...hide, ...mask, ...highlight]) {
-    if (!(await page.$(s))) console.error(`warning: no element matches ${s}`);
+  // Inline styles through locators: unlike a <style> tag they reach inside open shadow roots, where
+  // the app renders its slides. Privacy selectors fail closed: a --mask/--hide that matches nothing
+  // means the private data would be in the picture.
+  const styleAll = async (selector, css, required) => {
+    const loc = page.locator(selector);
+    if (!(await loc.count())) {
+      if (required) {
+        console.error(`no element matches ${selector}: refusing to capture with that data unmasked`);
+        await done(1);
+      }
+      console.error(`warning: no element matches ${selector}`);
+      return;
+    }
+    await loc.evaluateAll((els, rule) => els.forEach((el) => { el.style.cssText += `;${rule}`; }), css);
+  };
+  for (const s of hide) await styleAll(s, 'visibility:hidden !important', true);
+  for (const s of mask) await styleAll(s, 'filter:blur(12px) !important', true);
+  for (const s of highlight) {
+    await styleAll(s, `outline:4px solid ${accent} !important;outline-offset:4px !important;`
+      + `box-shadow:0 0 0 10px ${accent}33 !important;border-radius:8px`, false);
   }
   if (selector) {
     const el = await page.$(selector);

@@ -22,6 +22,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { continueWithKey } from './keyroute.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '../../../..');
@@ -193,8 +194,8 @@ await page.route('**/*', async (route) => {
       return route.fulfill({ status: 200, body: fs.readFileSync(local),
         contentType: MIME[path.extname(local).toLowerCase()] || 'application/octet-stream' });
     }
-    // The key goes to the app's own origin only.
-    if (KEY) return route.continue({ headers: { ...route.request().headers(), authorization: `Bearer ${KEY}` } });
+    // The key goes to the app's own origin only, and never follows a redirect elsewhere.
+    if (KEY) return continueWithKey(route, KEY);
   }
   return route.continue();
 });

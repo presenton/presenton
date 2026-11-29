@@ -29,6 +29,15 @@ if str(SCRIPTS) not in sys.path:
 TEST_KEY = "sk-presenton-test.x"
 
 
+class RawResponse:
+    """A route body sent as-is: control the content type, or claim a longer Content-Length to cut the body short."""
+
+    def __init__(self, body: bytes, content_type: str = "text/html", content_length: int | None = None):
+        self.body = body
+        self.content_type = content_type
+        self.content_length = content_length
+
+
 class StubServer:
     def __init__(self, routes: dict[tuple[str, str], Any]):
         self.routes = dict(routes)
@@ -65,13 +74,16 @@ class StubServer:
                     status, payload = route(req)
                 else:
                     status, payload = route
-                if isinstance(payload, bytes):
+                length = None
+                if isinstance(payload, RawResponse):
+                    data, ctype, length = payload.body, payload.content_type, payload.content_length
+                elif isinstance(payload, bytes):
                     data, ctype = payload, "application/octet-stream"
                 else:
                     data, ctype = json.dumps(payload).encode(), "application/json"
                 self.send_response(status)
                 self.send_header("Content-Type", ctype)
-                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Content-Length", str(length if length is not None else len(data)))
                 self.end_headers()
                 self.wfile.write(data)
 
