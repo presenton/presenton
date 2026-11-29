@@ -41,6 +41,14 @@ TASK_STATUS = "/api/v1/async-tasks/status"
 class ApiError(SystemExit):
     """A one-line, user-facing failure. main() prints it to stderr and returns 1."""
 
+    def __init__(self, message: str, status: int | None = None):
+        super().__init__(message)
+        self.status = status
+
+
+class Refused(SystemExit):
+    """A guarded action was not confirmed. main() prints the reason and returns 2."""
+
 
 def _base() -> str:
     return os.environ.get("PRESENTON_BASE_URL", "http://localhost:5001").rstrip("/")
@@ -71,7 +79,7 @@ def request(method: str, path: str, body: Any = None, *, files: dict | None = No
             payload = resp.read()
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode(errors="replace")[:1500]
-        raise ApiError(f"{method} {path} -> HTTP {exc.code}: {detail}") from None
+        raise ApiError(f"{method} {path} -> HTTP {exc.code}: {detail}", status=exc.code) from None
     except (urllib.error.URLError, ConnectionError, TimeoutError) as exc:
         reason = getattr(exc, "reason", exc)
         raise ApiError(f"cannot reach {_base()}: {reason}. Is the stack up? "
@@ -122,6 +130,45 @@ def wait_task(task_id: str, timeout: float = 3600, interval: float = 3) -> dict:
 
 def get_deck(deck_id: str) -> dict:
     return request("GET", f"{P}/{urllib.parse.quote(deck_id)}")
+
+
+def try_get(path: str) -> Any:
+    """GET that treats 404/422 as 'nothing there' (None) instead of an error."""
+    try:
+        return request("GET", path)
+    except ApiError as exc:
+        if exc.status in (404, 422):
+            return None
+        raise
+
+
+def require_yes(a, what: str) -> None:
+    """Paid or destructive operations run only with --yes; without it, say what would happen."""
+    if not getattr(a, "yes", False):
+        raise Refused(f"paid operation: {what}. Re-run with --yes once the user has approved it "
+                      "(the CHECKPOINT covers planned spend).")
+    print(f"PAID: {what}", file=sys.stderr)
+
+
+def load_json(path: str) -> Any:
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise ApiError(f"file not found: {path}") from None
+    except ValueError as exc:
+        raise ApiError(f"{path} is not valid JSON: {exc}") from None
+
+
+def slide_at(deck: dict, index: int) -> dict:
+    for s in deck.get("slides") or []:
+        if s.get("index") == index:
+            return s
+    raise ApiError(f"slide index {index} does not exist (deck has {len(deck.get('slides') or [])} slides)")
+
+
+def print_slide_ids(deck: dict) -> None:
+    for s in sorted(deck.get("slides") or [], key=lambda s: s.get("index", 0)):
+        print(f"{s.get('index')} → {s.get('id')}  {s.get('layout', '')}")
 
 
 # ------------------------------------------------------------------ commands
@@ -187,6 +234,118 @@ def cmd_task(a) -> int:
     return 0
 
 
+def cmd_generate(a) -> int:
+    try:
+        body = decklib.build_generate_body(load_json(a.spec))
+    except ValueError as exc:
+        raise ApiError(f"invalid spec {a.spec}: {exc}") from None
+    require_yes(a, f"generate a {len(body['slides_markdown'])}-slide deck with the backend LLM "
+                   f"(template {body['template']}, n_images={body.get('n_images', 'auto')}, "
+                   f"n_videos={body.get('n_videos', 'auto')})")
+    task = request("POST", f"{P}/generate/async", body)
+    print(f"task {task.get('id')} queued", file=sys.stderr)
+    if a.wait:
+        task = wait_task(str(task.get("id")), timeout=a.timeout)
+        data = task.get("data") or {}
+        if data.get("presentation_id"):
+            print(f"presentation_id: {data['presentation_id']}")
+    out(task)
+    return 0
+
+
+def cmd_duplicate(a) -> int:
+    copy = request("POST", f"{P}/{urllib.parse.quote(a.id)}/duplicate")
+    print(f"duplicate: {copy.get('id')}  (original {a.id} untouched)")
+    return 0
+
+
+def cmd_edit(a) -> int:
+    deck = get_deck(a.id)
+    patch = load_json(a.patch)
+    errors = decklib.check_patch(deck, patch, allow_new_keys=a.allow_new_keys)
+    if errors:
+        raise ApiError("patch rejected, nothing sent:\n  " + "\n  ".join(errors))
+    targeted = {item["index"] for item in patch["slides"]}
+    quoted = urllib.parse.quote(a.id)
+    media = decklib.media_slide_indexes(try_get(f"{P}/{quoted}/speaker-notes/tts"),
+                                        try_get(f"{P}/{quoted}/videos")) & targeted
+    if media and not a.yes:
+        listed = ", ".join(map(str, sorted(media)))
+        raise Refused(f"slide(s) {listed} have narration audio or avatar videos. /presentation/edit recreates "
+                      "each patched slide, so that media would be deleted. Re-run with --yes, then regenerate "
+                      f"narration/avatars for slide(s) {listed}.")
+    res = request("POST", f"{P}/edit", {"presentation_id": a.id, "slides": patch["slides"],
+                                        "export_as": a.export_as})
+    print(f"edited {len(targeted)} slide(s); export: {res.get('path')}")
+    print("slide ids changed for every patched slide; current ids:")
+    print_slide_ids(get_deck(a.id))
+    return 0
+
+
+def cmd_slide_edit(a) -> int:
+    require_yes(a, f"backend LLM re-lays-out and rewrites slide {a.index} (may fetch new images)")
+    deck = get_deck(a.id)
+    if deck.get("source") == "pptx":
+        raise ApiError("this deck was imported from PowerPoint: the app refuses AI slide edits on it. "
+                       "Use deck.py edit (content patches) instead.")
+    slide = slide_at(deck, a.index)
+    res = request("POST", f"{PPT}/slide/edit", {"id": slide.get("id"), "prompt": a.prompt})
+    print(f"slide {a.index}: new id {res.get('id')}  layout {res.get('layout')}  "
+          "(direct edits made to this slide before are gone; re-pull before patching)")
+    return 0
+
+
+def _update_slides(deck: dict, slides: list[dict]) -> None:
+    request("PATCH", f"{P}/update", decklib.update_body(deck, slides))
+    print_slide_ids({"slides": slides})
+
+
+def cmd_clone_slide(a) -> int:
+    deck = get_deck(a.id)
+    try:
+        slides = decklib.slides_clone(deck, a.index, after=a.after)
+    except ValueError as exc:
+        raise ApiError(str(exc)) from None
+    _update_slides(deck, slides)
+    return 0
+
+
+def cmd_drop_slide(a) -> int:
+    deck = get_deck(a.id)
+    try:
+        slides = decklib.slides_drop(deck, a.indexes)
+    except ValueError as exc:
+        raise ApiError(str(exc)) from None
+    _update_slides(deck, slides)
+    return 0
+
+
+def cmd_upload(a) -> int:
+    if not Path(a.file).is_file():
+        raise ApiError(f"file not found: {a.file}")
+    res = request("POST", f"{PPT}/images/upload", files={"file": a.file})
+    print(res.get("file_url") or res.get("path"))
+    return 0
+
+
+def cmd_images_search(a) -> int:
+    query = urllib.parse.urlencode({"query": a.query, "limit": a.limit})
+    for url in request("GET", f"{PPT}/images/search?{query}") or []:
+        print(url)
+    return 0
+
+
+def cmd_slots(a) -> int:
+    deck = load_json(a.deck)
+    report = load_json(a.report) if a.report else None
+    slots = decklib.image_slots(deck, report)
+    for s in slots:
+        box = f"{s['box']['w']:.0f}x{s['box']['h']:.0f}" if s["box"] else "?"
+        print(f"{s['index']:>2}  {'.'.join(map(str, s['path'])):<40} {box:>9}  {s['url']}")
+    print(f"{len(slots)} image slot(s)" + ("" if report else " (pass a render report for slot sizes)"))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="deck.py", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -200,6 +359,25 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(fn=cmd_pull)
     p = s.add_parser("task"); p.add_argument("task_id"); p.add_argument("--wait", action="store_true")
     p.add_argument("--timeout", type=float, default=3600); p.set_defaults(fn=cmd_task)
+
+    p = s.add_parser("generate"); p.add_argument("--spec", required=True); p.add_argument("--wait", action="store_true")
+    p.add_argument("--timeout", type=float, default=3600); p.add_argument("--yes", action="store_true")
+    p.set_defaults(fn=cmd_generate)
+    p = s.add_parser("duplicate"); p.add_argument("id"); p.set_defaults(fn=cmd_duplicate)
+    p = s.add_parser("edit"); p.add_argument("id"); p.add_argument("patch")
+    p.add_argument("--allow-new-keys", action="store_true"); p.add_argument("--yes", action="store_true")
+    p.add_argument("--export-as", choices=("pptx", "pdf"), default="pptx"); p.set_defaults(fn=cmd_edit)
+    p = s.add_parser("slide-edit"); p.add_argument("id"); p.add_argument("index", type=int); p.add_argument("prompt")
+    p.add_argument("--yes", action="store_true"); p.set_defaults(fn=cmd_slide_edit)
+    p = s.add_parser("clone-slide"); p.add_argument("id"); p.add_argument("index", type=int)
+    p.add_argument("--after", type=int, required=True); p.set_defaults(fn=cmd_clone_slide)
+    p = s.add_parser("drop-slide"); p.add_argument("id"); p.add_argument("indexes", type=int, nargs="+")
+    p.set_defaults(fn=cmd_drop_slide)
+    p = s.add_parser("upload"); p.add_argument("file"); p.set_defaults(fn=cmd_upload)
+    p = s.add_parser("images-search"); p.add_argument("query"); p.add_argument("--limit", type=int, default=6)
+    p.set_defaults(fn=cmd_images_search)
+    p = s.add_parser("slots"); p.add_argument("deck"); p.add_argument("report", nargs="?")
+    p.set_defaults(fn=cmd_slots)
     return ap
 
 
@@ -210,6 +388,9 @@ def main(argv: list[str] | None = None) -> int:
     except ApiError as exc:
         print(f"error: {exc.args[0] if exc.args else exc}", file=sys.stderr)
         return 1
+    except Refused as exc:
+        print(f"refused: {exc.args[0] if exc.args else exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

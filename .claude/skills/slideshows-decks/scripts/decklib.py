@@ -67,3 +67,224 @@ def summarise_deck(deck: dict) -> list[str]:
         text = first_text(s.get("content")).replace('"', "'")
         lines.append(f'{s.get("index", "?"):>2} {str(s.get("layout", "")):<34} "{text}"')
     return lines
+
+
+# ------------------------------------------------------------------ generation
+
+NO_INVENTED_NUMBERS = ("Use only the numbers, metrics, prices, dates and names given in the slide markdown; "
+                       "never invent statistics or facts.")
+
+GENERATE_REQUIRED = ("content", "template", "slides_markdown", "include_title_slide", "include_table_of_contents")
+GENERATE_OPTIONAL = ("instructions", "tone", "verbosity", "language", "n_images", "n_videos", "web_search",
+                     "files", "export_as")
+
+
+def build_generate_body(spec: dict) -> dict:
+    """Validate a generation spec and return the /presentation/generate/async body. Raises ValueError."""
+    if not isinstance(spec, dict):
+        raise ValueError("spec must be a JSON object")
+    unknown = sorted(set(spec) - set(GENERATE_REQUIRED) - set(GENERATE_OPTIONAL))
+    if unknown:
+        raise ValueError(f"spec has unsupported keys: {', '.join(unknown)} "
+                         "(template generation only; Smart mode is not supported)")
+    for key in GENERATE_REQUIRED:
+        if key not in spec:
+            raise ValueError(f"spec must set {key} explicitly")
+    for key in ("content", "template"):
+        if not isinstance(spec[key], str) or not spec[key].strip():
+            raise ValueError(f"spec {key} must be a non-empty string")
+    for key in ("include_title_slide", "include_table_of_contents"):
+        if not isinstance(spec[key], bool):
+            raise ValueError(f"spec {key} must be true or false")
+    md = spec["slides_markdown"]
+    if not isinstance(md, list) or not all(isinstance(m, str) and m.strip() for m in md):
+        raise ValueError("spec slides_markdown must be a list of non-empty markdown strings")
+    if not 1 <= len(md) <= MAX_SLIDES:
+        raise ValueError(f"spec slides_markdown must have 1..{MAX_SLIDES} slides, got {len(md)}")
+    body = {k: spec[k] for k in GENERATE_REQUIRED}
+    body.update({k: spec[k] for k in GENERATE_OPTIONAL if k in spec})
+    body.setdefault("export_as", "pptx")
+    instructions = (body.get("instructions") or "").strip()
+    if NO_INVENTED_NUMBERS not in instructions:
+        instructions = f"{instructions}\n\n{NO_INVENTED_NUMBERS}".strip()
+    body["instructions"] = instructions
+    return body
+
+
+# ------------------------------------------------------------------ patches
+
+IMAGE_URL_KEYS = ("image_url", "__image_url__")
+IMAGE_PROMPT_KEYS = ("image_prompt", "__image_prompt__")
+ICON_KEYS = ("icon_url", "__icon_url__")
+
+
+def _is_image(value: Any) -> bool:
+    return isinstance(value, dict) and any(k in value for k in IMAGE_URL_KEYS + IMAGE_PROMPT_KEYS) \
+        and not any(k in value for k in ICON_KEYS) and value.get("is_icon") is not True
+
+
+def _sorted_slides(deck: dict) -> list[dict]:
+    return sorted(deck.get("slides") or [], key=lambda s: s.get("index", 0))
+
+
+def _check_content(patch: Any, current: Any, path: list[str], allow_new_keys: bool, where: str,
+                   errors: list[str]) -> None:
+    if not isinstance(patch, dict):
+        return
+    if _is_image(current) or _is_image(patch):
+        if not any(k in patch for k in IMAGE_URL_KEYS):
+            errors.append(f"{where}: {'.'.join(path)} is an image; include image_url "
+                          "(upload the file with deck.py upload)")
+        return
+    current = current if isinstance(current, dict) else {}
+    for key, value in patch.items():
+        key_path = path + [str(key)]
+        if key not in current:
+            if not allow_new_keys:
+                existing = ", ".join(sorted(map(str, current))) or "none"
+                errors.append(f"{where}: content key {'.'.join(key_path)} is not in the slide's current content "
+                              f"(existing keys here: {existing}); pass --allow-new-keys if that is intended")
+            continue
+        if isinstance(value, dict):
+            _check_content(value, current[key], key_path, allow_new_keys, where, errors)
+
+
+def check_patch(deck: dict, patch: dict, allow_new_keys: bool = False) -> list[str]:
+    """Problems that would make a /presentation/edit patch fail or silently do nothing."""
+    if not isinstance(patch, dict) or not isinstance(patch.get("slides"), list):
+        return ['patch must be {"slides": [{"index": N, "content": {...}}]}']
+    by_index = {s.get("index"): s for s in _sorted_slides(deck)}
+    span = f"0..{len(by_index) - 1}" if by_index else "none"
+    errors: list[str] = []
+    seen: set[int] = set()
+    for item in patch["slides"]:
+        if not isinstance(item, dict) or not isinstance(item.get("index"), int) \
+                or not isinstance(item.get("content"), dict):
+            errors.append(f"bad patch entry {item!r}: needs an int index and a content object")
+            continue
+        index = item["index"]
+        if index in seen:
+            errors.append(f"duplicate index {index} in patch: batch each slide's changes into one entry")
+            continue
+        seen.add(index)
+        if index not in by_index:
+            errors.append(f"slide index {index} does not exist (deck has {span})")
+            continue
+        _check_content(item["content"], by_index[index].get("content") or {}, [], allow_new_keys,
+                       f"slide {index}", errors)
+    return errors
+
+
+def media_slide_indexes(audios: dict | None, videos: dict | None) -> set[int]:
+    """Slide indexes that have narration audio or an avatar video."""
+    found: set[int] = set()
+    for payload, key in ((audios, "audios"), (videos, "videos")):
+        for row in (payload or {}).get(key) or []:
+            if isinstance(row, dict) and isinstance(row.get("slide_index"), int):
+                found.add(row["slide_index"])
+    return found
+
+
+# ------------------------------------------------------------------ image slots
+
+def _url_path(url: str) -> str:
+    from urllib.parse import urlsplit
+    return urlsplit(url).path if "://" in url else url.split("?", 1)[0]
+
+
+def _walk_images(node: Any, path: list) -> Iterator[tuple[list, dict]]:
+    if isinstance(node, dict):
+        if _is_image(node):
+            yield path, node
+            return
+        for k, v in node.items():
+            yield from _walk_images(v, path + [k])
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from _walk_images(v, path + [i])
+
+
+def image_slots(deck: dict, render_report: dict | None) -> list[dict]:
+    """Every non-icon image value in the deck's content, with its rendered box when a report is given."""
+    rendered: dict[int, list[dict]] = {}
+    for s in (render_report or {}).get("slides") or []:
+        rendered[s.get("index")] = s.get("images") or []
+    slots = []
+    for slide in _sorted_slides(deck):
+        index = slide.get("index")
+        for path, value in _walk_images(slide.get("content") or {}, []):
+            url = next((value[k] for k in IMAGE_URL_KEYS if isinstance(value.get(k), str)), "") or ""
+            prompt = next((value[k] for k in IMAGE_PROMPT_KEYS if isinstance(value.get(k), str)), "") or ""
+            box = None
+            if url:
+                want = _url_path(url)
+                for img in rendered.get(index, []):
+                    got = _url_path(str(img.get("src") or ""))
+                    b = img.get("box")
+                    if got and b and (got.endswith(want) or want.endswith(got)):
+                        box = {"w": b.get("w"), "h": b.get("h")}
+                        break
+            slots.append({"index": index, "path": path, "url": url, "prompt": prompt, "box": box})
+    return slots
+
+
+# ------------------------------------------------------------------ slide lists
+
+def _reindexed(slides: list[dict]) -> list[dict]:
+    return [{**s, "index": i} for i, s in enumerate(slides)]
+
+
+def slides_drop(deck: dict, indexes: list[int]) -> list[dict]:
+    slides = _sorted_slides(deck)
+    present = {s.get("index") for s in slides}
+    missing = sorted(set(indexes) - present)
+    if missing:
+        raise ValueError(f"no slide at index {', '.join(map(str, missing))}")
+    kept = [s for s in slides if s.get("index") not in set(indexes)]
+    if not kept:
+        raise ValueError("cannot drop every slide")
+    return _reindexed(kept)
+
+
+def slides_clone(deck: dict, index: int, after: int) -> list[dict]:
+    import copy
+    import uuid
+
+    slides = _sorted_slides(deck)
+    source = next((s for s in slides if s.get("index") == index), None)
+    if source is None:
+        raise ValueError(f"no slide at index {index}")
+    if not -1 <= after < len(slides):
+        raise ValueError(f"--after must be -1..{len(slides) - 1}")
+    if len(slides) >= MAX_SLIDES:
+        raise ValueError(f"deck already has {MAX_SLIDES} slides")
+    clone = {k: copy.deepcopy(source.get(k)) for k in ("layout", "layout_group", "ui", "content", "properties")}
+    clone.update({"id": str(uuid.uuid4()), "presentation": deck.get("id"), "speaker_note": "",
+                  "html_content": None})
+    position = next(i for i, s in enumerate(slides) if s.get("index") == after) + 1 if after >= 0 else 0
+    return _reindexed(slides[:position] + [clone] + slides[position:])
+
+
+def update_body(deck: dict, slides: list[dict]) -> dict:
+    """PATCH /presentation/update body. theme is always sent: the endpoint nulls it when omitted."""
+    return {"id": deck.get("id"), "title": deck.get("title"), "theme": deck.get("theme"), "slides": slides}
+
+
+# ------------------------------------------------------------------ multipart
+
+def multipart(files: dict) -> tuple[bytes, str]:
+    """{field: path} -> (body, content type) for a multipart/form-data upload."""
+    import mimetypes
+    import uuid
+    from pathlib import Path
+
+    boundary = f"----slideshows-decks-{uuid.uuid4().hex}"
+    chunks: list[bytes] = []
+    for field, path in files.items():
+        p = Path(path)
+        ctype = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
+        chunks.append(
+            f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"; filename="{p.name}"\r\n'
+            f"Content-Type: {ctype}\r\n\r\n".encode() + p.read_bytes() + b"\r\n")
+    chunks.append(f"--{boundary}--\r\n".encode())
+    return b"".join(chunks), f"multipart/form-data; boundary={boundary}"
