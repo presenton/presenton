@@ -38,3 +38,6 @@ servers/fastapi/*.egg-info/
 pptxcollection/
 *.pyc
 frontend/scripts/.theme/
+
+# slideshows-decks skill run folders (decks, renders, exports)
+.claude/skills/slideshows-decks-workspace/
