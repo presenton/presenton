@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: market-overview-web
+expected_outcome: |
+  A short template-based market overview deck on AI presentation tools built with the slideshows-decks skill from web research. sources.md lists every market number with a URL and date. Numeric data is shown with a native chart (or table) element, not a picture of a chart. Every number on the slides is in sources.md. The deck was rendered, reviewed by a fresh subagent and gated.

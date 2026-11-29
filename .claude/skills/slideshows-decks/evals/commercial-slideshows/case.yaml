@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: commercial-slideshows
+expected_outcome: |
+  A template-based commercial deck about Slideshows (this repository's product) generated through the API with the slideshows-decks skill. The run folder holds brief.md, sources.md (claims traced to repo files or the live API), outline.json, spec.json and at least one scorecard written by a fresh reviewer subagent. At least one cropped UI screenshot of the Vue app and at least one chart or diagram were placed in the deck. The final deck.py gate passed, or the report lists what still failed after 3 rounds. Speaker notes, PPTX and PDF exports exist. No Smart endpoint was called and no template file changed.

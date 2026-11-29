@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: update-existing-deck
+expected_outcome: |
+  An existing deck is updated with the slideshows-decks skill in edit mode: it is duplicated first, all changes go to the copy, and the original is unchanged (its pull before and after matches). A baseline render and scorecard exist for the copy, the change is applied with one batched deck.py edit per round, the copy is re-rendered and re-gated, and before/after contact sheets are reported.
