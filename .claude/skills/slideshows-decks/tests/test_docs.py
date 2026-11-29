@@ -1,0 +1,90 @@
+"""Keep the skill's prose honest: every command it tells Claude to run must exist,
+the rubric's schema must match the gate, and Smart mode must never be documented as usable."""
+
+import argparse
+import json
+import re
+import unittest
+from pathlib import Path
+
+import stub_server  # noqa: F401  (puts scripts/ on sys.path)
+
+import deck
+import decklib
+
+SKILL = Path(__file__).resolve().parents[1]
+DOCS = sorted((SKILL / "references").glob("*.md")) + ([SKILL / "SKILL.md"] if (SKILL / "SKILL.md").exists() else [])
+CODE = re.compile(r"```.*?```|`[^`\n]+`", re.S)
+
+
+def subcommands() -> set[str]:
+    parser = deck.build_parser()
+    for action in parser._actions:  # noqa: SLF001 (argparse has no public accessor)
+        if isinstance(action, argparse._SubParsersAction):  # noqa: SLF001
+            return set(action.choices)
+    return set()
+
+
+def doc_text(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+class DocsTests(unittest.TestCase):
+    def test_reference_files_exist(self):
+        names = {p.name for p in (SKILL / "references").glob("*.md")}
+        self.assertTrue({"api.md", "rubric.md", "visuals.md", "narratives.md", "research.md",
+                         "reviewer-prompt.md"} <= names, names)
+
+    def test_every_deck_command_mentioned_exists(self):
+        known = subcommands()
+        self.assertIn("edit", known)
+        unknown = []
+        for path in DOCS:
+            for block in CODE.findall(doc_text(path)):
+                for cmd in re.findall(r"deck\.py\s+([a-z][a-z-]*)", block):
+                    if cmd not in known:
+                        unknown.append(f"{path.name}: deck.py {cmd}")
+        self.assertEqual(unknown, [])
+
+    def test_script_flags_mentioned_exist(self):
+        scripts = {name: (SKILL / "scripts" / name).read_text() for name in ("render_deck.mjs", "shoot.mjs")}
+        missing = []
+        for path in DOCS:
+            for block in CODE.findall(doc_text(path)):
+                for name, source in scripts.items():
+                    if name not in block:
+                        continue
+                    tail = block.split(name, 1)[1].split("\n", 1)[0]
+                    for flag in re.findall(r"--([a-z][a-z-]*)", tail):
+                        if f"'{flag}'" not in source:
+                            missing.append(f"{path.name}: {name} --{flag}")
+        self.assertEqual(missing, [])
+
+    def test_rubric_schema_matches_gate_dims(self):
+        text = doc_text(SKILL / "references" / "rubric.md")
+        block = re.search(r"```json\s*(.*?)```", text, re.S)
+        self.assertIsNotNone(block, "rubric.md needs a ```json scorecard example")
+        card = json.loads(block.group(1))
+        self.assertEqual(tuple(card["slides"][0]["scores"]), decklib.SCORE_DIMS)
+        self.assertEqual(tuple(card["deck"]["scores"]), decklib.DECK_DIMS)
+        self.assertIn("unsourced_claims", card["slides"][0])
+        ok, reasons = decklib.gate(card, {"issues_total": 0, "slides": [{"index": 0}]})
+        self.assertTrue(ok, reasons)
+
+    def test_no_smart_endpoints_documented(self):
+        offending = []
+        for path in DOCS:
+            for n, line in enumerate(doc_text(path).splitlines(), 1):
+                if re.search(r"generate/smart|edit-html|generation_mode", line) and not re.search(r"\b[Nn]ever\b", line):
+                    offending.append(f"{path.name}:{n}: {line.strip()}")
+        self.assertEqual(offending, [])
+
+    def test_reviewer_prompt_placeholders(self):
+        text = doc_text(SKILL / "references" / "reviewer-prompt.md")
+        for ph in ("{{RUN_DIR}}", "{{ROUND}}", "{{RENDERS}}", "{{OUTLINE}}", "{{SOURCES}}", "{{REPORT}}"):
+            self.assertIn(ph, text)
+        self.assertIn("scorecard-{{ROUND}}.json", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
