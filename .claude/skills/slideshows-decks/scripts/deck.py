@@ -12,7 +12,34 @@ Read
     deck.py show <id>                      one line per slide: index, layout, first text
     deck.py pull <id> --out F              full presentation JSON (slides with content and ui)
     deck.py task <task_id> [--wait]        async task status; --wait polls until done
+    deck.py slots <deck.json> [report.json]  image slots: content path, current URL, rendered box size
+    deck.py gate <scorecard.json> <report.json> [--min 4]   exit 0 = pass, 1 = fail (reasons printed)
 
+Create and change (re-pull after every change: patched slides get NEW ids)
+    deck.py generate --spec spec.json [--wait] --yes      PAID: backend LLM generates the deck
+    deck.py duplicate <id>                 copy a deck; edit the copy, never the original
+    deck.py edit <id> patch.json [--allow-new-keys] [--yes]
+                                           ONE batched content patch {"slides":[{"index":N,"content":{...}}]};
+                                           refuses (exit 2) to touch slides that have narration/avatars
+    deck.py slide-edit <id> <index> "<prompt>" --yes      PAID: backend LLM re-picks layout + rewrites
+    deck.py clone-slide <id> <index> --after N            copy a slide (keeps theme)
+    deck.py drop-slide <id> <index>...                    remove slides (keeps theme)
+    deck.py upload <file>                  upload an image; prints the URL to use as image_url
+    deck.py images-search "<query>" [--limit N]           stock photo URLs
+    deck.py image-generate "<prompt>" --yes               PAID: one AI image
+
+Finish
+    deck.py notes <id> [--slides 0,2] [--regenerate]      backend writes speaker notes
+    deck.py notes-set <id> notes.json      [{"slide_index":0,"speaker_note":"..."}]
+    deck.py tts <id> --language en [--slides ..] --yes [--wait]          PAID: narration audio
+    deck.py portrait <id> [--set FILE]     presenter portrait for avatars
+    deck.py placeholder <id> <index>       FALLBACK avatar slot (bottom-right; may cover content)
+    deck.py avatars <id> [--slides ..] --yes [--wait]     PAID: lip-synced avatar videos
+    deck.py video <id> --language en [--avatars] [--subtitles soft] --yes [--wait]   PAID: narrated MP4
+    deck.py export <id> --as pptx|pdf [--out F]           export and download
+    deck.py download <path> --out F        download an /app_data/... file
+
+Exit codes: 0 ok, 1 error (one line on stderr), 2 refused (needs --yes) or usage error.
 Templates only: this client never calls Smart generation endpoints.
 """
 
@@ -346,6 +373,141 @@ def cmd_slots(a) -> int:
     return 0
 
 
+def _indexes(raw: str | None) -> list[int] | None:
+    if not raw:
+        return None
+    try:
+        return [int(x) for x in raw.split(",") if x.strip()]
+    except ValueError:
+        raise ApiError(f"--slides must be comma-separated indexes, got {raw!r}") from None
+
+
+def _slides_desc(indexes: list[int] | None, default: str) -> str:
+    return f"{len(indexes)} slide(s) ({','.join(map(str, indexes))})" if indexes else default
+
+
+def _task_or_wait(a, task: dict) -> int:
+    if a.wait:
+        task = wait_task(str(task.get("id")), timeout=a.timeout)
+    else:
+        print(f"task {task.get('id')} queued; poll with `deck.py task {task.get('id')} --wait`", file=sys.stderr)
+    out(task)
+    return 0
+
+
+def cmd_notes(a) -> int:
+    body = {"regenerate": a.regenerate, "verbosity": a.verbosity}
+    slides = _indexes(a.slides)
+    if slides is not None:
+        body = {"slide_indexes": slides, **body}
+    deck = request("POST", f"{P}/{urllib.parse.quote(a.id)}/speaker-notes", body, timeout=1800)
+    for s in sorted(deck.get("slides") or [], key=lambda s: s.get("index", 0)):
+        note = " ".join(str(s.get("speaker_note") or "").split())
+        print(f"{s.get('index'):>2}  {note[:160]}{'…' if len(note) > 160 else ''}")
+    return 0
+
+
+def cmd_notes_set(a) -> int:
+    notes = load_json(a.notes)
+    if not isinstance(notes, list) or not notes or not all(
+            isinstance(n, dict) and isinstance(n.get("slide_index"), int) and isinstance(n.get("speaker_note"), str)
+            for n in notes):
+        raise ApiError(f"{a.notes} must be a list of {{\"slide_index\": int, \"speaker_note\": str}}")
+    request("PUT", f"{P}/{urllib.parse.quote(a.id)}/speaker-notes", {"notes": notes})
+    print(f"updated {len(notes)} speaker note(s)")
+    return 0
+
+
+def cmd_tts(a) -> int:
+    slides = _indexes(a.slides)
+    require_yes(a, f"text-to-speech narration in {a.language} on "
+                   f"{_slides_desc(slides, 'every slide with a speaker note')}")
+    body: dict[str, Any] = {"language": a.language, "regenerate": a.regenerate}
+    if slides is not None:
+        body["slide_indexes"] = slides
+    if a.voice:
+        body["voice"] = a.voice
+    return _task_or_wait(a, request("POST", f"{P}/{urllib.parse.quote(a.id)}/speaker-notes/tts/async", body))
+
+
+def cmd_portrait(a) -> int:
+    path = f"{P}/{urllib.parse.quote(a.id)}/videos/portrait"
+    if a.set:
+        if not Path(a.set).is_file():
+            raise ApiError(f"file not found: {a.set}")
+        res = request("PUT", path, files={"file": a.set})
+    else:
+        res = try_get(path)
+        if res is None:
+            print("no portrait set for this deck (set one with --set FILE, or in the app's Presenter step)")
+            return 0
+    print(f"portrait: {res.get('url')} {res.get('width')}x{res.get('height')}")
+    return 0
+
+
+def cmd_placeholder(a) -> int:
+    res = request("POST", f"{P}/{urllib.parse.quote(a.id)}/videos/{a.index}/placeholder")
+    print(f"slide {a.index}: avatar placeholder at {res.get('placeholder')} "
+          "(fallback slot: re-render and check 'covers presenter')")
+    return 0
+
+
+def cmd_avatars(a) -> int:
+    slides = _indexes(a.slides)
+    require_yes(a, f"lip-synced avatar videos (OpenRouter/HeyGen credits) on "
+                   f"{_slides_desc(slides, 'every slide with a placeholder and current narration')}")
+    body: dict[str, Any] = {"force": a.force}
+    if slides is not None:
+        body = {"slide_indices": slides, **body}
+    if a.language:
+        body["language"] = a.language
+    return _task_or_wait(a, request("POST", f"{P}/{urllib.parse.quote(a.id)}/videos/generate", body))
+
+
+def cmd_video(a) -> int:
+    require_yes(a, f"narrated MP4 render in {a.language}" + (" with avatars" if a.avatars else "")
+                + " (also narrates slides that have no audio yet)")
+    body: dict[str, Any] = {"language": a.language, "avatars": a.avatars, "animate": a.animate}
+    if a.subtitles:
+        body["subtitles"] = a.subtitles
+    return _task_or_wait(a, request("POST", f"{P}/{urllib.parse.quote(a.id)}/video-export/async", body))
+
+
+def _download(path: str, dest: Path) -> None:
+    data = request("GET", path if path.startswith("/") else f"/{path}", raw=True)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(data)
+    print(f"wrote {dest} ({len(data)} bytes)")
+
+
+def cmd_export(a) -> int:
+    res = request("POST", f"{P}/{urllib.parse.quote(a.id)}/export", {"export_as": a.export_as}, timeout=1800)
+    path = str(res.get("path") or "")
+    print(f"exported: {path}")
+    if path:
+        _download(path, Path(a.out) if a.out else Path(Path(path).name))
+    return 0
+
+
+def cmd_download(a) -> int:
+    _download(a.path, Path(a.out))
+    return 0
+
+
+def cmd_image_generate(a) -> int:
+    require_yes(a, "one AI image from the configured image provider")
+    out(request("GET", f"{PPT}/images/generate?{urllib.parse.urlencode({'prompt': a.prompt})}"))
+    return 0
+
+
+def cmd_gate(a) -> int:
+    ok, reasons = decklib.gate(load_json(a.scorecard), load_json(a.report), min_score=a.min)
+    print("PASS: every slide sourced, all scores >= {0}, 0 measured issues".format(a.min) if ok else "FAIL:")
+    for r in reasons:
+        print(f"  - {r}")
+    return 0 if ok else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="deck.py", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -378,6 +540,36 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(fn=cmd_images_search)
     p = s.add_parser("slots"); p.add_argument("deck"); p.add_argument("report", nargs="?")
     p.set_defaults(fn=cmd_slots)
+
+    def waitable(p):
+        p.add_argument("--yes", action="store_true"); p.add_argument("--wait", action="store_true")
+        p.add_argument("--timeout", type=float, default=3600)
+
+    p = s.add_parser("notes"); p.add_argument("id"); p.add_argument("--slides"); p.add_argument("--regenerate",
+                                                                                                action="store_true")
+    p.add_argument("--verbosity", choices=("low", "medium", "high", "very-high"), default="high")
+    p.set_defaults(fn=cmd_notes)
+    p = s.add_parser("notes-set"); p.add_argument("id"); p.add_argument("notes"); p.set_defaults(fn=cmd_notes_set)
+    p = s.add_parser("tts"); p.add_argument("id"); p.add_argument("--language", required=True)
+    p.add_argument("--voice"); p.add_argument("--slides"); p.add_argument("--regenerate", action="store_true")
+    waitable(p); p.set_defaults(fn=cmd_tts)
+    p = s.add_parser("portrait"); p.add_argument("id"); p.add_argument("--set"); p.set_defaults(fn=cmd_portrait)
+    p = s.add_parser("placeholder"); p.add_argument("id"); p.add_argument("index", type=int)
+    p.set_defaults(fn=cmd_placeholder)
+    p = s.add_parser("avatars"); p.add_argument("id"); p.add_argument("--slides"); p.add_argument("--language")
+    p.add_argument("--force", action="store_true"); waitable(p); p.set_defaults(fn=cmd_avatars)
+    p = s.add_parser("video"); p.add_argument("id"); p.add_argument("--language", required=True)
+    p.add_argument("--avatars", action="store_true"); p.add_argument("--animate", action="store_true")
+    p.add_argument("--subtitles", choices=("soft", "burned")); waitable(p); p.set_defaults(fn=cmd_video)
+    p = s.add_parser("export"); p.add_argument("id"); p.add_argument("--as", dest="export_as",
+                                                                     choices=("pptx", "pdf"), required=True)
+    p.add_argument("--out"); p.set_defaults(fn=cmd_export)
+    p = s.add_parser("download"); p.add_argument("path"); p.add_argument("--out", required=True)
+    p.set_defaults(fn=cmd_download)
+    p = s.add_parser("image-generate"); p.add_argument("prompt"); p.add_argument("--yes", action="store_true")
+    p.set_defaults(fn=cmd_image_generate)
+    p = s.add_parser("gate"); p.add_argument("scorecard"); p.add_argument("report")
+    p.add_argument("--min", type=int, default=4); p.set_defaults(fn=cmd_gate)
     return ap
 
 

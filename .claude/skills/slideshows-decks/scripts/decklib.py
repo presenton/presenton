@@ -288,3 +288,43 @@ def multipart(files: dict) -> tuple[bytes, str]:
             f"Content-Type: {ctype}\r\n\r\n".encode() + p.read_bytes() + b"\r\n")
     chunks.append(f"--{boundary}--\r\n".encode())
     return b"".join(chunks), f"multipart/form-data; boundary={boundary}"
+
+
+# ------------------------------------------------------------------ assessment gate
+
+SCORE_DIMS = ("message", "accuracy", "density", "visual", "layout_fit", "consistency")
+DECK_DIMS = ("narrative", "audience_fit", "cta", "pacing", "redundancy")
+PAID = {"generate", "slide-edit", "image-generate", "tts", "avatars", "video"}
+
+
+def _score_problems(where: str, scores: Any, dims: tuple[str, ...], min_score: int) -> list[str]:
+    scores = scores if isinstance(scores, dict) else {}
+    problems = []
+    for dim in dims:
+        value = scores.get(dim)
+        if not isinstance(value, (int, float)) or isinstance(value, bool):
+            problems.append(f"{where}: missing score {dim}")
+        elif value < min_score:
+            problems.append(f"{where}: {dim} {value} < {min_score}")
+    return problems
+
+
+def gate(scorecard: dict, render_report: dict, min_score: int = 4) -> tuple[bool, list[str]]:
+    """Deterministic stop rule for the fix loop. Any unsourced claim fails its slide outright."""
+    reasons: list[str] = []
+    scored: set[int] = set()
+    for slide in (scorecard or {}).get("slides") or []:
+        where = f"slide {slide.get('index')}"
+        scored.add(slide.get("index"))
+        claims = [c for c in slide.get("unsourced_claims") or [] if str(c).strip()]
+        if claims:
+            reasons.append(f"{where}: unsourced claims (hard gate): " + "; ".join(map(str, claims)))
+        reasons += _score_problems(where, slide.get("scores"), SCORE_DIMS, min_score)
+    reasons += _score_problems("deck", ((scorecard or {}).get("deck") or {}).get("scores"), DECK_DIMS, min_score)
+    for slide in (render_report or {}).get("slides") or []:
+        if slide.get("index") not in scored:
+            reasons.append(f"slide {slide.get('index')}: not scored by the reviewer")
+    measured = int((render_report or {}).get("issues_total") or 0)
+    if measured:
+        reasons.append(f"render: {measured} measured issue(s) (overflow, broken image, text over presenter...)")
+    return not reasons, reasons
