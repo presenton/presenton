@@ -79,6 +79,36 @@ class DocsTests(unittest.TestCase):
                     offending.append(f"{path.name}:{n}: {line.strip()}")
         self.assertEqual(offending, [])
 
+    def _skill(self) -> str:
+        path = SKILL / "SKILL.md"
+        self.assertTrue(path.exists(), "SKILL.md is missing")
+        return doc_text(path)
+
+    def test_skill_frontmatter(self):
+        text = self._skill()
+        m = re.match(r"---\n(.*?)\n---\n", text, re.S)
+        self.assertIsNotNone(m, "SKILL.md needs YAML frontmatter")
+        fields = dict(re.findall(r"^(name|description):\s*(.+)$", m.group(1), re.M))
+        self.assertEqual(fields.get("name"), "slideshows-decks")
+        description = fields.get("description", "")
+        self.assertTrue(1 <= len(description) <= 1024, len(description))
+        self.assertTrue(description.startswith("Use when"), description[:40])
+        self.assertIn("slideshows-templates", description)
+
+    def test_skill_mentions_every_phase(self):
+        headings = "\n".join(l for l in self._skill().splitlines() if l.startswith("#"))
+        for phase in ("Setup", "Understand", "Research", "Outline", "CHECKPOINT", "Visuals", "Generate", "Place",
+                      "Render", "Assess", "Fix", "Finish", "Report", "Edit mode"):
+            self.assertIn(phase, headings)
+
+    def test_skill_size(self):
+        self.assertLessEqual(len(self._skill().splitlines()), 250)
+
+    def test_skill_links_every_reference(self):
+        text = self._skill()
+        for ref in ("api.md", "rubric.md", "visuals.md", "narratives.md", "research.md", "reviewer-prompt.md"):
+            self.assertIn(f"references/{ref}", text)
+
     def test_reviewer_prompt_placeholders(self):
         text = doc_text(SKILL / "references" / "reviewer-prompt.md")
         for ph in ("{{RUN_DIR}}", "{{ROUND}}", "{{RENDERS}}", "{{OUTLINE}}", "{{SOURCES}}", "{{REPORT}}"):
