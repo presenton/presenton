@@ -909,7 +909,11 @@ def _generate_preview_candidate(
                     None,
                 )
             if tool_call is None:
-                parsed = _parse_json_content(response.content)
+                parsed = (
+                    _parse_json_content(response.content)
+                    if use_response_schema
+                    else _parse_unfenced_json_content(response.content)
+                )
                 layout = SlideLayout.model_validate(parsed)
                 LOGGER.info(
                     "[templates.v2.llm] %s: slide layout JSON returned "
@@ -1230,6 +1234,27 @@ def _parse_json_content(content: Any) -> dict[str, Any]:
     if not isinstance(parsed, dict):
         raise ValueError("LLM response must be a JSON object")
     return parsed
+
+
+_CODE_FENCE_RE = re.compile(r"^\s*```[A-Za-z0-9_-]*[ \t]*\n?(.*?)\n?[ \t]*```\s*$", re.DOTALL)
+
+
+def _parse_unfenced_json_content(content: Any) -> dict[str, Any]:
+    """Like `_parse_json_content`, for replies made without a response schema: strips one
+    surrounding Markdown code fence, and falls back to the text from the first "{" to the last
+    "}" when the object is wrapped in prose."""
+    text_content = _text_from_content(content)
+    if text_content is None:
+        return _parse_json_content(content)
+    fenced = _CODE_FENCE_RE.match(text_content)
+    text = fenced.group(1) if fenced else text_content
+    try:
+        return _parse_json_content(text)
+    except (JSONDecodeError, ValueError):
+        start, end = text.find("{"), text.rfind("}")
+        if start == -1 or end <= start:
+            raise
+        return _parse_json_content(text[start : end + 1])
 
 
 def _text_from_content(content: Any) -> str | None:

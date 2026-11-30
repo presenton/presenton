@@ -843,3 +843,29 @@ def test_generate_preview_candidate_does_not_retry_a_grammar_too_large_error():
         )
 
     assert len(client.calls) == 1
+
+
+@pytest.mark.parametrize(
+    "wrap",
+    [
+        lambda body: f"```json\n{body}\n```",
+        lambda body: f"  ```\n{body}\n```  \n",
+        lambda body: f"Here is the layout:\n{body}\nHope this helps.",
+    ],
+    ids=["json-fence", "bare-fence", "prose"],
+)
+def test_generate_preview_candidate_without_response_schema_accepts_wrapped_json(wrap):
+    client = _FakeClient(content=wrap(json.dumps(_generated_layout(), indent=2)))
+
+    result = _generate_preview_candidate(
+        client=client,
+        model="test-model",
+        messages=_preview_messages(),
+        label="slide layout",
+        preview_tool=PreviewSlideTool(),
+        validation_retries=5,
+        use_response_schema=False,
+    )
+
+    assert result == SlideLayout.model_validate(_generated_layout())
+    assert len(client.calls) == 1
