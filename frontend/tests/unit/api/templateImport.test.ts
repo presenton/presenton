@@ -75,13 +75,23 @@ describe('template import api', () => {
     fetchMock.mockResolvedValueOnce(json({ id: 't1', type: 'template.create', status: 'pending' }, 201))
     const task = await startImport(
       { slide_image_urls: ['/1.png'], pptx_url: '/p.pptx', modified_pptx_url: '/m.pptx', fonts: {} },
-      { name: 'Deck', description: '  ' },
+      { name: 'Deck', description: '  ', presenterLayouts: true },
     )
     expect(task.id).toBe('t1')
     const req = await sent(fetchMock.mock.calls[0])
     expect(req.method).toBe('POST')
     expect(req.url.pathname).toBe('/api/v1/ppt/template/async')
     expect(req.body).toEqual({ pptx_url: '/m.pptx', slide_image_urls: ['/1.png'], fonts: {}, name: 'Deck', icon_type: 'bold', presenter_layouts: true })
+  })
+
+  it('startImport sends presenter_layouts false', async () => {
+    fetchMock.mockResolvedValueOnce(json({ id: 't1', type: 'template.create', status: 'pending' }, 201))
+    await startImport(
+      { slide_image_urls: [], pptx_url: '/p.pptx', modified_pptx_url: '/m.pptx', fonts: {} },
+      { name: 'Deck', presenterLayouts: false },
+    )
+    const req = await sent(fetchMock.mock.calls[0])
+    expect(req.body).toMatchObject({ presenter_layouts: false })
   })
 
   it('listImportTasks returns recent running and failed imports', async () => {
@@ -121,11 +131,49 @@ describe('template import api', () => {
       done: 2,
       total: 5,
       slides: ['completed', 'completed', 'pending', 'pending', 'pending'],
+      presenter: null,
     })
   })
 
+  it('readImportProgress parses the presenter phase', () => {
+    const task = {
+      id: 't1',
+      data: {
+        presenter: {
+          status: 'running',
+          total: 3,
+          kept: 1,
+          layouts: [
+            { status: 'kept', preview_url: '/a.png' },
+            { status: 'pending', preview_url: null },
+            { status: 'dropped' },
+          ],
+        },
+      },
+    } as unknown as AsyncTask
+    expect(readImportProgress(task).presenter).toEqual({
+      status: 'running',
+      total: 3,
+      kept: 1,
+      layouts: [
+        { status: 'kept', previewUrl: '/a.png' },
+        { status: 'pending', previewUrl: null },
+        { status: 'dropped', previewUrl: null },
+      ],
+    })
+  })
+
+  it('readImportProgress reads a missing or malformed presenter as null', () => {
+    const read = (presenter: unknown) => readImportProgress({ id: 'x', data: { presenter } } as unknown as AsyncTask).presenter
+    expect(read(undefined)).toBeNull()
+    expect(read('nope')).toBeNull()
+    expect(read({ status: 'weird', total: 1, kept: 0, layouts: [] })).toBeNull()
+    expect(read({ status: 'done', total: 1, kept: 0 })).toBeNull()
+    expect(read({ status: 'done', total: 1, kept: 0, layouts: [{ status: 'bogus' }] })).toBeNull()
+  })
+
   it('readImportProgress tolerates missing or garbage data', () => {
-    const empty = { templateId: null, name: null, thumbnail: null, done: 0, total: 0, slides: [] }
+    const empty = { templateId: null, name: null, thumbnail: null, done: 0, total: 0, slides: [], presenter: null }
     expect(readImportProgress(null)).toEqual(empty)
     expect(readImportProgress({ id: 'x', data: 'nope' } as unknown as AsyncTask)).toEqual(empty)
     expect(

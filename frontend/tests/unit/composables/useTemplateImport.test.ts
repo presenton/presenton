@@ -117,15 +117,40 @@ describe('useTemplateImport', () => {
     await imp.selectFile(pptx())
     imp.name.value = '  Brand  '
     await imp.create()
-    expect(mocks.startImport).toHaveBeenCalledWith(preview, { name: 'Brand', description: '' })
+    expect(mocks.startImport).toHaveBeenCalledWith(preview, { name: 'Brand', description: '', presenterLayouts: true })
     expect(imp.step.value).toBe('generating')
     expect(sessionStorage.getItem(IMPORT_TASK_STORAGE_KEY)).toBe('t1')
     await vi.advanceTimersByTimeAsync(0)
     expect(imp.progress.value).toMatchObject({ done: 1, total: 2 })
     await vi.advanceTimersByTimeAsync(1000)
     expect(imp.step.value).toBe('done')
-    expect(onDone).toHaveBeenCalledWith('tpl')
+    expect(onDone).toHaveBeenCalledWith('tpl', null)
     expect(sessionStorage.getItem(IMPORT_TASK_STORAGE_KEY)).toBeNull()
+    stop()
+  })
+
+  it('create passes addPresenter and onDone receives the presenter phase', async () => {
+    mocks.checkFonts.mockResolvedValue([])
+    mocks.prepareImport.mockResolvedValue(preview)
+    mocks.startImport.mockResolvedValue(task('pending'))
+    const presenter = { status: 'done', total: 3, kept: 1, layouts: [{ status: 'kept', preview_url: '/a.png' }] }
+    mocks.getTask.mockResolvedValue(task('completed', { template_v2_id: 'tpl', presenter }))
+    const onDone = vi.fn()
+    const { imp, stop } = setup({ onDone })
+    expect(imp.addPresenter.value).toBe(true)
+    await imp.selectFile(pptx())
+    imp.addPresenter.value = false
+    await imp.create()
+    expect(mocks.startImport).toHaveBeenCalledWith(preview, expect.objectContaining({ presenterLayouts: false }))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(onDone).toHaveBeenCalledWith('tpl', {
+      status: 'done',
+      total: 3,
+      kept: 1,
+      layouts: [{ status: 'kept', previewUrl: '/a.png' }],
+    })
+    imp.reset()
+    expect(imp.addPresenter.value).toBe(true)
     stop()
   })
 
@@ -227,7 +252,7 @@ describe('useTemplateImport', () => {
     const onDone = vi.fn()
     const { stop } = setup({ initialTaskId: 't1', onDone })
     await vi.advanceTimersByTimeAsync(0)
-    expect(onDone).toHaveBeenCalledWith('tpl')
+    expect(onDone).toHaveBeenCalledWith('tpl', null)
     stop()
   })
 
@@ -240,7 +265,7 @@ describe('useTemplateImport', () => {
     const { stop } = setup({ onDone })
     await vi.advanceTimersByTimeAsync(0)
     await vi.advanceTimersByTimeAsync(1000)
-    expect(onDone).toHaveBeenCalledWith('tpl')
+    expect(onDone).toHaveBeenCalledWith('tpl', null)
     stop()
   })
 

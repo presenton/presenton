@@ -108,7 +108,7 @@ describe('ImportTemplateDialog', () => {
     expect(dialogText()).toContain('3 slides found')
     expect(dialog()!.querySelector<HTMLInputElement>('#import-name')!.value).toBe('deck')
     await click(button('Create template'))
-    expect(mocks.startImport).toHaveBeenCalledWith(preview, { name: 'deck', description: '' })
+    expect(mocks.startImport).toHaveBeenCalledWith(preview, { name: 'deck', description: '', presenterLayouts: true })
     expect(has('[data-testid="import-progress"]')).toBe(true)
     await flushPromises()
     expect(dialogText()).toContain('1 of 3 slides')

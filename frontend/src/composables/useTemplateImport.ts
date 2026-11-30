@@ -8,6 +8,7 @@ import {
   type FontInfo,
   type ImportPreview,
   type ImportProgress,
+  type PresenterPhase,
 } from '@/api/templateImport'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 import { baseName, fontFileError, pptxFileError, uploadErrorMessage } from '@/lib/pptxUpload'
@@ -43,7 +44,7 @@ function storeSlides(taskId: string | null, urls: string[] = []) {
  * The PowerPoint → template flow: upload, optional missing-font replacements, preview review, then one
  * server-side task (`template.create`) polled until it finishes. The task survives leaving the page.
  */
-export function useTemplateImport(opts: { initialTaskId?: string | null; onDone?: (templateId: string) => void } = {}): {
+export function useTemplateImport(opts: { initialTaskId?: string | null; onDone?: (templateId: string, presenter: PresenterPhase) => void } = {}): {
   step: Ref<ImportStep>
   file: Ref<File | null>
   missingFonts: Ref<FontInfo[]>
@@ -51,6 +52,8 @@ export function useTemplateImport(opts: { initialTaskId?: string | null; onDone?
   preview: Ref<ImportPreview | null>
   name: Ref<string>
   description: Ref<string>
+  /** Also design presenter-avatar layouts during the import. */
+  addPresenter: Ref<boolean>
   error: Ref<string | null>
   busy: Ref<boolean>
   progress: ComputedRef<ImportProgress>
@@ -73,6 +76,7 @@ export function useTemplateImport(opts: { initialTaskId?: string | null; onDone?
   const preview = ref<ImportPreview | null>(null)
   const name = ref('')
   const description = ref('')
+  const addPresenter = ref(true)
   const error = ref<string | null>(null)
   const busy = ref(false)
 
@@ -83,7 +87,7 @@ export function useTemplateImport(opts: { initialTaskId?: string | null; onDone?
   const async = useAsyncTask(taskId, {
     storageKey: IMPORT_TASK_STORAGE_KEY,
     onDone: (task) => {
-      const id = readImportProgress(task).templateId
+      const { templateId: id, presenter } = readImportProgress(task)
       // A finished import is not resumed on the next visit.
       async.clear()
       storeSlides(null)
@@ -92,7 +96,7 @@ export function useTemplateImport(opts: { initialTaskId?: string | null; onDone?
         return
       }
       step.value = 'done'
-      if (id) opts.onDone?.(id)
+      if (id) opts.onDone?.(id, presenter)
     },
   })
   watch(
@@ -175,7 +179,11 @@ export function useTemplateImport(opts: { initialTaskId?: string | null; onDone?
     busy.value = true
     error.value = null
     try {
-      const task = await startImport(preview.value, { name: name.value.trim(), description: description.value.trim() })
+      const task = await startImport(preview.value, {
+        name: name.value.trim(),
+        description: description.value.trim(),
+        presenterLayouts: addPresenter.value,
+      })
       if (!task.id) throw new Error('Template import task has no id')
       storeSlides(task.id, preview.value.slide_image_urls)
       watching = true
@@ -218,6 +226,7 @@ export function useTemplateImport(opts: { initialTaskId?: string | null; onDone?
     preview.value = null
     name.value = ''
     description.value = ''
+    addPresenter.value = true
     error.value = null
     busy.value = false
   }
@@ -230,6 +239,7 @@ export function useTemplateImport(opts: { initialTaskId?: string | null; onDone?
     preview,
     name,
     description,
+    addPresenter,
     error,
     busy,
     progress,
