@@ -2028,6 +2028,10 @@ def test_create_task_appends_presenter_layouts(tmp_path):
         "content_presenter_01",
         "title_presenter_02",
     ]
+    assert template.assets["presenter_previews"] == [
+        "/app_data/images/p1.png",
+        "/app_data/images/p2.png",
+    ]
     assert task.status == "completed"
     assert task.data["presenter"] == {
         "status": "done",
@@ -2104,6 +2108,7 @@ def test_create_task_completes_when_phase_fails(tmp_path):
     assert len(template.layouts["layouts"]) == 2
     assert template.assets["layout_indexes"] == [0, 1]
     assert template.assets["presenter_layout_ids"] == []
+    assert template.assets["presenter_previews"] == []
     assert task.status == "completed"
     assert task.data["presenter"]["status"] == "failed"
     assert task.data["presenter"]["kept"] == 0
@@ -2124,6 +2129,7 @@ def test_create_task_completes_when_presenter_layouts_cannot_be_applied(tmp_path
         "slide_2_4802",
     ]
     assert template.assets["presenter_layout_ids"] == []
+    assert template.assets["presenter_previews"] == []
     assert task.status == "completed"
     assert task.data["presenter"]["status"] == "failed"
     assert task.data["presenter"]["kept"] == 0

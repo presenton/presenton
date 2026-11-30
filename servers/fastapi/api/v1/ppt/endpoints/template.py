@@ -1514,6 +1514,10 @@ def _apply_presenter_layouts(
     assets = dict(template.assets) if isinstance(template.assets, dict) else {}
     assets["layout_indexes"] = list(range(len(layouts.layouts)))
     assets["presenter_layout_ids"] = [layout.id for layout in result.kept_layouts]
+    # Kept states are in brief order, the same order as kept_layouts.
+    assets["presenter_previews"] = [
+        state.preview_url for state in result.layouts if state.status == "kept"
+    ]
     template.layouts = layouts.model_dump(mode="json", exclude_none=True)
     template.assets = assets
     return result
