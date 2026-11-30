@@ -138,7 +138,7 @@ def check_presenter_layout(layout: dict[str, Any], fonts: set[str]) -> list[Cont
     sw, sh = slot.size.width, slot.size.height
     slot_box: Box = (sx, sy, sw, sh)
 
-    if abs(sh / sw - PORTRAIT) > PORTRAIT * ASPECT_TOLERANCE:
+    if sw > 0 and sh > 0 and abs(sh / sw - PORTRAIT) > PORTRAIT * ASPECT_TOLERANCE:
         add("aspect", f"the slot is {sw:g}x{sh:g}; it must be 9:16 within 2% (e.g. 288x512)")
     if sw < MIN_SIDE or sh < MIN_SIDE:
         add("min_size", f"the slot is {sw:g}x{sh:g}; both sides must be at least {MIN_SIDE}px")
@@ -154,6 +154,8 @@ def check_presenter_layout(layout: dict[str, Any], fonts: set[str]) -> list[Cont
 
     content = _content_boxes_of(components)
     for box in content:
+        if box[2] * box[3] <= 0:
+            continue
         share = _intersection(box, slot_box) / (box[2] * box[3])
         if share > MAX_OVERLAP:
             add("content_overlap", f"a content box at ({box[0]:g},{box[1]:g}) is {share:.0%} under the slot (max 15%)")

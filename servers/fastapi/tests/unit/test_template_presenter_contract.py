@@ -178,3 +178,10 @@ def test_run_font():
 
 def test_schema():
     assert rules({"id": "x"}) == {"schema"}
+
+
+@pytest.mark.parametrize("size", [(0, 0), (0, 512), (288, 0), (-288, 512)])
+def test_zero_size_slot_reports_min_size(size):
+    layout = good_layout()
+    slot(layout)["size"] = {"width": size[0], "height": size[1]}
+    assert "min_size" in rules(layout)
