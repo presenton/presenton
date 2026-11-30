@@ -94,8 +94,8 @@ class Fakes:
             _layout(f"draft_{brief.archetype}_{n}", f"{brief.archetype} attempt {n} presenter avatar video")
         )
 
-    def derive(self, template, count, start):
-        self.derive_calls.append((template, count, start))
+    def derive(self, template, count, start, *, min_width):
+        self.derive_calls.append((template, count, start, min_width))
         if self.derive_error:
             raise self.derive_error
         return [dict(d) for d in self.derived]
@@ -266,9 +266,10 @@ def test_derivable_brief_drafts_from_its_layout(fakes):
     result = _run(fakes)
 
     assert len(fakes.derive_calls) == 1
-    template, count, _ = fakes.derive_calls[0]
+    template, count, _, min_width = fakes.derive_calls[0]
     assert [l["id"] for l in template["layouts"]] == ["l4"]
     assert count == 1
+    assert min_width == 200  # the contract's minimum slot side
     assert not any(b.archetype == "title" for b, *_ in fakes.design_calls)
     assert result.kept == 3
     assert result.kept_layouts[0].description.startswith("Presenter avatar video version")

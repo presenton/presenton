@@ -25,13 +25,13 @@ def _text(text="x"):
     }
 
 
-def _photo():
+def _photo(w=600, h=500):
     return {
         "type": "image",
         "data": "/static/images/replaceable_template_image.png",
         "fit": "cover",
         "position": {"x": 0, "y": 0},
-        "size": {"width": 600, "height": 500},
+        "size": {"width": w, "height": h},
         "decorative": False,
         "name": "photo",
         "is_icon": False,
@@ -47,7 +47,14 @@ def _layouts():
         }
 
     return SlideLayouts.model_validate(
-        {"layouts": [layout("plain", [_text()]), layout("photo", [_text(), _photo()])]}
+        {
+            "layouts": [
+                layout("plain", [_text()]),
+                layout("photo", [_text(), _photo()]),
+                # A content photo, but only a ~180 px 9:16 slot fits in it: below the contract's 200.
+                layout("small_photo", [_photo(300, 360)]),
+            ]
+        }
     )
 
 
@@ -118,3 +125,13 @@ def test_planner_prompt_requires_core_archetypes():
     prompt = client.calls[0]["messages"][0].content
     for word in ("title", "content", "section", "closing", "vary"):
         assert word in prompt
+
+
+def test_planner_only_derives_from_photos_with_room_for_a_contract_slot():
+    client = FakeClient([_brief(0, derive_from_layout_id="small_photo"), _brief(1, derive_from_layout_id="photo"), _brief(2)])
+    briefs = _plan(client)
+    assert briefs[0].derive_from_layout_id is None
+    assert briefs[1].derive_from_layout_id == "photo"
+    context = json.loads(client.calls[0]["messages"][1].content[0].split("Template context:\n", 1)[1].split("\n\n", 1)[0])
+    flags = {l["id"]: l["has_large_photo"] for l in context["layouts"]}
+    assert flags == {"plain": False, "photo": True, "small_photo": False}

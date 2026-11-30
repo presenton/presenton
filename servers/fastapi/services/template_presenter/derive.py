@@ -121,12 +121,16 @@ def _overlaps(blockers: list[tuple], box: tuple[float, float, float, float]) -> 
     )
 
 
-def _place(blockers: list[tuple], area: tuple[float, float, float, float]) -> tuple[float, float, int, int] | None:
-    """The largest portrait box inside `area` that covers no content, nearest the area's centre.
-    Room is kept around it for the backing panel."""
+def _place(
+    blockers: list[tuple],
+    area: tuple[float, float, float, float],
+    min_width: int = MIN_PLACEHOLDER_WIDTH,
+) -> tuple[float, float, int, int] | None:
+    """The largest portrait box inside `area`, at least `min_width` wide, that covers no content,
+    nearest the area's centre. Room is kept around it for the backing panel."""
     left, top, width, height = area
     left, top, width, height = left + PANEL_PAD, top + PANEL_PAD, width - 2 * PANEL_PAD, height - 2 * PANEL_PAD
-    widths = range(min(MAX_PLACEHOLDER_WIDTH, int(width)), MIN_PLACEHOLDER_WIDTH - 1, -24)
+    widths = range(min(MAX_PLACEHOLDER_WIDTH, int(width)), min_width - 1, -24)
     for w in widths:
         h = round(w * PORTRAIT)
         if h > height:
@@ -148,9 +152,12 @@ def _place(blockers: list[tuple], area: tuple[float, float, float, float]) -> tu
     return None
 
 
-def derive_layouts(template: dict[str, Any], count: int, start: int) -> list[dict]:
+def derive_layouts(
+    template: dict[str, Any], count: int, start: int, *, min_width: int = MIN_PLACEHOLDER_WIDTH
+) -> list[dict]:
     """Up to `count` layouts, numbered `_pv<start>`…, each a copy of one of the
-    template's image layouts with its largest image swapped for the placeholder."""
+    template's image layouts with its largest image swapped for a placeholder at least
+    `min_width` wide (layouts with no room for one are skipped)."""
     card = extract_style(template).card
     candidates = []
     seen: set[str] = set()
@@ -178,7 +185,7 @@ def derive_layouts(template: dict[str, Any], count: int, start: int) -> list[dic
         bottom = min(STAGE_H, comp["position"]["y"] + image["position"]["y"] + image["size"]["height"])
         del comp["elements"][ei]
         blockers = list(_content_boxes(new["components"])) + list(_panel_boxes(new["components"][ci + 1 :]))
-        spot = _place(blockers, (left, top, right - left, bottom - top))
+        spot = _place(blockers, (left, top, right - left, bottom - top), min_width)
         if spot is None:
             continue  # the avatar would sit on top of text or a chart: not a layout worth offering
         x, y, w, h = spot

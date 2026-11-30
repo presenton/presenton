@@ -185,3 +185,49 @@ def test_zero_size_slot_reports_min_size(size):
     layout = good_layout()
     slot(layout)["size"] = {"width": size[0], "height": size[1]}
     assert "min_size" in rules(layout)
+
+
+# --- derived drafts (the pipeline's derive settings) must pass the contract ---
+
+from services.template_presenter.contract import MIN_SIDE  # noqa: E402
+from services.template_presenter.derive import derive_layouts  # noqa: E402
+
+
+def _photo(w, h):
+    return {
+        "type": "image",
+        "data": "/static/images/replaceable_template_image.png",
+        "fit": "cover",
+        "position": {"x": 0, "y": 0},
+        "size": {"width": w, "height": h},
+        "decorative": False,
+        "name": "photo",
+        "is_icon": False,
+    }
+
+
+def _photo_layout(lid, w, h):
+    return {
+        "id": lid,
+        "description": "Photo beside a headline",
+        "components": [
+            _comp("background", 0, 0, [_rect(0, 0, 1280, 720)]),
+            _comp("media", 100, 50, [_photo(w, h)]),
+            _comp("text", 800, 100, [_text(300, 60)]),
+        ],
+    }
+
+
+def test_pipeline_derived_drafts_pass_the_contract():
+    for w, h in [(600, 500), (300, 400), (1100, 620)]:
+        derived = derive_layouts({"layouts": [_photo_layout("photo_1", w, h)]}, 1, 1, min_width=MIN_SIDE)
+        assert len(derived) == 1, (w, h)
+        assert check_presenter_layout(derived[0], FONTS) == [], (w, h)
+
+
+def test_pipeline_derive_skips_photos_too_small_for_the_contract_slot():
+    # only a ~180 px wide 9:16 slot fits in this photo: the bundled default takes it, the contract does not
+    small = _photo_layout("small_1", 300, 360)
+    bundled = derive_layouts({"layouts": [small]}, 1, 1)
+    assert {i.rule for i in check_presenter_layout(bundled[0], FONTS)} == {"min_size"}
+    assert derive_layouts({"layouts": [small]}, 1, 1, min_width=MIN_SIDE) == []

@@ -17,7 +17,7 @@ from typing import Any, Awaitable, Callable
 
 from pydantic import ValidationError
 
-from services.template_presenter.contract import check_presenter_layout
+from services.template_presenter.contract import MIN_SIDE, check_presenter_layout
 from services.template_presenter.count import presenter_layout_count
 from services.template_presenter.derive import derive_layouts
 from services.template_presenter.designer import design_presenter_layout
@@ -155,7 +155,7 @@ class _Phase:
         if source is not None:
             template = _template_dict([_dump(source)], self.theme, self.fonts)
             try:
-                derived = await _in_thread(derive_layouts, template, 1, 1)
+                derived = await _in_thread(derive_layouts, template, 1, 1, min_width=MIN_SIDE)
             except Exception:
                 LOGGER.warning("[template.presenter] deriving from %s failed", source.id, exc_info=True)
                 derived = []

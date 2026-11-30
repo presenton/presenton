@@ -9,7 +9,8 @@ from llmai import get_client
 from llmai.shared import SystemMessage, UserMessage
 from pydantic import BaseModel
 
-from services.template_presenter.derive import _biggest_image
+from services.template_presenter.contract import MIN_SIDE
+from services.template_presenter.derive import derive_layouts
 from services.template_presenter.images import image_part
 from services.template_presenter.models import PresenterBrief
 from services.template_presenter.style import TemplateStyle
@@ -69,6 +70,11 @@ def _bounds(layout: dict[str, Any]) -> dict[str, int]:
     return {"x": round(left), "y": round(top), "width": round(right - left), "height": round(bottom - top)}
 
 
+def _derivable(layout: dict[str, Any]) -> bool:
+    """The layout has a content photo with room for a presenter slot the contract accepts."""
+    return bool(derive_layouts({"layouts": [layout]}, 1, 1, min_width=MIN_SIDE))
+
+
 def _layout_summary(layout: SlideLayout) -> dict[str, Any]:
     data = layout.model_dump(mode="json", exclude_none=True)
     kinds = sorted(
@@ -79,7 +85,7 @@ def _layout_summary(layout: SlideLayout) -> dict[str, Any]:
         "description": layout.description,
         "component_kinds": kinds,
         "bounds": _bounds(data),
-        "has_large_photo": _biggest_image(data) is not None,
+        "has_large_photo": _derivable(data),
     }
 
 
@@ -94,7 +100,7 @@ def _normalize(briefs: list[PresenterBrief], layouts: SlideLayouts, count: int) 
         if brief.style_source_layout_id not in by_id:
             brief.style_source_layout_id = first_id
         derive = by_id.get(brief.derive_from_layout_id or "")
-        if derive is None or _biggest_image(derive.model_dump(mode="json", exclude_none=True)) is None:
+        if derive is None or not _derivable(derive.model_dump(mode="json", exclude_none=True)):
             brief.derive_from_layout_id = None
         out.append(brief)
     return out
