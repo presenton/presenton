@@ -144,12 +144,23 @@ class _Phase:
             layouts=[state.model_copy() for state in self.states],
         )
 
+    async def _send_progress(self, snapshot: PresenterPhaseResult) -> None:
+        try:
+            await self.on_progress(snapshot)
+        except Exception:
+            LOGGER.warning("[template.presenter] progress update failed", exc_info=True)
+
     async def report(self) -> None:
         async with self.progress_lock:
+            # A progress write is a DB commit: the budget cancel must not cut it in half, or the
+            # session is left mid-transaction for the template's own commit. Shield it, and on
+            # cancel still wait for it (holding the lock) before giving up.
+            write = asyncio.ensure_future(self._send_progress(self.result("running")))
             try:
-                await self.on_progress(self.result("running"))
-            except Exception:
-                LOGGER.warning("[template.presenter] progress update failed", exc_info=True)
+                await asyncio.shield(write)
+            except asyncio.CancelledError:
+                await write
+                raise
 
     async def _draft(self, brief: PresenterBrief) -> SlideLayout:
         source = next((l for l in self.layouts.layouts if l.id == brief.derive_from_layout_id), None)

@@ -360,3 +360,35 @@ def test_fonts_used_by_the_imported_layouts_are_allowed(fakes):
     assert fakes.check_fonts and all(f == {"Inter", "Arial"} for f in fakes.check_fonts)
     # the designer previews with the font files and lists every allowed family
     assert all(files == FONTS and allowed == {"Inter", "Arial"} for files, allowed in fakes.design_fonts)
+
+
+def test_budget_cancel_does_not_cut_a_progress_write(fakes):
+    # title finishes at once; content and section are still rendering when the budget ends,
+    # right while title's progress write (a slow DB commit) is in flight.
+    fakes.render_slow_for = {"content", "section"}
+    events = []
+
+    async def slow_commit(result):
+        if any(s.status != "pending" for s in result.layouts):
+            events.append("commit started")
+            await asyncio.sleep(1.5)
+            events.append("commit finished")
+
+    async def main():
+        result = await pipeline.run_presenter_phase(
+            layouts=LAYOUTS,
+            merged_components=None,
+            theme=None,
+            fonts=FONTS,
+            slide_image_urls=URLS,
+            enabled=True,
+            on_progress=slow_commit,
+            timeout_seconds=0.5,
+        )
+        events.append("phase returned")
+        return result
+
+    result = asyncio.run(main())
+    assert events == ["commit started", "commit finished", "phase returned"]
+    assert result.status == "done"
+    assert [s.status for s in result.layouts] == ["kept", "dropped", "dropped"]

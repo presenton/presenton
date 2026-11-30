@@ -1422,6 +1422,23 @@ async def _recover_task_session(
     await sql_session.refresh(task)
 
 
+async def _ensure_task_session_usable(
+    task: AsyncTaskModel,
+    sql_session: AsyncSession,
+) -> None:
+    """A progress write cut off mid-commit can leave the transaction failed: roll it back
+    so the template can still be persisted."""
+    try:
+        if not sql_session.is_active:
+            await _recover_task_session(task, sql_session)
+    except Exception:
+        LOGGER.warning(
+            "[template.create.async] could not recover the session task_id=%s",
+            task.id,
+            exc_info=True,
+        )
+
+
 async def _run_template_presenter_phase(
     request: CreateTemplateRequest,
     task: AsyncTaskModel,
@@ -1571,6 +1588,8 @@ async def _create_template_with_task_progress(
     presenter_result = _apply_presenter_layouts(
         template, generated_layouts, presenter_result
     )
+    # Before task.data is set: recovering refreshes the task from the database.
+    await _ensure_task_session_usable(task, sql_session)
     # The final presenter state comes from the return value only: layouts dropped at
     # the time budget get no progress callback.
     data = task.data if isinstance(task.data, dict) else {}

@@ -310,6 +310,8 @@ class _ListSession:
 
 
 class _TemplateTaskSession:
+    is_active = True
+
     def __init__(self, task: AsyncTaskModel):
         self.task = task
         self.added = []
@@ -2306,6 +2308,43 @@ def test_failed_initial_presenter_commit_still_saves_template(tmp_path):
     assert calls["rollback"] == 1
     assert calls["refreshed"][0] is task
     phase.assert_awaited_once()
+    [template] = _persisted_templates(session)
+    assert len(template.layouts["layouts"]) == 4
+    assert task.status == "completed"
+    assert task.data["presenter"]["status"] == "done"
+
+
+def test_failed_transaction_after_presenter_phase_is_recovered_before_saving(tmp_path):
+    # e.g. a progress commit cut off by the phase budget left the transaction failed
+    task = _presenter_task()
+    calls = {"rollback": 0, "refreshed": []}
+
+    class BrokenTransactionSession(_TemplateTaskSession):
+        is_active = True
+
+        async def rollback(self):
+            calls["rollback"] += 1
+            self.is_active = True
+
+        async def refresh(self, obj):
+            calls["refreshed"].append(obj)
+
+    async def phase(**_kwargs):
+        session_ref["session"].is_active = False
+        return _kept_two_result()
+
+    session_ref = {}
+    original_init = BrokenTransactionSession.__init__
+
+    def capture_init(self, task):
+        original_init(self, task)
+        session_ref["session"] = self
+
+    with patch.object(BrokenTransactionSession, "__init__", capture_init):
+        session = _run_import(tmp_path, task, phase, session_class=BrokenTransactionSession)
+
+    assert calls["rollback"] == 1
+    assert calls["refreshed"][0] is task
     [template] = _persisted_templates(session)
     assert len(template.layouts["layouts"]) == 4
     assert task.status == "completed"
