@@ -34,6 +34,8 @@
     "intro": "Carica un file .pptx: ogni slide diventa un layout riutilizzabile, con i suoi font e colori.",
     "back": "Indietro",
     "done": "Modello creato",
+    "presenterPartial": "{kept} di {total} slide con presentatore aggiunte",
+    "presenterFailed": "Questa volta non è stato possibile aggiungere le slide con presentatore",
     "dropzone": {
       "label": "Trascina qui un file .pptx oppure",
       "browse": "sfoglia",
@@ -62,7 +64,9 @@
       "descriptionPlaceholder": "A cosa serve questo modello?",
       "create": "Crea modello",
       "creating": "Avvio…",
-      "slideAlt": "Slide {n}"
+      "slideAlt": "Slide {n}",
+      "presenterLabel": "Aggiungi slide con presentatore",
+      "presenterHelp": "Creeremo {count} layout extra con uno spazio per il tuo avatar presentatore, nello stile di questo modello."
     },
     "progress": {
       "starting": "Avvio dell'importazione",
@@ -76,6 +80,7 @@
       "failed": "L'importazione si è interrotta",
       "retry": "Riprova",
       "startOver": "Ricomincia",
+      "presenterStage": "Creazione delle slide con presentatore ({current} di {total})",
       "importAnother": "Importa un altro"
     },
     "errors": {

@@ -145,6 +145,54 @@ test.describe('mocked backend', () => {
     expect(unexpected, 'API calls without a mock').toEqual([])
   })
 
+  for (const withPresenter of [true, false]) {
+    test(`template import: presenter phase ${withPresenter ? 'shows' : 'is skipped'} with the switch ${withPresenter ? 'on' : 'off'}`, async ({ page }) => {
+      let startBody: { presenter_layouts?: boolean } = {}
+      const slides = ['/app_data/s1.png', '/app_data/s2.png', '/app_data/s3.png']
+      const presenter = {
+        status: 'running',
+        total: 3,
+        kept: 1,
+        layouts: [{ status: 'kept', preview_url: '/app_data/p1.png' }, { status: 'pending' }, { status: 'pending' }],
+      }
+      const unexpected = await mockApi(page, {
+        'POST /api/v1/ppt/fonts/check': json({ unavailable_fonts: [] }),
+        'POST /api/v1/ppt/template/fonts-upload-and-slides-preview': json({
+          slide_image_urls: slides, pptx_url: '/p.pptx', modified_pptx_url: '/m.pptx', fonts: {},
+        }),
+        'GET /api/v1/async-tasks': json([]),
+        'GET /api/v1/ppt/template/c1': json(fixture('template')),
+        'POST /api/v1/ppt/template/async': (route) => {
+          startBody = route.request().postDataJSON()
+          return json({ id: 'imp1', type: 'template.create', status: 'pending', data: {} })(route)
+        },
+        'GET /api/v1/async-tasks/status/imp1': (route) =>
+          json({
+            id: 'imp1', type: 'template.create', status: 'pending',
+            data: { created_layouts: 3, remaining_layouts: 0, ...(startBody.presenter_layouts === false ? {} : { presenter }) },
+          })(route),
+      })
+
+      await page.goto('/templates?import=new')
+      await page.getByTestId('import-file-input').setInputFiles({ name: 'deck.pptx', mimeType: 'application/octet-stream', buffer: Buffer.from('pk') })
+      const sw = page.getByTestId('import-presenter-switch')
+      await expect(sw).toBeChecked()
+      if (!withPresenter) await sw.click()
+      await page.getByRole('button', { name: 'Create template' }).click()
+
+      await expect(page.getByTestId('import-progress')).toBeVisible()
+      expect(startBody.presenter_layouts).toBe(withPresenter)
+      if (withPresenter) {
+        await expect(page.getByText('Designing presenter slides (2 of 3)')).toBeVisible()
+        await expect(page.getByTestId('import-presenter-tile')).toHaveCount(3)
+      } else {
+        await expect(page.getByTestId('import-slide-done')).toHaveCount(3)
+        await expect(page.getByTestId('import-presenter-tile')).toHaveCount(0)
+      }
+      expect(unexpected, 'API calls without a mock').toEqual([])
+    })
+  }
+
   test('templates: gallery → detail → lightbox → use', async ({ page }) => {
     const unexpected = await mockApi(page, {
       'GET /api/v1/ppt/template/c1': json(fixture('template')),

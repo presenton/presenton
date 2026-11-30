@@ -22,14 +22,39 @@ const emit = defineEmits<{ retry: []; reset: [] }>()
 const { t } = useI18n()
 
 const total = computed(() => props.progress.total || props.slides.length)
-const value = computed(() => (props.progress.total ? (100 * props.progress.done) / props.progress.total : undefined))
+// The presenter phase (when the import has one) is the last 20% of the bar; slides are the first 80%.
+const presenter = computed(() => (props.progress.presenter?.status === 'skipped' ? null : props.progress.presenter))
+const settled = computed(() => presenter.value?.layouts.filter((l) => l.status !== 'pending').length ?? 0)
+const presenterShare = computed(() => {
+  const phase = presenter.value
+  if (!phase) return 0
+  if (phase.status === 'done' || phase.status === 'failed') return 1
+  return phase.total ? Math.min(1, settled.value / phase.total) : 0
+})
+const value = computed(() => {
+  const { done, total: all } = props.progress
+  if (!all) return undefined
+  const slideShare = done / all
+  return presenter.value ? 80 * slideShare + 20 * presenterShare.value : 100 * slideShare
+})
 const stage = computed(() => {
   const { done, total: all } = props.progress
   if (!all) return t('templates.import.progress.starting')
+  if (done >= all && presenter.value?.status === 'running') {
+    const n = presenter.value.total
+    return t('templates.import.progress.presenterStage', { current: Math.min(n, settled.value + 1), total: n })
+  }
   if (done >= all) return t('templates.import.progress.finishing')
   return t('templates.import.progress.stage', { current: done + 1, total: all })
 })
 const detail = computed(() => (total.value ? t('templates.import.progress.detail', { done: props.progress.done, total: total.value }) : ''))
+const presenterTiles = computed(() => {
+  const phase = presenter.value
+  if (!phase) return []
+  const live = phase.status === 'pending' || phase.status === 'running'
+  // Once the phase has ended, layouts that never got a result are gone; dropped ones fade out.
+  return phase.layouts.filter((l) => live || l.status !== 'pending').map((l) => ({ src: l.previewUrl, state: l.status }))
+})
 const tiles = computed(() =>
   Array.from({ length: total.value }, (_, i) => ({
     src: props.slides[i] ?? (i === 0 ? props.progress.thumbnail : null),
@@ -84,6 +109,35 @@ const tiles = computed(() =>
           <span aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span>
           <span class="sr-only">{{ tile.done ? t('templates.import.progress.slideDone', { n: i + 1 }) : t('templates.import.progress.slidePending', { n: i + 1 }) }}</span>
         </span>
+      </li>
+      <li
+        v-for="(tile, i) in presenterTiles"
+        :key="`presenter-${i}`"
+        data-testid="import-presenter-tile"
+        :data-state="tile.state"
+        class="flex min-w-0 flex-col gap-1.5 transition-opacity duration-500"
+        :class="tile.state === 'dropped' && 'pointer-events-none opacity-0'"
+        :aria-hidden="tile.state === 'dropped' || undefined"
+      >
+        <div class="relative aspect-video overflow-hidden rounded-[9px] border border-ov/[0.07] bg-sx-101416">
+          <img
+            v-if="tile.state === 'kept' && tile.src"
+            :src="tile.src"
+            alt=""
+            loading="lazy"
+            class="size-full object-contain"
+          />
+          <template v-else>
+            <img src="/presenter-silhouette.png" alt="" class="size-full object-contain opacity-40" />
+            <div v-if="status === 'generating' && tile.state === 'pending'" class="skeleton-shimmer absolute inset-0" aria-hidden="true" />
+          </template>
+          <span
+            v-if="tile.state === 'kept'"
+            class="anim-pop-in absolute top-2 right-2 grid size-6 place-items-center rounded-full bg-accent text-accent-ink shadow-[0_2px_8px_var(--shade-22)]"
+          >
+            <Check class="size-3.5" aria-hidden="true" />
+          </span>
+        </div>
       </li>
     </ol>
   </div>

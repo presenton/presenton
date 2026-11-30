@@ -11,6 +11,12 @@ const mocks = vi.hoisted(() => ({
   getTask: vi.fn(),
   listTemplates: vi.fn(),
   listImportTasks: vi.fn(),
+  toastSuccess: vi.fn(),
+  toastWarning: vi.fn(),
+}))
+vi.mock('vue-sonner', async (orig) => ({
+  ...(await orig<typeof import('vue-sonner')>()),
+  toast: { success: mocks.toastSuccess, warning: mocks.toastWarning },
 }))
 vi.mock('@/api/templates', async (orig) => ({
   ...(await orig<typeof import('@/api/templates')>()),
@@ -195,5 +201,111 @@ describe('ImportTemplateDialog', () => {
     expect(dialogText()).toContain('LLM down')
     await click(button('Try again'))
     expect(mocks.retryImport).toHaveBeenCalledWith('t1')
+  })
+
+  describe('presenter slides', () => {
+    const phase = (status: string, layouts: { status: string; preview_url?: string | null }[], kept = 0) => ({
+      presenter: { status, total: layouts.length, kept, layouts },
+    })
+    const progressTask = (presenter: object, done = 3) => task('pending', { created_layouts: done, remaining_layouts: 3 - done, ...presenter })
+    const progressValue = () => Number(dialog()!.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow'))
+
+    async function toReview(slides = 3) {
+      mocks.checkFonts.mockResolvedValue([])
+      mocks.prepareImport.mockResolvedValue({ ...preview, slide_image_urls: Array.from({ length: slides }, (_, i) => `/app_data/${i}.png`) })
+      await mountAt()
+      await pick(new File(['pk'], 'deck.pptx'))
+    }
+
+    it('review: switch is on by default and help counts the layouts', async () => {
+      await toReview(8)
+      const sw = dialog()!.querySelector('[data-testid="import-presenter-switch"]')!
+      expect(sw.getAttribute('data-state')).toBe('checked')
+      expect(dialog()!.querySelector('[data-testid="import-presenter-help"]')!.textContent).toContain('design 3 extra layouts')
+    })
+
+    it('review: help says 6 for 30 slides', async () => {
+      await toReview(30)
+      expect(dialog()!.querySelector('[data-testid="import-presenter-help"]')!.textContent).toContain('design 6 extra layouts')
+    })
+
+    it('review: turning it off sends presenter_layouts false', async () => {
+      mocks.startImport.mockResolvedValue(task('pending'))
+      mocks.getTask.mockResolvedValue(task('pending'))
+      await toReview()
+      await click(dialog()!.querySelector<HTMLElement>('[data-testid="import-presenter-switch"]')!)
+      await click(button('Create template'))
+      expect(mocks.startImport).toHaveBeenCalledWith(expect.objectContaining({ pptx_url: '/p.pptx' }), { name: 'deck', description: '', presenterLayouts: false })
+    })
+
+    it('progress: shows the presenter phase with a tile per layout', async () => {
+      sessionStorage.setItem(IMPORT_TASK_STORAGE_KEY, 't1')
+      mocks.getTask.mockResolvedValue(
+        progressTask(phase('running', [{ status: 'kept', preview_url: '/app_data/p1.png' }, { status: 'dropped' }, { status: 'pending' }], 1)),
+      )
+      await mountAt()
+      await flushPromises()
+      expect(dialogText()).toContain('Designing presenter slides (3 of 3)')
+      expect(dialog()!.querySelectorAll('[data-testid="import-progress"] li')).toHaveLength(6)
+      const tiles = dialog()!.querySelectorAll('[data-testid="import-presenter-tile"]')
+      expect(tiles[0]!.querySelector('img')!.getAttribute('src')).toBe('/app_data/p1.png')
+      expect(tiles[1]!.getAttribute('data-state')).toBe('dropped')
+      expect(tiles[2]!.querySelector('img')!.getAttribute('src')).toBe('/presenter-silhouette.png')
+    })
+
+    it('progress: counts the layout in flight', async () => {
+      sessionStorage.setItem(IMPORT_TASK_STORAGE_KEY, 't1')
+      mocks.getTask.mockResolvedValue(progressTask(phase('running', [{ status: 'kept', preview_url: '/a.png' }, { status: 'pending' }, { status: 'pending' }], 1)))
+      await mountAt()
+      await flushPromises()
+      expect(dialogText()).toContain('Designing presenter slides (2 of 3)')
+    })
+
+    it('progress: slides weigh 80% and the presenter phase 20%', async () => {
+      sessionStorage.setItem(IMPORT_TASK_STORAGE_KEY, 't1')
+      mocks.getTask.mockResolvedValue(progressTask(phase('running', [{ status: 'pending' }, { status: 'pending' }])))
+      await mountAt()
+      await flushPromises()
+      expect(progressValue()).toBe(80)
+    })
+
+    it('progress: without a presenter phase the slides fill the bar', async () => {
+      sessionStorage.setItem(IMPORT_TASK_STORAGE_KEY, 't1')
+      mocks.getTask.mockResolvedValue(progressTask({}))
+      await mountAt()
+      await flushPromises()
+      expect(progressValue()).toBe(100)
+      expect(has('[data-testid="import-presenter-tile"]')).toBe(false)
+    })
+
+    const finish = async (presenter: object | null) => {
+      mocks.getTask.mockResolvedValue(task('completed', { template_v2_id: 'tpl', created_layouts: 3, remaining_layouts: 0, ...(presenter ? { presenter } : {}) }))
+      await mountAt('/templates?import=t1')
+      await flushPromises()
+    }
+    const ls = (n: number) => Array.from({ length: n }, () => ({ status: 'kept', preview_url: '/a.png' }))
+
+    it('toasts success only when every presenter slide was kept', async () => {
+      await finish({ status: 'done', total: 3, kept: 3, layouts: ls(3) })
+      expect(mocks.toastSuccess).toHaveBeenCalledWith('Template created')
+      expect(mocks.toastWarning).not.toHaveBeenCalled()
+    })
+
+    it('warns when only some presenter slides were kept', async () => {
+      await finish({ status: 'done', total: 3, kept: 2, layouts: ls(3) })
+      expect(mocks.toastSuccess).toHaveBeenCalledWith('Template created')
+      expect(mocks.toastWarning).toHaveBeenCalledWith('2 of 3 presenter slides were added')
+    })
+
+    it('warns when the presenter phase failed', async () => {
+      await finish({ status: 'failed', total: 3, kept: 0, layouts: ls(0) })
+      expect(mocks.toastWarning).toHaveBeenCalledWith("Presenter slides couldn't be added this time")
+    })
+
+    it('does not warn when the presenter phase was skipped', async () => {
+      await finish({ status: 'skipped', total: 0, kept: 0, layouts: [] })
+      expect(mocks.toastSuccess).toHaveBeenCalled()
+      expect(mocks.toastWarning).not.toHaveBeenCalled()
+    })
   })
 })

@@ -5,14 +5,18 @@ import { ArrowRight } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
+import { presenterLayoutCount } from '@/lib/presenterLayouts'
 import { Textarea } from '@/components/ui/textarea'
 
 /** Step 3: the rendered slides, a name and an optional description, then start the import. */
 const props = defineProps<{ slides: string[]; busy: boolean; error?: string | null }>()
 const name = defineModel<string>('name', { required: true })
 const description = defineModel<string>('description', { required: true })
+const presenter = defineModel<boolean>('presenter', { required: true })
 const emit = defineEmits<{ create: []; back: [] }>()
 const { t } = useI18n()
+const presenterCount = computed(() => presenterLayoutCount(props.slides.length))
 const canCreate = computed(() => !props.busy && name.value.trim().length > 0)
 </script>
 
@@ -51,6 +55,15 @@ const canCreate = computed(() => !props.busy && name.value.trim().length > 0)
             :placeholder="t('templates.import.review.descriptionPlaceholder')"
             :disabled="busy"
           />
+        </div>
+        <div class="flex items-start justify-between gap-3 rounded-[9px] border border-ov/[0.07] p-3">
+          <div class="flex min-w-0 flex-col gap-1">
+            <Label for="import-presenter">{{ t('templates.import.review.presenterLabel') }}</Label>
+            <p class="text-[12px] text-tx-9aabb4" data-testid="import-presenter-help">
+              {{ t('templates.import.review.presenterHelp', { count: presenterCount }) }}
+            </p>
+          </div>
+          <Switch id="import-presenter" v-model="presenter" data-testid="import-presenter-switch" class="mt-0.5" :disabled="busy" />
         </div>
         <p v-if="error" role="alert" class="text-[12px] text-danger-text">{{ error }}</p>
         <Button type="submit" class="w-full" :disabled="!canCreate">

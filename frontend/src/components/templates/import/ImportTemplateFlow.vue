@@ -25,14 +25,18 @@ const queryClient = useQueryClient()
 
 const imp = useTemplateImport({
   initialTaskId: props.taskId ?? null,
-  onDone: (id) => {
+  onDone: (id, presenter) => {
     void queryClient.invalidateQueries({ queryKey: templatesKey })
     void queryClient.invalidateQueries({ queryKey: importTasksKey })
     toast.success(t('templates.import.done'))
+    if (presenter?.status === 'failed') toast.warning(t('templates.import.presenterFailed'))
+    else if (presenter?.status === 'done' && presenter.kept < presenter.total) {
+      toast.warning(t('templates.import.presenterPartial', { kept: presenter.kept, total: presenter.total }))
+    }
     void router.replace(`/templates/${encodeURIComponent(id)}`)
   },
 })
-const { step, missingFonts, replacements, name, description, error, busy, progress, slideImages, displayError } = imp
+const { step, missingFonts, replacements, name, description, addPresenter, error, busy, progress, slideImages, displayError } = imp
 
 // The Templates page lists running imports; make sure it sees one that just started or restarted here.
 watch(step, (now) => {
@@ -80,6 +84,7 @@ function startOver() {
     v-else-if="step === 'review'"
     v-model:name="name"
     v-model:description="description"
+    v-model:presenter="addPresenter"
     :slides="slideImages"
     :busy="busy"
     :error="error"

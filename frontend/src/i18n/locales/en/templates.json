@@ -34,6 +34,8 @@
     "intro": "Upload a .pptx and every slide becomes a reusable layout with its fonts and colours.",
     "back": "Back",
     "done": "Template created",
+    "presenterPartial": "{kept} of {total} presenter slides were added",
+    "presenterFailed": "Presenter slides couldn't be added this time",
     "dropzone": {
       "label": "Drop a .pptx here or",
       "browse": "browse",
@@ -62,7 +64,9 @@
       "descriptionPlaceholder": "What is this template for?",
       "create": "Create template",
       "creating": "Starting…",
-      "slideAlt": "Slide {n}"
+      "slideAlt": "Slide {n}",
+      "presenterLabel": "Add presenter slides",
+      "presenterHelp": "We'll design {count} extra layouts with a slot for your presenter avatar, in this template's style."
     },
     "progress": {
       "starting": "Starting the import",
@@ -76,6 +80,7 @@
       "failed": "The import stopped",
       "retry": "Try again",
       "startOver": "Start over",
+      "presenterStage": "Designing presenter slides ({current} of {total})",
       "importAnother": "Import another"
     },
     "errors": {
