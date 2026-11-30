@@ -138,6 +138,10 @@ def plan_presenter_layouts(
     ]
     parts.extend(image_part(path) for path in _sample_paths(slide_image_paths))
 
+    def has_count_briefs(response: _PlannerResponse) -> None:
+        if len(response.briefs) < count:
+            raise ValueError(f"Return exactly {count} briefs; the response has {len(response.briefs)}.")
+
     result = _generate_with_validation_retries(
         client=client,
         model=model,
@@ -146,6 +150,7 @@ def plan_presenter_layouts(
         output_model=_PlannerResponse,
         response_name="PresenterLayoutPlanResponse",
         validation_retries=DEFAULT_VALIDATION_RETRIES,
+        extra_validator=has_count_briefs,
         max_tokens=4_000,
     )
     return _normalize(_PlannerResponse.model_validate(result).briefs, layouts, count)

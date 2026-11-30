@@ -69,13 +69,16 @@ def _brief(i=0, **kw):
 
 
 class FakeClient:
-    def __init__(self, briefs):
-        self.briefs = briefs
+    """Answers with `briefs`, or with each list of `answers` in turn (the last one repeats)."""
+
+    def __init__(self, briefs=None, answers=None):
+        self.answers = answers or [briefs]
         self.calls = []
 
     def generate(self, **kw):
+        briefs = self.answers[min(len(self.calls), len(self.answers) - 1)]
         self.calls.append(kw)
-        return SimpleNamespace(content=json.dumps({"briefs": self.briefs}))
+        return SimpleNamespace(content=json.dumps({"briefs": briefs}))
 
 
 def _plan(client, count=3, paths=()):
@@ -135,3 +138,10 @@ def test_planner_only_derives_from_photos_with_room_for_a_contract_slot():
     context = json.loads(client.calls[0]["messages"][1].content[0].split("Template context:\n", 1)[1].split("\n\n", 1)[0])
     flags = {l["id"]: l["has_large_photo"] for l in context["layouts"]}
     assert flags == {"plain": False, "photo": True, "small_photo": False}
+
+
+def test_planner_retries_a_short_list():
+    client = FakeClient(answers=[[_brief(i) for i in range(2)], [_brief(i) for i in range(3)]])
+    briefs = _plan(client, count=3)
+    assert len(briefs) == 3
+    assert len(client.calls) == 2
