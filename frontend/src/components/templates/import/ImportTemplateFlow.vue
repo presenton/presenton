@@ -29,8 +29,9 @@ const imp = useTemplateImport({
     void queryClient.invalidateQueries({ queryKey: templatesKey })
     void queryClient.invalidateQueries({ queryKey: importTasksKey })
     toast.success(t('templates.import.done'))
-    if (presenter?.status === 'failed') toast.warning(t('templates.import.presenterFailed'))
-    else if (presenter?.status === 'done' && presenter.kept < presenter.total) {
+    if (presenter?.status === 'failed' || (presenter?.status === 'done' && presenter.kept === 0)) {
+      toast.warning(t('templates.import.presenterFailed'))
+    } else if (presenter?.status === 'done' && presenter.kept < presenter.total) {
       toast.warning(t('templates.import.presenterPartial', { kept: presenter.kept, total: presenter.total }))
     }
     void router.replace(`/templates/${encodeURIComponent(id)}`)

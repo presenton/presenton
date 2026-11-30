@@ -269,6 +269,14 @@ describe('ImportTemplateDialog', () => {
       expect(progressValue()).toBe(80)
     })
 
+    it('progress: the bar reaches 100% once the presenter phase is done', async () => {
+      sessionStorage.setItem(IMPORT_TASK_STORAGE_KEY, 't1')
+      mocks.getTask.mockResolvedValue(progressTask(phase('done', [{ status: 'kept', preview_url: '/a.png' }, { status: 'dropped' }], 1)))
+      await mountAt()
+      await flushPromises()
+      expect(progressValue()).toBe(100)
+    })
+
     it('progress: without a presenter phase the slides fill the bar', async () => {
       sessionStorage.setItem(IMPORT_TASK_STORAGE_KEY, 't1')
       mocks.getTask.mockResolvedValue(progressTask({}))
@@ -299,6 +307,12 @@ describe('ImportTemplateDialog', () => {
 
     it('warns when the presenter phase failed', async () => {
       await finish({ status: 'failed', total: 3, kept: 0, layouts: ls(0) })
+      expect(mocks.toastWarning).toHaveBeenCalledWith("Presenter slides couldn't be added this time")
+    })
+
+    it('reports a finished phase that kept nothing as failed', async () => {
+      await finish({ status: 'done', total: 3, kept: 0, layouts: Array.from({ length: 3 }, () => ({ status: 'dropped' })) })
+      expect(mocks.toastWarning).toHaveBeenCalledTimes(1)
       expect(mocks.toastWarning).toHaveBeenCalledWith("Presenter slides couldn't be added this time")
     })
 

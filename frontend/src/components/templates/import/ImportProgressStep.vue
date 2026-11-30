@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Check, RotateCcw } from 'lucide-vue-next'
 import type { ImportProgress } from '@/api/templateImport'
@@ -48,12 +48,16 @@ const stage = computed(() => {
   return t('templates.import.progress.stage', { current: done + 1, total: all })
 })
 const detail = computed(() => (total.value ? t('templates.import.progress.detail', { done: props.progress.done, total: total.value }) : ''))
+// Dropped tiles fade out, then leave the grid so it doesn't keep holes.
+const collapsed = reactive(new Set<number>())
 const presenterTiles = computed(() => {
   const phase = presenter.value
   if (!phase) return []
   const live = phase.status === 'pending' || phase.status === 'running'
   // Once the phase has ended, layouts that never got a result are gone; dropped ones fade out.
-  return phase.layouts.filter((l) => live || l.status !== 'pending').map((l) => ({ src: l.previewUrl, state: l.status }))
+  return phase.layouts
+    .map((l, index) => ({ index, src: l.previewUrl, state: l.status }))
+    .filter((l) => (live || l.state !== 'pending') && !collapsed.has(l.index))
 })
 const tiles = computed(() =>
   Array.from({ length: total.value }, (_, i) => ({
@@ -111,13 +115,14 @@ const tiles = computed(() =>
         </span>
       </li>
       <li
-        v-for="(tile, i) in presenterTiles"
-        :key="`presenter-${i}`"
+        v-for="tile in presenterTiles"
+        :key="`presenter-${tile.index}`"
         data-testid="import-presenter-tile"
         :data-state="tile.state"
         class="flex min-w-0 flex-col gap-1.5 transition-opacity duration-500"
         :class="tile.state === 'dropped' && 'pointer-events-none opacity-0'"
         :aria-hidden="tile.state === 'dropped' || undefined"
+        @transitionend.self="tile.state === 'dropped' && collapsed.add(tile.index)"
       >
         <div class="relative aspect-video overflow-hidden rounded-[9px] border border-ov/[0.07] bg-sx-101416">
           <img
