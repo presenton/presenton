@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 import json
-import mimetypes
 from typing import Any
 
 from llmai import get_client
-from llmai.shared import ImageContentPart, SystemMessage, TextContentPart, UserMessage
+from llmai.shared import SystemMessage, UserMessage
 from pydantic import BaseModel
 
 from services.template_presenter.derive import _biggest_image
+from services.template_presenter.images import image_part
 from services.template_presenter.models import PresenterBrief
 from services.template_presenter.style import TemplateStyle
 from templates.v2.generation import (
@@ -50,12 +50,6 @@ def _sample_paths(paths: list[str], limit: int = MAX_IMAGES) -> list[str]:
     last = len(paths) - 1
     indices = sorted({round(i * last / (limit - 1)) for i in range(limit)})
     return [paths[i] for i in indices]
-
-
-def _image_part(path: str) -> ImageContentPart:
-    with open(path, "rb") as image_file:
-        data = image_file.read()
-    return ImageContentPart(data=data, mime_type=mimetypes.guess_type(path)[0] or "image/png")
 
 
 def _bounds(layout: dict[str, Any]) -> dict[str, int]:
@@ -136,7 +130,7 @@ def plan_presenter_layouts(
         f"{json.dumps(context, ensure_ascii=False)}\n\n"
         "Original slides of the template follow."
     ]
-    parts.extend(_image_part(path) for path in _sample_paths(slide_image_paths))
+    parts.extend(image_part(path) for path in _sample_paths(slide_image_paths))
 
     result = _generate_with_validation_retries(
         client=client,
