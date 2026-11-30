@@ -1,19 +1,17 @@
 import json
 import math
 import re
-import sys
 from pathlib import Path
 
 import pytest
 
 REPO = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(REPO))
 
-from scripts.template_video_layouts.archetypes import (  # noqa: E402
+from services.template_presenter.archetypes import (
     build_archetypes,
     placeholder_component,
 )
-from scripts.template_video_layouts.style import extract_style  # noqa: E402
+from services.template_presenter.style import extract_style
 
 IDS = sorted(p.parent.name for p in (REPO / "templates").glob("*/template.json"))
 PREFIXES = [
@@ -104,7 +102,7 @@ def test_layouts_fit_the_stage_and_text_fits_its_box(template_id):
 
 
 def test_mirror_flips_the_layout_horizontally_and_stays_on_stage():
-    from scripts.template_video_layouts.archetypes import mirror
+    from services.template_presenter.archetypes import mirror
 
     left = archetypes("momentum")[0]
     flipped = mirror(left, 6)
@@ -121,7 +119,7 @@ def test_mirror_flips_the_layout_horizontally_and_stays_on_stage():
 
 @pytest.mark.parametrize("template_id", IDS)
 def test_card_stands_apart_from_accent_and_background(template_id):
-    from scripts.template_video_layouts.style import contrast as c
+    from services.template_presenter.style import contrast as c
 
     style = extract_style(json.loads((REPO / "templates" / template_id / "template.json").read_text()))
     assert c(style.card, style.accent) >= 1.5, (style.card, style.accent)

@@ -1,11 +1,9 @@
 import copy
-import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(REPO))
 
-from scripts.template_video_layouts.derive import derive_layouts  # noqa: E402
+from services.template_presenter.derive import derive_layouts
 
 
 def _image(w, h, **extra):

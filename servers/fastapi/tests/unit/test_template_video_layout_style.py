@@ -1,14 +1,12 @@
 import json
 import re
-import sys
 from pathlib import Path
 
 import pytest
 
 REPO = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(REPO))
 
-from scripts.template_video_layouts.style import contrast, extract_style  # noqa: E402
+from services.template_presenter.style import contrast, extract_style
 
 IDS = sorted(p.parent.name for p in (REPO / "templates").glob("*/template.json"))
 HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
