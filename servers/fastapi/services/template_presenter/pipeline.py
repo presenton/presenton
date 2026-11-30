@@ -154,7 +154,11 @@ class _Phase:
         source = next((l for l in self.layouts.layouts if l.id == brief.derive_from_layout_id), None)
         if source is not None:
             template = _template_dict([_dump(source)], self.theme, self.fonts)
-            derived = await _in_thread(derive_layouts, template, 1, 1)
+            try:
+                derived = await _in_thread(derive_layouts, template, 1, 1)
+            except Exception:
+                LOGGER.warning("[template.presenter] deriving from %s failed", source.id, exc_info=True)
+                derived = []
             if derived:
                 try:
                     return SlideLayout.model_validate(derived[0])

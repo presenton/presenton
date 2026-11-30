@@ -79,6 +79,7 @@ class Fakes:
         self.render_fails_for = set()
         self.render_slow_for = set()
         self.derived = []
+        self.derive_error = None
 
     def plan(self, layouts, slide_image_paths, style, count, **kw):
         self.plan_calls.append((slide_image_paths, count))
@@ -95,6 +96,8 @@ class Fakes:
 
     def derive(self, template, count, start):
         self.derive_calls.append((template, count, start))
+        if self.derive_error:
+            raise self.derive_error
         return [dict(d) for d in self.derived]
 
     def check(self, layout, fonts):
@@ -110,7 +113,7 @@ class Fakes:
         if archetype in self.render_fails_for:
             raise RuntimeError("export engine down")
         if archetype in self.render_slow_for:
-            await asyncio.sleep(5)
+            await asyncio.sleep(10)
         empty = self.tmp_path / f"{layout.id}_empty.png"
         person = self.tmp_path / f"{layout.id}_person.png"
         empty.write_bytes(b"empty")
@@ -280,9 +283,20 @@ def test_derive_without_result_falls_back_to_designer(fakes):
     assert result.kept == 3
 
 
+def test_derive_crash_falls_back_to_designer(fakes):
+    fakes.briefs = [_brief("title", derive_from_layout_id="l4"), _brief("content"), _brief("section")]
+    fakes.derive_error = RuntimeError("derive blew up")
+    result = _run(fakes)
+
+    assert len(fakes.derive_calls) == 1
+    assert sum(1 for b, *_ in fakes.design_calls if b.archetype == "title") == 1
+    assert result.kept == 3
+    assert result.layouts[0].status == "kept"
+
+
 def test_phase_timeout_keeps_finished(fakes):
     fakes.render_slow_for = {"content", "section"}
-    result = _run(fakes, timeout_seconds=0.2)
+    result = _run(fakes, timeout_seconds=1.0)
 
     assert result.status == "done"
     assert result.kept == 1
