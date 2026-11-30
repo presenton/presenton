@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive } from 'vue'
+import { computed, reactive, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Check, RotateCcw } from 'lucide-vue-next'
 import type { ImportProgress } from '@/api/templateImport'
@@ -40,6 +40,8 @@ const value = computed(() => {
 const stage = computed(() => {
   const { done, total: all } = props.progress
   if (!all) return t('templates.import.progress.starting')
+  // Slides done, presenter phase planned but not started: the planner is choosing the layouts.
+  if (done >= all && presenter.value?.status === 'pending') return t('templates.import.progress.presenterPlanning')
   if (done >= all && presenter.value?.status === 'running') {
     const n = presenter.value.total
     return t('templates.import.progress.presenterStage', { current: Math.min(n, settled.value + 1), total: n })
@@ -50,6 +52,19 @@ const stage = computed(() => {
 const detail = computed(() => (total.value ? t('templates.import.progress.detail', { done: props.progress.done, total: total.value }) : ''))
 // Dropped tiles fade out, then leave the grid so it doesn't keep holes.
 const collapsed = reactive(new Set<number>())
+// A restarted phase (a retry) brings a fresh layouts list: indexes collapsed before mean nothing now.
+watch(
+  () => presenter.value?.status,
+  (now) => {
+    if (now === 'pending') collapsed.clear()
+  },
+)
+watch(
+  () => props.status,
+  (now, before) => {
+    if (now === 'generating' && before === 'error') collapsed.clear()
+  },
+)
 const presenterTiles = computed(() => {
   const phase = presenter.value
   if (!phase) return []
@@ -143,6 +158,11 @@ const tiles = computed(() =>
             <Check class="size-3.5" aria-hidden="true" />
           </span>
         </div>
+        <span class="sr-only">{{
+          tile.state === 'kept'
+            ? t('templates.import.progress.presenterDone', { n: tile.index + 1 })
+            : t('templates.import.progress.presenterPending', { n: tile.index + 1 })
+        }}</span>
       </li>
     </ol>
   </div>

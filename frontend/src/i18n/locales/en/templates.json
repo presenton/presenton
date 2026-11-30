@@ -81,6 +81,9 @@
       "retry": "Try again",
       "startOver": "Start over",
       "presenterStage": "Designing presenter slides ({current} of {total})",
+      "presenterPlanning": "Planning presenter slides",
+      "presenterDone": "Presenter slide {n} ready",
+      "presenterPending": "Presenter slide {n} in progress",
       "importAnother": "Import another"
     },
     "errors": {

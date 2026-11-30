@@ -81,6 +81,9 @@
       "retry": "Riprova",
       "startOver": "Ricomincia",
       "presenterStage": "Creazione delle slide con presentatore ({current} di {total})",
+      "presenterPlanning": "Pianificazione delle slide con presentatore",
+      "presenterDone": "Slide con presentatore {n} pronta",
+      "presenterPending": "Slide con presentatore {n} in lavorazione",
       "importAnother": "Importa un altro"
     },
     "errors": {
