@@ -48,6 +48,8 @@ Presenter slot contract (all of it is checked automatically):
 
 Arrangements that work (adapt them to the template, do not clone them): slot left with accent panel offset behind it and eyebrow, title, paragraph and bullets on the right; title and numbered steps with the slot on the right; centered slot with callout cards on both sides; quote panel with the slot on one side; a full-width band with the slot at one end and cards beside it.
 
+The slot side comes from the brief's slot_side: slot_side is authoritative; ignore any side wording in the outline.
+
 Other rules:
 - Content elements are editable (decorative false) with realistic sample text; keep text inside its box (size boxes to fit, set min_length and max_length).
 - Use only fonts listed in the template context.

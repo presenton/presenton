@@ -96,6 +96,15 @@ def test_fix_round_includes_previous_and_issues():
     assert "Keep everything" in user
 
 
+def test_designer_prompt_makes_slot_side_authoritative():
+    client = FakeClient(_layout_dict("new_layout", "NEW"))
+    _run(client, _brief(slot_side="left", content_outline="slot on the right, bullets on the left"))
+    system, user = _texts(client.calls[0])
+    assert "slot_side is authoritative" in system
+    assert "ignore any side wording in the outline" in system
+    assert "on the left side" in user
+
+
 def test_designer_offers_preview_tool():
     client = FakeClient(_layout_dict("new_layout", "NEW"))
     _run(client)

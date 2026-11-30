@@ -130,6 +130,14 @@ def test_planner_prompt_requires_core_archetypes():
         assert word in prompt
 
 
+def test_planner_prompt_keeps_the_slot_side_out_of_the_outline():
+    client = FakeClient([_brief(i) for i in range(3)])
+    _plan(client)
+    prompt = client.calls[0]["messages"][0].content
+    assert "slot_side is the only place that states the slot side" in prompt
+    assert "never say left, right or center" in prompt
+
+
 def test_planner_only_derives_from_photos_with_room_for_a_contract_slot():
     client = FakeClient([_brief(0, derive_from_layout_id="small_photo"), _brief(1, derive_from_layout_id="photo"), _brief(2)])
     briefs = _plan(client)

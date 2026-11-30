@@ -37,6 +37,7 @@ Rules:
 - style_source_layout_id must be the id of one of the template's existing layouts whose look the new layout should follow (pick the closest match to the archetype). Use the slide images to judge the visual style.
 - derive_from_layout_id is optional: set it only to a layout flagged has_large_photo true (its content photo is replaced by the presenter slot). Otherwise omit it or use null.
 - content_outline is one or two sentences saying what the layout holds (headline, body, list, cards...) and how it is arranged around the slot.
+- slot_side is the only place that states the slot side: in content_outline never say left, right or center for the slot or the content (write "beside the slot", not "on the right").
 """
 
 

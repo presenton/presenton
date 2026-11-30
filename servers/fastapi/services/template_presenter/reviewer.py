@@ -28,7 +28,7 @@ Check each point and report every problem as an issue with one of these kinds:
 - face_covered: any text or content sits on the presenter's face, meaning the top 60% of the slot, in the silhouette render.
 - overflow: text or shapes overflow, are clipped, overlap each other badly, or fall outside the slide.
 - legibility: text is hard to read (low contrast, too small, cluttered).
-- brief: the layout does not match the requested brief (archetype, slot side, content outline).
+- brief: the layout does not match the requested brief (archetype, slot side, content outline). slot_side is authoritative; ignore any side wording in the outline.
 
 Set passed to true only when there are no issues. Set passed to false and list every issue otherwise, each with a short concrete detail.
 """

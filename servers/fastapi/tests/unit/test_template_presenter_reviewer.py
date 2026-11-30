@@ -54,6 +54,15 @@ def test_reviewer_rubric_in_prompt(tmp_path):
     assert "top 60%" in prompt
 
 
+def test_reviewer_prompt_makes_slot_side_authoritative(tmp_path):
+    paths = _paths(tmp_path, 2)
+    client = FakeClient({"passed": True, "issues": []})
+    review_presenter_layout(BRIEF, paths[0], paths[1], [], client=client, model="m")
+    prompt = client.calls[0]["messages"][0].content
+    assert "slot_side is authoritative" in prompt
+    assert "ignore any side wording in the outline" in prompt
+
+
 def test_reviewer_fail_without_issues_is_normalized(tmp_path):
     paths = _paths(tmp_path, 2)
     client = FakeClient({"passed": False, "issues": []})
