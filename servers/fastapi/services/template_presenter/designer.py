@@ -48,6 +48,8 @@ Presenter slot contract (all of it is checked automatically):
 
 Arrangements that work (adapt them to the template, do not clone them): slot left with accent panel offset behind it and eyebrow, title, paragraph and bullets on the right; title and numbered steps with the slot on the right; centered slot with callout cards on both sides; quote panel with the slot on one side; a full-width band with the slot at one end and cards beside it.
 
+Start from the style source layout: copy the style source layout's background and decorative chrome components verbatim (full-bleed backgrounds, glows, gradient bars, frames, rules), keeping their ids, positions and styling, then add the slot, its backdrop and the content. Never drop them.
+
 The slot side comes from the brief's slot_side: slot_side is authoritative; ignore any side wording in the outline.
 
 Other rules:

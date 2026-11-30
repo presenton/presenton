@@ -105,6 +105,14 @@ def test_designer_prompt_makes_slot_side_authoritative():
     assert "on the left side" in user
 
 
+def test_designer_prompt_keeps_the_source_background_and_chrome():
+    client = FakeClient(_layout_dict("new_layout", "NEW"))
+    _run(client)
+    system, _ = _texts(client.calls[0])
+    assert "copy the style source layout's background and decorative chrome components verbatim" in system
+    assert "Never drop them" in system
+
+
 def test_designer_offers_preview_tool():
     client = FakeClient(_layout_dict("new_layout", "NEW"))
     _run(client)
