@@ -1413,6 +1413,15 @@ async def _commit_task_presenter(
     await sql_session.commit()
 
 
+async def _recover_task_session(
+    task: AsyncTaskModel,
+    sql_session: AsyncSession,
+) -> None:
+    """Roll back a failed commit so the session can still persist the template."""
+    await sql_session.rollback()
+    await sql_session.refresh(task)
+
+
 async def _run_template_presenter_phase(
     request: CreateTemplateRequest,
     task: AsyncTaskModel,
@@ -1425,9 +1434,18 @@ async def _run_template_presenter_phase(
 ) -> PresenterPhaseResult:
     if request.presenter_layouts:
         task.message = "Designing presenter slides"
-    await _commit_task_presenter(
-        task, sql_session, _initial_presenter_task_data(request)
-    )
+    try:
+        await _commit_task_presenter(
+            task, sql_session, _initial_presenter_task_data(request)
+        )
+    except Exception:
+        # A lost progress write must not fail the import.
+        LOGGER.warning(
+            "[template.create.async] presenter progress update failed task_id=%s",
+            task.id,
+            exc_info=True,
+        )
+        await _recover_task_session(task, sql_session)
 
     async def on_progress(result: PresenterPhaseResult) -> None:
         try:
@@ -1435,10 +1453,8 @@ async def _run_template_presenter_phase(
                 task, sql_session, _presenter_task_data(result)
             )
         except Exception:
-            # Leave the session usable for the final template persist.
-            await sql_session.rollback()
-            await sql_session.refresh(task)
-            raise
+            await _recover_task_session(task, sql_session)
+            raise  # the pipeline logs and swallows it
 
     # Layout i must stay paired with slide image i: pass both in their original order.
     return await run_presenter_phase(

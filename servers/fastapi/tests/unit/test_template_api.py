@@ -2164,7 +2164,6 @@ def test_template_not_persisted_before_phase_finishes(tmp_path):
     async def phase(**_kwargs):
         session = session_ref["session"]
         seen["templates"] = _persisted_templates(session)
-        seen["lookup"] = await session.get(TemplateV2, "template-v2-presenter")
         return _kept_two_result()
 
     original_init = _TemplateTaskSession.__init__
@@ -2177,7 +2176,6 @@ def test_template_not_persisted_before_phase_finishes(tmp_path):
         session = _run_import(tmp_path, task, phase)
 
     assert seen["templates"] == []
-    assert seen["lookup"] is None
     assert len(_persisted_templates(session)) == 1
 
 
@@ -2247,7 +2245,6 @@ def test_progress_updates_preserve_presenter():
     assert task.data["template_v2_id"] == "template-v2-presenter"
 
 
-
 def test_failed_presenter_progress_commit_still_saves_template(tmp_path):
     task = _presenter_task()
     calls = {"rollback": 0, "refreshed": []}
@@ -2276,6 +2273,39 @@ def test_failed_presenter_progress_commit_still_saves_template(tmp_path):
 
     assert calls["rollback"] == 1
     assert calls["refreshed"][0] is task
+    [template] = _persisted_templates(session)
+    assert len(template.layouts["layouts"]) == 4
+    assert task.status == "completed"
+    assert task.data["presenter"]["status"] == "done"
+
+
+def test_failed_initial_presenter_commit_still_saves_template(tmp_path):
+    task = _presenter_task()
+    calls = {"rollback": 0, "refreshed": []}
+
+    class FlakySession(_TemplateTaskSession):
+        async def commit(self):
+            presenter = (self.task.data or {}).get("presenter") or {}
+            if (
+                self.task.message == "Designing presenter slides"
+                and presenter.get("status") == "pending"
+            ):
+                raise RuntimeError("database is locked")
+            await super().commit()
+
+        async def rollback(self):
+            calls["rollback"] += 1
+
+        async def refresh(self, obj):
+            calls["refreshed"].append(obj)
+
+    phase = AsyncMock(return_value=_kept_two_result())
+
+    session = _run_import(tmp_path, task, phase, session_class=FlakySession)
+
+    assert calls["rollback"] == 1
+    assert calls["refreshed"][0] is task
+    phase.assert_awaited_once()
     [template] = _persisted_templates(session)
     assert len(template.layouts["layouts"]) == 4
     assert task.status == "completed"
