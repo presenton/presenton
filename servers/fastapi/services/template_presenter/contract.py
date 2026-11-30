@@ -6,7 +6,7 @@ Every issue is a hard failure here: the layout is fixed or dropped before it is 
 
 from __future__ import annotations
 
-from typing import Any, Iterator
+from typing import Any, Iterable, Iterator
 
 from pydantic import ValidationError
 
@@ -95,8 +95,15 @@ def _text_families(value: Any) -> Iterator[str]:
             yield from _text_families(child)
 
 
+def allowed_fonts(fonts: Iterable[str], layouts: list[dict[str, Any]]) -> set[str]:
+    """Font families a presenter layout may use: the template's font files plus every family
+    its own layouts already use (system fonts such as Arial have no file)."""
+    return set(fonts) | set(_text_families(layouts))
+
+
 def check_presenter_layout(layout: dict[str, Any], fonts: set[str]) -> list[ContractIssue]:
-    """Every contract rule the layout breaks; an empty list means it passes."""
+    """Every contract rule the layout breaks; an empty list means it passes.
+    `fonts` is the allowed family set (see `allowed_fonts`); when empty the font rule is skipped."""
     try:
         SlideLayout.model_validate(layout)
     except ValidationError as error:
@@ -164,7 +171,7 @@ def check_presenter_layout(layout: dict[str, Any], fonts: set[str]) -> list[Cont
         if x < -EDGE_SLACK or y < -EDGE_SLACK or x + w > STAGE_W + EDGE_SLACK or y + h > STAGE_H + EDGE_SLACK:
             add("off_stage", f"a box at ({x:g},{y:g}) {w:g}x{h:g} leaves the {STAGE_W}x{STAGE_H} stage")
 
-    unknown = sorted({f for f in _text_families(components) if f not in fonts})
+    unknown = sorted({f for f in _text_families(components) if f not in fonts}) if fonts else []
     if unknown:
         add("font", f"fonts not available in this template: {', '.join(unknown)}")
     return issues

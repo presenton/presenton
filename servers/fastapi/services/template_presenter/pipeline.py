@@ -17,7 +17,7 @@ from typing import Any, Awaitable, Callable
 
 from pydantic import ValidationError
 
-from services.template_presenter.contract import MIN_SIDE, check_presenter_layout
+from services.template_presenter.contract import MIN_SIDE, allowed_fonts, check_presenter_layout
 from services.template_presenter.count import presenter_layout_count
 from services.template_presenter.derive import derive_layouts
 from services.template_presenter.designer import design_presenter_layout
@@ -126,6 +126,7 @@ class _Phase:
         self.merged_components = merged_components
         self.theme = theme
         self.fonts = fonts
+        self.allowed_fonts = allowed_fonts(fonts, [_dump(layout) for layout in layouts.layouts])
         self.slide_paths = slide_paths
         self.style = style
         self.briefs = briefs
@@ -179,6 +180,7 @@ class _Phase:
             self.merged_components,
             self.style,
             self.fonts,
+            allowed_fonts=self.allowed_fonts,
             previous=previous,
             issues=issues,
         )
@@ -193,7 +195,7 @@ class _Phase:
                 layout = await self._draft(brief)
             else:
                 layout = await self._design(brief, previous=layout, issues=issues)
-            contract_issues = check_presenter_layout(_dump(layout), set(self.fonts))
+            contract_issues = check_presenter_layout(_dump(layout), self.allowed_fonts)
             if contract_issues:
                 issues = list(contract_issues)
                 continue

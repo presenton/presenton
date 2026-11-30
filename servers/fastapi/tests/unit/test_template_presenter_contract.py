@@ -231,3 +231,22 @@ def test_pipeline_derive_skips_photos_too_small_for_the_contract_slot():
     bundled = derive_layouts({"layouts": [small]}, 1, 1)
     assert {i.rule for i in check_presenter_layout(bundled[0], FONTS)} == {"min_size"}
     assert derive_layouts({"layouts": [small]}, 1, 1, min_width=MIN_SIDE) == []
+
+
+def test_font_used_by_the_imported_layouts_is_allowed():
+    from services.template_presenter.contract import allowed_fonts
+
+    imported = _photo_layout("imported_1", 600, 500)
+    imported["components"][2]["elements"][0]["runs"][0]["font"]["family"] = "Arial"
+    allowed = allowed_fonts({"Inter": "/inter.ttf"}, [imported])
+    assert allowed == {"Inter", "Arial"}
+    layout = good_layout()
+    layout["components"][3]["elements"][0]["runs"][0]["font"]["family"] = "Arial"
+    assert check_presenter_layout(layout, allowed) == []
+    assert {i.rule for i in check_presenter_layout(layout, {"Inter"})} == {"font"}
+
+
+def test_no_known_fonts_skips_the_font_rule():
+    layout = good_layout()
+    layout["components"][3]["elements"][0]["font"]["family"] = "Calibri"
+    assert check_presenter_layout(layout, set()) == []

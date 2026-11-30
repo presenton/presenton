@@ -85,6 +85,7 @@ def _user_prompt(
     fonts: dict[str, str],
     previous: SlideLayout | None,
     issues: list[ContractIssue | ReviewIssue] | None,
+    allowed_fonts: set[str] | None = None,
 ) -> str:
     source = _find_layout(layouts, brief.style_source_layout_id)
     sections = [
@@ -109,7 +110,8 @@ def _user_prompt(
         merged_components=merged_components,
         template_name=None,
         template_description=None,
-        fonts=fonts,
+        # Only the names are listed: the families the contract accepts, not just those with files.
+        fonts=dict.fromkeys(allowed_fonts, "") if allowed_fonts is not None else fonts,
     )
     sections.append(
         "Template context (fonts, existing layout ids, reusable components):\n"
@@ -133,15 +135,18 @@ def design_presenter_layout(
     style: TemplateStyle,
     fonts: dict[str, str],
     *,
+    allowed_fonts: set[str] | None = None,
     previous: SlideLayout | None = None,
     issues: list[ContractIssue | ReviewIssue] | None = None,
     client: Any = None,
     model: str | None = None,
 ) -> SlideLayout:
-    """Design a presenter layout for `brief`, or fix `previous` given `issues`. Raises on LLM failure."""
+    """Design a presenter layout for `brief`, or fix `previous` given `issues`. Raises on LLM failure.
+    `fonts` maps families to files (for previews); `allowed_fonts`, when given, is the family list
+    the prompt offers."""
     client = client if client is not None else get_client(config=get_llm_config())
     model = model or get_model()
-    prompt = _user_prompt(brief, layouts, merged_components, style, fonts, previous, issues)
+    prompt = _user_prompt(brief, layouts, merged_components, style, fonts, previous, issues, allowed_fonts)
     layout = _generate_preview_candidate(
         client=client,
         model=model,

@@ -105,3 +105,22 @@ def test_derive_source_is_included():
     _run(client, _brief(derive_from_layout_id="other"))
     _, user = _texts(client.calls[0])
     assert "OTHER_MARK" in user
+
+
+def _listed_fonts(user):
+    context = json.loads(user.split("reusable components):\n", 1)[1].split("\n\n", 1)[0])
+    return context["template"]["fonts"]
+
+
+def test_prompt_lists_the_allowed_fonts_not_only_those_with_files():
+    client = FakeClient(_layout_dict("new_layout", "NEW"))
+    _run(client, allowed_fonts={"Inter", "Arial"})
+    _, user = _texts(client.calls[0])
+    assert _listed_fonts(user) == ["Arial", "Inter"]
+
+
+def test_prompt_lists_the_font_files_without_an_allowed_set():
+    client = FakeClient(_layout_dict("new_layout", "NEW"))
+    _run(client)
+    _, user = _texts(client.calls[0])
+    assert _listed_fonts(user) == ["Inter"]

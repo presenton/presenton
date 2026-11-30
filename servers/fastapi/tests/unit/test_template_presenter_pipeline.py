@@ -73,6 +73,8 @@ class Fakes:
         self.render_calls = []
         self.review_calls = []
         self.check_calls = []
+        self.check_fonts = []
+        self.design_fonts = []
         self.plan_error = None
         self.contract_fail_first_for = set()  # archetypes whose first draft breaks the contract
         self.review_fails_for = set()
@@ -90,6 +92,7 @@ class Fakes:
     def design(self, brief, layouts, merged_components, style, fonts, *, previous=None, issues=None, **kw):
         n = sum(1 for b, *_ in self.design_calls if b.archetype == brief.archetype) + 1
         self.design_calls.append((brief, previous, issues))
+        self.design_fonts.append((fonts, kw.get("allowed_fonts")))
         return SlideLayout.model_validate(
             _layout(f"draft_{brief.archetype}_{n}", f"{brief.archetype} attempt {n} presenter avatar video")
         )
@@ -102,6 +105,7 @@ class Fakes:
 
     def check(self, layout, fonts):
         self.check_calls.append(layout["id"])
+        self.check_fonts.append(fonts)
         archetype = layout["id"].split("_")[1]
         if layout["id"].endswith("_1") and archetype in self.contract_fail_first_for:
             return [ContractIssue(rule="aspect", detail="bad slot")]
@@ -335,3 +339,24 @@ def test_progress_failure_does_not_break_phase(fakes):
     )
     assert result.status == "done"
     assert result.kept == 3
+
+
+def test_fonts_used_by_the_imported_layouts_are_allowed(fakes):
+    arial = _layout("l_arial")
+    arial["components"][0]["elements"][0]["runs"][0]["font"]["family"] = "Arial"
+    layouts = SlideLayouts.model_validate({"layouts": [*[l.model_dump(mode="json") for l in LAYOUTS.layouts], arial]})
+    asyncio.run(
+        pipeline.run_presenter_phase(
+            layouts=layouts,
+            merged_components=None,
+            theme=None,
+            fonts=FONTS,
+            slide_image_urls=URLS,
+            enabled=True,
+            on_progress=lambda result: asyncio.sleep(0),
+            timeout_seconds=30,
+        )
+    )
+    assert fakes.check_fonts and all(f == {"Inter", "Arial"} for f in fakes.check_fonts)
+    # the designer previews with the font files and lists every allowed family
+    assert all(files == FONTS and allowed == {"Inter", "Arial"} for files, allowed in fakes.design_fonts)
