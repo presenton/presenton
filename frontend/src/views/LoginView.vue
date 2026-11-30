@@ -10,7 +10,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import DotBackground from '@/components/fx/DotBackground.vue'
+import BrandLogo from '@/components/shell/BrandLogo.vue'
+import GeometricBackground from '@/components/fx/GeometricBackground.vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -39,13 +40,11 @@ async function submit() {
 </script>
 
 <template>
-  <main
-    class="relative isolate grid min-h-dvh place-items-center bg-rail bg-cover bg-center px-5"
-    style="background-image: linear-gradient(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.35)), url('/alex-padurariu-cKH9F7Wjn9U-unsplash.jpg')"
-  >
+  <main class="relative isolate grid min-h-dvh place-items-center bg-rail px-5">
+    <GeometricBackground />
     <Card class="w-full max-w-sm">
       <CardHeader class="p-6 pb-4">
-        <BrandLogo class="mb-5 h-6 w-auto" />
+        <BrandLogo class="mb-6 h-9 w-auto" />
         <CardTitle class="font-display text-[22px] font-medium tracking-[-0.03em]">{{ t('views.login.title') }}</CardTitle>
         <CardDescription class="mt-1.5 text-[12px] text-muted">{{ t('views.login.description') }}</CardDescription>
       </CardHeader>

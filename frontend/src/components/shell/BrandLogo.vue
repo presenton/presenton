@@ -21,10 +21,10 @@ const lightSrc = '/slideshow-logo-light-long.svg'
 .brand-logo--light {
   display: none;
 }
-:global(html.dark) .brand-logo--dark {
+:global(html.dark .brand-logo--dark) {
   display: none;
 }
-:global(html.dark) .brand-logo--light {
+:global(html.dark .brand-logo--light) {
   display: block;
 }
 </style>

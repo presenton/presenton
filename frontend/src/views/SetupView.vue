@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import GeometricBackground from '@/components/fx/GeometricBackground.vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -51,6 +52,7 @@ async function submit() {
 
 <template>
   <main class="relative isolate grid min-h-dvh place-items-center bg-rail px-5">
+    <GeometricBackground />
     <Card class="w-full max-w-sm">
       <CardHeader class="p-6 pb-4">
         <CardTitle class="font-display text-[22px] font-medium tracking-[-0.03em]">{{ t('views.setup.title') }}</CardTitle>
