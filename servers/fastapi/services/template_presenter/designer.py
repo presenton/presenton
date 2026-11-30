@@ -11,6 +11,7 @@ from llmai.shared import SystemMessage, UserMessage
 
 from services.template_presenter.contract import PLACEHOLDER_ELEMENT
 from services.template_presenter.models import ContractIssue, PresenterBrief, ReviewIssue
+from services.template_presenter.render import render_fonts_payload
 from services.template_presenter.style import TemplateStyle
 from templates.v2.generation import (
     DEFAULT_VALIDATION_RETRIES,
@@ -155,6 +156,7 @@ def design_presenter_layout(
     client = client if client is not None else get_client(config=get_llm_config())
     model = model or get_model()
     prompt = _user_prompt(brief, layouts, merged_components, style, fonts, previous, issues, allowed_fonts)
+    preview_fonts = render_fonts_payload(fonts)
 
     def generate(use_response_schema: bool) -> SlideLayout:
         # Without a response schema the prompt itself must pin the reply to bare JSON.
@@ -164,7 +166,7 @@ def design_presenter_layout(
             model=model,
             messages=[SystemMessage(content=DESIGNER_SYSTEM_PROMPT), UserMessage(content=user)],
             label=f"presenter layout {brief.archetype}",
-            preview_tool=PreviewSlideTool(fonts=fonts),
+            preview_tool=PreviewSlideTool(fonts=preview_fonts),
             validation_retries=DEFAULT_VALIDATION_RETRIES,
             max_tokens=16_000,
             use_response_schema=use_response_schema,

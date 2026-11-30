@@ -102,6 +102,22 @@ def test_designer_offers_preview_tool():
     assert [t.name for t in client.calls[0]["tools"]] == ["previewSlide"]
 
 
+def test_preview_tool_gets_the_font_face_payload(monkeypatch):
+    from services.template_presenter import designer as designer_module
+
+    seen = []
+
+    def fake_payload(fonts):
+        seen.append(fonts)
+        return {"css": "@font-face { font-family: \"Inter\"; }"}
+
+    monkeypatch.setattr(designer_module, "render_fonts_payload", fake_payload)
+    client = FakeClient(_layout_dict("new_layout", "NEW"))
+    _run(client)
+    assert seen == [{"Inter": "/f.ttf"}]
+    assert client.calls[0]["tools"][0]._fonts == {"css": "@font-face { font-family: \"Inter\"; }"}
+
+
 def test_derive_source_is_included():
     client = FakeClient(_layout_dict("new_layout", "NEW"))
     _run(client, _brief(derive_from_layout_id="other"))

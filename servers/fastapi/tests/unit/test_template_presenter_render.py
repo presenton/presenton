@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 from services.template_presenter import render as render_module
 from services.template_presenter.archetypes import placeholder_component
-from services.template_presenter.render import render_presenter_candidate
+from services.template_presenter.render import render_fonts_payload, render_presenter_candidate
 from templates.v2.models.layouts import SlideLayout
 
 
@@ -33,6 +33,13 @@ def test_render_candidate_renders_empty_and_silhouette(monkeypatch):
         return SimpleNamespace(paths=["/tmp/a.png", "/tmp/b.png"])
 
     monkeypatch.setattr(render_module.EXPORT_TASK_SERVICE, "render_jsons_to_images", fake)
+    payloads = []
+
+    def fake_payload(fonts):
+        payloads.append(fonts)
+        return {"css": "@font-face {}"}
+
+    monkeypatch.setattr(render_module, "render_fonts_payload", fake_payload)
     layout = SlideLayout.model_validate(
         {
             "id": "t",
@@ -45,6 +52,26 @@ def test_render_candidate_renders_empty_and_silhouette(monkeypatch):
     assert paths == ("/tmp/a.png", "/tmp/b.png")
     assert len(calls) == 1
     data, w, h, fonts = calls[0]
-    assert (len(data), w, h, fonts) == (2, 1280, 720, {"Inter": "x"})
+    assert payloads == [{"Inter": "x"}]
+    assert (len(data), w, h, fonts) == (2, 1280, 720, {"css": "@font-face {}"})
     assert _find_placeholder(data[0])["data"] == "/static/images/video-placeholder.png"
     assert _find_placeholder(data[1])["data"] == "/static/images/presenter-silhouette.png"
+
+
+MERRIWEATHER_URL = "/vendor/fonts/serif/merriweather/Merriweather[opsz,wdth,wght].ttf"
+
+
+def test_fonts_payload_declares_each_map_family_with_a_local_file():
+    payload = render_fonts_payload({"Brand Serif": MERRIWEATHER_URL})
+
+    assert list(payload) == ["css"]
+    css = payload["css"]
+    assert '@font-face { font-family: "Brand Serif"; src: url("file://' in css
+    assert "font-weight: 100 900" in css
+    # The file's own names (here "Merriweather Light", not the map key) are declared too.
+    assert 'font-family: "Merriweather Light"' in css
+
+
+def test_fonts_payload_is_empty_when_nothing_resolves():
+    assert render_fonts_payload({"Inter": "/vendor/fonts/missing.ttf", "Other": "x"}) == {}
+    assert render_fonts_payload({}) == {}
