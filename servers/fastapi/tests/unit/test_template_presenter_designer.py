@@ -1,0 +1,107 @@
+import json
+from types import SimpleNamespace
+
+from services.template_presenter.designer import design_presenter_layout
+from services.template_presenter.models import ContractIssue, PresenterBrief, ReviewIssue
+from services.template_presenter.style import TemplateStyle
+from templates.v2.models.layouts import SlideLayout, SlideLayouts
+
+STYLE = TemplateStyle("#FFFFFF", "#112233", "#FFFFFF", "#EEEEEE", {"name": "Inter"}, {"name": "Inter"}, 40, 18)
+
+
+def _layout_dict(id_, marker):
+    return {
+        "id": id_,
+        "description": f"{id_} layout {marker}",
+        "components": [
+            {
+                "id": "c",
+                "description": "c",
+                "position": {"x": 0, "y": 0},
+                "elements": [
+                    {
+                        "type": "text",
+                        "data": "x",
+                        "position": {"x": 0, "y": 0},
+                        "size": {"width": 400, "height": 80},
+                        "decorative": False,
+                        "name": "t",
+                        "runs": [{"text": "x", "font": {"name": "Inter", "size": 20}}],
+                        "min_length": 1,
+                        "max_length": 40,
+                    }
+                ],
+            }
+        ],
+    }
+
+
+LAYOUTS = SlideLayouts.model_validate(
+    {"layouts": [_layout_dict("plain", "PLAIN_MARK"), _layout_dict("other", "OTHER_MARK")]}
+)
+
+
+class FakeClient:
+    def __init__(self, result):
+        self.result = result
+        self.calls = []
+
+    def generate(self, **kw):
+        self.calls.append(kw)
+        return SimpleNamespace(content=json.dumps(self.result), tool_calls=[])
+
+
+def _brief(**kw):
+    base = dict(
+        archetype="content",
+        style_source_layout_id="plain",
+        slot_side="right",
+        content_outline="headline and three bullets",
+    )
+    return PresenterBrief(**{**base, **kw})
+
+
+def _run(client, brief=None, **kw):
+    return design_presenter_layout(
+        brief or _brief(), LAYOUTS, None, STYLE, {"Inter": "/f.ttf"}, client=client, model="m", **kw
+    )
+
+
+def _texts(call):
+    system, user = call["messages"][0], call["messages"][1]
+    return system.content, user.content
+
+
+def test_designer_prompt_embeds_contract_and_source():
+    client = FakeClient(_layout_dict("new_layout", "NEW"))
+    layout = _run(client)
+    assert isinstance(layout, SlideLayout)
+    system, user = _texts(client.calls[0])
+    for word in ("video_placeholder", "presenter avatar video", "9:16", "backdrop"):
+        assert word in system
+    assert "PLAIN_MARK" in user and "OTHER_MARK" not in user
+    assert "right" in user and "headline and three bullets" in user
+
+
+def test_fix_round_includes_previous_and_issues():
+    client = FakeClient(_layout_dict("new_layout", "NEW"))
+    previous = SlideLayout.model_validate(_layout_dict("prev_layout", "PREV_MARK"))
+    issues = [ContractIssue(rule="r", detail="slot too small"), ReviewIssue(kind="overflow", detail="title spills")]
+    _run(client, previous=previous, issues=issues)
+    _, user = _texts(client.calls[0])
+    assert "PREV_MARK" in user
+    assert "slot too small" in user and "title spills" in user
+    assert "Keep everything" in user
+
+
+def test_designer_offers_preview_tool():
+    client = FakeClient(_layout_dict("new_layout", "NEW"))
+    _run(client)
+    assert [t.name for t in client.calls[0]["tools"]] == ["previewSlide"]
+
+
+def test_derive_source_is_included():
+    client = FakeClient(_layout_dict("new_layout", "NEW"))
+    _run(client, _brief(derive_from_layout_id="other"))
+    _, user = _texts(client.calls[0])
+    assert "OTHER_MARK" in user
