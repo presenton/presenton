@@ -209,6 +209,11 @@ class _Phase:
             contract_issues = check_presenter_layout(_dump(layout), self.allowed_fonts)
             if contract_issues:
                 issues = list(contract_issues)
+                LOGGER.info(
+                    "[template.presenter] %s attempt %d/%d failed the contract: %s",
+                    brief.archetype, attempt, MAX_ATTEMPTS,
+                    "; ".join(f"{i.rule}: {i.detail}" for i in contract_issues),
+                )
                 continue
             empty_png, silhouette_png = await render_presenter_candidate(layout, self.fonts)
             verdict = await _in_thread(
@@ -217,6 +222,11 @@ class _Phase:
             if verdict.passed:
                 return layout, silhouette_png
             issues = list(verdict.issues)
+            LOGGER.info(
+                "[template.presenter] %s attempt %d/%d failed review: %s",
+                brief.archetype, attempt, MAX_ATTEMPTS,
+                "; ".join(f"{i.kind}: {i.detail}" for i in verdict.issues),
+            )
         return None
 
     async def run_one(self, index: int, semaphore: asyncio.Semaphore) -> None:
