@@ -11,7 +11,14 @@ const { t } = useI18n()
  * One generated slide at full width, with prev/next buttons and ←/→ keys; Esc closes (the Dialog's own).
  * `closed` fires when the dialog would restore focus, so the caller can return it to the thumb that opened it.
  */
-const props = defineProps<{ slides: Slide[]; theme?: Presentation['theme']; fonts?: Presentation['fonts']; title: string }>()
+const props = defineProps<{
+  slides: Slide[]
+  theme?: Presentation['theme']
+  fonts?: Presentation['fonts']
+  title: string
+  /** The slide's avatar video, shown in its placeholder. */
+  videoSrcFor?: (slideId: string | null | undefined) => string | null
+}>()
 const index = defineModel<number | null>('index', { required: true })
 const emit = defineEmits<{ closed: [] }>()
 
@@ -53,7 +60,7 @@ function onCloseAutoFocus(e: Event) {
         <DialogTitle class="sr-only">{{ t('create.preview.lightbox.title', { title, n: (index ?? 0) + 1 }) }}</DialogTitle>
         <DialogDescription class="sr-only">{{ t('create.preview.lightbox.description') }}</DialogDescription>
         <div class="overflow-hidden rounded-[9px] bg-sx-101416">
-          <SlideView v-if="current" :key="current.id ?? index ?? 0" :slide="current" :theme="theme" :fonts="fonts" fit="width" />
+          <SlideView v-if="current" :key="current.id ?? index ?? 0" :slide="current" :theme="theme" :fonts="fonts" :video-src="videoSrcFor?.(current.id) ?? null" fit="width" />
         </div>
         <div class="mt-3 flex items-center justify-center gap-4 text-[12px] text-tx-9eb7c7 tabular-nums">
           <button

@@ -39,8 +39,14 @@ vi.mock('@/composables/usePlanMotionAfterGeneration', async () => {
     },
   }
 })
+vi.mock('@/api/videos', () => ({
+  useDeckVideoSrcs: () => (slideId: string | null | undefined) => (slideId === 's1' ? '/app_data/videos/s1.mp4' : null),
+}))
 vi.mock('@/render/SlideView.vue', () => ({
-  default: { props: ['slide'], template: '<div data-testid="slide-view" :data-slide="slide.id" />' },
+  default: {
+    props: ['slide', 'videoSrc'],
+    template: '<div data-testid="slide-view" :data-slide="slide.id" :data-video-src="videoSrc ?? undefined" />',
+  },
 }))
 
 const slide = (i: number, placeholder = false) => ({
@@ -164,6 +170,16 @@ describe('PreviewStep', () => {
     const thumbs = wrapper.findAll('button[aria-label^="Open slide"]')
     expect(thumbs.map((t) => t.attributes('aria-label'))).toEqual(['Open slide 1', 'Open slide 2', 'Open slide 3'])
     expect(thumbs.map((t) => t.text().includes('Presenter'))).toEqual([false, true, false])
+  })
+
+  it('shows each slide with its avatar video, in the grid and the lightbox', async () => {
+    const { wrapper } = await mountStep('/p/p1/create/preview', deck([slide(0), slide(1, true), slide(2)], 3))
+    const srcs = wrapper.findAll('[data-testid="slide-view"]').map((v) => v.attributes('data-video-src') ?? null)
+    expect(srcs).toEqual([null, '/app_data/videos/s1.mp4', null])
+    await wrapper.get('button[aria-label="Open slide 2"]').trigger('click')
+    await flushPromises()
+    const shown = document.body.querySelector('[role="dialog"] [data-testid="slide-view"]')
+    expect(shown?.getAttribute('data-video-src')).toBe('/app_data/videos/s1.mp4')
   })
 
   it('lightbox navigates with arrow keys', async () => {

@@ -66,4 +66,19 @@ describe('TemplateSlideHost avatar video', () => {
     expect(shadowOf(wrapper).querySelector('img[src="/p.png"]')).toBeNull()
     wrapper.unmount()
   })
+
+  it('draws the slot as an opaque presenter placeholder by default, in every preview', () => {
+    const wrapper = mount(TemplateSlideHost, { props: { ui: ui() } })
+    const slot = shadowOf(wrapper).querySelector<HTMLElement>('[data-video-placeholder]')!
+    expect(slot.style.background).toContain('presenter-silhouette.png')
+    expect(slot.style.opacity).toBe('')
+    wrapper.unmount()
+  })
+
+  it('leaves the slot bare when placeholders are off, even while annotating (present view)', () => {
+    const wrapper = mount(TemplateSlideHost, { props: { ui: ui(), annotate: true, showPlaceholders: false } })
+    const slot = shadowOf(wrapper).querySelector<HTMLElement>('[data-video-placeholder]')!
+    expect(slot.style.background).toBe('')
+    wrapper.unmount()
+  })
 })

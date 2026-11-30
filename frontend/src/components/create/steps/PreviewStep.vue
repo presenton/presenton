@@ -11,6 +11,7 @@ import { hasVideoPlaceholder } from '@/components/editor/inspector/video/avatar-
 import type { FooterAction } from '@/components/create/wizard/stepFooter'
 import WizardStepFooter from '@/components/create/wizard/WizardStepFooter.vue'
 import type { DeckStepKey } from '@/components/create/wizard/progress'
+import { useDeckVideoSrcs } from '@/api/videos'
 import { usePresentationStream } from '@/composables/usePresentationStream'
 import { usePlanMotionAfterGeneration } from '@/composables/usePlanMotionAfterGeneration'
 import SlideView from '@/render/SlideView.vue'
@@ -27,6 +28,8 @@ const emit = defineEmits<{ streaming: [value: boolean] }>()
 const route = useRoute()
 const router = useRouter()
 const id = computed(() => props.presentation.id)
+/** Slides with an avatar video show its first frame; the rest show the presenter placeholder. */
+const videoSrcFor = useDeckVideoSrcs(id)
 
 // ── Live generation ──
 const streamFlag = computed(() => ['1', 'true'].includes(String(route.query.stream ?? '')))
@@ -131,6 +134,7 @@ function editSlides() {
             :slide="slide"
             :theme="presentation.theme"
             :fonts="presentation.fonts"
+            :video-src="videoSrcFor(slide.id)"
             fit="width"
             lazy
             class="pointer-events-none overflow-hidden"
@@ -158,6 +162,7 @@ function editSlides() {
     :slides="slides"
     :theme="presentation.theme"
     :fonts="presentation.fonts"
+    :video-src-for="videoSrcFor"
     :title="presentation.title?.trim() || 'Presentation'"
     @closed="restoreFocus"
   />

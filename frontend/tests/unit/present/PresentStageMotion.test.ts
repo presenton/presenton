@@ -14,13 +14,13 @@ vi.mock('@/motion/preview', () => ({
 // A stand-in slide: a [data-slide-stage] holding one host with an open shadow root, like the real one.
 vi.mock('@/render/SlideView.vue', () => ({
   default: {
-    props: ['slide', 'annotate'],
+    props: ['slide', 'annotate', 'showPlaceholders'],
     emits: ['rendered'],
     mounted() {
       const host = (this as { $el: HTMLElement }).$el.querySelector('[data-host]') as HTMLElement
       host.attachShadow({ mode: 'open' })
     },
-    template: '<div :data-annotate="annotate"><div data-slide-stage><div data-host /></div><button data-render @click="$emit(\'rendered\')" /></div>',
+    template: '<div :data-annotate="annotate" :data-placeholders="showPlaceholders"><div data-slide-stage><div data-host /></div><button data-render @click="$emit(\'rendered\')" /></div>',
   },
 }))
 
@@ -52,6 +52,8 @@ describe('PresentStage: entrance motion', () => {
   it('annotates the slide only when there is a plan, and does nothing without one', async () => {
     const w = mountStage({ tweens: [] })
     expect(w.get('[data-annotate]').attributes('data-annotate')).toBe('false')
+    // The avatar plays in its own layer: the slide never draws the placeholder, with a plan or without.
+    expect(w.get('[data-placeholders]').attributes('data-placeholders')).toBe('false')
     await w.get('[data-render]').trigger('click')
     expect(m.createPreview).not.toHaveBeenCalled()
   })

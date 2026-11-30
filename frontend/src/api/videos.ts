@@ -131,11 +131,15 @@ export function useSlideVideo(presentationId: MaybeRefOrGetter<string>, slideId:
   return { video, src, isPending: query.isPending }
 }
 
-/** Playable src of every slide's video, by slide id, from the deck's shared videos query. */
-export function useDeckVideoSrcs(presentationId: MaybeRefOrGetter<string>) {
+/**
+ * Playable src of every slide's video, by slide id, from the deck's shared videos query. `enabled` (default on)
+ * lets a caller skip the request for slides that have no avatar slot.
+ */
+export function useDeckVideoSrcs(presentationId: MaybeRefOrGetter<string>, enabled: MaybeRefOrGetter<boolean> = true) {
   const query = useQuery({
     queryKey: () => videoKeys.all(toValue(presentationId)),
     queryFn: () => getVideos(toValue(presentationId)),
+    enabled: () => Boolean(toValue(presentationId)) && toValue(enabled),
   })
   return (slideId: string | null | undefined): string | null => {
     const video = slideId ? (query.data.value?.videos ?? []).find((v) => v.slide_id === slideId) : undefined

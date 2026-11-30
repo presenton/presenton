@@ -23,11 +23,16 @@ const props = withDefaults(
     theme?: unknown
     fonts?: unknown
     annotate?: boolean
+    /**
+     * Draw the avatar slot as a presenter placeholder while it has no video, so every preview looks like the
+     * finished slide (where the video covers the slot). Only the live present view turns it off: its avatar
+     * plays in a layer of its own.
+     */
     showPlaceholders?: boolean
     /** The slide's avatar video: shown in the placeholder layer, in place of its picture. */
     videoSrc?: string | null
   }>(),
-  { theme: undefined, fonts: undefined, annotate: false, showPlaceholders: false, videoSrc: null },
+  { theme: undefined, fonts: undefined, annotate: false, showPlaceholders: true, videoSrc: null },
 )
 const emit = defineEmits<{ rendered: []; error: [message: string] }>()
 const { t, locale } = useI18n()
@@ -50,13 +55,12 @@ function backgroundOnly(ui: unknown): string {
 function mountVideo(root: ShadowRoot) {
   const src = props.videoSrc
   if (!src) {
-    // No video yet: the poster is transparent, so mark the placeholder as an avatar slot while editing
-    // or previewing a template. Exports and the present view never set either prop.
-    if (props.annotate || props.showPlaceholders) {
+    // No video yet: the poster is transparent, so draw the slot as a presenter, filling it as the video will
+    // (cover) and opaque like it: whatever the slot covers stays hidden, as in the finished slide.
+    if (props.showPlaceholders) {
       root.querySelectorAll<HTMLElement>('[data-video-placeholder]').forEach((node) => {
         node.style.background =
-          "url('/presenter-silhouette.png') center center / contain no-repeat, linear-gradient(160deg, #e6f3fa, #cfe6f2)"
-        node.style.opacity = '0.6'
+          "url('/presenter-silhouette.png') center / cover no-repeat, #e6f3fa"
         node.style.outline = '2px dashed rgba(52, 110, 140, 0.5)'
         node.style.outlineOffset = '-2px'
         node.setAttribute('title', t('render.template.avatar'))

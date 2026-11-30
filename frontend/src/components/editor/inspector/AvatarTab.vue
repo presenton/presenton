@@ -12,6 +12,7 @@ import GenerateAvatarsDialog from './video/GenerateAvatarsDialog.vue'
 import PortraitHero from './video/PortraitHero.vue'
 import SlideAvatarSection from './video/SlideAvatarSection.vue'
 import SlideView from '@/render/SlideView.vue'
+import { audioSrc } from '@/api/tts'
 
 const { t } = useI18n()
 
@@ -29,6 +30,12 @@ const { videos, videoBySlide, portraitMut, confirming, pendingIndices, generate 
 const presenterHere = computed(() => {
   const s = props.activeSlide
   return Boolean(s && hasVideoPlaceholder(s) && videoBySlide.value.has(s.id) && !otherAvatarLanguage(videoBySlide.value.get(s.id), language.value))
+})
+
+/** The active slide's avatar video, shown in its placeholder under the bubble placer. */
+const activeVideoSrc = computed(() => {
+  const url = props.activeSlide ? videoBySlide.value.get(props.activeSlide.id)?.url : undefined
+  return url ? audioSrc({ url }) : null
 })
 
 const heading = 'text-[12px] font-semibold text-tx-f6f8f9'
@@ -64,7 +71,7 @@ const note = 'text-[10px] leading-[1.6] text-tx-a0abb1'
         </p>
       </div>
       <div class="relative overflow-hidden rounded-control border border-line">
-        <SlideView :slide="activeSlide" :theme="props.presentation.theme" :fonts="props.presentation.fonts" fit="width" class="pointer-events-none" />
+        <SlideView :slide="activeSlide" :theme="props.presentation.theme" :fonts="props.presentation.fonts" :video-src="activeVideoSrc" fit="width" class="pointer-events-none" />
         <BubblePlacer :presentation-id="presentationId" :slide="activeSlide" :language="language" />
       </div>
       <p v-if="presenterHere" :class="note" data-testid="bubble-presenter-note">{{ t('editorInspector.avatar.bubble.presenterNote') }}</p>

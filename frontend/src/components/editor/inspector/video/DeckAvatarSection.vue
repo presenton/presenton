@@ -5,6 +5,7 @@ import { useLocalStorage } from '@vueuse/core'
 import { ChevronDown } from 'lucide-vue-next'
 import type { Presentation, Slide } from '@/api/types'
 import SlideView from '@/render/SlideView.vue'
+import { audioSrc } from '@/api/tts'
 import { Button } from '@/components/ui/button'
 import { injectDeckNarration } from '../narration/useDeckNarration'
 import BubblePlacer from './BubblePlacer.vue'
@@ -19,6 +20,7 @@ const props = defineProps<{ presentationId: string; presentation: Presentation; 
 const { language, languageName } = injectDeckNarration()
 const {
   videos,
+  videoBySlide,
   portraitMut,
   eligibleSlides,
   placeholderSlides,
@@ -26,6 +28,12 @@ const {
   requestGenerate,
   taskError,
 } = injectDeckAvatars()
+
+/** The active slide's avatar video, shown in its placeholder under the bubble placer. */
+const activeVideoSrc = computed(() => {
+  const url = props.activeSlide ? videoBySlide.value.get(props.activeSlide.id)?.url : undefined
+  return url ? audioSrc({ url }) : null
+})
 
 // Per-viewer convenience; useLocalStorage falls back to memory when storage is unavailable.
 const open = useLocalStorage('slideshows.editor.deck-avatars-open', true)
@@ -92,7 +100,7 @@ const summary = computed(() =>
         <h3 class="text-[12px] font-semibold text-tx-f6f8f9">{{ t('editorInspector.avatar.bubble.title') }}</h3>
         <p class="text-[11px] text-muted">{{ t('editorInspector.avatar.deck.section.bubbleHint') }}</p>
         <div class="relative overflow-hidden rounded-control border border-ov/[0.06]">
-          <SlideView :slide="activeSlide" :theme="props.presentation.theme" :fonts="props.presentation.fonts" fit="width" class="pointer-events-none" />
+          <SlideView :slide="activeSlide" :theme="props.presentation.theme" :fonts="props.presentation.fonts" :video-src="activeVideoSrc" fit="width" class="pointer-events-none" />
           <BubblePlacer :presentation-id="presentationId" :slide="activeSlide" :language="language" />
         </div>
       </div>

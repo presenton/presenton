@@ -21,7 +21,7 @@ const props = withDefaults(
     showPlaceholders?: boolean
     videoSrc?: string | null
   }>(),
-  { theme: undefined, fonts: undefined, fit: 'contain', scale: undefined, lazy: false, annotate: false, showPlaceholders: false, videoSrc: null },
+  { theme: undefined, fonts: undefined, fit: 'contain', scale: undefined, lazy: false, annotate: false, showPlaceholders: true, videoSrc: null },
 )
 const emit = defineEmits<{ rendered: []; error: [message: string] }>()
 

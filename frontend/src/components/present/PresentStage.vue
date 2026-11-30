@@ -93,6 +93,7 @@ watch([renders, () => props.tweens], startMotion)
           :fonts="fonts"
           :scale="scale"
           :annotate="tweens.length > 0"
+          :show-placeholders="false"
           class="absolute inset-0"
           @rendered="renders++"
         />
