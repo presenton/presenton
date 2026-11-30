@@ -118,7 +118,8 @@ def test_the_stage_box_adds_up_the_positions_the_placeholder_is_placed_in():
 
 def test_default_placeholder_follows_the_video_shape_within_limits():
     assert _box(default_placeholder_box(1920, 1080)) == (936, 516, 320, 180)
-    assert _box(default_placeholder_box()) == (936, 516, 320, 180)
+    # With no video to follow, a placeholder is portrait, like a presenter.
+    assert _box(default_placeholder_box()) == (1256 - 202, 336, 202, 360)
     # Square avatars stay square.
     assert _box(default_placeholder_box(1080, 1080)) == (936, 376, 320, 320)
     # Portrait video would be too tall at 320 wide, so the height is capped.
@@ -188,8 +189,21 @@ def test_ensure_moves_a_placeholder_in_stage_pixels_and_keeps_its_layer():
     moved = ensure_video_placeholder(ui, x=100, y=50)
 
     assert _box(find_video_placeholder_box(moved)) == (100, 50, 300, 200)
-    assert moved["components"][0]["position"] == {"x": 40, "y": 30}
+    # A component of its own moves with it, so the editor frames it right.
+    assert moved["components"][0]["position"] == {"x": 100, "y": 50}
+    assert moved["components"][0]["elements"][0]["position"] == {"x": 0, "y": 0}
     assert moved["components"][1] == above
+
+
+def test_ensure_moves_a_placeholder_sharing_a_component_inside_it():
+    text = {"type": "text", "runs": []}
+    placeholder = _placeholder(x=0, y=0, width=300, height=200)
+    ui = _ui(components=[{"id": "c", "position": {"x": 40, "y": 30}, "elements": [text, placeholder]}])
+
+    moved = ensure_video_placeholder(ui, x=100, y=50)
+
+    assert _box(find_video_placeholder_box(moved)) == (100, 50, 300, 200)
+    assert moved["components"][0]["position"] == {"x": 40, "y": 30}
 
 
 @pytest.mark.parametrize(

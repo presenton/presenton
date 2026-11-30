@@ -19,7 +19,7 @@ import NewPresenterStep from '@/components/create/NewPresenterStep.vue'
 import NewSetupChips from '@/components/create/NewSetupChips.vue'
 import NewTemplateSelector from '@/components/create/NewTemplateSelector.vue'
 import PowerPointStart from '@/components/create/PowerPointStart.vue'
-import StartModeSwitch from '@/components/create/StartModeSwitch.vue'
+import StartChooser from '@/components/create/StartChooser.vue'
 import TopicComposer from '@/components/create/TopicComposer.vue'
 import WizardBackButton from '@/components/create/wizard/WizardBackButton.vue'
 import WizardFooter from '@/components/create/wizard/WizardFooter.vue'
@@ -45,6 +45,8 @@ const chosen = computed(() => templates.data.value?.find((t) => t.id === templat
 
 function setTemplate(id: string | null) {
   const rest = { ...route.query }
+  // A template only exists on the topic path: say so, so clearing it never falls back to the start choice.
+  if (rest.start !== 'pptx') rest.start = 'topic'
   if (id) rest.template = id
   else delete rest.template
   void router.replace({ query: rest })
@@ -63,17 +65,39 @@ watch(
 )
 const session = useSessionStore()
 
-// Step 1 starts from a topic or from a PowerPoint (`?start=pptx`). Both modes' state lives here, so switching keeps both.
-const mode = computed<'topic' | 'pptx'>({
-  get: () => (route.query.start === 'pptx' ? 'pptx' : 'topic'),
-  set: (m) => {
-    const rest = { ...route.query }
-    if (m === 'pptx') rest.start = 'pptx'
-    else delete rest.start
-    void router.replace({ query: rest })
-  },
+// Before the steps, a page asks how to start: from a topic (`?start=topic`) or a PowerPoint (`?start=pptx`). No `start`
+// means that page, except with a template already picked (Templates → Use): that is a topic. Both modes' state lives
+// here, so going back to the choice and switching keeps both.
+type StartMode = 'topic' | 'pptx'
+const mode = computed<StartMode | null>(() => {
+  const start = route.query.start
+  if (start === 'pptx' || start === 'topic') return start
+  return templateId.value ? 'topic' : null
 })
+function setMode(m: StartMode | null, how: 'push' | 'replace' = 'replace') {
+  const rest = { ...route.query }
+  if (m) rest.start = m
+  else {
+    delete rest.start
+    // A template in the URL would skip the choice; it is kept in memory for when the topic path is picked again.
+    delete rest.template
+  }
+  void router[how]({ query: rest })
+}
 const isPptx = computed(() => mode.value === 'pptx')
+/** The template picked before going back to the choice, restored when the topic path is picked again. */
+let parkedTemplate: string | null = null
+function choose(m: StartMode) {
+  const rest: Record<string, string> = { start: m }
+  if (m === 'topic' && parkedTemplate) rest.template = parkedTemplate
+  void router.push({ query: rest })
+}
+function backToChoice() {
+  if (pending.value) return
+  notice.clear()
+  if (templateId.value) parkedTemplate = templateId.value
+  setMode(null, 'push')
+}
 /** The PowerPoint is held in memory only: a reload keeps the mode (from the URL) with an empty dropzone. */
 const pptx = usePowerPointStart()
 const pptxStart = ref<InstanceType<typeof PowerPointStart> | null>(null)
@@ -117,7 +141,7 @@ function moveToPowerPoint() {
   const file = pptxInTopic.value
   if (!file) return
   files.value = files.value.filter((f) => f !== file)
-  mode.value = 'pptx'
+  setMode('pptx')
   void pptx.selectFile(file)
 }
 
@@ -216,8 +240,10 @@ const go = (to: NewStepKey) => {
 }
 function onNavigate(dir: 'back' | 'next') {
   if (pending.value) return
-  if (dir === 'back') go('topic')
-  else if (complete.value) go('presenter')
+  if (dir === 'back') {
+    if (step.value === 'topic') backToChoice()
+    else go('topic')
+  } else if (complete.value) go('presenter')
 }
 
 // What Create outline is missing, in the order the user can fix it. Each one can take you to the thing to fix.
@@ -409,10 +435,19 @@ watch(
   },
   { immediate: true },
 )
+// Coming back from the choice page lands on step 1 of the chosen path.
+watch(mode, (now, before) => {
+  if (now && !before) {
+    step.value = 'topic'
+    void nextTick().then(() => nextTick(() => (now === 'pptx' ? pptxStart.value?.focusDeck() : composer.value?.focus())))
+  }
+})
 </script>
 
 <template>
+  <StartChooser v-if="!mode" @choose="choose" />
   <WizardLayout
+    v-else
     :title="t('views.new.title')"
     :heading="copy[step].heading"
     :lede="copy[step].lede"
@@ -427,7 +462,6 @@ watch(
     </template>
     <form id="new-form" class="flex flex-col gap-6" @submit.prevent="onCreate">
       <template v-if="step === 'topic'">
-      <StartModeSwitch v-model="mode" :disabled="pending" />
       <p v-if="pptxLost" role="note" data-testid="pptx-lost" class="text-[12px] text-tx-a9c4d2">{{ t('views.new.pptxLost') }}</p>
       <PowerPointStart v-if="isPptx" ref="pptxStart" v-model:language="options.language" :start="pptx" :disabled="pending" :language-error="languageError" />
       <template v-else>
@@ -485,6 +519,13 @@ watch(
       <WizardFooter :status="footerStatus" :error="error" :busy="pending">
         <template #back>
           <WizardBackButton v-if="step === 'presenter'" class="h-[43px] px-3 max-[559px]:h-11 max-[559px]:px-0" :disabled="pending" data-testid="wizard-back" @click="go('topic')" />
+          <WizardBackButton
+            v-else
+            class="h-[43px] px-3 max-[559px]:h-11 max-[559px]:px-0"
+            :disabled="pending"
+            data-testid="wizard-change-start"
+            @click="backToChoice"
+          />
         </template>
         <template #primary>
           <Button

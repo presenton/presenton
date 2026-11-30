@@ -13,10 +13,10 @@ from models.presentation_import import ImportPresentationRequest
 from models.sql.presentation import PresentationModel
 from services.export_task_service import PptxToJsonDocument
 from services.slide_video_service import (
-    PRESENTER_SLOT_ASPECT,
-    default_placeholder_box,
     find_video_placeholder,
     find_video_placeholder_box,
+    presenter_spot_boxes,
+    quietest_corner_box,
 )
 
 from tests.conftest import FakeAsyncSession
@@ -108,13 +108,15 @@ def _run_import(
         language=request_fields.pop("language", "English"),
         **request_fields,
     )
-    selector = selector or AsyncMock(return_value=[])
+    selector = selector or AsyncMock(
+        side_effect=lambda slides, *, deck_title, indexes: dict.fromkeys(indexes or [])
+    )
     with patch(
         f"{SERVICE}.resolve_app_path_to_filesystem", return_value=pptx_path
     ), patch(
         f"{SERVICE}.EXPORT_TASK_SERVICE.convert_pptx_to_json",
         new=AsyncMock(return_value=PptxToJsonDocument(**layouts)),
-    ), patch(f"{SERVICE}.select_presenter_slides", new=selector):
+    ), patch(f"{SERVICE}.plan_presenter_slots", new=selector):
         return asyncio.run(import_presentation(request, sql_session=session))
 
 
@@ -160,43 +162,56 @@ def test_import_creates_editable_slides_with_notes(tmp_path, session):
     assert route.status_code == 201
 
 
-def test_explicit_count_spreads_bottom_right_slots(tmp_path, session):
+def test_explicit_count_spreads_slides_and_ai_places_them(tmp_path, session):
+    planner = AsyncMock(return_value={0: "top_left", 6: None, 11: "middle_right"})
     presentation = _run_import(
         session,
         pptx_path=_deck(tmp_path, 12),
         layouts=_layouts(12),
+        selector=planner,
         n_videos=3,
     )
 
     assert _slot_indexes(presentation) == [0, 6, 11]
-    expected = default_placeholder_box(*PRESENTER_SLOT_ASPECT)
-    for index in (0, 6, 11):
-        assert find_video_placeholder_box(presentation.slides[index].ui) == expected
+    assert planner.await_args.kwargs["indexes"] == [0, 6, 11]
+    spots = presenter_spot_boxes()
+    slides = presentation.slides
+    assert find_video_placeholder_box(slides[0].ui) == spots["top_left"]
+    assert find_video_placeholder_box(slides[11].ui) == spots["middle_right"]
+    # No spot from the AI: the corner covering the least content.
+    without_slot = {**slides[6].ui, "components": []}
+    assert find_video_placeholder_box(slides[6].ui) == quietest_corner_box(
+        without_slot, include_decorative=True
+    )
 
 
 def test_automatic_uses_ai_choice(tmp_path, session):
-    selector = AsyncMock(return_value=[0, 2, 4])
+    planner = AsyncMock(return_value={0: "top_left", 2: None, 4: "bottom_left"})
     presentation = _run_import(
         session,
         pptx_path=_deck(tmp_path, 5, notes=["Hello there."]),
         layouts=_layouts(5),
-        selector=selector,
+        selector=planner,
         n_videos=None,
         title="Launch Plan",
     )
 
     assert _slot_indexes(presentation) == [0, 2, 4]
-    selector.assert_awaited_once()
-    slides_arg = selector.await_args.args[0]
-    assert slides_arg == [
+    assert find_video_placeholder_box(presentation.slides[4].ui) == (
+        presenter_spot_boxes()["bottom_left"]
+    )
+    planner.assert_awaited_once()
+    slides_arg = planner.await_args.args[0]
+    assert [{k: s[k] for k in ("text", "note")} for s in slides_arg] == [
         {"text": f"Slide {n} title", "note": "Hello there." if n == 1 else ""}
         for n in range(1, 6)
     ]
-    assert selector.await_args.kwargs == {"deck_title": "Launch Plan"}
+    assert all(s["ui"]["elements"] for s in slides_arg)
+    assert planner.await_args.kwargs == {"deck_title": "Launch Plan", "indexes": None}
 
 
 def test_zero_videos_adds_no_slots(tmp_path, session):
-    selector = AsyncMock(return_value=[0, 1])
+    selector = AsyncMock(return_value={0: None, 1: None})
     presentation = _run_import(
         session,
         pptx_path=_deck(tmp_path, 4),
@@ -326,7 +341,7 @@ def test_automatic_n_videos_is_stored_as_none(tmp_path, session):
         session,
         pptx_path=_deck(tmp_path, 4),
         layouts=_layouts(4),
-        selector=AsyncMock(return_value=[0, 3]),
+        selector=AsyncMock(return_value={0: None, 3: None}),
         n_videos=None,
     )
 

@@ -532,7 +532,7 @@ describe('NewView', () => {
     })
 
     it('Create outline on the Presenter step is disabled while something is missing, and the footer sends you back to fix it', async () => {
-      const { wrapper } = await mountView('both', {}, '/new')
+      const { wrapper } = await mountView('both', {}, '/new?start=topic')
       await goTo(wrapper, 'presenter')
       expect(primary(wrapper).text()).toBe('Create outline')
       expect(primary(wrapper).attributes('disabled')).toBeDefined()
@@ -549,7 +549,7 @@ describe('NewView', () => {
     })
 
     it('names what is missing in the footer, each a button that takes you there', async () => {
-      const { wrapper } = await mountView('both', {}, '/new')
+      const { wrapper } = await mountView('both', {}, '/new?start=topic')
       expect(primary(wrapper).attributes('disabled')).toBeDefined()
       expect(status(wrapper)).toBe('Add a topic or a document · Pick a template')
       expect(wrapper.get('[data-testid="fix-topic"]').element.tagName).toBe('BUTTON')
@@ -579,7 +579,7 @@ describe('NewView', () => {
 
     it('Enter in the form goes to what is missing before anything else', async () => {
       m.createPresentation.mockResolvedValue({ id: 'abc' })
-      const { wrapper } = await mountView('both', {}, '/new')
+      const { wrapper } = await mountView('both', {}, '/new?start=topic')
       await typeTopic(wrapper)
       ;(document.activeElement as HTMLElement | null)?.blur()
       await wrapper.get('form').trigger('submit')
@@ -621,7 +621,7 @@ describe('NewView', () => {
     })
 
     it('Ctrl+Enter without a template focuses the template grid and creates nothing', async () => {
-      const { wrapper } = await mountView('both', {}, '/new')
+      const { wrapper } = await mountView('both', {}, '/new?start=topic')
       await typeTopic(wrapper)
       await ctrlEnter(wrapper)
       await flushPromises()
@@ -737,7 +737,7 @@ describe('NewView', () => {
 
   describe('template selector', () => {
     it('has nothing chosen with no ?template, and offers no "Decide later"', async () => {
-      const { wrapper } = await mountView('both', {}, '/new')
+      const { wrapper } = await mountView('both', {}, '/new?start=topic')
       expect(wrapper.find('[data-testid="new-template-none"]').exists()).toBe(false)
       expect(wrapper.get('[data-testid="new-template-c1"]').attributes('aria-checked')).toBe('false')
     })
@@ -750,7 +750,7 @@ describe('NewView', () => {
     })
 
     it('picking a template writes ?template', async () => {
-      const { wrapper, router } = await mountView('both', {}, '/new')
+      const { wrapper, router } = await mountView('both', {}, '/new?start=topic')
       await wrapper.get('[data-testid="new-template-c1"]').trigger('click')
       await flushPromises()
       expect(router.currentRoute.value.query.template).toBe('c1')
@@ -758,14 +758,14 @@ describe('NewView', () => {
 
     it('explains an empty template list', async () => {
       m.listTemplates.mockResolvedValue([])
-      const { wrapper } = await mountView('both', {}, '/new')
+      const { wrapper } = await mountView('both', {}, '/new?start=topic')
       expect(wrapper.text()).toContain('No templates are available yet')
       expect(status(wrapper)).toContain('Pick a template')
     })
 
     it('blocks creating when templates fail to load, with the reason', async () => {
       m.listTemplates.mockRejectedValue(new Error('boom'))
-      const { wrapper } = await mountView('both', {}, '/new')
+      const { wrapper } = await mountView('both', {}, '/new?start=topic')
       expect(wrapper.text()).toContain('Templates couldn’t load')
       expect(status(wrapper)).toContain('Pick a template')
     })
@@ -788,8 +788,11 @@ describe('From PowerPoint', () => {
     original_slide_count: null,
     ...extra,
   })
+  /** Back to the start choice, then the other card: the wizard step 1 has no mode switch any more. */
   async function switchMode(w: W, to: 'topic' | 'pptx') {
-    await w.get(`[data-testid="start-mode-${to}"]`).trigger('click')
+    await w.get('[data-testid="wizard-change-start"]').trigger('click')
+    await flushPromises()
+    await w.get(`[data-testid="start-choose-${to}"]`).trigger('click')
     await flushPromises()
   }
   async function uploadDeck(w: W, name = 'Q3 Review.pptx') {
@@ -820,31 +823,47 @@ describe('From PowerPoint', () => {
     m.uploadPortrait.mockResolvedValue({})
   })
 
-  it('shows the topic view by default and the PowerPoint view on ?start=pptx', async () => {
-    const topic = await mountView()
-    expect(topic.wrapper.get('[data-testid="start-mode-topic"]').attributes('aria-checked')).toBe('true')
-    expect(topic.wrapper.get('[data-testid="start-mode-pptx"]').attributes('aria-checked')).toBe('false')
-    expect(topic.wrapper.find('#create-prompt').exists()).toBe(true)
-    expect(topic.wrapper.find('[data-testid="import-dropzone"]').exists()).toBe(false)
-    topic.wrapper.unmount()
+  it('bare /new shows the start choice, and each card opens its own steps', async () => {
+    const { wrapper, router } = await mountView('both', {}, '/new')
+    expect(wrapper.find('[data-testid="start-chooser"]').exists()).toBe(true)
+    expect(wrapper.find('form#new-form').exists()).toBe(false)
+    expect(wrapper.text()).toContain('From a topic')
+    expect(wrapper.text()).toContain('From PowerPoint')
 
-    const pptx = await mountView('both', {}, '/new?start=pptx')
-    expect(pptx.wrapper.get('[data-testid="start-mode-pptx"]').attributes('aria-checked')).toBe('true')
-    expect(pptx.wrapper.get('[role="radiogroup"]').text()).toContain('From a topic')
-    expect(pptx.wrapper.find('[data-testid="import-dropzone"]').exists()).toBe(true)
-    expect(pptx.wrapper.find('#create-prompt').exists()).toBe(false)
+    await wrapper.get('[data-testid="start-choose-topic"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ start: 'topic' })
+    expect(wrapper.find('#create-prompt').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="import-dropzone"]').exists()).toBe(false)
+
+    await wrapper.get('[data-testid="wizard-change-start"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({})
+    expect(wrapper.find('[data-testid="start-chooser"]').exists()).toBe(true)
+
+    await wrapper.get('[data-testid="start-choose-pptx"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ start: 'pptx' })
+    expect(wrapper.find('[data-testid="import-dropzone"]').exists()).toBe(true)
+    expect(wrapper.find('#create-prompt').exists()).toBe(false)
   })
 
-  it('switching modes keeps the typed topic and the uploaded deck', async () => {
+  it('a template in the URL skips the start choice (Templates → Use)', async () => {
+    const { wrapper } = await mountView()
+    expect(wrapper.find('[data-testid="start-chooser"]').exists()).toBe(false)
+    expect(wrapper.find('#create-prompt').exists()).toBe(true)
+  })
+
+  it('switching modes through the start choice keeps the typed topic, the template and the uploaded deck', async () => {
     const { wrapper, router } = await mountView()
     await typeTopic(wrapper, 'Octopuses')
     await switchMode(wrapper, 'pptx')
-    expect(router.currentRoute.value.query).toEqual({ template: 'c1', start: 'pptx' })
+    expect(router.currentRoute.value.query).toEqual({ start: 'pptx' })
     await uploadDeck(wrapper)
     expect(wrapper.findAll('[data-testid="pptx-thumbs"] img')).toHaveLength(12)
 
     await switchMode(wrapper, 'topic')
-    expect(router.currentRoute.value.query).toEqual({ template: 'c1' })
+    expect(router.currentRoute.value.query).toEqual({ start: 'topic', template: 'c1' })
     expect((wrapper.get('#create-prompt').element as HTMLTextAreaElement).value).toBe('Octopuses')
 
     await switchMode(wrapper, 'pptx')

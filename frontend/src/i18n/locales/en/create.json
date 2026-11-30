@@ -52,8 +52,8 @@
     "presenterNone": "No presenter videos requested, so the photo will not be used on any slide.",
     "presenterAdds": "Adds {count} presenter video at the Narration step | Adds {count} presenter videos at the Narration step",
     "presenterAuto": "Presenter videos are rendered at the Narration step. The writer and template decide how many slides get one.",
-    "importPresenterAuto": "First and last slide, plus section introductions. Placed bottom-right; move it in the editor.",
-    "importPresenterAdds": "Presenter on {picked} of {total} slide, placed bottom-right; move it in the editor. | Presenter on {picked} of {total} slides, placed bottom-right; move it in the editor."
+    "importPresenterAuto": "First and last slide, plus section introductions. The AI places it on each slide; move it in the editor.",
+    "importPresenterAdds": "Presenter on {picked} of {total} slide, placed by the AI; move it in the editor. | Presenter on {picked} of {total} slides, placed by the AI; move it in the editor."
   },
   "tones": {
     "default": "Default",
@@ -387,7 +387,20 @@
     "afterExporting": "After exporting"
   },
   "start": {
-    "modeLabel": "Start from",
+    "chooser": {
+      "heading": "How do you want to start?",
+      "lede": "Pick the path that fits what you have. Either way your deck gets a narrated voice and, if you like, a talking presenter.",
+      "topic": {
+        "summary": "Describe a subject or add documents; the AI writes the deck for you.",
+        "points": ["The AI writes the outline and the slides", "You pick a template for the look", "You review and edit the outline before any slide is made"],
+        "cta": "Start from a topic"
+      },
+      "pptx": {
+        "summary": "Upload a .pptx you already have; its slides and design stay as they are.",
+        "points": ["Your content and design are kept, no template and no AI rewrite", "Speaker notes guide the narration", "You choose the narration language"],
+        "cta": "Start from PowerPoint"
+      }
+    },
     "fromTopic": "From a topic",
     "fromPowerPoint": "From PowerPoint",
     "checkingFonts": "Checking fonts…",

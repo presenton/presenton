@@ -75,7 +75,9 @@ VIDEO_PLACEHOLDER_POSTER = "/static/images/video-placeholder.png"
 AVATAR_FIT: Literal["cover"] = "cover"
 DEFAULT_PLACEHOLDER_WIDTH = 320
 MAX_DEFAULT_PLACEHOLDER_HEIGHT = 360
-DEFAULT_VIDEO_ASPECT = 9 / 16
+# Height over width when there is no video to follow: portrait, like a
+# presenter, not a landscape strip.
+DEFAULT_VIDEO_ASPECT = 16 / 9
 # A placeholder gets a component of its own, like an image inserted in the
 # editor, so its place in `components` is its layer.
 VIDEO_PLACEHOLDER_COMPONENT_ID = "video_placeholder"
@@ -225,47 +227,119 @@ _CONTENT_ELEMENT_TYPES = frozenset(
 )
 
 
-def _corner_coverage(ui: Any) -> tuple[StageBox, float]:
-    """The least-covered corner box, with how much content area it covers."""
+# Where a presenter slot can stand, each the size of the default slot. The
+# first four, in this order, are the corners `quietest_corner_box` weighs.
+PRESENTER_SPOTS = (
+    "bottom_right",
+    "bottom_left",
+    "top_right",
+    "top_left",
+    "middle_right",
+    "middle_left",
+)
+_CORNER_SPOTS = PRESENTER_SPOTS[:4]
+
+
+def presenter_spot_boxes() -> dict[str, StageBox]:
+    """Every spot in `PRESENTER_SPOTS`, as a stage box."""
     base = default_placeholder_box(*PRESENTER_SLOT_ASPECT)
     width, height = base.size.width, base.size.height
     left, top = float(STAGE_MARGIN), float(STAGE_MARGIN)
     right = STAGE_WIDTH - STAGE_MARGIN - width
     bottom = STAGE_HEIGHT - STAGE_MARGIN - height
-    corners = [(right, bottom), (left, bottom), (right, top), (left, top)]
+    middle = (STAGE_HEIGHT - height) / 2
+    places = {
+        "bottom_right": (right, bottom),
+        "bottom_left": (left, bottom),
+        "top_right": (right, top),
+        "top_left": (left, top),
+        "middle_right": (right, middle),
+        "middle_left": (left, middle),
+    }
+    return {spot: StageBox.of(*places[spot], width, height) for spot in PRESENTER_SPOTS}
 
-    boxes: list[tuple[float, float, float, float]] = []
+
+# An element covering this much of the stage is the slide's background.
+_BACKGROUND_STAGE_SHARE = 0.9
+
+
+def content_element_boxes(
+    ui: Any, *, include_decorative: bool = False
+) -> list[tuple[dict[str, Any], StageBox]]:
+    """The slide's text, data and imagery, each with its stage box; the video
+    placeholder is left out, and so are decorative elements unless
+    `include_decorative`. An imported PowerPoint slide marks everything
+    decorative, so it is read with `include_decorative`, which leaves out only
+    the full-slide background behind the content."""
+    found: list[tuple[dict[str, Any], StageBox]] = []
     for node, (offset_x, offset_y) in _walk(ui):
-        if node.get("type") not in _CONTENT_ELEMENT_TYPES or node.get("decorative"):
+        if node.get("type") not in _CONTENT_ELEMENT_TYPES or _is_video_placeholder(node):
+            continue
+        if node.get("decorative") and not include_decorative:
             continue
         size = node.get("size") if isinstance(node.get("size"), dict) else {}
         node_width = _number(size.get("width")) or 0.0
         node_height = _number(size.get("height")) or 0.0
         if node_width <= 0 or node_height <= 0:
             continue
+        if (
+            include_decorative
+            and node_width * node_height >= _BACKGROUND_STAGE_SHARE * STAGE_WIDTH * STAGE_HEIGHT
+        ):
+            continue
         x, y = _position(node)
-        boxes.append((offset_x + x, offset_y + y, node_width, node_height))
-
-    def covered(corner: tuple[float, float]) -> float:
-        cx, cy = corner
-        total = 0.0
-        for x, y, w, h in boxes:
-            overlap_w = min(cx + width, x + w) - max(cx, x)
-            overlap_h = min(cy + height, y + h) - max(cy, y)
-            if overlap_w > 0 and overlap_h > 0:
-                total += overlap_w * overlap_h
-        return total
-
-    x, y = min(corners, key=covered)
-    return StageBox.of(x, y, width, height), covered((x, y))
+        found.append(
+            (node, StageBox.of(offset_x + x, offset_y + y, node_width, node_height))
+        )
+    return found
 
 
-def quietest_corner_box(ui: Any) -> StageBox:
+def _covered_area(boxes: Sequence[StageBox], box: StageBox) -> float:
+    total = 0.0
+    for other in boxes:
+        overlap_w = min(
+            box.position.x + box.size.width, other.position.x + other.size.width
+        ) - max(box.position.x, other.position.x)
+        overlap_h = min(
+            box.position.y + box.size.height, other.position.y + other.size.height
+        ) - max(box.position.y, other.position.y)
+        if overlap_w > 0 and overlap_h > 0:
+            total += overlap_w * overlap_h
+    return total
+
+
+def presenter_spot_coverage(
+    ui: Any, *, include_decorative: bool = False
+) -> dict[str, float]:
+    """For each spot, the share of it (0 to 1) that slide content covers."""
+    boxes = [
+        box for _, box in content_element_boxes(ui, include_decorative=include_decorative)
+    ]
+    return {
+        spot: min(1.0, _covered_area(boxes, box) / (box.size.width * box.size.height))
+        for spot, box in presenter_spot_boxes().items()
+    }
+
+
+def _corner_coverage(
+    ui: Any, *, include_decorative: bool = False
+) -> tuple[StageBox, float]:
+    """The least-covered corner box, with how much content area it covers."""
+    boxes = [
+        box for _, box in content_element_boxes(ui, include_decorative=include_decorative)
+    ]
+    spots = presenter_spot_boxes()
+    covered = {spot: _covered_area(boxes, spots[spot]) for spot in _CORNER_SPOTS}
+    spot = min(_CORNER_SPOTS, key=covered.__getitem__)
+    return spots[spot], covered[spot]
+
+
+def quietest_corner_box(ui: Any, *, include_decorative: bool = False) -> StageBox:
     """The default-sized placeholder box in whichever stage corner covers the
     least slide content, so a presenter slot added by generation hides as
     little text, data or imagery as it can. Ties keep the bottom-right corner,
     where an uploaded avatar goes."""
-    return _corner_coverage(ui)[0]
+    return _corner_coverage(ui, include_decorative=include_decorative)[0]
 
 
 def presenter_slot_fits(ui: Any) -> bool:
@@ -379,10 +453,19 @@ def ensure_video_placeholder(
     next_ui = copy.deepcopy(ui)
     lift_root_video_placeholder(next_ui)
     if _locate_video_placeholder(next_ui) is None:
+        # Created where it is asked to stand, so the element sits at the
+        # component's origin: the editor sizes a component from its children
+        # starting there, and an offset one gets a frame of the wrong shape.
+        default = default_placeholder_box(video_width, video_height)
         _components(next_ui).append(
             _placeholder_component(
                 _new_placeholder_element(
-                    default_placeholder_box(video_width, video_height)
+                    StageBox.of(
+                        default.position.x if x is None else x,
+                        default.position.y if y is None else y,
+                        default.size.width if width is None else width,
+                        default.size.height if height is None else height,
+                    )
                 )
             )
         )
@@ -401,6 +484,22 @@ def ensure_video_placeholder(
             current.size.height if height is None else height,
         )
     )
+    own = next(
+        (
+            component
+            for component in _components(next_ui)
+            if isinstance(component, dict)
+            and isinstance(component.get("elements"), list)
+            and len(component["elements"]) == 1
+            and component["elements"][0] is element
+        ),
+        None,
+    )
+    if own is not None:
+        # A component of its own moves with it, keeping the element at its
+        # origin, for the same reason as above.
+        own["position"] = {"x": box.position.x, "y": box.position.y}
+        offset_x, offset_y = box.position.x, box.position.y
     element["position"] = {
         "x": box.position.x - offset_x,
         "y": box.position.y - offset_y,

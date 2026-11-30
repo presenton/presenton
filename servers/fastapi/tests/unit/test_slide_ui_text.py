@@ -47,3 +47,9 @@ def test_latex_runs_are_skipped():
 
 def test_no_ui_gives_empty_text():
     assert slide_ui_text(None) == ""
+
+
+def test_decorative_text_is_read_only_when_asked():
+    ui = {"elements": [{"type": "text", "decorative": True, "runs": [{"text": "Imported"}]}]}
+    assert slide_ui_text(ui) == ""
+    assert slide_ui_text(ui, include_decorative=True) == "Imported"

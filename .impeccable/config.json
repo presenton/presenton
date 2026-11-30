@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          ".claude/skills/slideshows-decks/tests/fixtures/shoot_page.html"
+        ],
+        "createdAt": "2026-11-29T17:35:47.543Z",
+        "reason": "Claude: test fixture for shoot.mjs screenshot/mask tests, not product UI; the gradient only gives the capture distinct pixels"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          ".claude/skills/slideshows-decks-workspace/runs/slideshows-commerciale-it/assets/src/pain.html"
+        ],
+        "createdAt": "2026-11-29T19:21:18.799Z",
+        "reason": "Claude: #F4F2ED is the Studio template's theme background (templates/studio/template.json theme.colors.background); slide visual must match the deck theme"
+      }
+    ]
+  }
+}

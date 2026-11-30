@@ -1417,11 +1417,14 @@ test.describe('create wizard (mocked)', () => {
     const { requests, unexpected } = await wizardApi(page)
 
     // Steps 1–2: Topic & look (a template is required), then the Presenter.
+    // The start choice comes before the steps.
     await page.goto('/new')
+    await page.getByTestId('start-choose-topic').click()
+    await expect(page).toHaveURL(/\/new\?start=topic$/)
     await page.getByPlaceholder(/Describe the topic/).fill('A quarterly review for the board')
     await expect(page.getByTestId('wizard-primary')).toBeDisabled()
     await page.getByRole('radio', { name: 'Pitch' }).click()
-    await expect(page).toHaveURL(/\/new\?template=c1$/)
+    await expect(page).toHaveURL(/\/new\?start=topic&template=c1$/)
     await page.getByTestId('wizard-primary').click()
     await expect(page.getByTestId('step-presenter')).toHaveAttribute('aria-current', 'step')
     await page.getByRole('button', { name: 'Create outline' }).click()

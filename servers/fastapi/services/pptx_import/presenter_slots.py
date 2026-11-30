@@ -1,13 +1,13 @@
 """Which slides of an imported deck get a presenter, and where it stands."""
 
 import copy
-from typing import Any, Iterable
+from typing import Any, Iterable, Optional
 
 from services.slide_video_service import (
-    PRESENTER_SLOT_ASPECT,
-    default_placeholder_box,
     ensure_video_placeholder,
     find_video_placeholder,
+    presenter_spot_boxes,
+    quietest_corner_box,
 )
 
 
@@ -41,10 +41,13 @@ def normalize_presenter_slides(indexes: Iterable[int], slide_count: int) -> list
     return sorted({*valid, 0, slide_count - 1})
 
 
-def add_bottom_right_presenter_slot(ui: dict[str, Any]) -> dict[str, Any]:
+def add_presenter_slot(ui: dict[str, Any], spot: Optional[str] = None) -> dict[str, Any]:
+    """A copy of `ui`, an imported slide, with a presenter slot at `spot`, one
+    of `PRESENTER_SPOTS`; with no such spot, in the corner covering the least
+    content."""
     if find_video_placeholder(ui) is not None:
         return copy.deepcopy(ui)
-    box = default_placeholder_box(*PRESENTER_SLOT_ASPECT)
+    box = presenter_spot_boxes().get(spot or "") or quietest_corner_box(ui, include_decorative=True)
     return ensure_video_placeholder(
         ui,
         x=box.position.x,

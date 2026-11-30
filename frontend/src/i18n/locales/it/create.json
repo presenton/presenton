@@ -52,8 +52,8 @@
     "presenterNone": "Nessun video del relatore richiesto, quindi la foto non verrà usata in nessuna diapositiva.",
     "presenterAdds": "Aggiunge {count} video del relatore nel passaggio Narrazione | Aggiunge {count} video del relatore nel passaggio Narrazione",
     "presenterAuto": "I video del relatore vengono generati nel passaggio Narrazione. L’autore e il modello decidono a quante diapositive assegnarne uno.",
-    "importPresenterAuto": "Prima e ultima diapositiva, più le introduzioni delle sezioni. Posizionato in basso a destra; spostalo nell’editor.",
-    "importPresenterAdds": "Relatore su {picked} diapositiva su {total}, posizionato in basso a destra; spostalo nell’editor. | Relatore su {picked} delle {total} diapositive, posizionato in basso a destra; spostalo nell’editor."
+    "importPresenterAuto": "Prima e ultima diapositiva, più le introduzioni delle sezioni. L’AI lo posiziona in ogni diapositiva; spostalo nell’editor.",
+    "importPresenterAdds": "Relatore su {picked} diapositiva su {total}, posizionato dall’AI; spostalo nell’editor. | Relatore su {picked} delle {total} diapositive, posizionato dall’AI; spostalo nell’editor."
   },
   "tones": {
     "default": "Predefinito",
@@ -387,7 +387,20 @@
     "afterExporting": "Dopo l’esportazione"
   },
   "start": {
-    "modeLabel": "Inizia da",
+    "chooser": {
+      "heading": "Come vuoi iniziare?",
+      "lede": "Scegli il percorso adatto a ciò che hai. In entrambi i casi la presentazione avrà una voce narrante e, se vuoi, un presentatore parlante.",
+      "topic": {
+        "summary": "Descrivi un argomento o aggiungi documenti: l’AI scrive la presentazione per te.",
+        "points": ["L’AI scrive la scaletta e le slide", "Scegli un template per l’aspetto", "Rivedi e modifichi la scaletta prima che vengano create le slide"],
+        "cta": "Inizia da un argomento"
+      },
+      "pptx": {
+        "summary": "Carica un .pptx che hai già: slide e design restano come sono.",
+        "points": ["Contenuti e design vengono mantenuti, senza template né riscrittura dell’AI", "Le note del relatore guidano la narrazione", "Scegli tu la lingua della narrazione"],
+        "cta": "Inizia da PowerPoint"
+      }
+    },
     "fromTopic": "Da un argomento",
     "fromPowerPoint": "Da PowerPoint",
     "checkingFonts": "Controllo dei font…",

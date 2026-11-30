@@ -192,8 +192,15 @@ Steps:
      `round(i * (S - 1) / (N - 1))` for `i in 0..N-1` (N = 1 → slide 0).
 
    Each chosen slide gets a placeholder via
-   `ensure_video_placeholder`, bottom-right, in the same slot shape normal generation uses
+   `ensure_video_placeholder`, in the same slot shape normal generation uses
    (portrait 9:16, so the presenter's face isn't cropped to a strip). *(My call.)*
+   *2026-11-30:* the AI also picks where it stands. One call
+   (`utils/llm_calls/plan_presenter_slots.py`) gets each slide's text, element boxes and how much
+   of each of six spots (`PRESENTER_SPOTS`: four corners, middle left/right) content covers, and
+   returns slide → spot; with a set count the slides are spread as before and it picks spots
+   only. Imported elements are all marked `decorative`, so planning reads them with
+   `include_decorative` (minus a full-slide background). No spot, or a failed call: the corner
+   covering the least content.
 7. Commit and return `PresentationWithSlides`.
 
 **Speaker notes from imported slides.** When writing notes, a slide whose `content` is empty but
@@ -231,7 +238,7 @@ by side; switching never clears either.
 - Next is enabled once a preview exists and a language is set; blockers say what's missing, like
   today.
 - Presenter step: same `NewPresenterStep` (photo + video count), count capped at the slide count,
-  copy adapted ("Presenter on 3 of 12 slides, placed bottom-right; move it in the editor").
+  copy adapted ("Presenter on 3 of 12 slides, placed by the AI; move it in the editor").
   Automatic stays the default and is described for imports as "First and last slide, plus section
   introductions"; it is sent as `n_videos: null` (as `mediaCountForRequest` already does for `''`).
   With no photo, behaviour is as today (`effectiveVideos`).

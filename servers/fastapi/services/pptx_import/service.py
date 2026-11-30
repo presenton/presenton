@@ -5,7 +5,7 @@ import logging
 import os
 from dataclasses import dataclass
 from pathlib import PurePath
-from typing import Any
+from typing import Any, Optional
 
 from fastapi import HTTPException
 from pydantic import ValidationError
@@ -16,13 +16,13 @@ from services.export_task_service import EXPORT_TASK_SERVICE
 from services.pptx_import.fit import fit_slide_to_stage, slide_background_color
 from services.pptx_import.notes import align_speaker_notes, read_speaker_notes
 from services.pptx_import.presenter_slots import (
-    add_bottom_right_presenter_slot,
+    add_presenter_slot,
     spread_presenter_slides,
 )
 from templates.fonts_and_slides_preview import _preview_dimensions_from_pptx
 from templates.v2.models.layouts import RawSlideLayouts
 from utils.asset_directory_utils import resolve_app_path_to_filesystem
-from utils.llm_calls.select_presenter_slides import select_presenter_slides
+from utils.llm_calls.plan_presenter_slots import plan_presenter_slots
 from utils.slide_ui_text import slide_ui_text
 
 LOGGER = logging.getLogger(__name__)
@@ -80,20 +80,28 @@ async def _speaker_notes(pptx_path: str, layout_ids: list[str]) -> list[str]:
     return align_speaker_notes(layout_ids, notes)
 
 
-async def _presenter_indexes(
+async def _presenter_plan(
     request: ImportPresentationRequest, slides: list[ImportedSlide]
-) -> list[int]:
-    if request.n_videos is None:
-        return await select_presenter_slides(
-            [
-                {"text": slide_ui_text(slide.ui), "note": slide.speaker_note}
-                for slide in slides
-            ],
-            deck_title=imported_presentation_title(request),
-        )
+) -> dict[int, Optional[str]]:
+    """Slide index → the spot its presenter stands at (None: quietest corner)."""
     if request.n_videos == 0:
-        return []
-    return spread_presenter_slides(len(slides), request.n_videos)
+        return {}
+    return await plan_presenter_slots(
+        [
+            {
+                "text": slide_ui_text(slide.ui, include_decorative=True),
+                "note": slide.speaker_note,
+                "ui": slide.ui,
+            }
+            for slide in slides
+        ],
+        deck_title=imported_presentation_title(request),
+        indexes=(
+            None
+            if request.n_videos is None
+            else spread_presenter_slides(len(slides), request.n_videos)
+        ),
+    )
 
 
 async def build_imported_deck(request: ImportPresentationRequest) -> ImportedDeck:
@@ -132,7 +140,7 @@ async def build_imported_deck(request: ImportPresentationRequest) -> ImportedDec
         for layout, note in zip(layouts, notes)
     ]
 
-    presenter_indexes = await _presenter_indexes(request, slides)
-    for index in presenter_indexes:
-        slides[index].ui = add_bottom_right_presenter_slot(slides[index].ui)
-    return ImportedDeck(slides=slides, presenter_indexes=presenter_indexes)
+    plan = await _presenter_plan(request, slides)
+    for index, spot in plan.items():
+        slides[index].ui = add_presenter_slot(slides[index].ui, spot)
+    return ImportedDeck(slides=slides, presenter_indexes=list(plan))

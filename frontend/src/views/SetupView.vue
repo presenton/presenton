@@ -50,7 +50,7 @@ async function submit() {
 </script>
 
 <template>
-  <main class="grid min-h-dvh place-items-center bg-rail px-5">
+  <main class="relative isolate grid min-h-dvh place-items-center bg-rail px-5">
     <Card class="w-full max-w-sm">
       <CardHeader class="p-6 pb-4">
         <CardTitle class="font-display text-[22px] font-medium tracking-[-0.03em]">{{ t('views.setup.title') }}</CardTitle>

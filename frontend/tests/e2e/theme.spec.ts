@@ -35,6 +35,7 @@ async function mock(page: Page) {
 const PAGES: [string, string][] = [
   ['library', '/'],
   ['new', '/new'],
+  ['new-topic', '/new?start=topic'],
   ['editor', `/p/${DECK_ID}`],
   ['settings-account', '/settings/account'],
   ['templates', '/templates'],

@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import BrandLogo from '@/components/shell/BrandLogo.vue'
+import DotBackground from '@/components/fx/DotBackground.vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -40,7 +40,7 @@ async function submit() {
 
 <template>
   <main
-    class="grid min-h-dvh place-items-center bg-rail bg-cover bg-center px-5"
+    class="relative isolate grid min-h-dvh place-items-center bg-rail bg-cover bg-center px-5"
     style="background-image: linear-gradient(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.35)), url('/alex-padurariu-cKH9F7Wjn9U-unsplash.jpg')"
   >
     <Card class="w-full max-w-sm">
