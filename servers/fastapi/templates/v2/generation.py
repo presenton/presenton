@@ -853,7 +853,10 @@ def _generate_preview_candidate(
     preview_tool: PreviewSlideTool,
     validation_retries: int,
     max_tokens: int | None = None,
+    use_response_schema: bool = True,
 ) -> SlideLayout:
+    """`use_response_schema=False` sends no `response_format`; the reply is parsed as plain JSON
+    content (for providers that reject the SlideLayout schema as a grammar)."""
     attempt_messages = list(messages)
     last_error: Exception | None = None
     max_attempts = validation_retries + 1
@@ -875,12 +878,13 @@ def _generate_preview_candidate(
             generate_kwargs = {
                 "model": model,
                 "messages": attempt_messages,
-                "response_format": JSONSchemaResponse(
+            }
+            if use_response_schema:
+                generate_kwargs["response_format"] = JSONSchemaResponse(
                     name="SlideLayoutResponse",
                     strict=False,
                     json_schema=slide_layout_llm_json_schema(),
-                ),
-            }
+                )
             if max_tokens is not None:
                 generate_kwargs["max_tokens"] = max_tokens
             if preview_tool_available:
@@ -1031,7 +1035,8 @@ def _generate_preview_candidate(
                 _elapsed_ms(attempt_started_at),
                 exc,
             )
-            if attempt > validation_retries:
+            if attempt > validation_retries or is_grammar_too_large_error(exc):
+                # The provider rejects the request itself: resending it cannot succeed.
                 raise
             retry_instruction = (
                 "Call the tool again with the complete candidate SlideLayout."
@@ -1052,6 +1057,22 @@ def _generate_preview_candidate(
     if last_error is not None:
         raise last_error
     raise RuntimeError(f"LLM failed to produce a preview candidate for {label}")
+
+
+def is_grammar_too_large_error(exc: BaseException) -> bool:
+    """True when the provider refused the request because the response schema compiles to a
+    grammar that is too large (seen on Anthropic upstreams). Walks the cause/context chain."""
+    seen: set[int] = set()
+    pending: list[BaseException | None] = [exc]
+    while pending:
+        current = pending.pop()
+        if current is None or id(current) in seen:
+            continue
+        seen.add(id(current))
+        if "grammar is too large" in str(current):
+            return True
+        pending.extend((current.__cause__, current.__context__))
+    return False
 
 
 def _preview_feedback_instruction(preview_call_count: int) -> str:

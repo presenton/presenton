@@ -1,6 +1,8 @@
 import json
 from types import SimpleNamespace
 
+import pytest
+
 from services.template_presenter.designer import design_presenter_layout
 from services.template_presenter.models import ContractIssue, PresenterBrief, ReviewIssue
 from services.template_presenter.style import TemplateStyle
@@ -124,3 +126,65 @@ def test_prompt_lists_the_font_files_without_an_allowed_set():
     _run(client)
     _, user = _texts(client.calls[0])
     assert _listed_fonts(user) == ["Inter"]
+
+
+def test_designer_on_anthropic_sends_no_response_schema_and_asks_for_json_only():
+    client = FakeClient(_layout_dict("new_layout", "NEW"))
+    layout = design_presenter_layout(
+        _brief(), LAYOUTS, None, STYLE, {"Inter": "/f.ttf"}, client=client, model="anthropic/claude-haiku-5.5"
+    )
+    assert layout.id == "new_layout"
+    assert len(client.calls) == 1
+    assert "response_format" not in client.calls[0]
+    _, user = _texts(client.calls[0])
+    assert "ONLY one JSON object" in user
+    assert "video_placeholder" in client.calls[0]["messages"][0].content
+
+
+def test_designer_on_other_models_sends_the_response_schema():
+    client = FakeClient(_layout_dict("new_layout", "NEW"))
+    _run(client)
+    assert "response_format" in client.calls[0]
+    _, user = _texts(client.calls[0])
+    assert "ONLY one JSON object" not in user
+
+
+class GrammarTooLargeOnceClient(FakeClient):
+    def generate(self, **kw):
+        self.calls.append(kw)
+        if "response_format" in kw:
+            try:
+                raise ValueError("400: Provider returned error")
+            except ValueError:
+                raise RuntimeError("provider call failed") from RuntimeError(
+                    "invalid_request_error: The compiled grammar is too large, which would cause performance issues."
+                )
+        return SimpleNamespace(content=json.dumps(self.result), tool_calls=[])
+
+
+def test_designer_retries_once_without_schema_when_grammar_is_too_large():
+    client = GrammarTooLargeOnceClient(_layout_dict("new_layout", "NEW"))
+    layout = design_presenter_layout(
+        _brief(), LAYOUTS, None, STYLE, {"Inter": "/f.ttf"}, client=client, model="openai/gpt-x"
+    )
+    assert layout.id == "new_layout"
+    assert len(client.calls) == 2
+    assert "response_format" in client.calls[0]
+    assert "response_format" not in client.calls[1]
+    _, user = _texts(client.calls[1])
+    assert "ONLY one JSON object" in user
+
+
+def test_designer_does_not_retry_other_errors_without_schema():
+    class FailingClient(FakeClient):
+        def generate(self, **kw):
+            self.calls.append(kw)
+            raise RuntimeError("500: upstream down")
+
+    client = FailingClient(None)
+
+    with pytest.raises(RuntimeError, match="upstream down"):
+        design_presenter_layout(
+            _brief(), LAYOUTS, None, STYLE, {"Inter": "/f.ttf"}, client=client, model="openai/gpt-x"
+        )
+    assert all("response_format" in call for call in client.calls)

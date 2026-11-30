@@ -17,7 +17,9 @@ from templates.v2.generation import (
     _generate_preview_candidate,
     _prompted_layout_context,
     _replace_content_image_urls,
+    is_grammar_too_large_error,
 )
+from templates.v2.anthropic_schema import is_anthropic_model
 from templates.v2.models.layouts import MergedComponents, SlideLayout, SlideLayouts
 from templates.v2.tools import PreviewSlideTool
 from utils.llm_config import get_llm_config
@@ -51,6 +53,12 @@ Other rules:
 - Give the layout a unique snake_case id starting with a lowercase letter.
 - You may call previewSlide to render a candidate and refine it. When you are done, return the complete final SlideLayout JSON.
 """
+
+JSON_ONLY_RULE = (
+    "Reply with ONLY one JSON object for a SlideLayout: no prose, no explanation and no code "
+    "fence. The object has \"id\", \"description\" and \"components\", following the contract "
+    "and element JSON above."
+)
 
 FIX_RULE = (
     "Keep everything that is not named in an issue exactly as it is in the previous layout "
@@ -147,13 +155,29 @@ def design_presenter_layout(
     client = client if client is not None else get_client(config=get_llm_config())
     model = model or get_model()
     prompt = _user_prompt(brief, layouts, merged_components, style, fonts, previous, issues, allowed_fonts)
-    layout = _generate_preview_candidate(
-        client=client,
-        model=model,
-        messages=[SystemMessage(content=DESIGNER_SYSTEM_PROMPT), UserMessage(content=prompt)],
-        label=f"presenter layout {brief.archetype}",
-        preview_tool=PreviewSlideTool(fonts=fonts),
-        validation_retries=DEFAULT_VALIDATION_RETRIES,
-        max_tokens=16_000,
-    )
+
+    def generate(use_response_schema: bool) -> SlideLayout:
+        # Without a response schema the prompt itself must pin the reply to bare JSON.
+        user = prompt if use_response_schema else f"{prompt}\n\n{JSON_ONLY_RULE}"
+        return _generate_preview_candidate(
+            client=client,
+            model=model,
+            messages=[SystemMessage(content=DESIGNER_SYSTEM_PROMPT), UserMessage(content=user)],
+            label=f"presenter layout {brief.archetype}",
+            preview_tool=PreviewSlideTool(fonts=fonts),
+            validation_retries=DEFAULT_VALIDATION_RETRIES,
+            max_tokens=16_000,
+            use_response_schema=use_response_schema,
+        )
+
+    # Anthropic upstreams reject the SlideLayout schema ("compiled grammar is too large").
+    if is_anthropic_model(model):
+        layout = generate(use_response_schema=False)
+    else:
+        try:
+            layout = generate(use_response_schema=True)
+        except Exception as exc:
+            if not is_grammar_too_large_error(exc):
+                raise
+            layout = generate(use_response_schema=False)
     return _replace_content_image_urls(layout)
