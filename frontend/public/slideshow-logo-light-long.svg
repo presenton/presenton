@@ -23,44 +23,17 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
      inkscape:document-units="mm"
-     inkscape:zoom="0.90666744"
-     inkscape:cx="153.86016"
-     inkscape:cy="159.92633"
-     inkscape:window-width="1920"
-     inkscape:window-height="1043"
+     inkscape:zoom="4.0069079"
+     inkscape:cx="68.75626"
+     inkscape:cy="80.610788"
+     inkscape:window-width="1536"
+     inkscape:window-height="795"
      inkscape:window-x="0"
      inkscape:window-y="0"
      inkscape:window-maximized="1"
-     inkscape:current-layer="layer1" />
+     inkscape:current-layer="g5" />
   <defs
-     id="defs1">
-    <filter
-       inkscape:collect="always"
-       style="color-interpolation-filters:sRGB"
-       id="filter3"
-       x="-0.19024115"
-       y="-0.30781668"
-       width="1.3804823"
-       height="1.6156334">
-      <feGaussianBlur
-         inkscape:collect="always"
-         stdDeviation="1.0560043"
-         id="feGaussianBlur3" />
-    </filter>
-    <filter
-       inkscape:collect="always"
-       style="color-interpolation-filters:sRGB"
-       id="filter4"
-       x="-0.19024115"
-       y="-0.30781668"
-       width="1.3804823"
-       height="1.6156334">
-      <feGaussianBlur
-         inkscape:collect="always"
-         stdDeviation="1.0560043"
-         id="feGaussianBlur4" />
-    </filter>
-  </defs>
+     id="defs1" />
   <g
      inkscape:label="Layer 1"
      inkscape:groupmode="layer"
@@ -69,14 +42,6 @@
     <g
        id="g5"
        transform="translate(-0.52916667)">
-      <rect
-         style="opacity:0.865749;fill:#f4f6f8;fill-opacity:0.5;stroke-width:0.245684;filter:url(#filter3)"
-         id="rect3"
-         width="13.322093"
-         height="8.2335052"
-         x="-6.7471447"
-         y="160.20039"
-         transform="rotate(-15)" />
       <rect
          style="opacity:1;fill:#c9d6de;fill-opacity:1;stroke-width:0.245684"
          id="rect1-1"
@@ -94,14 +59,6 @@
     <g
        id="g4"
        transform="rotate(-14.771971,43.911173,150.25147)">
-      <rect
-         style="opacity:0.865749;fill:#f4f6f8;fill-opacity:0.5;stroke-width:0.245684;filter:url(#filter4)"
-         id="rect2"
-         width="13.322093"
-         height="8.2335052"
-         x="-2.3502114"
-         y="150.47701"
-         transform="rotate(-15)" />
       <rect
          style="opacity:1;fill:#c9d6de;fill-opacity:1;stroke-width:0.245684"
          id="rect1"
