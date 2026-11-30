@@ -75,3 +75,22 @@ def test_fonts_payload_declares_each_map_family_with_a_local_file():
 def test_fonts_payload_is_empty_when_nothing_resolves():
     assert render_fonts_payload({"Inter": "/vendor/fonts/missing.ttf", "Other": "x"}) == {}
     assert render_fonts_payload({}) == {}
+
+
+INJECTION = 'x\n"; } body{display:none} @font-face{'
+
+
+def test_css_string_drops_control_characters():
+    from templates.fonts_and_slides_preview import _css_string
+
+    out = _css_string("a\x00b\tc\r\nd\x1fe\x7ff" + INJECTION)
+    assert not any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in out)
+    assert out.startswith("abcdef")
+
+
+def test_fonts_payload_keeps_an_injected_family_inside_one_string():
+    css = render_fonts_payload({INJECTION: MERRIWEATHER_URL})["css"]
+    rule = next(line for line in css.split("\n") if "display:none" in line)
+    assert "\n" not in rule
+    # The quote is escaped, so the injected text stays inside the font-family string.
+    assert 'font-family: "x\\"; } body{display:none} @font-face{";' in rule

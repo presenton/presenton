@@ -36,7 +36,7 @@ def render_fonts_payload(fonts: dict[str, str]) -> dict[str, str]:
     the file's internal family name differs. Empty when no font file resolves."""
     resolved: list[tuple[str, str]] = []
     for family, url in fonts.items():
-        path = resolve_app_path_to_filesystem(url) if family and url else None
+        path = resolve_app_path_to_filesystem(url) if family else None
         if path:
             resolved.append((family, path))
     if not resolved:

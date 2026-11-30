@@ -212,7 +212,13 @@ def _count_pptx_slides(pptx_path: str) -> Optional[int]:
         return None
 
 
+_CSS_CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f]")
+
+
 def _css_string(value: str) -> str:
+    """Escape a value for a double-quoted CSS string; control characters (newlines included)
+    are dropped so the value cannot end the string or the rule."""
+    value = _CSS_CONTROL_CHARS.sub("", value)
     return value.replace("\\", "\\\\").replace('"', '\\"')
 
 
