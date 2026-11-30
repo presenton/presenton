@@ -63,6 +63,21 @@ def test_reviewer_prompt_makes_slot_side_authoritative(tmp_path):
     assert "ignore any side wording in the outline" in prompt
 
 
+def test_reviewer_prompt_allows_designed_backdrops_and_minor_differences(tmp_path):
+    paths = _paths(tmp_path, 2)
+    client = FakeClient({"passed": True, "issues": []})
+    review_presenter_layout(BRIEF, paths[0], paths[1], [], client=client, model="m")
+    prompt = client.calls[0]["messages"][0].content
+    # (a) offset backdrop is intended, not overflow
+    assert "offset behind the slot" in prompt and "is an intended design, not overflow" in prompt
+    # (b) tinted / framed / solid backdrop is a designed empty state
+    assert "tinted, framed or solid accent panel behind the slot counts as a designed empty state" in prompt
+    # (c) typography by family class only when plainly different
+    assert "only when the rendered fonts plainly differ" in prompt
+    # (d) only clear, user-visible problems
+    assert "Fail only for clear, user-visible problems" in prompt
+
+
 def test_reviewer_fail_without_issues_is_normalized(tmp_path):
     paths = _paths(tmp_path, 2)
     client = FakeClient({"passed": False, "issues": []})
