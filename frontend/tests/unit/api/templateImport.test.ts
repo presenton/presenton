@@ -81,7 +81,7 @@ describe('template import api', () => {
     const req = await sent(fetchMock.mock.calls[0])
     expect(req.method).toBe('POST')
     expect(req.url.pathname).toBe('/api/v1/ppt/template/async')
-    expect(req.body).toEqual({ pptx_url: '/m.pptx', slide_image_urls: ['/1.png'], fonts: {}, name: 'Deck', icon_type: 'bold' })
+    expect(req.body).toEqual({ pptx_url: '/m.pptx', slide_image_urls: ['/1.png'], fonts: {}, name: 'Deck', icon_type: 'bold', presenter_layouts: true })
   })
 
   it('listImportTasks returns recent running and failed imports', async () => {

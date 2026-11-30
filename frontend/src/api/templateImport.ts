@@ -61,6 +61,8 @@ export function startImport(preview: ImportPreview, meta: { name: string; descri
         name: meta.name.trim(),
         // The generated layouts decide the icon style; this is only the fallback (the backend default).
         icon_type: 'bold',
+        // The backend default; the import UI does not offer to turn presenter layouts off yet.
+        presenter_layouts: true,
         ...(description ? { description } : {}),
       },
     }),

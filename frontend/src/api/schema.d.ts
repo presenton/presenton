@@ -3076,6 +3076,12 @@ export interface components {
              * @default bold
              */
             icon_type: ("bold" | "duotone" | "fill" | "light" | "regular" | "thin") | null;
+            /**
+             * Presenter Layouts
+             * @description Also design presenter-avatar layouts in the template's style after the imported slide layouts are generated
+             * @default true
+             */
+            presenter_layouts: boolean;
         };
         /** CreatedTemplateSlideLayout */
         CreatedTemplateSlideLayout: {

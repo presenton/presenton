@@ -583,6 +583,7 @@ def test_create_template_async_enqueues_task(fake_async_session):
         "name": None,
         "description": None,
         "icon_type": "bold",
+        "presenter_layouts": True,
     }
     assert task.data == {
         "async_task_id": task.id,
@@ -1876,3 +1877,406 @@ def test_get_template_returns_404_for_missing_template(fake_async_session):
 
     assert exc.value.status_code == 404
     assert exc.value.detail == "Template not found"
+
+
+# --- presenter layouts during template import ------------------------------
+
+from services.template_presenter.models import (  # noqa: E402
+    PresenterLayoutState,
+    PresenterPhaseResult,
+)
+from templates.v2.models.layouts import SlideLayout  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _skip_presenter_phase(monkeypatch):
+    """No test in this file may reach the real presenter agents."""
+    monkeypatch.setattr(
+        "api.v1.ppt.endpoints.template.run_presenter_phase",
+        AsyncMock(return_value=PresenterPhaseResult(status="skipped", total=0)),
+        raising=False,
+    )
+
+
+def _presenter_layout(layout_id: str) -> SlideLayout:
+    return SlideLayout.model_validate(
+        {
+            **TEMPLATE_LAYOUTS["layouts"][0],
+            "id": layout_id,
+            "description": "Content slide with a presenter avatar video.",
+        }
+    )
+
+
+def _presenter_task(**payload_overrides) -> AsyncTaskModel:
+    return AsyncTaskModel(
+        id="task-template-presenter",
+        type="template.create",
+        status="pending",
+        payload={
+            "pptx_url": "/app_data/uploads/template.pptx",
+            "slide_image_urls": [
+                "/app_data/images/slide-1.png",
+                "/app_data/images/slide-2.png",
+            ],
+            "fonts": {},
+            "name": None,
+            "description": None,
+            "icon_type": "bold",
+            **payload_overrides,
+        },
+        data={
+            "async_task_id": "task-template-presenter",
+            "template_v2_id": "template-v2-presenter",
+            "attempt": 1,
+        },
+    )
+
+
+def _run_import(
+    tmp_path, task: AsyncTaskModel, phase, session_class=None
+) -> _TemplateTaskSession:
+    """Run the template.create task with mocked generation and `phase` as the presenter phase."""
+    pptx_path = tmp_path / "template.pptx"
+    pptx_path.write_bytes(b"pptx")
+    session = (session_class or _TemplateTaskSession)(task)
+    generated_layouts = _two_template_layouts()["layouts"]
+
+    def fake_generate_slide_layout(
+        _raw_layout, index, _slide_image_url, _fonts, *, max_tokens=None
+    ):
+        return generated_layouts[index]
+
+    with patch(
+        "api.v1.ppt.endpoints.template.async_session_maker",
+        new=lambda: _TemplateTaskSessionContext(session),
+    ), patch(
+        "api.v1.ppt.endpoints.template.resolve_app_path_to_filesystem",
+        return_value=str(pptx_path),
+    ), patch(
+        "api.v1.ppt.endpoints.template.EXPORT_TASK_SERVICE.convert_pptx_to_json",
+        new=AsyncMock(return_value=PptxToJsonDocument(**_two_raw_layouts())),
+    ), patch(
+        "api.v1.ppt.endpoints.template.generate_slide_layout",
+        new=Mock(side_effect=fake_generate_slide_layout),
+    ), patch(
+        "api.v1.ppt.endpoints.template.merge_similar_components",
+        new=Mock(return_value=MERGED_COMPONENTS),
+    ), patch(
+        "api.v1.ppt.endpoints.template.generate_template_theme",
+        new=Mock(return_value=GENERATED_THEME),
+    ), patch(
+        "api.v1.ppt.endpoints.template.random.randint",
+        side_effect=[4801, 4802],
+    ), patch(
+        "api.v1.ppt.endpoints.template.run_presenter_phase",
+        new=phase,
+    ):
+        asyncio.run(_run_create_template_task(task.id))
+    return session
+
+
+def _persisted_templates(session: _TemplateTaskSession) -> list[TemplateV2]:
+    return [obj for obj in session.added if isinstance(obj, TemplateV2)]
+
+
+def _kept_two_result() -> PresenterPhaseResult:
+    return PresenterPhaseResult(
+        status="done",
+        total=3,
+        kept_layouts=[
+            _presenter_layout("content_presenter_01"),
+            _presenter_layout("title_presenter_02"),
+        ],
+        layouts=[
+            PresenterLayoutState(status="kept", preview_url="/app_data/images/p1.png"),
+            PresenterLayoutState(status="dropped"),
+            PresenterLayoutState(status="kept", preview_url="/app_data/images/p2.png"),
+        ],
+    )
+
+
+def test_create_task_appends_presenter_layouts(tmp_path):
+    task = _presenter_task()
+    phase = AsyncMock(return_value=_kept_two_result())
+
+    session = _run_import(tmp_path, task, phase)
+
+    kwargs = phase.await_args.kwargs
+    assert kwargs["enabled"] is True
+    assert [layout.id for layout in kwargs["layouts"].layouts] == [
+        "slide_1_4801",
+        "slide_2_4802",
+    ]
+    assert kwargs["slide_image_urls"] == task.payload["slide_image_urls"]
+    assert kwargs["merged_components"] == MERGED_COMPONENTS
+    assert kwargs["theme"] == GENERATED_THEME.model_dump(mode="json", exclude_none=True)
+    assert kwargs["fonts"] == {}
+
+    [template] = _persisted_templates(session)
+    layout_ids = [layout["id"] for layout in template.layouts["layouts"]]
+    assert layout_ids == [
+        "slide_1_4801",
+        "slide_2_4802",
+        "content_presenter_01",
+        "title_presenter_02",
+    ]
+    assert template.assets["layout_indexes"] == [0, 1, 2, 3]
+    assert template.assets["presenter_layout_ids"] == [
+        "content_presenter_01",
+        "title_presenter_02",
+    ]
+    assert task.status == "completed"
+    assert task.data["presenter"] == {
+        "status": "done",
+        "total": 3,
+        "kept": 2,
+        "layouts": [
+            {"status": "kept", "preview_url": "/app_data/images/p1.png"},
+            {"status": "dropped", "preview_url": None},
+            {"status": "kept", "preview_url": "/app_data/images/p2.png"},
+        ],
+    }
+    assert task.data["created_layouts"] == 2
+    assert task.data["remaining_layouts"] == 0
+    assert len(task.data["slide_layout_statuses"]) == 2
+
+
+def test_create_task_reports_presenter_progress_without_layouts(tmp_path):
+    task = _presenter_task()
+
+    async def phase(**kwargs):
+        await kwargs["on_progress"](
+            PresenterPhaseResult(
+                status="running",
+                total=3,
+                kept_layouts=[_presenter_layout("content_presenter_01")],
+                layouts=[
+                    PresenterLayoutState(status="kept", preview_url="/app_data/images/p1.png"),
+                    PresenterLayoutState(status="pending"),
+                    PresenterLayoutState(status="pending"),
+                ],
+            )
+        )
+        return _kept_two_result()
+
+    session = _run_import(tmp_path, task, phase)
+
+    presenter_snapshots = [
+        snapshot["data"]["presenter"]
+        for snapshot in session.commit_snapshots
+        if snapshot["data"] and "presenter" in snapshot["data"]
+    ]
+    assert presenter_snapshots[0] == {
+        "status": "pending",
+        "total": 0,
+        "kept": 0,
+        "layouts": [],
+    }
+    running = next(p for p in presenter_snapshots if p["status"] == "running")
+    assert running == {
+        "status": "running",
+        "total": 3,
+        "kept": 1,
+        "layouts": [
+            {"status": "kept", "preview_url": "/app_data/images/p1.png"},
+            {"status": "pending", "preview_url": None},
+            {"status": "pending", "preview_url": None},
+        ],
+    }
+    designing = [
+        snapshot
+        for snapshot in session.commit_snapshots
+        if snapshot["message"] == "Designing presenter slides"
+    ]
+    assert designing
+
+
+def test_create_task_completes_when_phase_fails(tmp_path):
+    task = _presenter_task()
+    phase = AsyncMock(return_value=PresenterPhaseResult(status="failed", total=0))
+
+    session = _run_import(tmp_path, task, phase)
+
+    [template] = _persisted_templates(session)
+    assert len(template.layouts["layouts"]) == 2
+    assert template.assets["layout_indexes"] == [0, 1]
+    assert template.assets["presenter_layout_ids"] == []
+    assert task.status == "completed"
+    assert task.data["presenter"]["status"] == "failed"
+    assert task.data["presenter"]["kept"] == 0
+
+
+def test_create_task_completes_when_presenter_layouts_cannot_be_applied(tmp_path):
+    task = _presenter_task()
+    broken = _kept_two_result()
+    # A kept layout reusing a generated id cannot be appended (duplicate layout ids).
+    broken.kept_layouts[0] = _presenter_layout("slide_1_4801")
+    phase = AsyncMock(return_value=broken)
+
+    session = _run_import(tmp_path, task, phase)
+
+    [template] = _persisted_templates(session)
+    assert [layout["id"] for layout in template.layouts["layouts"]] == [
+        "slide_1_4801",
+        "slide_2_4802",
+    ]
+    assert template.assets["presenter_layout_ids"] == []
+    assert task.status == "completed"
+    assert task.data["presenter"]["status"] == "failed"
+    assert task.data["presenter"]["kept"] == 0
+
+
+def test_presenter_flag_false_skips_phase(tmp_path):
+    task = _presenter_task(presenter_layouts=False)
+    phase = AsyncMock(return_value=PresenterPhaseResult(status="skipped", total=0))
+
+    session = _run_import(tmp_path, task, phase)
+
+    assert phase.await_args.kwargs["enabled"] is False
+    assert task.status == "completed"
+    assert task.data["presenter"] == {
+        "status": "skipped",
+        "total": 0,
+        "kept": 0,
+        "layouts": [],
+    }
+    assert not any(
+        snapshot["message"] == "Designing presenter slides"
+        for snapshot in session.commit_snapshots
+    )
+
+
+def test_create_template_request_enables_presenter_layouts_by_default():
+    request = CreateTemplateRequest(
+        pptx_url="/app_data/uploads/template.pptx",
+        slide_image_urls=["/app_data/images/slide-1.png"],
+    )
+
+    assert request.presenter_layouts is True
+
+
+def test_template_not_persisted_before_phase_finishes(tmp_path):
+    task = _presenter_task()
+    seen = {}
+    session_ref = {}
+
+    async def phase(**_kwargs):
+        session = session_ref["session"]
+        seen["templates"] = _persisted_templates(session)
+        seen["lookup"] = await session.get(TemplateV2, "template-v2-presenter")
+        return _kept_two_result()
+
+    original_init = _TemplateTaskSession.__init__
+
+    def capture_init(self, task):
+        original_init(self, task)
+        session_ref["session"] = self
+
+    with patch.object(_TemplateTaskSession, "__init__", capture_init):
+        session = _run_import(tmp_path, task, phase)
+
+    assert seen["templates"] == []
+    assert seen["lookup"] is None
+    assert len(_persisted_templates(session)) == 1
+
+
+def test_patch_after_import_keeps_presenter_layouts(tmp_path, fake_async_session):
+    task = _presenter_task()
+    session = _run_import(tmp_path, task, AsyncMock(return_value=_kept_two_result()))
+    [template] = _persisted_templates(session)
+    template_id = template.id
+    fake_async_session._get_results[template_id] = template
+    patched_layout = {
+        **TEMPLATE_LAYOUTS["layouts"][0],
+        "id": "slide_1_edited",
+    }
+
+    asyncio.run(
+        patch_template_slide_layout(
+            template_id,
+            PatchTemplateSlideLayoutRequest(index=0, layout=patched_layout),
+            sql_session=fake_async_session,
+        )
+    )
+
+    assert [layout["id"] for layout in template.layouts["layouts"]] == [
+        "slide_1_edited",
+        "slide_2_4802",
+        "content_presenter_01",
+        "title_presenter_02",
+    ]
+    assert template.assets["layout_indexes"] == [0, 1, 2, 3]
+    assert template.assets["presenter_layout_ids"] == [
+        "content_presenter_01",
+        "title_presenter_02",
+    ]
+
+    with pytest.raises(HTTPException) as exc:
+        asyncio.run(
+            create_template_slide_layouts(
+                CreateTemplateLayoutsRequest(template_id=template_id, indices=[2]),
+                sql_session=fake_async_session,
+            )
+        )
+    assert exc.value.status_code == 400
+    assert exc.value.detail == "Invalid slide index"
+
+
+def test_progress_updates_preserve_presenter():
+    from api.v1.ppt.endpoints.template import _commit_template_task_progress
+
+    presenter = {"status": "running", "total": 3, "kept": 1, "layouts": []}
+    task = _presenter_task()
+    task.data = {**task.data, "presenter": presenter}
+    session = _TemplateTaskSession(task)
+
+    asyncio.run(
+        _commit_template_task_progress(
+            task,
+            session,
+            completed_layout_indices={0},
+            total_layouts=2,
+            name="Deck",
+            thumbnail=None,
+        )
+    )
+
+    assert task.data["presenter"] == presenter
+    assert task.data["created_layouts"] == 1
+    assert task.data["template_v2_id"] == "template-v2-presenter"
+
+
+
+def test_failed_presenter_progress_commit_still_saves_template(tmp_path):
+    task = _presenter_task()
+    calls = {"rollback": 0, "refreshed": []}
+
+    class FlakySession(_TemplateTaskSession):
+        async def commit(self):
+            data = self.task.data or {}
+            if (data.get("presenter") or {}).get("status") == "running":
+                raise RuntimeError("database is locked")
+            await super().commit()
+
+        async def rollback(self):
+            calls["rollback"] += 1
+
+        async def refresh(self, obj):
+            calls["refreshed"].append(obj)
+
+    async def phase(**kwargs):
+        try:
+            await kwargs["on_progress"](PresenterPhaseResult(status="running", total=3))
+        except RuntimeError:
+            pass  # the real pipeline logs and swallows progress errors
+        return _kept_two_result()
+
+    session = _run_import(tmp_path, task, phase, session_class=FlakySession)
+
+    assert calls["rollback"] == 1
+    assert calls["refreshed"][0] is task
+    [template] = _persisted_templates(session)
+    assert len(template.layouts["layouts"]) == 4
+    assert task.status == "completed"
+    assert task.data["presenter"]["status"] == "done"
