@@ -20,7 +20,9 @@ from api.v1.ppt.endpoints.template import (
     McpTemplateUploadRequest,
     PatchTemplateSlideLayoutRequest,
     UpdateTemplateMetadataRequest,
+    _build_created_template,
     _create_template_sync,
+    _template_task_identity_data,
     _run_create_template_task,
     create_template_slide_layouts,
     create_template,
@@ -586,6 +588,7 @@ def test_create_template_async_enqueues_task(fake_async_session):
         "description": None,
         "icon_type": "bold",
         "presenter_layouts": True,
+        "hidden": False,
     }
     assert task.data == {
         "async_task_id": task.id,
@@ -2355,3 +2358,92 @@ def test_failed_transaction_after_presenter_phase_is_recovered_before_saving(tmp
     assert len(template.layouts["layouts"]) == 4
     assert task.status == "completed"
     assert task.data["presenter"]["status"] == "done"
+
+
+def test_hidden_template_task_is_marked_and_stays_marked_on_retry(fake_async_session):
+    with patch(
+        "api.v1.ppt.endpoints.template.resolve_app_path_to_filesystem",
+        return_value=__file__,
+    ):
+        task = asyncio.run(
+            create_template(
+                background_tasks=BackgroundTasks(),
+                request=CreateTemplateRequest(
+                    pptx_url="/app_data/uploads/template.pptx",
+                    slide_image_urls=["/app_data/images/slide-1.png"],
+                    hidden=True,
+                ),
+                sql_session=fake_async_session,
+            )
+        )
+    assert task.data["hidden"] is True
+    assert _template_task_identity_data(task)["hidden"] is True
+
+    task.status = "error"
+    fake_async_session._get_results[task.id] = task
+    retried = asyncio.run(
+        retry_create_template(
+            background_tasks=BackgroundTasks(),
+            task_id=task.id,
+            sql_session=fake_async_session,
+        )
+    )
+    assert retried.data["hidden"] is True
+
+
+def test_build_created_template_stores_the_hidden_flag():
+    def build(hidden):
+        return _build_created_template(
+            CreateTemplateRequest(
+                pptx_url="/app_data/uploads/template.pptx",
+                slide_image_urls=["/app_data/images/slide-1.png"],
+                hidden=hidden,
+            ),
+            pptx_path=__file__,
+            raw_layouts_json=RAW_LAYOUTS,
+            available_fonts={},
+            generated_layouts=SlideLayouts.model_validate(TEMPLATE_LAYOUTS),
+            merged_components=MergedComponents(components=[]),
+            generated_theme=None,
+        )
+
+    assert build(True).assets["hidden"] is True
+    assert "hidden" not in build(False).assets
+
+
+def test_list_templates_leaves_hidden_ones_out():
+    now = datetime(2026, 6, 8, tzinfo=timezone.utc)
+    rows = [
+        ("shown", "A", None, TEMPLATE_LAYOUTS, {}, False, now, now),
+        ("tucked", "B", None, TEMPLATE_LAYOUTS, {"hidden": True}, False, now, now),
+    ]
+    response = asyncio.run(
+        list_templates(
+            request=_http_request(), page=1, page_size=20, sql_session=_ListSession(rows=rows)
+        )
+    )
+    assert [item.id for item in response.items] == ["shown"]
+    assert response.total == 1
+
+
+def test_patching_hidden_false_unhides_and_get_reports_it(fake_async_session):
+    template = TemplateV2(
+        id="tucked", name="Mine", layouts=TEMPLATE_LAYOUTS, assets={"hidden": True}, is_default=False
+    )
+    fake_async_session._get_results["tucked"] = template
+
+    def read():
+        return asyncio.run(
+            get_template(request=_http_request(), template_id="tucked", sql_session=fake_async_session)
+        )
+
+    assert read().hidden is True
+    asyncio.run(
+        update_template_metadata(
+            template_id="tucked",
+            request=UpdateTemplateMetadataRequest(hidden=False),
+            sql_session=fake_async_session,
+        )
+    )
+    assert "hidden" not in template.assets
+    assert read().hidden is False

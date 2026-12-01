@@ -157,6 +157,13 @@ class CreateTemplateRequest(InitTemplateRequest):
             "the imported slide layouts are generated"
         ),
     )
+    hidden: bool = Field(
+        default=False,
+        description=(
+            "Keep the template out of template lists: it belongs to one deck until "
+            "it is saved"
+        ),
+    )
 
 
 class McpEncodedUpload(BaseModel):
@@ -360,6 +367,7 @@ class UpdateTemplateMetadataRequest(BaseModel):
     theme: Optional[PresentationThemeData] = None
     fonts: Optional[dict[str, str]] = None
     icon_type: Optional[IconType] = None
+    hidden: Optional[bool] = None
 
 
 class TemplateListItem(BaseModel):
@@ -391,6 +399,7 @@ class TemplateResponse(TemplateListItem):
     layouts: Optional[dict[str, Any]] = None
     theme: Optional[PresentationThemeData] = None
     fonts: dict[str, str] = Field(default_factory=dict)
+    hidden: bool = False
 
 
 class TemplateThemeResponse(BaseModel):
@@ -409,6 +418,7 @@ def _template_task_progress_data(
     template_v2_id: str | None = None,
     attempt: int = 1,
     presenter: dict[str, Any] | None = None,
+    hidden: bool = False,
 ) -> dict[str, Any]:
     total_layouts = max(created_layouts, 0) + max(remaining_layouts, 0)
     if completed_layout_indices is None:
@@ -433,6 +443,8 @@ def _template_task_progress_data(
     }
     if presenter is not None:
         data["presenter"] = presenter
+    if hidden:
+        data["hidden"] = True
     return data
 
 
@@ -472,6 +484,7 @@ def _template_task_identity_data(task: AsyncTaskModel) -> dict[str, Any]:
         "async_task_id": task.id,
         "template_v2_id": data.get("template_v2_id"),
         "attempt": attempt if isinstance(attempt, int) else 1,
+        "hidden": data.get("hidden") is True,
     }
 
 
@@ -1165,7 +1178,7 @@ async def list_templates(
             continue
 
         layout_count = _count_layouts(layouts)
-        if layout_count == 0:
+        if layout_count == 0 or (isinstance(assets, dict) and assets.get("hidden")):
             continue
 
         items.append(
@@ -1354,6 +1367,7 @@ def _build_created_template(
             "fonts": available_fonts,
             "slide_image_urls": request.slide_image_urls,
             "images": _collect_image_urls_from_layouts(raw_layouts_json),
+            **({"hidden": True} if getattr(request, "hidden", False) else {}),
         },
     )
 
@@ -1754,6 +1768,7 @@ async def create_template(
         thumbnail=_template_request_thumbnail(request),
         async_task_id=task.id,
         template_v2_id=template_id,
+        hidden=request.hidden,
     )
     sql_session.add(task)
     await sql_session.commit()
@@ -1828,6 +1843,7 @@ async def retry_create_template(
         async_task_id=original_task.id,
         template_v2_id=template_id,
         attempt=original_identity["attempt"] + 1,
+        hidden=original_identity["hidden"],
     )
     original_task.updated_at = datetime.now()
     sql_session.add(original_task)
@@ -2224,6 +2240,15 @@ async def update_template_metadata(
         template.assets = assets
         has_updates = True
 
+    if request.hidden is not None:
+        assets = dict(template.assets) if isinstance(template.assets, dict) else {}
+        if request.hidden:
+            assets["hidden"] = True
+        else:
+            assets.pop("hidden", None)
+        template.assets = assets
+        has_updates = True
+
     if not has_updates:
         return template
 
@@ -2299,6 +2324,7 @@ async def get_template(
             else None
         ),
         fonts=_get_template_fonts(template),
+        hidden=template.hidden,
     )
 
 
