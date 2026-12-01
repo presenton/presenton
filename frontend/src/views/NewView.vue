@@ -82,7 +82,10 @@ const isContent = computed(() => mode.value === 'content')
 const isPptx = computed(() => isImport.value || isContent.value)
 /** The template picked before going back to the start page, restored when a path that has one is picked again. */
 let parkedTemplate: string | null = null
+/** The PowerPoint mode last continued with, preselected on the way back. */
+let lastPptxMode: 'content' | 'both' | null = null
 function choose(m: StartMode) {
+  if (m !== 'topic') lastPptxMode = m
   const rest: Record<string, string> = m === 'topic' ? { start: 'topic' } : { start: 'pptx', mode: m }
   if (m !== 'both' && parkedTemplate) rest.template = parkedTemplate
   void router.push({ query: rest })
@@ -451,7 +454,7 @@ watch(mode, (now, before) => {
 </script>
 
 <template>
-  <StartChooser v-if="!mode" :start="pptx" @choose="choose" />
+  <StartChooser v-if="!mode" :start="pptx" :initial="lastPptxMode" @choose="choose" />
   <WizardLayout
     v-else
     :title="t('views.new.title')"

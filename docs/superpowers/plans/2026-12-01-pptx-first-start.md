@@ -37,3 +37,7 @@
 ### Task 3: Visual and live check
 - [ ] Screenshots at :5173 (start page before/after upload, content step 1; light, dark, 390px).
 - [ ] Live run of `content` with a real deck: outline reflects its content.
+
+## Outcome (2026-12-01)
+Tasks 1-2 done. Task 3: screenshots taken on mocked data; `.pptx` decompose checked on a real deck inside the backend container. **Not run:** the signed-in live run (create + outline) and the 390px/dark screenshots of content step 1.
+Rulings: the topic-mode PowerPoint hint goes to the start page (not straight to `content`), because it asks about keeping the design; no separate reviewer agent.

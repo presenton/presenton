@@ -849,6 +849,17 @@ describe('From PowerPoint', () => {
     expect(wrapper.find('[data-testid="start-continue"]').exists()).toBe(true)
   })
 
+  it('Back to the start page keeps the mode that was picked', async () => {
+    const { wrapper } = await mountView('both', {}, '/new')
+    await uploadDeck(wrapper)
+    await wrapper.get('[data-testid="start-mode-content"]').trigger('click')
+    await wrapper.get('[data-testid="start-continue"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('[data-testid="wizard-change-start"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-testid="start-mode-content"]').attributes('aria-checked')).toBe('true')
+  })
+
   it('?start=pptx without a mode is the start page', async () => {
     const { wrapper } = await mountView('both', {}, '/new?start=pptx')
     expect(wrapper.find('[data-testid="start-chooser"]').exists()).toBe(true)

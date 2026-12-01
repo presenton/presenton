@@ -15,7 +15,7 @@ import { rovingKeydown, rovingTab } from '@/lib/roving'
  * PowerPoint is read, the user picks what to keep from it. Starting from a topic is the secondary link.
  */
 type Mode = 'content' | 'both'
-const props = defineProps<{ start: Start }>()
+const props = defineProps<{ start: Start; initial?: Mode | null }>()
 const emit = defineEmits<{ choose: [mode: 'topic' | Mode] }>()
 const { t } = useI18n()
 
@@ -28,7 +28,7 @@ const MODES = [
   { key: 'both', icon: FileStack },
   { key: 'content', icon: FileText },
 ] as const
-const picked = ref<Mode>('both')
+const picked = ref<Mode>(props.initial ?? 'both')
 const pickedIndex = computed(() => MODES.findIndex((m) => m.key === picked.value))
 </script>
 
