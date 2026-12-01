@@ -67,3 +67,9 @@ export async function isTemplateHidden(id: string): Promise<boolean> {
 export async function saveTemplate(id: string): Promise<void> {
   await unwrap(api.PATCH('/api/v1/ppt/template/{template_id}', { params: { path: { template_id: bareId(id) } }, body: { hidden: false } }))
 }
+
+/** The presenter layouts a template import designed, with the kind of slide each is. */
+export async function getPresenterLayouts(id: string): Promise<{ id: string; archetype?: string | null }[]> {
+  const template = await unwrap(api.GET('/api/v1/ppt/template/{template_id}', { params: { path: { template_id: bareId(id) } } }))
+  return template.presenter_layouts ?? []
+}

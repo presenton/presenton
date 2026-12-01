@@ -52,8 +52,8 @@
     "presenterNone": "No presenter videos requested, so the photo will not be used on any slide.",
     "presenterAdds": "Adds {count} presenter video at the Narration step | Adds {count} presenter videos at the Narration step",
     "presenterAuto": "Presenter videos are rendered at the Narration step. The writer and template decide how many slides get one.",
-    "importPresenterAuto": "First and last slide, plus section introductions. The AI places it on each slide; move it in the editor.",
-    "importPresenterAdds": "Presenter on {picked} of {total} slide, placed by the AI; move it in the editor. | Presenter on {picked} of {total} slides, placed by the AI; move it in the editor."
+    "importPresenterAuto": "New presenter slides in your deck’s style are added. Designing them takes a few minutes.",
+    "importPresenterAdds": "{picked} presenter video: new slides in your style first, then a corner of your own. Designing takes a few minutes. | {picked} presenter videos: new slides in your style first, then corners of your own. Designing takes a few minutes."
   },
   "tones": {
     "default": "Default",

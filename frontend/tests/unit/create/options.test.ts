@@ -39,30 +39,25 @@ describe('clampMediaCount cap', () => {
 })
 
 describe('importPresenterNote', () => {
-  it('speaks about the imported deck', () => {
+  it('speaks about the imported deck and the slides it adds', () => {
     expect(importPresenterNote(false, '3', 12)).toBeNull()
-    expect(importPresenterNote(true, '3', 12)).toContain('3 of 12')
-    expect(importPresenterNote(true, '20', 12)).toContain('12 of 12')
-    expect(importPresenterNote(true, '', 12)).toContain('First and last slide')
+    expect(importPresenterNote(true, '3', 12)).toMatch(/^3 presenter videos: new slides/)
+    // Never more videos than the deck has slides.
+    expect(importPresenterNote(true, '20', 12)).toMatch(/^12 presenter videos/)
+    expect(importPresenterNote(true, '', 12)).toContain('New presenter slides')
     expect(importPresenterNote(true, '0', 12)).toBe(presenterNote(true, '0'))
   })
 
-  describe('agrees with the slide total', () => {
+  describe('agrees with the count', () => {
     afterEach(() => {
       i18n.global.locale.value = 'en'
     })
 
-    it('in English', () => {
-      expect(importPresenterNote(true, '1', 1)).toMatch(/^Presenter on 1 of 1 slide,/)
-      expect(importPresenterNote(true, '3', 12)).toMatch(/^Presenter on 3 of 12 slides,/)
-      expect(importPresenterNote(true, '1', 12)).toMatch(/^Presenter on 1 of 12 slides,/)
-    })
-
-    it('in Italian', () => {
+    it('in English and Italian', () => {
+      expect(importPresenterNote(true, '1', 12)).toMatch(/^1 presenter video:/)
       i18n.global.locale.value = 'it'
-      expect(importPresenterNote(true, '1', 1)).toMatch(/^Relatore su 1 diapositiva su 1,/)
-      expect(importPresenterNote(true, '3', 12)).toMatch(/^Relatore su 3 delle 12 diapositive,/)
-      expect(importPresenterNote(true, '1', 12)).toMatch(/^Relatore su 1 delle 12 diapositive,/)
+      expect(importPresenterNote(true, '1', 12)).toMatch(/^1 video del presentatore:/)
+      expect(importPresenterNote(true, '3', 12)).toMatch(/^3 video del presentatore:/)
     })
   })
 })

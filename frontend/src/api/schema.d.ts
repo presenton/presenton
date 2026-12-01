@@ -1282,6 +1282,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ppt/presentation/{id}/presenter-slides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Presenter Slides
+         * @description Add presenter slides, designed for the deck's look, to an imported deck.
+         *
+         *     Each one is filled from a template layout once and stored as plain slide UI,
+         *     so nothing ever rebuilds it; the deck's own slides are left as they are. A
+         *     slide that cannot be written is left out rather than failing the others.
+         */
+        post: operations["add_presenter_slides_api_v1_ppt_presentation__id__presenter_slides_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ppt/presentation/prepare": {
         parameters: {
             query?: never;
@@ -2369,6 +2393,13 @@ export interface components {
             status_code: number;
             /** Detail */
             detail: string;
+        };
+        /** AddPresenterSlidesRequest */
+        AddPresenterSlidesRequest: {
+            /** Template Id */
+            template_id: string;
+            /** Inserts */
+            inserts: components["schemas"]["PresenterInsert"][];
         };
         /** AdminCreateApiKeyRequest */
         AdminCreateApiKeyRequest: {
@@ -4495,6 +4526,23 @@ export interface components {
             /** Source Name */
             source_name?: string | null;
         };
+        /**
+         * PresenterInsert
+         * @description One presenter slide to add: the template layout and where it goes.
+         */
+        PresenterInsert: {
+            /** Layout Id */
+            layout_id: string;
+            /** After */
+            after: number;
+        };
+        /** PresenterLayoutRef */
+        PresenterLayoutRef: {
+            /** Id */
+            id: string;
+            /** Archetype */
+            archetype?: string | null;
+        };
         /** PresentonDevicePollRequest */
         PresentonDevicePollRequest: {
             /** Device Code */
@@ -5233,6 +5281,8 @@ export interface components {
              * @default false
              */
             hidden: boolean;
+            /** Presenter Layouts */
+            presenter_layouts?: components["schemas"]["PresenterLayoutRef"][];
         };
         /** TemplateThemeResponse */
         TemplateThemeResponse: {
@@ -7896,6 +7946,41 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationWithSlides"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_presenter_slides_api_v1_ppt_presentation__id__presenter_slides_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddPresenterSlidesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

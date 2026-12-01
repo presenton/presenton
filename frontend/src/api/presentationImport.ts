@@ -9,3 +9,13 @@ export type ImportPresentationBody = components['schemas']['ImportPresentationRe
 export function importPresentation(body: ImportPresentationBody): Promise<Presentation> {
   return unwrap(api.POST('/api/v1/ppt/presentation/import', { body }))
 }
+
+/** Adds presenter slides, filled from a template's layouts, to an imported deck. Its own slides stay as they are. */
+export function addPresenterSlides(id: string, templateId: string, inserts: components['schemas']['PresenterInsert'][]): Promise<Presentation> {
+  return unwrap(
+    api.POST('/api/v1/ppt/presentation/{id}/presenter-slides', {
+      params: { path: { id } },
+      body: { template_id: templateId, inserts },
+    }),
+  )
+}

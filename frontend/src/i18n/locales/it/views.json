@@ -36,7 +36,9 @@
       "outline": "Preparazione della scaletta…",
       "photo": "Caricamento della foto del relatore…",
       "import": "Importazione delle diapositive…",
-      "template": "Preparo il tuo template…"
+      "template": "Preparo il tuo template…",
+      "presenterDesign": "Creo le slide del presentatore nel tuo stile…",
+      "presenterSlides": "Aggiungo le slide del presentatore…"
     },
     "blockers": {
       "topic": "Aggiungi un argomento o un documento",
@@ -76,7 +78,10 @@
     "contentPlaceholder": "Per esempio: accorciala, o riscrivila per gli investitori…",
     "pptxLook": "Look: {name}",
     "yourPptx": "il tuo PowerPoint",
-    "templateFailed": "Non è stato possibile avviare il template"
+    "templateFailed": "Non è stato possibile avviare il template",
+    "designProgress": "{done} slide di {total} lette",
+    "presenterDesignFailed": "Non è stato possibile creare le slide del presentatore: il presentatore va in un angolo delle tue slide.",
+    "presenterSlidesFailed": "Alcune slide del presentatore non sono state aggiunte. Puoi aggiungere un presentatore a qualsiasi slide nell’editor."
   },
   "presentation": {
     "loading": "Caricamento della presentazione",

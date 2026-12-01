@@ -52,8 +52,8 @@
     "presenterNone": "Nessun video del relatore richiesto, quindi la foto non verrà usata in nessuna diapositiva.",
     "presenterAdds": "Aggiunge {count} video del relatore nel passaggio Narrazione | Aggiunge {count} video del relatore nel passaggio Narrazione",
     "presenterAuto": "I video del relatore vengono generati nel passaggio Narrazione. L’autore e il modello decidono a quante diapositive assegnarne uno.",
-    "importPresenterAuto": "Prima e ultima diapositiva, più le introduzioni delle sezioni. L’AI lo posiziona in ogni diapositiva; spostalo nell’editor.",
-    "importPresenterAdds": "Relatore su {picked} diapositiva su {total}, posizionato dall’AI; spostalo nell’editor. | Relatore su {picked} delle {total} diapositive, posizionato dall’AI; spostalo nell’editor."
+    "importPresenterAuto": "Vengono aggiunte nuove slide del presentatore nello stile della tua presentazione. Crearle richiede qualche minuto.",
+    "importPresenterAdds": "{picked} video del presentatore: prima nuove slide nel tuo stile, poi un angolo delle tue. Servono alcuni minuti. | {picked} video del presentatore: prima nuove slide nel tuo stile, poi gli angoli delle tue. Servono alcuni minuti."
   },
   "tones": {
     "default": "Predefinito",

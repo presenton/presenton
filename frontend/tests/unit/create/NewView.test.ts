@@ -23,11 +23,18 @@ const m = vi.hoisted(() => ({
   prepareImport: vi.fn(),
   importPresentation: vi.fn(),
   startImport: vi.fn(),
+  addPresenterSlides: vi.fn(),
+  getPresenterLayouts: vi.fn(),
+  deleteTemplate: vi.fn(),
+  getTask: vi.fn(),
+  generateSpeakerNotes: vi.fn(),
 }))
+vi.mock('@/api/tasks', async (orig) => ({ ...(await orig<object>()), getTask: m.getTask }))
+vi.mock('@/api/speakerNotes', async (orig) => ({ ...(await orig<object>()), generateSpeakerNotes: m.generateSpeakerNotes }))
 vi.mock('@/api/videos', () => ({ uploadPortrait: m.uploadPortrait }))
 vi.mock('@/api/templateImport', async (orig) => ({ ...(await orig<object>()), checkFonts: m.checkFonts, prepareImport: m.prepareImport, startImport: m.startImport }))
-vi.mock('@/api/presentationImport', () => ({ importPresentation: m.importPresentation }))
-vi.mock('@/api/templates', async (orig) => ({ ...(await orig<typeof import('@/api/templates')>()), listTemplates: m.listTemplates }))
+vi.mock('@/api/presentationImport', () => ({ importPresentation: m.importPresentation, addPresenterSlides: m.addPresenterSlides }))
+vi.mock('@/api/templates', async (orig) => ({ ...(await orig<typeof import('@/api/templates')>()), listTemplates: m.listTemplates, getPresenterLayouts: m.getPresenterLayouts, deleteTemplate: m.deleteTemplate }))
 vi.mock('@/api/files', async (orig) => ({ ...(await orig<typeof import('@/api/files')>()), uploadFiles: m.uploadFiles, decomposeFiles: m.decomposeFiles }))
 vi.mock('@/api/generation', () => ({ createPresentation: m.createPresentation, getGenerationDefaults: vi.fn() }))
 
@@ -827,6 +834,63 @@ describe('From PowerPoint', () => {
     m.prepareImport.mockResolvedValue(previewOf(12))
     m.importPresentation.mockResolvedValue({ id: 'new-id' })
     m.uploadPortrait.mockResolvedValue({})
+    m.startImport.mockResolvedValue({ id: 'task-1', data: { template_v2_id: 'tpl-1' } })
+    m.getTask.mockResolvedValue({ id: 'task-1', status: 'completed', data: {} })
+    m.getPresenterLayouts.mockResolvedValue([])
+    m.deleteTemplate.mockResolvedValue(undefined)
+  })
+
+  describe('presenter slides', () => {
+    const long = { elements: [{ type: 'text', text: 'one two three four five six seven' }] }
+    const slide = (id: string, index: number) => ({ id, index, ui: long })
+    const original = Array.from({ length: 12 }, (_, i) => slide(`s${i}`, i))
+
+    beforeEach(() => {
+      m.getPresenterLayouts.mockResolvedValue([{ id: 'p-title', archetype: 'title' }])
+      m.importPresentation.mockResolvedValue({ id: 'new-id', slides: original })
+      m.addPresenterSlides.mockResolvedValue({ id: 'new-id', slides: [original[0], slide('new', 1), ...original.slice(1).map((s) => ({ ...s, index: s.index + 1 }))] })
+      m.generateSpeakerNotes.mockResolvedValue({})
+    })
+
+    it('inserts designed slides, puts the rest in corners, writes their notes and drops the temporary template', async () => {
+      const { wrapper, router } = await readyToImport()
+      await wrapper.get('#opt-videos').setValue('3')
+      await wrapper.get('form').trigger('submit')
+      await flushPromises()
+      expect(m.startImport).toHaveBeenCalledWith(expect.anything(), { name: 'Q3 Review', presenterLayouts: true, hidden: true })
+      expect(m.importPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: 2 }))
+      expect(m.addPresenterSlides).toHaveBeenCalledWith('new-id', 'tpl-1', [{ layout_id: 'p-title', after: 1 }])
+      expect(m.generateSpeakerNotes).toHaveBeenCalledWith('new-id', { slide_indexes: [1] })
+      expect(m.deleteTemplate).toHaveBeenCalledWith('tpl-1')
+      expect(router.currentRoute.value.fullPath).toBe('/p/new-id/create/preview')
+    })
+
+    it('imports with corners only when the design fails', async () => {
+      m.getTask.mockResolvedValue({ id: 'task-1', status: 'error', data: {} })
+      const { wrapper, router } = await readyToImport()
+      await wrapper.get('#opt-videos').setValue('3')
+      await wrapper.get('form').trigger('submit')
+      await flushPromises()
+      expect(m.importPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: 3 }))
+      expect(m.addPresenterSlides).not.toHaveBeenCalled()
+      expect(router.currentRoute.value.name).toBe('create')
+    })
+
+    it('still opens the deck when the slides cannot be added', async () => {
+      m.addPresenterSlides.mockRejectedValue(new ApiError('boom', 500))
+      const { wrapper, router } = await readyToImport()
+      await wrapper.get('form').trigger('submit')
+      await flushPromises()
+      expect(router.currentRoute.value.name).toBe('create')
+    })
+
+    it('voice only designs nothing', async () => {
+      const { wrapper } = await readyToImport('/new?start=pptx&mode=both', false)
+      await wrapper.get('form').trigger('submit')
+      await flushPromises()
+      expect(m.startImport).not.toHaveBeenCalled()
+      expect(m.importPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: 0 }))
+    })
   })
 
   it('bare /new opens on the upload; the topic link and each mode open their own steps', async () => {

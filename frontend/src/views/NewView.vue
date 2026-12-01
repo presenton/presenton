@@ -3,12 +3,16 @@ import { ArrowRight, Sparkles } from 'lucide-vue-next'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoute, useRouter } from 'vue-router'
-import { listTemplates, templatesKey } from '@/api/templates'
+import { deleteTemplate, getPresenterLayouts, listTemplates, templatesKey } from '@/api/templates'
 import { decomposeFiles, MAX_FILES, uploadFiles } from '@/api/files'
 import { createPresentation } from '@/api/generation'
 import { uploadPortrait } from '@/api/videos'
-import { importPresentation } from '@/api/presentationImport'
-import { startImport, type ImportPreview } from '@/api/templateImport'
+import { addPresenterSlides, importPresentation } from '@/api/presentationImport'
+import { generateSpeakerNotes } from '@/api/speakerNotes'
+import { waitForTask } from '@/lib/waitForTask'
+import type { Presentation } from '@/api/types'
+import { allocatePresenters, placeInserts, uiWords, type PresenterLayoutRef } from '@/lib/presenterAllocation'
+import { readImportProgress, startImport, type ImportPreview } from '@/api/templateImport'
 import { toast } from '@/components/ui/sonner'
 import { rememberDeckLook, type DeckLook } from '@/composables/useDeckLook'
 import { usePowerPointStart } from '@/composables/usePowerPointStart'
@@ -191,7 +195,9 @@ watch(
     error.value = ''
   },
 )
-const stage = ref<'' | 'documents' | 'template' | 'outline' | 'photo' | 'import'>('')
+const stage = ref<'' | 'documents' | 'template' | 'presenterDesign' | 'presenterSlides' | 'outline' | 'photo' | 'import'>('')
+/** How far the presenter design is, shown while an import waits for it. */
+const designProgress = ref('')
 const error = ref('')
 // With an import or content only, the PowerPoint is the topic; on its template the user still says what it is about.
 // Only an import or content only reads documents up front, so only they need a language.
@@ -288,7 +294,7 @@ function explainLocked() {
  * a presenter chosen but no photo it goes ahead voice-only, and says so.
  */
 const footerStatus = computed(() => {
-  if (pending.value) return stage.value ? t(`views.new.stage.${stage.value}`) : ''
+  if (pending.value) return stage.value ? [t(`views.new.stage.${stage.value}`), stage.value === 'presenterDesign' && designProgress.value].filter(Boolean).join(' ') : ''
   if (notice.text.value) return notice.text.value
   if (step.value !== 'presenter') return ''
   if (wantsPresenter.value && !hasPhoto.value) return t('views.new.status.noPhoto')
@@ -417,6 +423,43 @@ async function submit() {
   }
 }
 
+/**
+ * Presenter slides in the deck's own style come from a hidden template built from the same PowerPoint. Resolves to that
+ * template and the layouts it kept; null when it can't be made, and the presenter then only goes in corners.
+ */
+async function designPresenterSlides(): Promise<{ template: string; kept: PresenterLayoutRef[] } | null> {
+  stage.value = 'presenterDesign'
+  designProgress.value = ''
+  try {
+    const { template, templateTask } = await ownTemplate()
+    await waitForTask(templateTask!, (task) => {
+      const { done, total } = readImportProgress(task)
+      designProgress.value = total ? t('views.new.designProgress', { done, total }) : ''
+    })
+    return { template, kept: await getPresenterLayouts(template) }
+  } catch {
+    // A failed design is started afresh if the user tries again.
+    started = null
+    toast.error(t('views.new.presenterDesignFailed'))
+    return null
+  }
+}
+
+/** Inserts the designed slides and writes their speaker notes. The deck exists already, so a failure only warns. */
+async function insertPresenterSlides(deck: Presentation, template: string, layouts: PresenterLayoutRef[]) {
+  stage.value = 'presenterSlides'
+  try {
+    const originals = [...deck.slides].sort((a, b) => a.index - b.index)
+    const known = new Set(originals.map((s) => s.id))
+    const updated = await addPresenterSlides(deck.id, template, placeInserts(layouts, originals.map((s) => uiWords(s.ui))))
+    const added = updated.slides.filter((s) => !known.has(s.id)).map((s) => s.index)
+    if (added.length < layouts.length) toast.error(t('views.new.presenterSlidesFailed'))
+    if (added.length) await generateSpeakerNotes(deck.id, { slide_indexes: added })
+  } catch {
+    toast.error(t('views.new.presenterSlidesFailed'))
+  }
+}
+
 /** Import slides: the deck is built from the PowerPoint as is (no outline, no template), then Preview. */
 async function submitImport() {
   const o = options.value
@@ -427,16 +470,25 @@ async function submitImport() {
   languageError.value = false
   error.value = ''
   try {
+    // A count kept from topic mode can exceed this deck; '' (Automatic) stays ''.
+    const videos = mediaCountForRequest(effectiveVideos(clampMediaCount(o.videos, pptx.slideCount.value), hasPhoto.value))
+    const design = videos === 0 ? null : await designPresenterSlides()
+    const plan = design ? allocatePresenters(videos, pptx.slideCount.value, design.kept) : { take: [], corners: videos }
     stage.value = 'import'
     const created = await importPresentation({
       pptx_url: preview.modified_pptx_url,
       language: o.language,
-      // A count kept from topic mode can exceed this deck; '' (Automatic) stays ''.
-      n_videos: mediaCountForRequest(effectiveVideos(clampMediaCount(o.videos, pptx.slideCount.value), hasPhoto.value)),
+      n_videos: plan.corners,
       fonts: preview.fonts,
       title: baseName(file.name),
       source_name: file.name,
     })
+    if (design) {
+      if (plan.take.length) await insertPresenterSlides(created, design.template, plan.take)
+      // The inserted slides are plain slides now; the temporary template has done its work.
+      await deleteTemplate(design.template).catch(() => {})
+      started = null
+    }
     if (portrait.value) {
       stage.value = 'photo'
       try {
