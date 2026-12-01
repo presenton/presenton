@@ -2728,6 +2728,11 @@ export interface components {
             layout: string;
             /** Title */
             title?: string | null;
+            /**
+             * N Videos
+             * @description Replaces the stored number of slides that hold a presenter (avatar) video slot. Omit to keep it.
+             */
+            n_videos?: number | null;
         };
         /** Body_put_portrait_api_v1_ppt_presentation__id__videos_portrait_put */
         Body_put_portrait_api_v1_ppt_presentation__id__videos_portrait_put: {

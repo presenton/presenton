@@ -1511,3 +1511,60 @@ def test_export_existing_presentation_404s_for_unknown_id():
         )
 
     assert exc_info.value.status_code == 404
+
+
+def _prepare_with_videos(stored, **kwargs):
+    presentation_id = uuid.uuid4()
+    template_id = str(uuid.uuid4())
+    presentation = PresentationModel(
+        id=presentation_id,
+        content="deck",
+        n_slides=1,
+        language="English",
+        tone="default",
+        verbosity="standard",
+        n_videos=stored,
+    )
+    template = TemplateV2(id=template_id, name="Swift", layouts=_template_layout_payload())
+    session = FakeAsyncSession(
+        get_results={presentation_id: presentation, template_id: template}
+    )
+    structure = AsyncMock(return_value=PresentationStructureModel(slides=[0]))
+    with patch.object(
+        presentation_endpoint, "generate_presentation_structure", new=structure
+    ), patch.object(
+        presentation_endpoint.MEM0_PRESENTATION_MEMORY_SERVICE,
+        "store_generated_outlines",
+        new=AsyncMock(),
+    ):
+        _run(
+            presentation_endpoint.prepare_presentation(
+                presentation_id=presentation_id,
+                outlines=[SlideOutlineModel(content="## Causes")],
+                layout=template_id,
+                sql_session=session,
+                **kwargs,
+            )
+        )
+    return presentation, structure
+
+
+def test_prepare_presentation_stores_video_count():
+    presentation, structure = _prepare_with_videos(None, n_videos=2)
+
+    assert presentation.n_videos == 2
+    assert structure.await_args.kwargs["n_videos"] == 2
+
+
+def test_prepare_presentation_keeps_video_count_when_omitted():
+    presentation, _ = _prepare_with_videos(3)
+
+    assert presentation.n_videos == 3
+
+
+@pytest.mark.parametrize("count", [-1, MAX_NUMBER_OF_SLIDES + 1])
+def test_prepare_presentation_rejects_bad_video_count(count):
+    with pytest.raises(HTTPException) as exc_info:
+        _prepare_with_videos(None, n_videos=count)
+
+    assert exc_info.value.status_code == 400

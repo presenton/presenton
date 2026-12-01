@@ -3219,6 +3219,15 @@ async def prepare_presentation(
     layout: Annotated[str, Body()],
     title: Annotated[Optional[str], Body()] = None,
     sql_session: AsyncSession = Depends(get_async_session),
+    n_videos: Annotated[
+        Optional[int],
+        Body(
+            description=(
+                "Replaces the stored number of slides that hold a presenter "
+                "(avatar) video slot. Omit to keep it."
+            )
+        ),
+    ] = None,
 ):
     if not outlines:
         raise HTTPException(status_code=400, detail="Outlines are required")
@@ -3232,6 +3241,14 @@ async def prepare_presentation(
     if not presentation:
         raise HTTPException(status_code=404, detail="Presentation not found")
     ensure_not_imported(presentation)
+
+    if n_videos is not None:
+        if not 0 <= n_videos <= MAX_NUMBER_OF_SLIDES:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Number of videos must be between 0 and {MAX_NUMBER_OF_SLIDES}",
+            )
+        presentation.n_videos = n_videos
 
     presentation_outline_model = PresentationOutlineModel(slides=outlines)
 
