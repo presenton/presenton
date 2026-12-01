@@ -32,9 +32,9 @@ describe('allocatePresenters', () => {
     expect(allocatePresenters(0, 15, kept)).toEqual({ take: [], corners: 0 })
   })
 
-  it('never goes past 50 slides, nor more corners than slides', () => {
-    expect(allocatePresenters(3, 50, kept)).toEqual({ take: [], corners: 3 })
-    expect(ids(allocatePresenters(4, 48, kept))).toEqual(['t', 'c'])
+  it('never goes past 100 slides, nor more corners than slides', () => {
+    expect(allocatePresenters(3, 100, kept)).toEqual({ take: [], corners: 3 })
+    expect(ids(allocatePresenters(4, 98, kept))).toEqual(['t', 'c'])
     expect(allocatePresenters(30, 5, kept).corners).toBe(5)
   })
 })

@@ -1,7 +1,7 @@
 import type { CreateBody } from '@/api/generation'
 import { i18n } from '@/i18n'
 
-export const MAX_SLIDES = 50
+export const MAX_SLIDES = 100
 
 export interface CreateOptions {
   slides: string

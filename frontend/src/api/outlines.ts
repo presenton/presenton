@@ -4,7 +4,7 @@ export interface OutlineItem {
   content: string
 }
 
-export const MAX_OUTLINE_SLIDES = 50
+export const MAX_OUTLINE_SLIDES = 100
 
 export async function getOutline(id: string): Promise<OutlineItem[]> {
   const res = await unwrap(api.GET('/api/v1/ppt/outlines/{id}', { params: { path: { id } } }))

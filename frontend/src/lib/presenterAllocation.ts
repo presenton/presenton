@@ -1,3 +1,4 @@
+import { MAX_OUTLINE_SLIDES } from '@/api/outlines'
 import { presenterLayoutCount } from './presenterLayouts'
 
 /**
@@ -16,7 +17,6 @@ export interface PresenterInsert {
   after: number
 }
 
-const MAX_SLIDES = 50
 /** A slide with this many words or fewer reads as a section break. */
 const BREAK_WORDS = 6
 
@@ -26,7 +26,7 @@ const BREAK_WORDS = 6
  */
 export function allocatePresenters(n: number | null, slideCount: number, kept: PresenterLayoutRef[]): { take: PresenterLayoutRef[]; corners: number | null } {
   if (n === 0) return { take: [], corners: 0 }
-  const room = Math.max(0, MAX_SLIDES - slideCount)
+  const room = Math.max(0, MAX_OUTLINE_SLIDES - slideCount)
   const wanted = n ?? presenterLayoutCount(slideCount)
   const take = kept.slice(0, Math.min(wanted, room))
   if (n === null) return { take, corners: take.length ? 0 : null }

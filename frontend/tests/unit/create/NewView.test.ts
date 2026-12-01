@@ -899,7 +899,7 @@ describe('From PowerPoint', () => {
     })
 
     it('designs nothing for a deck with no room for another slide', async () => {
-      m.prepareImport.mockResolvedValue(previewOf(50))
+      m.prepareImport.mockResolvedValue(previewOf(100))
       const { wrapper } = await readyToImport()
       await wrapper.get('form').trigger('submit')
       await flushPromises()

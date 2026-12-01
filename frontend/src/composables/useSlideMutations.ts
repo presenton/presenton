@@ -10,7 +10,7 @@ import { useHistoryStore } from '@/stores/history'
 import type { RawUi } from '@/slide-editor/model'
 import { uuid } from '@/lib/uuid'
 
-export const MAX_SLIDES = 50
+export const MAX_SLIDES = 100
 export const BLANK_SLIDE_LAYOUT_ID = '__blank_slide__'
 const BLANK_LAYOUT = {
   id: BLANK_SLIDE_LAYOUT_ID,
