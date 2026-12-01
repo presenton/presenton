@@ -196,36 +196,36 @@ def test_upload_fonts_and_preview_rejects_corrupted_pptx():
 
 def test_template_preview_slide_cap_and_pptx_trim(tmp_path):
     pptx_path = tmp_path / "deck.pptx"
-    pptx_path.write_bytes(_fake_pptx_bytes(52))
+    pptx_path.write_bytes(_fake_pptx_bytes(102))
 
-    assert fonts_and_slides_preview._resolve_template_preview_slide_cap(None) == 50
-    assert fonts_and_slides_preview._resolve_template_preview_slide_cap(100) == 50
+    assert fonts_and_slides_preview._resolve_template_preview_slide_cap(None) == 100
+    assert fonts_and_slides_preview._resolve_template_preview_slide_cap(200) == 100
     with pytest.raises(fonts_and_slides_preview.HTTPException) as exc_info:
         fonts_and_slides_preview._resolve_template_preview_slide_cap(0)
     assert exc_info.value.status_code == 400
 
     trimmed_path = fonts_and_slides_preview._trim_pptx_to_max_slides(
         str(pptx_path),
-        50,
+        100,
         str(tmp_path),
         DummyLogger(),
     )
 
     assert trimmed_path != str(pptx_path)
     with zipfile.ZipFile(trimmed_path) as archive:
-        assert "ppt/slides/slide50.xml" in archive.namelist()
-        assert "ppt/slides/slide51.xml" not in archive.namelist()
+        assert "ppt/slides/slide100.xml" in archive.namelist()
+        assert "ppt/slides/slide101.xml" not in archive.namelist()
         presentation_xml = ET.fromstring(archive.read("ppt/presentation.xml"))
         slide_ids = presentation_xml.findall(
             ".//p:sldId", fonts_and_slides_preview.PPT_NS
         )
-        assert len(slide_ids) == 50
+        assert len(slide_ids) == 100
         rels_xml = ET.fromstring(archive.read("ppt/_rels/presentation.xml.rels"))
         assert rels_xml.find(
-            ".//*[@Id='rId51']",
+            ".//*[@Id='rId101']",
         ) is None
         content_types = archive.read("[Content_Types].xml").decode()
-        assert "/ppt/slides/slide51.xml" not in content_types
+        assert "/ppt/slides/slide101.xml" not in content_types
 
 
 def test_template_preview_session_uses_owner_scoped_upload_directory(
@@ -264,12 +264,12 @@ async def test_upload_fonts_and_preview_uses_trimmed_pptx_for_processing(
                 ".//p:sldId", fonts_and_slides_preview.PPT_NS
             )
             assert len(slide_ids) == expected_count
-            assert "ppt/slides/slide50.xml" in archive.namelist()
-            assert "ppt/slides/slide51.xml" not in archive.namelist()
+            assert "ppt/slides/slide100.xml" in archive.namelist()
+            assert "ppt/slides/slide101.xml" not in archive.namelist()
 
     def fake_font_variants(path):
         captured["font_variant_pptx_path"] = path
-        assert_slide_count(path, 50)
+        assert_slide_count(path, 100)
         return {}
 
     async def fake_upload_fonts_and_fix_fonts_in_pptx(
@@ -286,7 +286,7 @@ async def test_upload_fonts_and_preview_uses_trimmed_pptx_for_processing(
         del temp_dir, original_filename, font_files, original_font_names, logger
         del session_dir, upload_fonts, google_font_replacements
         captured["font_processing_pptx_path"] = pptx_path
-        assert_slide_count(pptx_path, 50)
+        assert_slide_count(pptx_path, 100)
         return set(), {}, {}, [], pptx_path, [], [], {}, [], {}
 
     async def fake_create_slide_previews(
@@ -307,14 +307,14 @@ async def test_upload_fonts_and_preview_uses_trimmed_pptx_for_processing(
         assert font_stylesheet_urls is None
         assert preview_fonts == {}
         captured["preview_pptx_path"] = modified_pptx_path
-        assert max_slides == 50
-        assert_slide_count(modified_pptx_path, 50)
+        assert max_slides == 100
+        assert_slide_count(modified_pptx_path, 100)
         return [str(slide_path)]
 
     async def fake_upload_presentations(modified_pptx_path, logger, session_dir):
         del logger, session_dir
         captured["uploaded_pptx_path"] = modified_pptx_path
-        assert_slide_count(modified_pptx_path, 50)
+        assert_slide_count(modified_pptx_path, 100)
         return modified_pptx_path
 
     monkeypatch.setattr(
@@ -344,13 +344,13 @@ async def test_upload_fonts_and_preview_uses_trimmed_pptx_for_processing(
     )
 
     response = await fonts_and_slides_preview.upload_fonts_and_preview_handler(
-        pptx_file=DummyUploadFile("deck.pptx", content=_fake_pptx_bytes(52)),
+        pptx_file=DummyUploadFile("deck.pptx", content=_fake_pptx_bytes(102)),
         font_files=[],
         original_font_names=[],
         temp_dir=str(tmp_path),
     )
 
-    assert captured["font_variant_pptx_path"].endswith("presentation-first-50.pptx")
+    assert captured["font_variant_pptx_path"].endswith("presentation-first-100.pptx")
     assert captured["font_processing_pptx_path"] == captured["font_variant_pptx_path"]
     assert captured["preview_pptx_path"] == captured["font_variant_pptx_path"]
     assert captured["uploaded_pptx_path"] == captured["font_variant_pptx_path"]

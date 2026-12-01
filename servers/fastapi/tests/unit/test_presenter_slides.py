@@ -128,7 +128,7 @@ def test_only_imported_decks_take_presenter_slides():
 
 
 def test_unknown_layout_and_too_many_slides_are_refused():
-    presentation, slides = _deck(count=50)
+    presentation, slides = _deck(count=100)
     session = _Session(presentation, slides, _template())
     for inserts in ([PresenterInsert(layout_id="nope", after=1)], [PresenterInsert(layout_id="presenter_title", after=1)]):
         with pytest.raises(HTTPException) as error:

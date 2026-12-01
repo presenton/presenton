@@ -1,6 +1,7 @@
 from typing import List, Literal, Optional
 from pydantic import BaseModel, Field
 
+from constants.presentation import MAX_NUMBER_OF_SLIDES
 from enums.tone import Tone
 from enums.verbosity import Verbosity
 
@@ -29,7 +30,7 @@ class GeneratePresentationRequest(BaseModel):
     n_images: Optional[int] = Field(
         default=None,
         ge=0,
-        le=50,
+        le=MAX_NUMBER_OF_SLIDES,
         description=(
             "How many slides should show an image. Omit for automatic, 0 for none. "
             "Images only appear on template layouts that have an image slot."
@@ -38,7 +39,7 @@ class GeneratePresentationRequest(BaseModel):
     n_videos: Optional[int] = Field(
         default=None,
         ge=0,
-        le=50,
+        le=MAX_NUMBER_OF_SLIDES,
         description=(
             "How many slides should hold a presenter (avatar) video slot. Omit to "
             "let the template decide, 0 for none. Slots show a placeholder until "
