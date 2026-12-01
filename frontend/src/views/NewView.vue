@@ -39,7 +39,7 @@ import { useFooterNotice } from '@/components/create/wizard/stepFooter'
 import { presenterSummary } from '@/components/create/setupSummary'
 import { describeError } from '@/components/create/wizard/errorCopy'
 import { useNewDraft } from '@/components/create/wizard/useNewDraft'
-import { animateFlagKey, clampMediaCount, effectiveVideos, mediaCountForRequest, type CreateOptions } from '@/components/create/options'
+import { animateFlagKey, clampMediaCount, effectiveVideos, isVideoShare, mediaCountForRequest, rememberVideoShare, type CreateOptions } from '@/components/create/options'
 import { AUTO_LANGUAGE } from '@/lib/languages'
 import { baseName } from '@/lib/pptxUpload'
 import { useI18n } from 'vue-i18n'
@@ -396,11 +396,14 @@ async function submit() {
       deckLook = await ownTemplate()
     }
     stage.value = 'outline'
+    // A share has no count until the outline exists: the Outline step turns it into one.
+    const videos = effectiveVideos(o.videos, hasPhoto.value)
+    const share = isVideoShare(videos) ? videos : null
     const created = await createPresentation({
       content: isContent.value && !prompt.value.trim() ? CONTENT_PROMPT : prompt.value,
       n_slides: slidesForDuration(o.duration, o.includeTableOfContents),
       n_images: mediaCountForRequest(o.images),
-      n_videos: mediaCountForRequest(effectiveVideos(o.videos, hasPhoto.value)),
+      n_videos: share ? null : mediaCountForRequest(videos),
       file_paths: filePaths,
       language: o.language,
       tone: o.tone,
@@ -412,6 +415,7 @@ async function submit() {
       // The backend calls template-based generation "standard".
       generation_mode: 'standard',
     })
+    if (share) rememberVideoShare(created.id, share)
     if (portrait.value) {
       stage.value = 'photo'
       try {

@@ -394,6 +394,51 @@ describe('OutlineStep', () => {
     expect(wrapper.emitted('streaming')?.at(-1)).toEqual([false])
   })
 
+  describe('presenter video share', () => {
+    const KEY = 'slideshows.videoShare.p1'
+    const generate = async (w: VueWrapper) => {
+      await generateBtn(w).trigger('click')
+      await flushPromises()
+    }
+    const body = () => mocks.preparePresentation.mock.calls.at(-1)![0] as { n_videos?: number }
+
+    it('counts a remembered share from the outline when the deck is first generated', async () => {
+      localStorage.setItem(KEY, '50%')
+      const { wrapper } = await mountStep()
+      await generate(wrapper)
+      expect(body().n_videos).toBe(2)
+    })
+
+    it('sends the count again when the first prepare failed', async () => {
+      localStorage.setItem(KEY, '50%')
+      mocks.preparePresentation.mockRejectedValueOnce(new Error('nope'))
+      const { wrapper } = await mountStep()
+      await generate(wrapper)
+      await generate(wrapper)
+      expect(mocks.preparePresentation).toHaveBeenCalledTimes(2)
+      expect(body().n_videos).toBe(2)
+    })
+
+    it('leaves regenerating as it was', async () => {
+      localStorage.setItem(KEY, '50%')
+      const { wrapper } = await mountStep('/p/p1/create/outline?template=modern', deck(3))
+      await button(wrapper, /Regenerate slides from outline…/)!.trigger('click')
+      await flushPromises()
+      ;([...document.body.querySelectorAll('[role="dialog"] button')].find((b) => b.textContent?.trim() === 'Regenerate slides') as HTMLButtonElement).click()
+      await flushPromises()
+      await generate(wrapper)
+      expect(mocks.preparePresentation).toHaveBeenCalled()
+      expect(body()).not.toHaveProperty('n_videos')
+    })
+
+    it.each([null, 'abc'])('sends no count when %s is stored', async (stored) => {
+      if (stored) localStorage.setItem(KEY, stored)
+      const { wrapper } = await mountStep()
+      await generate(wrapper)
+      expect(body()).not.toHaveProperty('n_videos')
+    })
+  })
+
   describe('deck with slides', () => {
     it('deck with slides is read-only until regenerate is confirmed', async () => {
       const { wrapper, router } = await mountStep('/p/p1/create/outline?template=modern', deck(3))

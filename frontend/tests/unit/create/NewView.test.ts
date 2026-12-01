@@ -385,6 +385,33 @@ describe('NewView', () => {
     expect(m.createPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: expected, n_images: null }))
   })
 
+  it('keeps a presenter share in the browser and leaves the count to the Outline step', async () => {
+    localStorage.clear()
+    m.createPresentation.mockResolvedValue({ id: 'abc' })
+    const { wrapper } = await mountView()
+    await typeTopic(wrapper)
+    await addPhoto(wrapper)
+    await goTo(wrapper, 'presenter')
+    await wrapper.findAll('[aria-label="Presenter video count"] [role="radio"]').find((b) => b.text() === '30%')!.trigger('click')
+    await submit(wrapper)
+    expect(m.createPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: null }))
+    expect(localStorage.getItem('slideshows.videoShare.abc')).toBe('30%')
+  })
+
+  it('forgets nothing and asks for no videos when voice only follows a share', async () => {
+    localStorage.clear()
+    m.createPresentation.mockResolvedValue({ id: 'abc' })
+    const { wrapper } = await mountView()
+    await typeTopic(wrapper)
+    await addPhoto(wrapper)
+    await goTo(wrapper, 'presenter')
+    await wrapper.findAll('[aria-label="Presenter video count"] [role="radio"]').find((b) => b.text() === '30%')!.trigger('click')
+    await wrapper.get('[data-testid="presenter-choice-voice"]').trigger('click')
+    await submit(wrapper)
+    expect(m.createPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: 0 }))
+    expect(localStorage.getItem('slideshows.videoShare.abc')).toBeNull()
+  })
+
   it('without a presenter photo the videos count is None and disabled, and n_videos is 0', async () => {
     m.createPresentation.mockResolvedValue({ id: 'abc' })
     const { wrapper } = await mountView()
