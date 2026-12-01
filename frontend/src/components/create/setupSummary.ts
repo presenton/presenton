@@ -30,18 +30,13 @@ export function styleSummary(tone: CreateOptions['tone'], verbosity: CreateOptio
     .join(' · ')
 }
 
-/**
- * The presenter chip's note. The video count is only a request: 'Auto' leaves the number of presenter slots to
- * the writer and the template, so it is not known before the outline.
- */
+/** The presenter chip's note. The video count is only a request: a template may not reach it. */
 export function presenterNote(hasPhoto: boolean, videos: string): string | null {
   if (!hasPhoto) return null
-  const n = Number(videos)
-  if (videos === '0') return t('create.summary.presenterNone')
   if (videos === '100%') return t('create.summary.presenterShareAll')
   if (isVideoShare(videos)) return t('create.summary.presenterShare', { share: videos })
-  if (videos !== '' && n > 0) return t('create.summary.presenterAdds', { count: n }, n)
-  return t('create.summary.presenterAuto')
+  const n = Number(videos)
+  return t('create.summary.presenterAdds', { count: n }, n)
 }
 
 /**
@@ -50,8 +45,6 @@ export function presenterNote(hasPhoto: boolean, videos: string): string | null 
  */
 export function importPresenterNote(hasPhoto: boolean, videos: string, slideCount: number): string | null {
   if (!hasPhoto) return null
-  if (videos === '0') return t('create.summary.presenterNone')
-  if (videos === '') return t('create.summary.importPresenterAuto')
   if (videos === '100%') return t('create.summary.importPresenterAll')
   const picked = isVideoShare(videos) ? shareCount(videos, slideCount) : Math.min(Number(videos), slideCount)
   return t('create.summary.importPresenterAdds', { picked }, picked)

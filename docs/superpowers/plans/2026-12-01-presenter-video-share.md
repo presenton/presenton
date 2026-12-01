@@ -12,6 +12,8 @@
 
 ## Global Constraints
 
+- **Changed during implementation:** no Auto, no None; choices 10/30/50/80/All/exact, default 50%. See the spec's note.
+
 - `options.videos` is `''` (Auto), `'0'` (None), `'30%'`, `'50%'`, `'80%'`, `'100%'` (All) or digits (exact). The 1, 3, 5 presets are removed.
 - count = share × base, halves up, at least 1, at most base. 30% of 16 = 5.
 - The share is used only while the deck has no slides. Regenerate stays as it is today. Nothing clears the share.

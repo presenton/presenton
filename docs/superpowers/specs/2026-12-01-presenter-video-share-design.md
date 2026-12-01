@@ -1,5 +1,9 @@
 # Presenter videos as a share of the deck
 
+**Changed 2026-12-01, during implementation (supersedes the text below where they differ):** there is no Auto and no
+None. The choices are 10% · 30% · 50% (default) · 80% · All · or exactly n (at least 1). Having no presenter videos is
+the voice-only choice. Without a photo the choice shows, disabled. Old drafts holding Auto or None become 50%.
+
 Status: approved 2026-12-01 (approach B).
 
 ## Intent

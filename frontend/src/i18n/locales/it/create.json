@@ -33,13 +33,10 @@
     "photoSet": "Foto impostata",
     "photoNeeded": "Foto necessaria",
     "voiceOnly": "Solo voce",
-    "presenterNone": "Nessun video del relatore richiesto, quindi la foto non verrà usata in nessuna diapositiva.",
     "presenterAdds": "Aggiunge {count} video del relatore nel passaggio Narrazione | Aggiunge {count} video del relatore nel passaggio Narrazione",
-    "presenterAuto": "I video del relatore vengono generati nel passaggio Narrazione. L’autore e il modello decidono a quante diapositive assegnarne uno.",
     "presenterShare": "Circa il {share} delle diapositive ha un video del relatore, calcolato quando le diapositive vengono generate",
     "presenterShareAll": "Ogni diapositiva, tranne l’indice, ha un video del relatore",
     "importPresenterAll": "Ogni tua diapositiva ha un presentatore, in più nuove slide del presentatore nel tuo stile. Servono alcuni minuti.",
-    "importPresenterAuto": "Vengono aggiunte nuove slide del presentatore nello stile della tua presentazione. Crearle richiede qualche minuto.",
     "importPresenterAdds": "{picked} video del presentatore: prima nuove slide nel tuo stile, poi un angolo delle tue. Servono alcuni minuti. | {picked} video del presentatore: prima nuove slide nel tuo stile, poi gli angoli delle tue. Servono alcuni minuti."
   },
   "tones": {
@@ -80,6 +77,7 @@
     "videosGroup": "Numero di video del relatore",
     "videosNeedPhoto": "Aggiungi una foto del relatore per scegliere",
     "countAria": "{group}, da 0 a {max}, vuoto per auto",
+    "videosCountAria": "{group}, da 1 a {max}",
     "toneTitle": "Tono",
     "textPerSlide": "Testo per diapositiva",
     "styleTitle": "Stile",

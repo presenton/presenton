@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { rovingKeydown, rovingTab } from '@/lib/roving'
-import { clampMediaCount, IMAGE_PRESETS, isVideoShare, MAX_SLIDES, type OptionSection, TONES, VERBOSITIES, VIDEO_PRESETS, type CreateOptions } from './options'
+import { clampMediaCount, DEFAULT_VIDEOS, IMAGE_PRESETS, isVideoShare, MAX_SLIDES, type OptionSection, TONES, VERBOSITIES, VIDEO_PRESETS, type CreateOptions } from './options'
 const { t } = useI18n()
 
 /**
@@ -20,15 +20,23 @@ const props = withDefaults(defineProps<{ disabled?: boolean; hasPhoto: boolean; 
 })
 /** The largest count the input takes: the video count can be capped (an imported deck has a fixed slide count). */
 const maxFor = (key: 'images' | 'videos') => (key === 'videos' && props.maxVideos !== undefined ? props.maxVideos : MAX_SLIDES)
-/** Count presets above the cap are hidden; Auto, None ('' and '0') and shares always stay. */
+/** Count presets above the cap are hidden; Auto and None (images only) and shares always stay. */
 const presetsFor = (m: { key: 'images' | 'videos'; presets: { value: string; label: string }[] }) =>
   m.presets.filter((p) => isVideoShare(p.value) || Number(p.value) <= maxFor(m.key))
+/**
+ * An emptied field means automatic for images. Presenter videos have neither automatic nor none (that is voice only),
+ * so an empty or zero count goes back to the default.
+ */
+function setCount(key: 'images' | 'videos', value: string) {
+  const count = clampMediaCount(value, maxFor(key))
+  patch({ [key]: key === 'videos' && !Number(count) ? DEFAULT_VIDEOS : count })
+}
 const show = (s: OptionSection) => props.sections.includes(s)
 const model = defineModel<CreateOptions>({ required: true })
 
-/** Presenter slides need a photo: without one the videos count is None and can't change. */
+/** Presenter slides need a photo: without one the video choice shows but can't change. */
 const locked = (key: 'images' | 'videos') => key === 'videos' && !props.hasPhoto
-const shown = (key: 'images' | 'videos') => (locked(key) ? '0' : model.value[key])
+const shown = (key: 'images' | 'videos') => model.value[key]
 /** The exact-count field stays empty while a share is picked: '30%' is not 30 slides. */
 const typed = (key: 'images' | 'videos') => (isVideoShare(shown(key)) ? '' : shown(key))
 
@@ -112,9 +120,9 @@ const hint = 'text-[12px] text-tx-8e9ca4'
                 :class="typed(m.key) && !m.presets.some((p) => p.value === typed(m.key)) && 'border-accent'"
                 :model-value="typed(m.key)"
                 :disabled="disabled || locked(m.key)"
-                :aria-label="t('create.options.countAria', { group: m.group, max: maxFor(m.key) })"
+                :aria-label="t(m.key === 'videos' ? 'create.options.videosCountAria' : 'create.options.countAria', { group: m.group, max: maxFor(m.key) })"
                 placeholder="—"
-                @update:model-value="patch({ [m.key]: clampMediaCount(String($event), maxFor(m.key)) })"
+                @update:model-value="setCount(m.key, String($event))"
               />
             </span>
           </div>

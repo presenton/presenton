@@ -39,7 +39,7 @@ import { useFooterNotice } from '@/components/create/wizard/stepFooter'
 import { presenterSummary } from '@/components/create/setupSummary'
 import { describeError } from '@/components/create/wizard/errorCopy'
 import { useNewDraft } from '@/components/create/wizard/useNewDraft'
-import { animateFlagKey, clampMediaCount, effectiveVideos, isVideoShare, mediaCountForRequest, rememberVideoShare, shareCount, type CreateOptions } from '@/components/create/options'
+import { animateFlagKey, clampMediaCount, DEFAULT_VIDEOS, effectiveVideos, isVideoShare, mediaCountForRequest, rememberVideoShare, shareCount, type CreateOptions } from '@/components/create/options'
 import { AUTO_LANGUAGE } from '@/lib/languages'
 import { baseName } from '@/lib/pptxUpload'
 import { useI18n } from 'vue-i18n'
@@ -124,7 +124,7 @@ const options = ref<CreateOptions>({
   duration: '',
   durationCustom: false,
   images: '',
-  videos: '',
+  videos: DEFAULT_VIDEOS,
   language: AUTO_LANGUAGE,
   tone: 'default',
   verbosity: 'standard',
@@ -136,6 +136,8 @@ const options = ref<CreateOptions>({
 })
 // A reload keeps the prompt and options; files can't be kept, so the composer asks for them again.
 const draft = useNewDraft(prompt, options)
+// A draft saved while presenter videos still had Auto ('') and None ('0') choices.
+if (!Number.parseInt(options.value.videos, 10)) options.value = { ...options.value, videos: DEFAULT_VIDEOS }
 watch(
   () => files.value.length > 0,
   (has) => {
@@ -491,7 +493,7 @@ async function submitImport() {
   error.value = ''
   try {
     // A share is counted from the PowerPoint's own slides, before the clamp would read '30%' as 30.
-    // A count kept from topic mode can exceed this deck; '' (Automatic) stays ''.
+    // A count kept from topic mode can exceed this deck.
     const choice = effectiveVideos(o.videos, hasPhoto.value)
     const count = isVideoShare(choice) ? String(shareCount(choice, pptx.slideCount.value)) : clampMediaCount(choice, pptx.slideCount.value)
     const videos = mediaCountForRequest(count)

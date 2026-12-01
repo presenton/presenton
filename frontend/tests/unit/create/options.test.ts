@@ -44,8 +44,6 @@ describe('importPresenterNote', () => {
     expect(importPresenterNote(true, '3', 12)).toMatch(/^3 presenter videos: new slides/)
     // Never more videos than the deck has slides.
     expect(importPresenterNote(true, '20', 12)).toMatch(/^12 presenter videos/)
-    expect(importPresenterNote(true, '', 12)).toContain('New presenter slides')
-    expect(importPresenterNote(true, '0', 12)).toBe(presenterNote(true, '0'))
   })
 
   describe('agrees with the count', () => {
@@ -69,11 +67,12 @@ describe('presenter video share', () => {
   })
 
   it('tells a share from a count', () => {
-    expect(['30%', '50%', '80%', '100%'].every(isVideoShare)).toBe(true)
+    expect(['10%', '30%', '50%', '80%', '100%'].every(isVideoShare)).toBe(true)
     expect(['', '0', '30', 'abc', '45%'].some(isVideoShare)).toBe(false)
   })
 
   it.each([
+    ['10%', 16, 2],
     ['30%', 16, 5],
     ['50%', 5, 3],
     ['80%', 10, 8],
