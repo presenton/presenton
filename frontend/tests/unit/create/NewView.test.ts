@@ -891,10 +891,11 @@ describe('From PowerPoint', () => {
       await wrapper.get('form').trigger('submit')
       await flushPromises()
       wrapper.unmount()
+      const push = vi.spyOn(router, 'push')
       finish({ id: 'task-1', status: 'completed', data: {} })
       await flushPromises()
       expect(m.importPresentation).not.toHaveBeenCalled()
-      expect(router.currentRoute.value.name).toBe('new')
+      expect(push).not.toHaveBeenCalled()
     })
 
     it('designs nothing for a deck with no room for another slide', async () => {
