@@ -271,7 +271,13 @@
       "regenerate": "Rigenera le diapositive dalla scaletta…",
       "continueToPreview": "Continua con l’anteprima",
       "generate": "Genera diapositive",
-      "generating": "Preparazione…"
+      "generating": "Preparazione…",
+      "building": "Creo il tuo template: {done} slide di {total}",
+      "buildingStart": "Creo il template dal tuo PowerPoint",
+      "buildFailed": "Non è stato possibile creare il tuo template",
+      "buildFailedNext": "Riprova, o scegli un altro template.",
+      "retryTemplate": "Riprova il template",
+      "pickAnother": "Scegli un altro template"
     },
     "regenerate": {
       "title": "Rigenerare le diapositive dalla scaletta?",
@@ -384,7 +390,12 @@
     "gapsLine": "{gaps}.",
     "goToNarration": "Vai alla narrazione",
     "canExportNow": "Puoi comunque esportare ora.",
-    "afterExporting": "Dopo l’esportazione"
+    "afterExporting": "Dopo l’esportazione",
+    "lookNote": "Il look di questa presentazione viene dal tuo PowerPoint.",
+    "saveLook": "Salva nei miei template",
+    "lookSaved": "Salvato nei tuoi template.",
+    "saveLookFailed": "Non è stato possibile salvare il template",
+    "saveLookRetry": "Riprova."
   },
   "start": {
     "chooser": {
@@ -400,6 +411,10 @@
       "content": {
         "title": "Solo i contenuti",
         "summary": "L’AI riscrive i tuoi contenuti su uno dei nostri template."
+      },
+      "template": {
+        "title": "Solo il design",
+        "summary": "Il tuo PowerPoint diventa il look. Tu dici di cosa parla la nuova presentazione."
       }
     },
     "checkingFonts": "Controllo dei font…",

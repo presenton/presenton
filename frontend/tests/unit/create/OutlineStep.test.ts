@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
   listTemplates: vi.fn(),
   updatePresentation: vi.fn(),
   toastError: vi.fn(),
+  getTask: vi.fn(),
+  retryImport: vi.fn(),
   stream: null as unknown,
 }))
 vi.mock('@/api/outlines', async (importActual) => ({
@@ -25,6 +27,8 @@ vi.mock('@/api/outlines', async (importActual) => ({
 }))
 vi.mock('@/api/templates', async (orig) => ({ ...(await orig<typeof import('@/api/templates')>()), listTemplates: mocks.listTemplates }))
 vi.mock('@/api/presentations', async (orig) => ({ ...(await orig<typeof import('@/api/presentations')>()), updatePresentation: mocks.updatePresentation }))
+vi.mock('@/api/tasks', async (orig) => ({ ...(await orig<object>()), getTask: mocks.getTask }))
+vi.mock('@/api/templateImport', async (orig) => ({ ...(await orig<object>()), retryImport: mocks.retryImport }))
 vi.mock('@/components/ui/sonner', () => ({ toast: { error: mocks.toastError } }))
 vi.mock('@/composables/useOutlineStream', () => ({
   useOutlineStream: () => mocks.stream,
@@ -472,5 +476,53 @@ describe('OutlineStep', () => {
     expect(mocks.updatePresentation).not.toHaveBeenCalled()
     expect(router.currentRoute.value.params.step).toBe('preview')
     expect(router.currentRoute.value.query.stream).toBe('1')
+  })
+})
+
+describe('OutlineStep on a look built from the user’s PowerPoint', () => {
+  const PATH = '/p/p1/create/outline?template=tpl-1'
+  const task = (status: string, data: object = {}) => ({ id: 'task-1', status, data: { created_layouts: 2, remaining_layouts: 3, ...data }, error: null, message: null })
+  beforeEach(() => {
+    localStorage.setItem('slideshows.deckLook.p1', JSON.stringify({ template: 'tpl-1', own: true, templateTask: 'task-1' }))
+    mocks.stream = { items: ref([{ content: 'One' }]), streaming: ref(false), error: ref(null), status: ref(''), retry: vi.fn() }
+    mocks.getTask.mockReset()
+    mocks.retryImport.mockReset().mockResolvedValue(task('pending'))
+  })
+
+  it('keeps the look the template list does not know, and waits for it to be built', async () => {
+    mocks.getTask.mockResolvedValue(task('pending'))
+    const { wrapper } = await mountStep(PATH)
+    await vi.advanceTimersByTimeAsync(1)
+    await flushPromises()
+    expect(status(wrapper)).toContain('Building your template')
+    expect(status(wrapper)).toContain('2 of 5')
+    expect(generateBtn(wrapper).attributes('disabled')).toBeDefined()
+    expect(wrapper.find('[data-testid="new-template-modern"]').exists()).toBe(false)
+  })
+
+  it('generates with the built template', async () => {
+    mocks.getTask.mockResolvedValue(task('completed'))
+    const { wrapper } = await mountStep(PATH)
+    await vi.advanceTimersByTimeAsync(1)
+    await flushPromises()
+    await generateBtn(wrapper).trigger('click')
+    await flushPromises()
+    expect(mocks.preparePresentation).toHaveBeenCalledWith(expect.objectContaining({ layout: 'tpl-1' }))
+  })
+
+  it('offers a retry or another template when the build fails', async () => {
+    mocks.getTask.mockResolvedValue(task('error'))
+    const { wrapper } = await mountStep(PATH)
+    await vi.advanceTimersByTimeAsync(1)
+    await flushPromises()
+    await button(wrapper, /Retry template/)!.trigger('click')
+    await flushPromises()
+    expect(mocks.retryImport).toHaveBeenCalledWith('task-1')
+    await vi.advanceTimersByTimeAsync(1)
+    await flushPromises()
+    await button(wrapper, /Pick another template/)!.trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="new-template-modern"]').exists()).toBe(true)
+    expect(generateBtn(wrapper).attributes('disabled')).toBeDefined()
   })
 })

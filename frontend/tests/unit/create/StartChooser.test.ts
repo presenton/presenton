@@ -51,6 +51,15 @@ describe('StartChooser', () => {
     expect(wrapper.emitted('choose')).toEqual([['content']])
   })
 
+  it('offers the template-only mode', async () => {
+    const { wrapper, start } = await mountChooser()
+    await start.selectFile(deck())
+    await flushPromises()
+    await wrapper.get('[data-testid="start-mode-template"]').trigger('click')
+    await wrapper.get('[data-testid="start-continue"]').trigger('click')
+    expect(wrapper.emitted('choose')).toEqual([['template']])
+  })
+
   it('shows the error under the dropzone for a file that is not a PowerPoint, with no modes', async () => {
     const { wrapper, start } = await mountChooser()
     await start.selectFile(new File(['x'], 'notes.pdf'))

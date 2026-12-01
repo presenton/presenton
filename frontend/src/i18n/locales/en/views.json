@@ -15,7 +15,8 @@
       "presenterHeading": "Who presents?",
       "presenterLede": "Add a photo and your digital presenter appears as a talking video on the slides that call for one. Or keep the deck voice-only.",
       "pptxLede": "Upload a PowerPoint: its slides and design are kept. Next you choose who presents, then review the slides.",
-      "contentLede": "Your PowerPoint’s content is the source. Add instructions if you like and pick a look; you review the outline before any slides are made."
+      "contentLede": "Your PowerPoint’s content is the source. Add instructions if you like and pick a look; you review the outline before any slides are made.",
+      "templateLede": "Your PowerPoint gives the look. Say what the deck is about; the template is built while the outline is written."
     },
     "locked": "Create the outline first",
     "documentCount": "{count} document | {count} documents",
@@ -34,7 +35,8 @@
       "documents": "Processing documents…",
       "outline": "Preparing outline…",
       "photo": "Uploading your presenter photo…",
-      "import": "Importing slides…"
+      "import": "Importing slides…",
+      "template": "Preparing your template…"
     },
     "blockers": {
       "topic": "Add a topic or a document",
@@ -71,7 +73,10 @@
     "importRetry": "Try Import slides again; your deck and settings are kept.",
     "contentTopicTitle": "Anything to add?",
     "contentTopicHint": "Optional: instructions or extra documents.",
-    "contentPlaceholder": "For example: shorten it, or rewrite it for investors…"
+    "contentPlaceholder": "For example: shorten it, or rewrite it for investors…",
+    "pptxLook": "Look: {name}",
+    "yourPptx": "your PowerPoint",
+    "templateFailed": "The template couldn’t be started"
   },
   "presentation": {
     "loading": "Loading presentation",

@@ -50,7 +50,7 @@ export function prepareImport(file: File, fonts: FontReplacement[]): Promise<Imp
   return requestJson<ImportPreview>('/api/v1/ppt/template/fonts-upload-and-slides-preview', { method: 'POST', body })
 }
 
-export function startImport(preview: ImportPreview, meta: { name: string; description?: string; presenterLayouts: boolean }): Promise<AsyncTask> {
+export function startImport(preview: ImportPreview, meta: { name: string; description?: string; presenterLayouts: boolean; hidden?: boolean }): Promise<AsyncTask> {
   const description = meta.description?.trim()
   return unwrap(
     api.POST('/api/v1/ppt/template/async', {
@@ -62,6 +62,7 @@ export function startImport(preview: ImportPreview, meta: { name: string; descri
         // The generated layouts decide the icon style; this is only the fallback (the backend default).
         icon_type: 'bold',
         presenter_layouts: meta.presenterLayouts,
+        hidden: meta.hidden ?? false,
         ...(description ? { description } : {}),
       },
     }),
@@ -72,7 +73,8 @@ export function retryImport(taskId: string): Promise<AsyncTask> {
   return unwrap(api.POST('/api/v1/ppt/template/async/{task_id}/retry', { params: { path: { task_id: taskId } } }))
 }
 
-/** Recent imports that are still running or that failed (so they can be retried), newest first. */
+/** Recent imports that are still running or that failed (so they can be retried), newest first. A template that belongs
+ * to one deck (`hidden`) is not listed: its deck shows its progress. */
 export async function listImportTasks(now: Date = new Date()): Promise<AsyncTask[]> {
   const tasks = await unwrap(
     api.GET('/api/v1/async-tasks', {
@@ -84,7 +86,7 @@ export async function listImportTasks(now: Date = new Date()): Promise<AsyncTask
       },
     }),
   )
-  return tasks.filter((t) => t.status === 'pending' || t.status === 'error')
+  return tasks.filter((t) => (t.status === 'pending' || t.status === 'error') && (t.data as { hidden?: unknown } | null | undefined)?.hidden !== true)
 }
 
 export type SlideImportStatus = 'completed' | 'pending'

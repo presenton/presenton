@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import { useQueryClient } from '@tanstack/vue-query'
+import { isTemplateHidden, saveTemplate, templatesKey } from '@/api/templates'
+import { readDeckLook } from '@/composables/useDeckLook'
+import { describeError } from '@/components/create/wizard/errorCopy'
 import { useI18n } from 'vue-i18n'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { AlertTriangle, Library, Pencil, Play } from 'lucide-vue-next'
 import type { Presentation } from '@/api/types'
@@ -40,6 +44,42 @@ const narrationTo = computed(() => {
   delete query.stream
   return { name: 'create', params: { id: id.value, step: 'avatar' }, query }
 })
+
+// A deck made on its own PowerPoint's template can keep that template for later decks.
+const ownTemplate = computed(() => {
+  const record = readDeckLook(id.value)
+  return record?.own ? record.template : null
+})
+const lookState = ref<'none' | 'hidden' | 'saving' | 'saved'>('none')
+const lookError = ref('')
+const queryClient = useQueryClient()
+watch(
+  ownTemplate,
+  async (template) => {
+    lookState.value = 'none'
+    if (!template) return
+    try {
+      if (await isTemplateHidden(template)) lookState.value = 'hidden'
+    } catch {
+      // The template is gone: nothing to offer.
+    }
+  },
+  { immediate: true },
+)
+async function saveLook() {
+  const template = ownTemplate.value
+  if (!template) return
+  lookState.value = 'saving'
+  lookError.value = ''
+  try {
+    await saveTemplate(template)
+    lookState.value = 'saved'
+    void queryClient.invalidateQueries({ queryKey: templatesKey })
+  } catch (e) {
+    lookState.value = 'hidden'
+    lookError.value = describeError(t('create.export.saveLookFailed'), e, t('create.export.saveLookRetry'))
+  }
+}
 </script>
 
 <template>
@@ -59,6 +99,14 @@ const narrationTo = computed(() => {
     <section class="rounded-card border border-ov/[0.06] bg-ov/[0.015] p-4">
       <ExportOptions :presentation-id="id" :presentation="presentation" :video-note="videoNote" />
     </section>
+    <div v-if="lookState !== 'none'" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-tx-9aabb4">
+      <span v-if="lookState === 'saved'" role="status" data-testid="look-saved">{{ t('create.export.lookSaved') }}</span>
+      <template v-else>
+        <span>{{ t('create.export.lookNote') }}</span>
+        <Button type="button" variant="outline" size="sm" class="max-[559px]:h-11" data-testid="save-look" :disabled="lookState === 'saving'" @click="saveLook">{{ t('create.export.saveLook') }}</Button>
+      </template>
+      <span v-if="lookError" role="alert" class="text-danger-text">{{ lookError }}</span>
+    </div>
     <!-- Where to go next: reachable, but quieter than the export card. -->
     <nav :aria-label="t('create.export.afterExporting')" class="flex flex-wrap items-center gap-x-1 gap-y-1 text-[12px]" data-testid="export-links">
       <Button as-child variant="ghost" size="sm" class="max-[559px]:h-11">

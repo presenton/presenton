@@ -18,6 +18,8 @@ import NewTemplateSelector from '@/components/create/NewTemplateSelector.vue'
 import type { FooterAction } from '@/components/create/wizard/stepFooter'
 import WizardStepFooter from '@/components/create/wizard/WizardStepFooter.vue'
 import { useDeckLook } from '@/composables/useDeckLook'
+import { useAsyncTask } from '@/composables/useAsyncTask'
+import { readImportProgress, retryImport } from '@/api/templateImport'
 import { describeError } from '@/components/create/wizard/errorCopy'
 import RegenerateDialog from './RegenerateDialog.vue'
 const { t } = useI18n()
@@ -59,7 +61,28 @@ watch(
   { immediate: true },
 )
 const chosenTemplate = computed(() => (templateId.value ? templates.data.value?.find((t) => t.id === templateId.value) : undefined))
-const templateKnown = computed(() => !!templateId.value && !(templates.isSuccess.value && !chosenTemplate.value))
+const templateKnown = computed(() => !!templateId.value && (look.own.value || !(templates.isSuccess.value && !chosenTemplate.value)))
+
+// ── The deck's own template (from its PowerPoint) may still be building: Generate waits for it ──
+const buildId = ref<string | null>(null)
+const build = useAsyncTask(buildId)
+watch(look.templateTask, (task) => (buildId.value = task), { immediate: true })
+const buildProgress = computed(() => readImportProgress(build.task.value))
+const buildFailed = computed(() => build.status.value === 'error')
+const retryError = ref<string | null>(null)
+async function retryBuild() {
+  const task = buildId.value
+  if (!task) return
+  retryError.value = null
+  try {
+    await retryImport(task)
+    // The same task id: clearing first restarts the polling.
+    build.clear()
+    build.start(task)
+  } catch (e) {
+    retryError.value = describeError(t('create.outline.step.buildFailed'), e, t('create.outline.step.buildFailedNext'))
+  }
+}
 const compact = useMediaQuery('(max-width: 900px)')
 
 // ── Read-only once slides exist ──
@@ -149,7 +172,12 @@ const templateError = computed(() => (!readOnly.value && !templateKnown.value &&
 // Nor while voice or avatars are being made for the slides it would replace.
 const canRegenerate = computed(() => templateKnown.value && !streaming.value && !props.pipelineRunning)
 const actions = computed<FooterAction[]>(() =>
-  readOnly.value
+  !readOnly.value && buildFailed.value
+    ? [
+        { key: 'retry-template', label: t('create.outline.step.retryTemplate'), icon: RotateCcw, variant: 'outline', onSelect: () => void retryBuild() },
+        { key: 'pick-template', label: t('create.outline.step.pickAnother'), variant: 'outline', onSelect: look.drop },
+      ]
+    : readOnly.value
     ? [{ key: 'regenerate', label: t('create.outline.step.regenerate'), icon: RotateCcw, variant: 'outline', disabled: !canRegenerate.value, onSelect: () => (confirmOpen.value = true) }]
     : [],
 )
@@ -160,6 +188,11 @@ const blockReason = computed<string | null>(() => {
   if (showPicker.value) return t('create.outline.step.pickTemplate')
   if (props.pipelineRunning) return t('create.outline.step.narrationBusy')
   if (templates.isPending.value) return t('create.outline.step.loadingTemplate')
+  if (build.status.value === 'pending') {
+    const { done, total } = buildProgress.value
+    return total ? t('create.outline.step.building', { done, total }) : t('create.outline.step.buildingStart')
+  }
+  if (buildFailed.value) return t('create.outline.step.buildFailed')
   if (count.value === 0) return t('create.outline.step.atLeastOne')
   if (overLimit.value > 0) return t('create.outline.step.removeToContinue', { count: overLimit.value, max: MAX_OUTLINE_SLIDES }, overLimit.value)
   return null
@@ -179,7 +212,10 @@ const footerStatus = computed(() => {
   const n = count.value
   return `${t('create.outline.step.generates', { count: n }, n)}${chosenTemplate.value ? t('create.outline.step.inTemplate', { name: chosenTemplate.value.name }) : ''}. ${t('create.outline.step.nothingNarrated')}`
 })
-const footerError = computed(() => actionError.value ?? templateError.value)
+const footerError = computed(() => {
+  if (!readOnly.value && buildFailed.value) return retryError.value ?? describeError(t('create.outline.step.buildFailed'), new Error(build.error.value ?? ''), t('create.outline.step.buildFailedNext'))
+  return actionError.value ?? templateError.value
+})
 
 async function generate() {
   const layout = templateId.value

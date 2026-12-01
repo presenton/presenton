@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ArrowRight, FileStack, FileText, Sparkles } from 'lucide-vue-next'
+import { ArrowRight, FileStack, FileText, LayoutTemplate, Sparkles } from 'lucide-vue-next'
 import PageHeader from '@/components/shell/PageHeader.vue'
 import BrandLogo from '@/components/shell/BrandLogo.vue'
 import DotBackground from '@/components/fx/DotBackground.vue'
@@ -14,7 +14,7 @@ import { rovingKeydown, rovingTab } from '@/lib/roving'
  * The page before the wizard. It opens on the upload, because most decks start from an existing one; once the
  * PowerPoint is read, the user picks what to keep from it. Starting from a topic is the secondary link.
  */
-type Mode = 'content' | 'both'
+type Mode = 'content' | 'template' | 'both'
 const props = defineProps<{ start: Start; initial?: Mode | null }>()
 const emit = defineEmits<{ choose: [mode: 'topic' | Mode] }>()
 const { t } = useI18n()
@@ -27,6 +27,7 @@ const ready = computed(() => props.start.phase.value === 'ready' && props.start.
 const MODES = [
   { key: 'both', icon: FileStack },
   { key: 'content', icon: FileText },
+  { key: 'template', icon: LayoutTemplate },
 ] as const
 const picked = ref<Mode>(props.initial ?? 'both')
 const pickedIndex = computed(() => MODES.findIndex((m) => m.key === picked.value))
@@ -48,7 +49,7 @@ const pickedIndex = computed(() => MODES.findIndex((m) => m.key === picked.value
       <PowerPointStart :start="start" variant="start" />
 
       <template v-if="ready">
-        <div role="radiogroup" :aria-label="t('create.start.chooser.modesLabel')" class="grid grid-cols-2 gap-3 max-[640px]:grid-cols-1" @keydown="rovingKeydown">
+        <div role="radiogroup" :aria-label="t('create.start.chooser.modesLabel')" class="grid grid-cols-3 gap-3 max-[900px]:grid-cols-1" @keydown="rovingKeydown">
           <button
             v-for="(m, i) in MODES"
             :key="m.key"

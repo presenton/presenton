@@ -3082,6 +3082,12 @@ export interface components {
              * @default true
              */
             presenter_layouts: boolean;
+            /**
+             * Hidden
+             * @description Keep the template out of template lists: it belongs to one deck until it is saved
+             * @default false
+             */
+            hidden: boolean;
         };
         /** CreatedTemplateSlideLayout */
         CreatedTemplateSlideLayout: {
@@ -5222,6 +5228,11 @@ export interface components {
             fonts?: {
                 [key: string]: string;
             };
+            /**
+             * Hidden
+             * @default false
+             */
+            hidden: boolean;
         };
         /** TemplateThemeResponse */
         TemplateThemeResponse: {
@@ -5430,6 +5441,8 @@ export interface components {
             } | null;
             /** Icon Type */
             icon_type?: ("bold" | "duotone" | "fill" | "light" | "regular" | "thin") | null;
+            /** Hidden */
+            hidden?: boolean | null;
         };
         /** UploadedFontsResponse */
         UploadedFontsResponse: {

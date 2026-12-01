@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import type { Presentation } from '@/api/types'
 import ExportStep from '@/components/create/steps/ExportStep.vue'
 import type { DeckProgress } from '@/components/create/wizard/progress'
 
+const m = vi.hoisted(() => ({ isTemplateHidden: vi.fn(), saveTemplate: vi.fn() }))
+vi.mock('@/api/templates', async (orig) => ({ ...(await orig<object>()), isTemplateHidden: m.isTemplateHidden, saveTemplate: m.saveTemplate }))
 vi.mock('@/components/editor/export/ExportOptions.vue', () => ({
   default: {
     props: ['presentationId', 'presentation', 'videoNote'],
@@ -29,13 +32,16 @@ async function mountStep(missing?: DeckProgress['missing']) {
   })
   await router.push('/p/p1/create/export?template=modern')
   await router.isReady()
-  const wrapper = mount(ExportStep, { props: { presentation: deck, progress: progress(missing) }, global: { plugins: [router] }, attachTo: document.body })
+  const wrapper = mount(ExportStep, { props: { presentation: deck, progress: progress(missing) }, global: { plugins: [router, [VueQueryPlugin, { queryClient: new QueryClient() }]] }, attachTo: document.body })
   await flushPromises()
   return { wrapper, router }
 }
 
 afterEach(() => {
   document.body.innerHTML = ''
+  localStorage.clear()
+  m.isTemplateHidden.mockReset()
+  m.saveTemplate.mockReset()
 })
 
 describe('ExportStep', () => {
@@ -51,6 +57,24 @@ describe('ExportStep', () => {
     // The footer has no primary of its own: the export card's button is the action.
     const footer = wrapper.get('[data-testid="wizard-footer"]')
     expect(footer.findAll('button').map((b) => b.text())).toEqual([])
+  })
+
+  it('offers to save a hidden look to the templates, once', async () => {
+    localStorage.setItem('slideshows.deckLook.p1', JSON.stringify({ template: 'tpl-1', own: true }))
+    m.isTemplateHidden.mockResolvedValue(true)
+    m.saveTemplate.mockResolvedValue(undefined)
+    const { wrapper } = await mountStep()
+    await wrapper.get('[data-testid="save-look"]').trigger('click')
+    await flushPromises()
+    expect(m.saveTemplate).toHaveBeenCalledWith('tpl-1')
+    expect(wrapper.find('[data-testid="save-look"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="look-saved"]').text()).toContain('Saved to your templates')
+  })
+
+  it('offers nothing for an ordinary template', async () => {
+    const { wrapper } = await mountStep()
+    expect(wrapper.find('[data-testid="save-look"]').exists()).toBe(false)
+    expect(m.isTemplateHidden).not.toHaveBeenCalled()
   })
 
   it('shows no warning and no video note when nothing is missing', async () => {

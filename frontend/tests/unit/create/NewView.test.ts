@@ -22,9 +22,10 @@ const m = vi.hoisted(() => ({
   checkFonts: vi.fn(),
   prepareImport: vi.fn(),
   importPresentation: vi.fn(),
+  startImport: vi.fn(),
 }))
 vi.mock('@/api/videos', () => ({ uploadPortrait: m.uploadPortrait }))
-vi.mock('@/api/templateImport', async (orig) => ({ ...(await orig<object>()), checkFonts: m.checkFonts, prepareImport: m.prepareImport }))
+vi.mock('@/api/templateImport', async (orig) => ({ ...(await orig<object>()), checkFonts: m.checkFonts, prepareImport: m.prepareImport, startImport: m.startImport }))
 vi.mock('@/api/presentationImport', () => ({ importPresentation: m.importPresentation }))
 vi.mock('@/api/templates', async (orig) => ({ ...(await orig<typeof import('@/api/templates')>()), listTemplates: m.listTemplates }))
 vi.mock('@/api/files', async (orig) => ({ ...(await orig<typeof import('@/api/files')>()), uploadFiles: m.uploadFiles, decomposeFiles: m.decomposeFiles }))
@@ -1179,5 +1180,54 @@ describe('PowerPoint content only', () => {
     const second = await mountView('both', {}, PATH)
     expect(second.wrapper.find('[data-testid="pptx-lost"]').exists()).toBe(true)
     expect(second.wrapper.get('[data-testid="wizard-primary"]').attributes('disabled')).toBeDefined()
+  })
+})
+
+describe('PowerPoint template only', () => {
+  const PATH = '/new?start=pptx&mode=template'
+  const preview = { slide_image_urls: ['/a.png'], pptx_url: '/q3.pptx', modified_pptx_url: '/q3-m.pptx', fonts: {}, original_slide_count: 1 }
+  async function upload(w: W) {
+    const input = w.get('[data-testid="import-file-input"]')
+    Object.defineProperty(input.element, 'files', { value: [new File(['x'], 'Acme.pptx')], configurable: true })
+    await input.trigger('change')
+    await flushPromises()
+  }
+  beforeEach(() => {
+    m.prepareImport.mockResolvedValue(preview)
+    m.startImport.mockResolvedValue({ id: 'task-1', data: { template_v2_id: 'tpl-1', hidden: true } })
+    m.createPresentation.mockResolvedValue({ id: 'abc' })
+  })
+
+  it('asks for the deck and a topic, never for a template', async () => {
+    const { wrapper } = await mountView('both', {}, PATH)
+    expect(wrapper.find('[data-testid="fix-deck"]').exists()).toBe(true)
+    await upload(wrapper)
+    expect(wrapper.find('[data-testid="fix-topic"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="fix-look"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="new-template-c1"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="pptx-look"]').text()).toContain('Acme.pptx')
+  })
+
+  it('imports the PowerPoint as a hidden template and builds the deck on it', async () => {
+    const { wrapper, router } = await mountView('both', {}, PATH)
+    await upload(wrapper)
+    await typeTopic(wrapper, 'Octopuses')
+    await submit(wrapper)
+    expect(m.startImport).toHaveBeenCalledWith(preview, { name: 'Acme', presenterLayouts: true, hidden: true })
+    expect(m.createPresentation).toHaveBeenCalledWith(expect.objectContaining({ content: 'Octopuses', file_paths: [], generation_mode: 'standard' }))
+    expect(JSON.parse(localStorage.getItem('slideshows.deckLook.abc')!)).toEqual({ template: 'tpl-1', own: true, templateTask: 'task-1' })
+    expect(router.currentRoute.value.fullPath).toBe('/p/abc/create/outline?template=tpl-1')
+  })
+
+  it('does not start a second template import when creating the deck is retried', async () => {
+    m.createPresentation.mockRejectedValueOnce(new ApiError('boom', 500))
+    const { wrapper } = await mountView('both', {}, PATH)
+    await upload(wrapper)
+    await typeTopic(wrapper)
+    await submit(wrapper)
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(m.createPresentation).toHaveBeenCalledTimes(2)
+    expect(m.startImport).toHaveBeenCalledTimes(1)
   })
 })

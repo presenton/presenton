@@ -17,9 +17,9 @@ import LanguagePicker from './LanguagePicker.vue'
  */
 /**
  * `import` (default) keeps the design: fonts, 16:9 fit and the narration language. `content` only shows the deck (its
- * words are reused, not its look). `start` is the start page's version of the same card, with the fonts note.
+ * words are reused, not its look). `template` keeps its look but not its words. `start` is the start page's version of the same card, with the fonts note.
  */
-const props = withDefaults(defineProps<{ start: Start; disabled?: boolean; languageError?: boolean; variant?: 'import' | 'content' | 'start' }>(), { variant: 'import' })
+const props = withDefaults(defineProps<{ start: Start; disabled?: boolean; languageError?: boolean; variant?: 'import' | 'content' | 'template' | 'start' }>(), { variant: 'import' })
 const language = defineModel<string>('language', { default: '' })
 const keepsDesign = computed(() => props.variant !== 'content')
 const { t } = useI18n()

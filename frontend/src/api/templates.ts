@@ -56,3 +56,14 @@ export async function renameTemplate(id: string, name: string): Promise<void> {
 export async function deleteTemplate(id: string): Promise<void> {
   await unwrap(api.DELETE('/api/v1/ppt/template/{template_id}', { params: { path: { template_id: bareId(id) } } }))
 }
+
+/** Whether the template still belongs to a single deck, out of the template list. */
+export async function isTemplateHidden(id: string): Promise<boolean> {
+  const template = await unwrap(api.GET('/api/v1/ppt/template/{template_id}', { params: { path: { template_id: bareId(id) } } }))
+  return template.hidden === true
+}
+
+/** Puts a deck's own template in the template list. */
+export async function saveTemplate(id: string): Promise<void> {
+  await unwrap(api.PATCH('/api/v1/ppt/template/{template_id}', { params: { path: { template_id: bareId(id) } }, body: { hidden: false } }))
+}

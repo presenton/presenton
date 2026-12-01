@@ -271,7 +271,13 @@
       "regenerate": "Regenerate slides from outline…",
       "continueToPreview": "Continue to Preview",
       "generate": "Generate slides",
-      "generating": "Preparing…"
+      "generating": "Preparing…",
+      "building": "Building your template: {done} of {total} slides",
+      "buildingStart": "Building your template from your PowerPoint",
+      "buildFailed": "Your template couldn’t be built",
+      "buildFailedNext": "Retry it, or pick another template.",
+      "retryTemplate": "Retry template",
+      "pickAnother": "Pick another template"
     },
     "regenerate": {
       "title": "Regenerate slides from the outline?",
@@ -384,7 +390,12 @@
     "gapsLine": "{gaps}.",
     "goToNarration": "Go to Narration",
     "canExportNow": "You can still export now.",
-    "afterExporting": "After exporting"
+    "afterExporting": "After exporting",
+    "lookNote": "This deck’s look comes from your PowerPoint.",
+    "saveLook": "Save to my templates",
+    "lookSaved": "Saved to your templates.",
+    "saveLookFailed": "Couldn’t save the template",
+    "saveLookRetry": "Try again."
   },
   "start": {
     "chooser": {
@@ -400,6 +411,10 @@
       "content": {
         "title": "Content only",
         "summary": "The AI rewrites your content on one of our templates."
+      },
+      "template": {
+        "title": "Design only",
+        "summary": "Your PowerPoint becomes the look. You say what the new deck is about."
       }
     },
     "checkingFonts": "Checking fonts…",
