@@ -388,21 +388,20 @@
   },
   "start": {
     "chooser": {
-      "heading": "How do you want to start?",
-      "lede": "Pick the path that fits what you have. Either way your deck gets a narrated voice and, if you like, a talking presenter.",
-      "topic": {
-        "summary": "Describe a subject or add documents; the AI writes the deck for you.",
-        "points": ["The AI writes the outline and the slides", "You pick a template for the look", "You review and edit the outline before any slide is made"],
-        "cta": "Start from a topic"
+      "heading": "Start from your PowerPoint",
+      "lede": "Drop in the deck you already have, then choose what to keep from it.",
+      "topicLink": "or start from a topic",
+      "modesLabel": "What to take from your PowerPoint",
+      "continue": "Continue",
+      "both": {
+        "title": "Content and design",
+        "summary": "Your slides stay as they are. Add a narrated voice and, if you like, a talking presenter."
       },
-      "pptx": {
-        "summary": "Upload a .pptx you already have; its slides and design stay as they are.",
-        "points": ["Your content and design are kept, no template and no AI rewrite", "Speaker notes guide the narration", "You choose the narration language"],
-        "cta": "Start from PowerPoint"
+      "content": {
+        "title": "Content only",
+        "summary": "The AI rewrites your content on one of our templates."
       }
     },
-    "fromTopic": "From a topic",
-    "fromPowerPoint": "From PowerPoint",
     "checkingFonts": "Checking fonts…",
     "readingSlides": "Reading your slides…",
     "progressLabel": "Preparing your PowerPoint",
