@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import Any, Iterable, List, Optional, Sequence
+from typing import AbstractSet, Any, Iterable, List, Optional, Sequence, Set
 
 from models.presentation_layout import PresentationLayoutModel
 
@@ -248,17 +248,31 @@ def enforce_image_target(
     return enforce_media_targets(slides, layout, n_images, None)
 
 
+def contents_positions(outlines: Sequence[Any]) -> Set[int]:
+    """Where the table-of-contents slides are, going by their outlines.
+
+    A template may put them on an agenda or plain list layout, which the layout
+    name does not give away.
+    """
+    return {
+        position
+        for position, outline in enumerate(outlines)
+        if outline.content.startswith("## Table of Contents")
+    }
+
+
 def video_slot_positions(
     slides: Sequence[int],
     layout: PresentationLayoutModel,
     n_videos: Optional[int],
+    skip: AbstractSet[int] = frozenset(),
 ) -> List[int]:
     """Slides that need a presenter slot added, beyond the video layouts.
 
     The template's video layouts already frame a presenter; when they fall
     short of `n_videos` (most templates have none), the rest are spread
     across the other slides, preferring layouts with a clear corner and
-    leaving out table-of-contents slides.
+    leaving out table-of-contents slides (and the positions in `skip`).
     Deterministic, so every caller agrees on the same slides.
     """
     if not n_videos:
@@ -269,6 +283,7 @@ def video_slot_positions(
         position
         for position, index in enumerate(slides)
         if index not in video_set
+        and position not in skip
         and not (_words(layout, index) & _CONTENTS_WORDS)
     ]
     # Slides with a clear corner first, so the slot hides no content; the

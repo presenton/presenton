@@ -91,6 +91,7 @@ from utils.asset_directory_utils import get_images_directory
 from utils.image_target import (
     enforce_media_targets,
     log_media_targets,
+    contents_positions,
     video_slot_positions,
 )
 from utils.llm_calls.generate_presentation_structure import (
@@ -3882,7 +3883,12 @@ async def stream_presentation(
 
         slides: List[SlideModel] = []
         presenter_slots = set(
-            video_slot_positions(structure.slides, layout, presentation.n_videos)
+            video_slot_positions(
+                structure.slides,
+                layout,
+                presentation.n_videos,
+                skip=contents_positions(outline.slides),
+            )
         )
         yield SSEResponse(
             event="response",
