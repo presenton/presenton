@@ -788,11 +788,16 @@ describe('From PowerPoint', () => {
     original_slide_count: null,
     ...extra,
   })
-  /** Back to the start choice, then the other card: the wizard step 1 has no mode switch any more. */
-  async function switchMode(w: W, to: 'topic' | 'pptx') {
+  /** Back to the start page, then the other path; a PowerPoint not yet read is uploaded there first. */
+  async function switchMode(w: W, to: 'topic' | 'both' | 'content') {
     await w.get('[data-testid="wizard-change-start"]').trigger('click')
     await flushPromises()
-    await w.get(`[data-testid="start-choose-${to}"]`).trigger('click')
+    if (to === 'topic') await w.get('[data-testid="start-choose-topic"]').trigger('click')
+    else {
+      if (w.find('[data-testid="import-dropzone"]').exists()) await uploadDeck(w)
+      await w.get(`[data-testid="start-mode-${to}"]`).trigger('click')
+      await w.get('[data-testid="start-continue"]').trigger('click')
+    }
     await flushPromises()
   }
   async function uploadDeck(w: W, name = 'Q3 Review.pptx') {
@@ -808,7 +813,7 @@ describe('From PowerPoint', () => {
     await flushPromises()
   }
   /** A deck uploaded, English chosen, on the Presenter step. */
-  async function readyToImport(path = '/new?start=pptx', withPhoto = true) {
+  async function readyToImport(path = '/new?start=pptx&mode=both', withPhoto = true) {
     const mountedView = await mountView('both', {}, path)
     await uploadDeck(mountedView.wrapper)
     await chooseLanguage(mountedView.wrapper)
@@ -823,29 +828,30 @@ describe('From PowerPoint', () => {
     m.uploadPortrait.mockResolvedValue({})
   })
 
-  it('bare /new shows the start choice, and each card opens its own steps', async () => {
+  it('bare /new opens on the upload; the topic link and each mode open their own steps', async () => {
     const { wrapper, router } = await mountView('both', {}, '/new')
     expect(wrapper.find('[data-testid="start-chooser"]').exists()).toBe(true)
     expect(wrapper.find('form#new-form').exists()).toBe(false)
-    expect(wrapper.text()).toContain('From a topic')
-    expect(wrapper.text()).toContain('From PowerPoint')
+    expect(wrapper.find('[data-testid="import-dropzone"]').exists()).toBe(true)
 
     await wrapper.get('[data-testid="start-choose-topic"]').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({ start: 'topic' })
     expect(wrapper.find('#create-prompt').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="import-dropzone"]').exists()).toBe(false)
+
+    await switchMode(wrapper, 'both')
+    expect(router.currentRoute.value.query).toEqual({ start: 'pptx', mode: 'both' })
+    expect(wrapper.find('#create-prompt').exists()).toBe(false)
 
     await wrapper.get('[data-testid="wizard-change-start"]').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({})
-    expect(wrapper.find('[data-testid="start-chooser"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="start-continue"]').exists()).toBe(true)
+  })
 
-    await wrapper.get('[data-testid="start-choose-pptx"]').trigger('click')
-    await flushPromises()
-    expect(router.currentRoute.value.query).toEqual({ start: 'pptx' })
-    expect(wrapper.find('[data-testid="import-dropzone"]').exists()).toBe(true)
-    expect(wrapper.find('#create-prompt').exists()).toBe(false)
+  it('?start=pptx without a mode is the start page', async () => {
+    const { wrapper } = await mountView('both', {}, '/new?start=pptx')
+    expect(wrapper.find('[data-testid="start-chooser"]').exists()).toBe(true)
   })
 
   it('a template in the URL skips the start choice (Templates → Use)', async () => {
@@ -857,23 +863,22 @@ describe('From PowerPoint', () => {
   it('switching modes through the start choice keeps the typed topic, the template and the uploaded deck', async () => {
     const { wrapper, router } = await mountView()
     await typeTopic(wrapper, 'Octopuses')
-    await switchMode(wrapper, 'pptx')
-    expect(router.currentRoute.value.query).toEqual({ start: 'pptx' })
-    await uploadDeck(wrapper)
+    await switchMode(wrapper, 'both')
+    expect(router.currentRoute.value.query).toEqual({ start: 'pptx', mode: 'both' })
     expect(wrapper.findAll('[data-testid="pptx-thumbs"] img')).toHaveLength(12)
 
     await switchMode(wrapper, 'topic')
     expect(router.currentRoute.value.query).toEqual({ start: 'topic', template: 'c1' })
     expect((wrapper.get('#create-prompt').element as HTMLTextAreaElement).value).toBe('Octopuses')
 
-    await switchMode(wrapper, 'pptx')
+    await switchMode(wrapper, 'both')
     expect(wrapper.findAll('[data-testid="pptx-thumbs"] img')).toHaveLength(12)
     expect(wrapper.text()).toContain('Q3 Review.pptx')
     expect(m.prepareImport).toHaveBeenCalledTimes(1)
   })
 
   it('hides the template grid and setup chips in PowerPoint mode', async () => {
-    const { wrapper } = await mountView('both', {}, '/new?start=pptx')
+    const { wrapper } = await mountView('both', {}, '/new?start=pptx&mode=both')
     await uploadDeck(wrapper)
     expect(wrapper.find('[data-testid="setup-chips"]').exists()).toBe(false)
     expect(wrapper.find('[aria-labelledby="new-look-h"]').exists()).toBe(false)
@@ -884,7 +889,7 @@ describe('From PowerPoint', () => {
 
   it('shows the first-50 note', async () => {
     m.prepareImport.mockResolvedValue(previewOf(50, { original_slide_count: 70 }))
-    const { wrapper } = await mountView('both', {}, '/new?start=pptx')
+    const { wrapper } = await mountView('both', {}, '/new?start=pptx&mode=both')
     await uploadDeck(wrapper)
     const note = wrapper.get('[data-testid="pptx-limit-note"]').text()
     expect(note).toContain('50')
@@ -893,7 +898,7 @@ describe('From PowerPoint', () => {
 
   it('missing fonts show a warning whose Fix applies replacements', async () => {
     m.checkFonts.mockResolvedValue([{ name: 'Brand Sans' }])
-    const { wrapper } = await mountView('both', {}, '/new?start=pptx')
+    const { wrapper } = await mountView('both', {}, '/new?start=pptx&mode=both')
     const deck = await uploadDeck(wrapper)
     const warning = wrapper.get('[data-testid="pptx-fonts-note"]')
     expect(warning.attributes('role')).toBe('note')
@@ -914,7 +919,7 @@ describe('From PowerPoint', () => {
   })
 
   it('Next needs a deck and a language', async () => {
-    const { wrapper } = await mountView('both', {}, '/new?start=pptx')
+    const { wrapper } = await mountView('both', {}, '/new?start=pptx&mode=both')
     expect(primary(wrapper).attributes('disabled')).toBeDefined()
     expect(wrapper.get('[data-testid="fix-deck"]').text()).toBe('Upload a PowerPoint')
     await wrapper.get('[data-testid="fix-deck"]').trigger('click')
@@ -942,7 +947,7 @@ describe('From PowerPoint', () => {
   it('no upload blocker while the first deck is being read', async () => {
     let finish!: (p: unknown) => void
     m.prepareImport.mockReturnValue(new Promise((r) => (finish = r)))
-    const { wrapper } = await mountView('both', {}, '/new?start=pptx')
+    const { wrapper } = await mountView('both', {}, '/new?start=pptx&mode=both')
     expect(wrapper.get('[data-testid="fix-deck"]').text()).toBe('Upload a PowerPoint')
     await uploadDeck(wrapper)
     expect(wrapper.find('[data-testid="import-dropzone"]').exists()).toBe(false)
@@ -985,7 +990,7 @@ describe('From PowerPoint', () => {
   })
 
   it('no photo sends 0', async () => {
-    const { wrapper } = await readyToImport('/new?start=pptx', false)
+    const { wrapper } = await readyToImport('/new?start=pptx&mode=both', false)
     await wrapper.get('form').trigger('submit')
     await flushPromises()
     expect(m.importPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: 0 }))
@@ -998,8 +1003,7 @@ describe('From PowerPoint', () => {
     await goTo(wrapper, 'presenter')
     await wrapper.get('#opt-videos').setValue('30')
     await goTo(wrapper, 'topic')
-    await switchMode(wrapper, 'pptx')
-    await uploadDeck(wrapper)
+    await switchMode(wrapper, 'both')
     await chooseLanguage(wrapper)
     await goTo(wrapper, 'presenter')
     await wrapper.get('form').trigger('submit')
@@ -1018,7 +1022,7 @@ describe('From PowerPoint', () => {
   })
 
   it('the Presenter step before any upload reads like topic mode, with no slide cap', async () => {
-    const { wrapper } = await mountView('both', {}, '/new?start=pptx')
+    const { wrapper } = await mountView('both', {}, '/new?start=pptx&mode=both')
     await addPhoto(wrapper)
     await goTo(wrapper, 'presenter')
     expect(wrapper.text()).toContain('The writer and template decide how many slides get one.')
@@ -1030,13 +1034,13 @@ describe('From PowerPoint', () => {
 
   it('asks to upload the PowerPoint again after a reload', async () => {
     const note = 'Upload your PowerPoint again; files can’t be kept across a reload.'
-    const first = await mountView('both', {}, '/new?start=pptx')
+    const first = await mountView('both', {}, '/new?start=pptx&mode=both')
     expect(first.wrapper.text()).not.toContain(note)
     await uploadDeck(first.wrapper)
     expect(JSON.parse(localStorage.getItem('slideshows.newDraft.v1')!).hadPptx).toBe(true)
     first.wrapper.unmount()
 
-    const second = await mountView('both', {}, '/new?start=pptx')
+    const second = await mountView('both', {}, '/new?start=pptx&mode=both')
     const lost = second.wrapper.get('[data-testid="pptx-lost"]')
     expect(lost.attributes('role')).toBe('note')
     expect(lost.text()).toBe(note)
@@ -1049,7 +1053,7 @@ describe('From PowerPoint', () => {
     expect(topic.wrapper.find('[data-testid="pptx-lost"]').exists()).toBe(false)
     topic.wrapper.unmount()
     localStorage.removeItem('slideshows.newDraft.v1')
-    const fresh = await mountView('both', {}, '/new?start=pptx')
+    const fresh = await mountView('both', {}, '/new?start=pptx&mode=both')
     expect(fresh.wrapper.find('[data-testid="pptx-lost"]').exists()).toBe(false)
   })
 
@@ -1065,16 +1069,104 @@ describe('From PowerPoint', () => {
     expect(hint.attributes('role')).toBe('note')
     expect(hint.text()).toContain('Keep its design?')
     const button = hint.get('button')
-    expect(button.text()).toBe('Switch to From PowerPoint')
+    expect(button.text()).toBe('Start from the PowerPoint')
     expect(button.attributes('type')).toBe('button')
     await button.trigger('click')
     await flushPromises()
-    expect(router.currentRoute.value.query.start).toBe('pptx')
+    expect(router.currentRoute.value.query).toEqual({})
     expect(m.prepareImport).toHaveBeenCalledWith(deck, [])
     expect(wrapper.findAll('[data-testid="pptx-thumbs"] img')).toHaveLength(12)
 
-    await switchMode(wrapper, 'topic')
+    await wrapper.get('[data-testid="start-choose-topic"]').trigger('click')
+    await flushPromises()
     expect(wrapper.find('[data-testid="pptx-hint"]').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('Q3 Review.pptx')
+  })
+})
+
+describe('PowerPoint content only', () => {
+  const PATH = '/new?start=pptx&mode=content&template=c1'
+  const preview = { slide_image_urls: ['/a.png'], pptx_url: '/q3.pptx', modified_pptx_url: '/q3-m.pptx', fonts: {}, original_slide_count: 70 }
+  async function upload(w: W) {
+    const input = w.get('[data-testid="import-file-input"]')
+    const file = new File(['x'], 'Q3 Review.pptx')
+    Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
+    await input.trigger('change')
+    await flushPromises()
+    return file
+  }
+  async function english(w: W) {
+    await (await openChip(w, 'language')).get('#opt-language').setValue('English')
+    await flushPromises()
+  }
+
+  beforeEach(() => {
+    m.prepareImport.mockResolvedValue(preview)
+    m.uploadFiles.mockResolvedValue(['/tmp/q3.pptx'])
+    m.decomposeFiles.mockResolvedValue(['/tmp/q3.txt'])
+    m.createPresentation.mockResolvedValue({ id: 'abc' })
+  })
+
+  it('shows the deck, the settings and the look, without design notes', async () => {
+    const { wrapper } = await mountView('both', {}, PATH)
+    await upload(wrapper)
+    expect(wrapper.find('[data-testid="pptx-thumbs"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="setup-chips"]').exists()).toBe(true)
+    expect(wrapper.find('[aria-labelledby="new-look-h"]').exists()).toBe(true)
+    // All 70 slides are read for their content: nothing is left out.
+    expect(wrapper.find('[data-testid="pptx-limit-note"]').exists()).toBe(false)
+  })
+
+  it('blocks on the deck and the language', async () => {
+    const { wrapper } = await mountView('both', {}, PATH)
+    expect(wrapper.find('[data-testid="fix-deck"]').exists()).toBe(true)
+    await upload(wrapper)
+    expect(wrapper.find('[data-testid="fix-language"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="wizard-primary"]').attributes('disabled')).toBeDefined()
+  })
+
+  it('creates a standard deck from the PowerPoint as a source document and goes to the outline', async () => {
+    const { wrapper, router } = await mountView('both', {}, PATH)
+    const file = await upload(wrapper)
+    await english(wrapper)
+    await submit(wrapper)
+    expect(m.uploadFiles).toHaveBeenCalledWith([file])
+    expect(m.createPresentation).toHaveBeenCalledWith(
+      expect.objectContaining({ content: 'Build this presentation from the content of the attached PowerPoint.', file_paths: ['/tmp/q3.txt'], generation_mode: 'standard' }),
+    )
+    expect(m.importPresentation).not.toHaveBeenCalled()
+    expect(router.currentRoute.value.fullPath).toBe('/p/abc/create/outline?template=c1')
+  })
+
+  it('typed instructions replace the default and extra documents follow the deck', async () => {
+    const { wrapper } = await mountView('both', {}, PATH)
+    const file = await upload(wrapper)
+    await english(wrapper)
+    await typeTopic(wrapper, 'Make it for investors')
+    const extra = await attach(wrapper)
+    await submit(wrapper)
+    expect(m.uploadFiles).toHaveBeenCalledWith([file, extra])
+    expect(m.createPresentation).toHaveBeenCalledWith(expect.objectContaining({ content: 'Make it for investors' }))
+  })
+
+  it('refuses a ninth file instead of dropping one', async () => {
+    const { wrapper } = await mountView('both', {}, PATH)
+    await upload(wrapper)
+    await english(wrapper)
+    const input = wrapper.get('[data-testid="file-input"]')
+    Object.defineProperty(input.element, 'files', { value: Array.from({ length: 8 }, (_, i) => new File(['x'], `d${i}.pdf`)), configurable: true })
+    await input.trigger('change')
+    await flushPromises()
+    expect(wrapper.get('[data-testid="fix-files"]').text()).toContain('PowerPoint counts as one')
+    expect(wrapper.get('[data-testid="wizard-primary"]').attributes('disabled')).toBeDefined()
+  })
+
+  it('after a reload asks for the PowerPoint again', async () => {
+    const first = await mountView('both', {}, PATH)
+    await upload(first.wrapper)
+    first.wrapper.unmount()
+    const second = await mountView('both', {}, PATH)
+    expect(second.wrapper.find('[data-testid="pptx-lost"]').exists()).toBe(true)
+    expect(second.wrapper.get('[data-testid="wizard-primary"]').attributes('disabled')).toBeDefined()
   })
 })

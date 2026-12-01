@@ -14,7 +14,8 @@
       "topicLede": "Di’ di cosa parla, scegli un aspetto e imposta le basi. Poi scegli chi presenta; rivedi la scaletta prima che venga creata qualsiasi diapositiva.",
       "presenterHeading": "Chi presenta?",
       "presenterLede": "Aggiungi una foto e il tuo relatore digitale appare come video parlante nelle diapositive che ne hanno bisogno. Oppure lascia la presentazione solo con la voce.",
-      "pptxLede": "Carica un PowerPoint: diapositive e design vengono mantenuti. Poi scegli chi presenta e rivedi le diapositive."
+      "pptxLede": "Carica un PowerPoint: diapositive e design vengono mantenuti. Poi scegli chi presenta e rivedi le diapositive.",
+      "contentLede": "La fonte sono i contenuti del tuo PowerPoint. Se vuoi aggiungi istruzioni e scegli un look; rivedi la scaletta prima che vengano create le slide."
     },
     "locked": "Crea prima la scaletta",
     "documentCount": "{count} documento | {count} documenti",
@@ -39,7 +40,8 @@
       "topic": "Aggiungi un argomento o un documento",
       "look": "Scegli un modello",
       "deck": "Carica un PowerPoint",
-      "language": "Scegli la lingua della narrazione"
+      "language": "Scegli la lingua della narrazione",
+      "files": "Rimuovi un documento: anche il PowerPoint conta"
     },
     "lockedNotice": {
       "presenter": "Crea prima la scaletta: apre i passaggi successivi",
@@ -62,11 +64,13 @@
     "photoUploadFailed": "La foto del relatore non è stata caricata, quindi per ora la presentazione è solo voce. Aggiungila di nuovo in Relatore e lingua nel passaggio Narrazione.",
     "pptxSummary": "{name} · {count} diapositiva | {name} · {count} diapositive",
     "pptxHint": "Vuoi mantenerne il design?",
-    "pptxHintSwitch": "Passa a Da PowerPoint",
+    "pptxHintSwitch": "Parti dal PowerPoint",
     "lockedImport": "Importa prima le diapositive",
     "importSlides": "Importa diapositive",
     "importFailed": "Impossibile importare il PowerPoint",
-    "importRetry": "Riprova con Importa diapositive; presentazione e impostazioni sono conservate."
+    "importRetry": "Riprova con Importa diapositive; presentazione e impostazioni sono conservate.",
+    "contentTopicTitle": "Vuoi aggiungere qualcosa?",
+    "contentTopicHint": "Facoltativo: istruzioni o altri documenti."
   },
   "presentation": {
     "loading": "Caricamento della presentazione",
