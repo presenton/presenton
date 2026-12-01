@@ -38,7 +38,10 @@ from enums.webhook_event import WebhookEvent
 from models.api_error_model import APIErrorModel
 from models.generate_presentation_request import GeneratePresentationRequest
 from models.presentation_and_path import PresentationPathAndEditPath
-from models.presentation_import import ImportPresentationRequest
+from models.presentation_import import (
+    AddPresenterSlidesRequest,
+    ImportPresentationRequest,
+)
 from models.presentation_from_template import EditPresentationRequest
 from models.presentation_outline_model import (
     PresentationOutlineModel,
@@ -3062,6 +3065,143 @@ async def import_presentation(
         await sql_session.rollback()
         raise
 
+    await sql_session.refresh(presentation)
+    for slide in slides:
+        await sql_session.refresh(slide)
+
+    return PresentationWithSlides(
+        **_presentation_response_data(presentation),
+        slides=slides,
+    )
+
+
+# How much of the neighbouring slides a presenter slide is written from.
+PRESENTER_CONTEXT_CHARS = 1500
+
+
+def _presenter_slide_outline(originals: Sequence[SlideModel], after: int) -> str:
+    """What the slide going after `after` of the deck's own slides is about."""
+    neighbours = originals[max(after - 1, 0) : after + 1]
+    parts = []
+    for slide in neighbours:
+        text = slide_ui_text(slide.ui, include_decorative=True).strip()
+        note = (slide.speaker_note or "").strip()
+        parts.append("\n".join(part for part in (text, note) if part))
+    context = "\n\n".join(part for part in parts if part)[:PRESENTER_CONTEXT_CHARS]
+    return (
+        "A presenter slide that leads into this part of the presentation. "
+        "Keep it short and add no facts that are not below.\n\n" + context
+    )
+
+
+@PRESENTATION_ROUTER.post("/{id}/presenter-slides", response_model=PresentationWithSlides)
+async def add_presenter_slides(
+    id: uuid.UUID,
+    request: AddPresenterSlidesRequest,
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    """Add presenter slides, designed for the deck's look, to an imported deck.
+
+    Each one is filled from a template layout once and stored as plain slide UI,
+    so nothing ever rebuilds it; the deck's own slides are left as they are. A
+    slide that cannot be written is left out rather than failing the others.
+    """
+    presentation = await sql_session.get(PresentationModel, id)
+    if not presentation:
+        raise HTTPException(status_code=404, detail="Presentation not found")
+    if presentation.source != PRESENTATION_SOURCE_PPTX:
+        raise HTTPException(
+            status_code=409,
+            detail="Presenter slides can only be added to an imported presentation",
+        )
+    template = await sql_session.get(TemplateV2, request.template_id)
+    if not template:
+        raise HTTPException(status_code=404, detail="Template not found")
+
+    originals = list(
+        await sql_session.scalars(
+            select(SlideModel)
+            .where(SlideModel.presentation == id)
+            .order_by(SlideModel.index)
+        )
+    )
+    if len(originals) + len(request.inserts) > MAX_NUMBER_OF_SLIDES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"A presentation holds at most {MAX_NUMBER_OF_SLIDES} slides",
+        )
+
+    payload = _copy_template_layout_payload(template)
+    model = _build_template_layout_model(payload, layout_name=payload["name"])
+    layouts = {layout.id: layout for layout in model.slides}
+    unknown = [i.layout_id for i in request.inserts if i.layout_id not in layouts]
+    if unknown:
+        raise HTTPException(status_code=400, detail=f"Unknown layout: {unknown[0]}")
+
+    image_generation_service = ImageGenerationService(get_images_directory())
+    added: dict[int, list[SlideModel]] = {}
+    assets = []
+    for insert in sorted(request.inserts, key=lambda i: i.after):
+        after = min(insert.after, len(originals))
+        try:
+            content = await get_slide_content_from_type_and_outline(
+                layouts[insert.layout_id],
+                SlideOutlineModel(content=_presenter_slide_outline(originals, after)),
+                presentation.language,
+                presentation.tone,
+                presentation.verbosity,
+                presentation.instructions,
+                slide_number=after + 1,
+            )
+            slide = SlideModel(
+                presentation=id,
+                layout_group=payload["name"],
+                layout=insert.layout_id,
+                index=0,
+                speaker_note="",
+                content=content,
+                ui=_template_slide_ui(payload, insert.layout_id),
+            )
+            process_slide_add_placeholder_assets(slide)
+            slide.ui = _apply_template_content_to_ui(slide.ui, slide.content)
+            assets.extend(
+                await process_slide_and_fetch_assets(
+                    image_generation_service,
+                    slide,
+                    icon_weight=model.icon_weight,
+                    allow_image_fallback=True,
+                )
+            )
+            slide.ui = _apply_template_content_to_ui(slide.ui, slide.content)
+        except Exception:
+            logger.warning(
+                "[presentation.import] presenter slide left out: presentation_id=%s layout=%s",
+                id,
+                insert.layout_id,
+                exc_info=True,
+            )
+            continue
+        slide.layout_group = BLANK_PRESENTATION_LAYOUT_GROUP
+        slide.layout = BLANK_PRESENTATION_LAYOUT_ID
+        slide.content = {}
+        added.setdefault(after, []).append(slide)
+
+    slides = list(added.get(0, []))
+    for number, original in enumerate(originals, start=1):
+        slides.append(original)
+        slides.extend(added.get(number, []))
+    for index, slide in enumerate(slides):
+        slide.index = index
+    presentation.n_slides = len(slides)
+
+    sql_session.add(presentation)
+    sql_session.add_all(slides)
+    sql_session.add_all(assets)
+    try:
+        await sql_session.commit()
+    except Exception:
+        await sql_session.rollback()
+        raise
     await sql_session.refresh(presentation)
     for slide in slides:
         await sql_session.refresh(slide)

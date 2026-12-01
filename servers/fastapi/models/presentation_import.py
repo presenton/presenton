@@ -13,3 +13,16 @@ class ImportPresentationRequest(BaseModel):
     fonts: Optional[dict[str, Any]] = None
     title: Optional[str] = Field(default=None, max_length=255)
     source_name: Optional[str] = Field(default=None, max_length=255)
+
+
+class PresenterInsert(BaseModel):
+    """One presenter slide to add: the template layout and where it goes."""
+
+    layout_id: str = Field(min_length=1)
+    # How many of the deck's own slides come before it (0: first).
+    after: int = Field(ge=0)
+
+
+class AddPresenterSlidesRequest(BaseModel):
+    template_id: str = Field(min_length=1)
+    inserts: list[PresenterInsert] = Field(min_length=1, max_length=10)

@@ -42,6 +42,7 @@ class ReviewVerdict(BaseModel):
 class PresenterLayoutState(BaseModel):
     status: Literal["pending", "kept", "dropped"]
     preview_url: str | None = None
+    archetype: Archetype | None = None
 
 
 class PresenterPhaseResult(BaseModel):

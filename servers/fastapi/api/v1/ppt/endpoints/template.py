@@ -394,17 +394,35 @@ class TemplateListResponse(BaseModel):
     page_size: int
 
 
+class PresenterLayoutRef(BaseModel):
+    id: str
+    archetype: Optional[str] = None
+
+
 class TemplateResponse(TemplateListItem):
     merged_components: Optional[dict[str, Any]] = None
     layouts: Optional[dict[str, Any]] = None
     theme: Optional[PresentationThemeData] = None
     fonts: dict[str, str] = Field(default_factory=dict)
     hidden: bool = False
+    presenter_layouts: list[PresenterLayoutRef] = Field(default_factory=list)
 
 
 class TemplateThemeResponse(BaseModel):
     template_id: str
     theme: Optional[PresentationThemeData] = None
+
+
+def _template_presenter_layouts(assets: Any) -> list[PresenterLayoutRef]:
+    """The presenter layouts the import added, with the kind of slide each one is."""
+    data = assets if isinstance(assets, dict) else {}
+    archetypes = data.get("presenter_archetypes") or []
+    return [
+        PresenterLayoutRef(
+            id=layout_id, archetype=archetypes[i] if i < len(archetypes) else None
+        )
+        for i, layout_id in enumerate(data.get("presenter_layout_ids") or [])
+    ]
 
 
 def _template_task_progress_data(
@@ -1532,6 +1550,9 @@ def _apply_presenter_layouts(
     assets["presenter_previews"] = [
         state.preview_url for state in result.layouts if state.status == "kept"
     ]
+    assets["presenter_archetypes"] = [
+        state.archetype for state in result.layouts if state.status == "kept"
+    ]
     template.layouts = layouts.model_dump(mode="json", exclude_none=True)
     template.assets = assets
     return result
@@ -2325,6 +2346,7 @@ async def get_template(
         ),
         fonts=_get_template_fonts(template),
         hidden=template.hidden,
+        presenter_layouts=_template_presenter_layouts(template.assets),
     )
 
 
