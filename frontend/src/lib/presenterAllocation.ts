@@ -23,14 +23,15 @@ const BREAK_WORDS = 6
 /**
  * `n` is the video count asked for (null: automatic, 0: none), `kept` the presenter layouts the design kept.
  * `corners` is what the import is asked to place on the deck's own slides (null: let it choose).
+ * `everySlide` ("All"): each of the deck's own slides gets one, and the inserted slides come on top.
  */
-export function allocatePresenters(n: number | null, slideCount: number, kept: PresenterLayoutRef[]): { take: PresenterLayoutRef[]; corners: number | null } {
+export function allocatePresenters(n: number | null, slideCount: number, kept: PresenterLayoutRef[], everySlide = false): { take: PresenterLayoutRef[]; corners: number | null } {
   if (n === 0) return { take: [], corners: 0 }
   const room = Math.max(0, MAX_OUTLINE_SLIDES - slideCount)
   const wanted = n ?? presenterLayoutCount(slideCount)
   const take = kept.slice(0, Math.min(wanted, room))
   if (n === null) return { take, corners: take.length ? 0 : null }
-  return { take, corners: Math.min(n - take.length, slideCount) }
+  return { take, corners: everySlide ? slideCount : Math.min(n - take.length, slideCount) }
 }
 
 /**

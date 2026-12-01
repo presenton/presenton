@@ -39,7 +39,7 @@ import { useFooterNotice } from '@/components/create/wizard/stepFooter'
 import { presenterSummary } from '@/components/create/setupSummary'
 import { describeError } from '@/components/create/wizard/errorCopy'
 import { useNewDraft } from '@/components/create/wizard/useNewDraft'
-import { animateFlagKey, clampMediaCount, effectiveVideos, isVideoShare, mediaCountForRequest, rememberVideoShare, type CreateOptions } from '@/components/create/options'
+import { animateFlagKey, clampMediaCount, effectiveVideos, isVideoShare, mediaCountForRequest, rememberVideoShare, shareCount, type CreateOptions } from '@/components/create/options'
 import { AUTO_LANGUAGE } from '@/lib/languages'
 import { baseName } from '@/lib/pptxUpload'
 import { useI18n } from 'vue-i18n'
@@ -490,18 +490,22 @@ async function submitImport() {
   languageError.value = false
   error.value = ''
   try {
+    // A share is counted from the PowerPoint's own slides, before the clamp would read '30%' as 30.
     // A count kept from topic mode can exceed this deck; '' (Automatic) stays ''.
-    const videos = mediaCountForRequest(effectiveVideos(clampMediaCount(o.videos, pptx.slideCount.value), hasPhoto.value))
+    const choice = effectiveVideos(o.videos, hasPhoto.value)
+    const count = isVideoShare(choice) ? String(shareCount(choice, pptx.slideCount.value)) : clampMediaCount(choice, pptx.slideCount.value)
+    const videos = mediaCountForRequest(count)
+    const everySlide = choice === '100%'
     // A full deck has no room for another slide: nothing to design.
     const design = videos === 0 || pptx.slideCount.value >= MAX_OUTLINE_SLIDES ? null : await designPresenterSlides()
     if (left) return
-    const plan = design ? allocatePresenters(videos, pptx.slideCount.value, design.kept) : { take: [], corners: videos }
+    const plan = design ? allocatePresenters(videos, pptx.slideCount.value, design.kept, everySlide) : { take: [], corners: videos }
     stage.value = 'import'
     const created = await importPresentation({
       pptx_url: preview.modified_pptx_url,
       language: o.language,
       n_videos: plan.corners,
-      presenter_avoid: neighboursOfInserts(plan.take, pptx.slideCount.value),
+      presenter_avoid: everySlide ? [] : neighboursOfInserts(plan.take, pptx.slideCount.value),
       fonts: preview.fonts,
       title: baseName(file.name),
       source_name: file.name,

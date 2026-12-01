@@ -28,6 +28,12 @@ describe('allocatePresenters', () => {
     expect(allocatePresenters(3, 15, [])).toEqual({ take: [], corners: 3 })
   })
 
+  it('every slide keeps a corner for all of the deck, with the inserts on top', () => {
+    const r = allocatePresenters(10, 10, kept.slice(0, 2), true)
+    expect(ids(r)).toEqual(['t', 'c'])
+    expect(r.corners).toBe(10)
+  })
+
   it('none asked adds nothing', () => {
     expect(allocatePresenters(0, 15, kept)).toEqual({ take: [], corners: 0 })
   })

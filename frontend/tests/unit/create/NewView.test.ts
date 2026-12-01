@@ -856,6 +856,34 @@ describe('From PowerPoint', () => {
       m.generateSpeakerNotes.mockResolvedValue({})
     })
 
+    const pickShare = async (w: W, label: string) => {
+      await w.findAll('[aria-label="Presenter video count"] [role="radio"]').find((b) => b.text() === label)!.trigger('click')
+      await w.get('form').trigger('submit')
+      await flushPromises()
+    }
+
+    it('counts a share from the PowerPoint’s slides, inserts included', async () => {
+      const { wrapper } = await readyToImport()
+      await pickShare(wrapper, '30%')
+      expect(m.importPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: 3, presenter_avoid: [0, 1] }))
+      expect(m.addPresenterSlides).toHaveBeenCalled()
+    })
+
+    it('All gives every one of the deck’s slides a presenter, next to the inserted ones too', async () => {
+      const { wrapper } = await readyToImport()
+      await pickShare(wrapper, 'All')
+      expect(m.importPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: 12, presenter_avoid: [] }))
+      expect(m.addPresenterSlides).toHaveBeenCalled()
+    })
+
+    it('counts a share on a full deck, which gets no new slides', async () => {
+      m.prepareImport.mockResolvedValue(previewOf(100))
+      const { wrapper } = await readyToImport()
+      await pickShare(wrapper, '50%')
+      expect(m.startImport).not.toHaveBeenCalled()
+      expect(m.importPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: 50 }))
+    })
+
     it('inserts designed slides, puts the rest in corners, writes their notes and drops the temporary template', async () => {
       const { wrapper, router } = await readyToImport()
       await wrapper.get('#opt-videos').setValue('3')
