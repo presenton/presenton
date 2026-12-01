@@ -11,7 +11,7 @@ import { addPresenterSlides, importPresentation } from '@/api/presentationImport
 import { generateSpeakerNotes } from '@/api/speakerNotes'
 import { waitForTask } from '@/lib/waitForTask'
 import type { Presentation } from '@/api/types'
-import { allocatePresenters, placeInserts, uiWords, type PresenterLayoutRef } from '@/lib/presenterAllocation'
+import { allocatePresenters, neighboursOfInserts, placeInserts, uiWords, type PresenterLayoutRef } from '@/lib/presenterAllocation'
 import { readImportProgress, startImport, type ImportPreview } from '@/api/templateImport'
 import { toast } from '@/components/ui/sonner'
 import { rememberDeckLook, type DeckLook } from '@/composables/useDeckLook'
@@ -479,6 +479,7 @@ async function submitImport() {
       pptx_url: preview.modified_pptx_url,
       language: o.language,
       n_videos: plan.corners,
+      presenter_avoid: neighboursOfInserts(plan.take, pptx.slideCount.value),
       fonts: preview.fonts,
       title: baseName(file.name),
       source_name: file.name,

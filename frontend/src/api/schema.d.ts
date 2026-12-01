@@ -3733,6 +3733,8 @@ export interface components {
             language: string;
             /** N Videos */
             n_videos?: number | null;
+            /** Presenter Avoid */
+            presenter_avoid?: number[];
             /** Fonts */
             fonts?: {
                 [key: string]: unknown;

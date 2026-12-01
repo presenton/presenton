@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allocatePresenters, placeInserts, uiWords } from '@/lib/presenterAllocation'
+import { allocatePresenters, neighboursOfInserts, placeInserts, uiWords } from '@/lib/presenterAllocation'
 
 const kept = [
   { id: 't', archetype: 'title' },
@@ -70,5 +70,13 @@ describe('uiWords', () => {
   it('collects the text of a slide’s elements', () => {
     const ui = { elements: [{ type: 'text', runs: [{ text: 'Hello ' }, { text: 'there' }] }], components: [{ elements: [{ type: 'text', text: 'friend' }] }] }
     expect(uiWords(ui).trim().split(/\s+/)).toEqual(['Hello', 'there', 'friend'])
+  })
+})
+
+describe('neighboursOfInserts', () => {
+  it('names the slides a title or closing presenter will stand next to', () => {
+    expect(neighboursOfInserts(kept, 10)).toEqual([0, 1, 9])
+    expect(neighboursOfInserts([kept[1]!], 10)).toEqual([])
+    expect(neighboursOfInserts(kept, 1)).toEqual([0])
   })
 })

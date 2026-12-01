@@ -33,6 +33,19 @@ export function allocatePresenters(n: number | null, slideCount: number, kept: P
   return { take, corners: Math.min(n - take.length, slideCount) }
 }
 
+/**
+ * The deck's own slides (0-based) that a title or closing presenter slide will stand next to: corner presenters are
+ * better placed elsewhere, so the presenter doesn't show on two slides in a row.
+ */
+export function neighboursOfInserts(layouts: PresenterLayoutRef[], slideCount: number): number[] {
+  const near = new Set<number>()
+  for (const { archetype } of layouts) {
+    if (archetype === 'title') [0, 1].forEach((i) => near.add(i))
+    if (archetype === 'closing') near.add(slideCount - 1)
+  }
+  return [...near].filter((i) => i >= 0 && i < slideCount).sort((a, b) => a - b)
+}
+
 /** All the text on a slide's UI, whatever holds it. */
 export function uiWords(ui: unknown): string {
   if (Array.isArray(ui)) return ui.map(uiWords).filter(Boolean).join(' ')

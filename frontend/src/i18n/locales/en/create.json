@@ -405,7 +405,7 @@
       "modesLabel": "What to take from your PowerPoint",
       "continue": "Continue",
       "both": {
-        "title": "Content and design",
+        "title": "Content and template",
         "summary": "Your slides stay as they are. Add a narrated voice and, if you like, a talking presenter."
       },
       "content": {
@@ -413,7 +413,7 @@
         "summary": "The AI rewrites your content on one of our templates."
       },
       "template": {
-        "title": "Design only",
+        "title": "Template only",
         "summary": "Your PowerPoint becomes the look. You say what the new deck is about."
       }
     },

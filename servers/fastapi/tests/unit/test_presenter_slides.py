@@ -12,6 +12,7 @@ from models.presentation_import import AddPresenterSlidesRequest, PresenterInser
 from models.sql.presentation import PresentationModel
 from models.sql.slide import SlideModel
 from models.sql.template_v2 import TemplateV2
+from services.pptx_import.service import _corner_slides
 from services.slide_video_service import ensure_video_placeholder, find_video_placeholder
 from services.template_presenter.models import PresenterLayoutState, PresenterPhaseResult
 from templates.v2.models.layouts import SlideLayouts
@@ -151,3 +152,17 @@ def test_template_keeps_and_reports_each_presenter_layouts_archetype():
         {"id": "presenter_closing", "archetype": "closing"}
     ]
     assert _template_presenter_layouts({}) == []
+
+
+@pytest.mark.parametrize(
+    "count,avoid,expected",
+    [
+        (2, [], [0, 9]),
+        # Inserted slides stand next to 0, 1 and 9: corners stay away from them.
+        (2, [0, 1, 9], [2, 8]),
+        # Not enough other slides for the count asked: every slide is a candidate again.
+        (9, [0, 1, 9], [0, 1, 2, 3, 5, 6, 7, 8, 9]),
+    ],
+)
+def test_corner_slides_keep_away_from_where_slides_are_inserted(count, avoid, expected):
+    assert _corner_slides(10, count, avoid) == expected

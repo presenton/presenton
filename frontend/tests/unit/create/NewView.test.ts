@@ -858,7 +858,7 @@ describe('From PowerPoint', () => {
       await wrapper.get('form').trigger('submit')
       await flushPromises()
       expect(m.startImport).toHaveBeenCalledWith(expect.anything(), { name: 'Q3 Review', presenterLayouts: true, hidden: true })
-      expect(m.importPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: 2 }))
+      expect(m.importPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: 2, presenter_avoid: [0, 1] }))
       expect(m.addPresenterSlides).toHaveBeenCalledWith('new-id', 'tpl-1', [{ layout_id: 'p-title', after: 1 }])
       expect(m.generateSpeakerNotes).toHaveBeenCalledWith('new-id', { slide_indexes: [1] })
       expect(m.deleteTemplate).toHaveBeenCalledWith('tpl-1')
@@ -1045,6 +1045,7 @@ describe('From PowerPoint', () => {
       pptx_url: '/app_data/q3-modified.pptx',
       language: 'English',
       n_videos: 3,
+      presenter_avoid: [],
       fonts: { Inter: '/fonts/inter.ttf' },
       title: 'Q3 Review',
       source_name: 'Q3 Review.pptx',

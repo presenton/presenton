@@ -80,6 +80,14 @@ async def _speaker_notes(pptx_path: str, layout_ids: list[str]) -> list[str]:
     return align_speaker_notes(layout_ids, notes)
 
 
+def _corner_slides(slide_count: int, count: int, avoid: list[int]) -> list[int]:
+    """`count` slides for a corner presenter, spread over those not in `avoid` when enough remain."""
+    candidates = [i for i in range(slide_count) if i not in set(avoid)]
+    if len(candidates) < min(count, slide_count):
+        candidates = list(range(slide_count))
+    return [candidates[i] for i in spread_presenter_slides(len(candidates), count)]
+
+
 async def _presenter_plan(
     request: ImportPresentationRequest, slides: list[ImportedSlide]
 ) -> dict[int, Optional[str]]:
@@ -99,7 +107,7 @@ async def _presenter_plan(
         indexes=(
             None
             if request.n_videos is None
-            else spread_presenter_slides(len(slides), request.n_videos)
+            else _corner_slides(len(slides), request.n_videos, request.presenter_avoid)
         ),
     )
 

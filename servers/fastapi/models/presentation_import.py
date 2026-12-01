@@ -10,6 +10,9 @@ class ImportPresentationRequest(BaseModel):
     language: str = Field(min_length=1)
     # None lets the AI choose the presenter slides.
     n_videos: Optional[int] = Field(default=None, ge=0)
+    # Slides to leave without a corner presenter when `n_videos` is set, e.g.
+    # because a presenter slide will be inserted next to them.
+    presenter_avoid: list[int] = Field(default_factory=list)
     fonts: Optional[dict[str, Any]] = None
     title: Optional[str] = Field(default=None, max_length=255)
     source_name: Optional[str] = Field(default=None, max_length=255)
