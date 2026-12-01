@@ -35,6 +35,7 @@ from templates.v2.models.layouts import (
     SlideLayouts,
     slide_layout_llm_json_schema,
 )
+from templates.v2.anthropic_schema import is_anthropic_model, with_json_contract
 from templates.v2.models.elements import Image as SlideImageElement
 from templates.v2.models.elements import ImageFit
 from templates.v2.tools import PREVIEW_SLIDE_TOOL_NAME, PreviewSlideTool
@@ -1124,6 +1125,44 @@ def _generate_with_validation_retries(
     attempt_messages = list(messages)
     last_error: Exception | None = None
     max_attempts = validation_retries + 1
+    # Claude refuses the SlideLayout schema ("compiled grammar is too large").
+    use_response_schema = not (output_model is SlideLayout and is_anthropic_model(model))
+    if not use_response_schema:
+        attempt_messages = with_json_contract(
+            attempt_messages, _llm_output_json_schema(output_model)
+        )
+
+    def request() -> Any:
+        nonlocal attempt_messages, use_response_schema
+        if use_response_schema:
+            try:
+                return client.generate(
+                    model=model,
+                    messages=attempt_messages,
+                    response_format=JSONSchemaResponse(
+                        name=response_name,
+                        strict=False,
+                        json_schema=_llm_response_schema(output_model),
+                    ),
+                    max_tokens=max_tokens,
+                )
+            except Exception as exc:
+                if not is_grammar_too_large_error(exc):
+                    raise
+                # Deterministic rejection: resend without the schema, within this attempt.
+                LOGGER.warning(
+                    "[templates.v2.llm] schema too large for provider; continuing "
+                    "without response_format label=%s model=%s",
+                    label,
+                    model,
+                )
+                use_response_schema = False
+                attempt_messages = with_json_contract(
+                    attempt_messages, _llm_output_json_schema(output_model)
+                )
+        return client.generate(
+            model=model, messages=attempt_messages, max_tokens=max_tokens
+        )
 
     for attempt in range(1, max_attempts + 1):
         attempt_started_at = perf_counter()
@@ -1139,16 +1178,7 @@ def _generate_with_validation_retries(
             len(attempt_messages),
         )
         try:
-            response = client.generate(
-                model=model,
-                messages=attempt_messages,
-                response_format=JSONSchemaResponse(
-                    name=response_name,
-                    strict=False,
-                    json_schema=_llm_response_schema(output_model),
-                ),
-                max_tokens=max_tokens,
-            )
+            response = request()
         except Exception as exc:
             last_error = exc
             LOGGER.warning(
@@ -1171,7 +1201,11 @@ def _generate_with_validation_retries(
             continue
 
         try:
-            parsed = _parse_json_content(response.content)
+            parsed = (
+                _parse_json_content(response.content)
+                if use_response_schema
+                else _parse_unfenced_json_content(response.content)
+            )
             validated = _validate_output_model(
                 parsed,
                 output_model,
