@@ -70,7 +70,8 @@
     "importFailed": "Couldn’t import your PowerPoint",
     "importRetry": "Try Import slides again; your deck and settings are kept.",
     "contentTopicTitle": "Anything to add?",
-    "contentTopicHint": "Optional: instructions or extra documents."
+    "contentTopicHint": "Optional: instructions or extra documents.",
+    "contentPlaceholder": "For example: shorten it, or rewrite it for investors…"
   },
   "presentation": {
     "loading": "Loading presentation",

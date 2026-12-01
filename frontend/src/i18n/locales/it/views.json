@@ -70,7 +70,8 @@
     "importFailed": "Impossibile importare il PowerPoint",
     "importRetry": "Riprova con Importa diapositive; presentazione e impostazioni sono conservate.",
     "contentTopicTitle": "Vuoi aggiungere qualcosa?",
-    "contentTopicHint": "Facoltativo: istruzioni o altri documenti."
+    "contentTopicHint": "Facoltativo: istruzioni o altri documenti.",
+    "contentPlaceholder": "Per esempio: accorciala, o riscrivila per gli investitori…"
   },
   "presentation": {
     "loading": "Caricamento della presentazione",

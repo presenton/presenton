@@ -479,7 +479,7 @@ watch(mode, (now, before) => {
           </h3>
           <span class="text-[12px] text-tx-8e9ca4">{{ t(isContent ? 'views.new.contentTopicHint' : 'views.new.topicHint') }}</span>
         </div>
-        <TopicComposer ref="composer" v-model:prompt="prompt" v-model:files="files" :disabled="pending" @submit="onCreate" />
+        <TopicComposer ref="composer" v-model:prompt="prompt" v-model:files="files" :placeholder="isContent ? t('views.new.contentPlaceholder') : undefined" :disabled="pending" @submit="onCreate" />
         <NewSetupChips ref="chips" v-model:options="options" :has-photo="hasPhoto" :disabled="pending" />
         <p v-if="filesLost" role="note" class="text-[12px] text-tx-a9c4d2">{{ t('views.new.filesLost') }}</p>
         <p v-if="languageNeeded" role="note" class="text-[12px] text-tx-a9c4d2">
