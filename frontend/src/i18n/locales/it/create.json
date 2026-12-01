@@ -23,29 +23,13 @@
   "chips": {
     "deckSettings": "Impostazioni presentazione",
     "language": "Lingua",
-    "languageHint": "La lingua in cui sono scritte le diapositive",
-    "lengthMedia": "Durata e media",
-    "lengthMediaHint": "Quanto è lunga la presentazione e cosa c’è nelle diapositive",
-    "style": "Stile",
-    "styleHint": "Come suona e quanto testo ha ogni diapositiva",
-    "extras": "Extra",
-    "extrasHint": "Aggiunte facoltative e istruzioni per l’autore",
-    "extrasValue": "Extra: {summary}"
+    "languageHint": "La lingua in cui sono scritte le diapositive"
   },
   "summary": {
     "autoLength": "Durata auto",
     "slides": "{count} diapositiva | {count} diapositive",
-    "autoImages": "Immagini auto",
-    "noImages": "Nessuna immagine",
-    "withImages": "{count} con immagini",
     "tone": "Tono: {tone}",
     "textPerSlide": "Testo per diapositiva: {level}",
-    "none": "Nessuno",
-    "titleSlide": "Diapositiva del titolo",
-    "contents": "Indice",
-    "webSearch": "Ricerca web",
-    "animated": "Animata",
-    "instructions": "Istruzioni",
     "photoSet": "Foto impostata",
     "photoNeeded": "Foto necessaria",
     "voiceOnly": "Solo voce",
@@ -82,14 +66,8 @@
     "none": "Nessuno",
     "photoType": "Usa una foto JPEG, PNG o WebP.",
     "photoSize": "La foto supera i 10 MB.",
-    "lengthTitle": "Durata e media",
     "videosTitle": "Video del relatore",
-    "lengthHint": "Quanto è lunga la presentazione e cosa c’è nelle diapositive",
-    "slidesQuestion": "Quante diapositive?",
-    "slidesHint": "Con Auto decide la scaletta",
-    "slideCountGroup": "Numero di diapositive",
     "orExactly": "o esattamente",
-    "slidesExactlyAria": "Diapositive, da 1 a {max}, vuoto per auto",
     "imagesQuestion": "Quante diapositive con immagini?",
     "imagesHint": "Con Auto decide il modello",
     "imagesGroup": "Numero di immagini",
@@ -432,5 +410,15 @@
     "fix": "Correggi",
     "apply": "Applica",
     "languageError": "Scegli la lingua in cui parlerà la narrazione."
-  }
+  },
+  "duration": {
+    "label": "Durata",
+    "hint": "Del video, o il tempo che hai",
+    "custom": "Personalizzata",
+    "customAria": "Durata in minuti, da 1 a {max}",
+    "minutes": "minuti",
+    "estimate": "Circa {count} slide | Circa {count} slide",
+    "auto": "Decide la scaletta"
+  },
+  "advanced": "Opzioni avanzate"
 }

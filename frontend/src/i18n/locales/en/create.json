@@ -23,29 +23,13 @@
   "chips": {
     "deckSettings": "Deck settings",
     "language": "Language",
-    "languageHint": "What language the slides are written in",
-    "lengthMedia": "Length & media",
-    "lengthMediaHint": "How long the deck is and what goes on the slides",
-    "style": "Style",
-    "styleHint": "How it sounds and how much text each slide carries",
-    "extras": "Extras",
-    "extrasHint": "Optional additions and instructions for the writer",
-    "extrasValue": "Extras: {summary}"
+    "languageHint": "What language the slides are written in"
   },
   "summary": {
     "autoLength": "Auto length",
     "slides": "{count} slide | {count} slides",
-    "autoImages": "Auto images",
-    "noImages": "No images",
-    "withImages": "{count} with images",
     "tone": "Tone: {tone}",
     "textPerSlide": "Text per slide: {level}",
-    "none": "None",
-    "titleSlide": "Title slide",
-    "contents": "Contents",
-    "webSearch": "Web search",
-    "animated": "Animated",
-    "instructions": "Instructions",
     "photoSet": "Photo set",
     "photoNeeded": "Photo needed",
     "voiceOnly": "Voice only",
@@ -82,14 +66,8 @@
     "none": "None",
     "photoType": "Use a JPEG, PNG or WebP photo.",
     "photoSize": "The photo is over 10 MB.",
-    "lengthTitle": "Length & media",
     "videosTitle": "Presenter videos",
-    "lengthHint": "How long the deck is and what goes on the slides",
-    "slidesQuestion": "How many slides?",
-    "slidesHint": "Auto lets the outline decide",
-    "slideCountGroup": "Slide count",
     "orExactly": "or exactly",
-    "slidesExactlyAria": "Slides, 1 to {max}, blank for auto",
     "imagesQuestion": "How many slides with images?",
     "imagesHint": "Auto lets the template decide",
     "imagesGroup": "Image count",
@@ -432,5 +410,15 @@
     "fix": "Fix",
     "apply": "Apply",
     "languageError": "Choose the language the narration will speak."
-  }
+  },
+  "duration": {
+    "label": "Duration",
+    "hint": "Of the video, or the time you have",
+    "custom": "Custom",
+    "customAria": "Duration in minutes, 1 to {max}",
+    "minutes": "minutes",
+    "estimate": "About {count} slide | About {count} slides",
+    "auto": "The outline decides"
+  },
+  "advanced": "Advanced options"
 }

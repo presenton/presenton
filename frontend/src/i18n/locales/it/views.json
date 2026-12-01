@@ -45,7 +45,8 @@
       "look": "Scegli un modello",
       "deck": "Carica un PowerPoint",
       "language": "Scegli la lingua della narrazione",
-      "files": "Rimuovi un documento: anche il PowerPoint conta"
+      "files": "Rimuovi un documento: anche il PowerPoint conta",
+      "duration": "Inserisci la durata in minuti"
     },
     "lockedNotice": {
       "presenter": "Crea prima la scaletta: apre i passaggi successivi",

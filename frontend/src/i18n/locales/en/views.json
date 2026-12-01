@@ -45,7 +45,8 @@
       "look": "Pick a template",
       "deck": "Upload a PowerPoint",
       "language": "Choose the narration language",
-      "files": "Remove one document: the PowerPoint counts as one"
+      "files": "Remove one document: the PowerPoint counts as one",
+      "duration": "Enter the duration in minutes"
     },
     "lockedNotice": {
       "presenter": "Create the outline first: it opens the next steps",

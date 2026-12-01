@@ -23,6 +23,9 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import NewPresenterStep from '@/components/create/NewPresenterStep.vue'
 import NewSetupChips from '@/components/create/NewSetupChips.vue'
+import AdvancedOptions from '@/components/create/AdvancedOptions.vue'
+import DurationPicker from '@/components/create/DurationPicker.vue'
+import { slidesForDuration } from '@/lib/duration'
 import NewTemplateSelector from '@/components/create/NewTemplateSelector.vue'
 import PowerPointStart from '@/components/create/PowerPointStart.vue'
 import StartChooser from '@/components/create/StartChooser.vue'
@@ -118,7 +121,8 @@ const hasDeck = computed(() => pptx.phase.value === 'ready' && pptx.preview.valu
 const prompt = ref('')
 const files = ref<File[]>([])
 const options = ref<CreateOptions>({
-  slides: '',
+  duration: '',
+  durationCustom: false,
   images: '',
   videos: '',
   language: AUTO_LANGUAGE,
@@ -209,8 +213,12 @@ const hasPrompt = computed(() => prompt.value.trim() !== '' || files.value.lengt
 const hasTopic = computed(() => (isTemplate.value ? hasDeck.value && hasPrompt.value : isPptx.value ? hasDeck.value : hasPrompt.value))
 const hasTemplate = computed(() => isImport.value || isTemplate.value || !!chosen.value)
 const hasLanguage = computed(() => !(isImport.value || isContent.value) || options.value.language !== AUTO_LANGUAGE)
+/** An import keeps the PowerPoint's slides, so it has no duration. */
+const hasDuration = computed(() => isImport.value || !options.value.durationCustom || options.value.duration !== '')
+/** How many slides the duration asks for; null leaves it to the outline. */
+const slideTarget = computed(() => slidesForDuration(options.value.duration, options.value.includeTableOfContents))
 /** Everything Next and Create outline / Import slides need. */
-const complete = computed(() => hasTopic.value && hasTemplate.value && hasLanguage.value && !tooManyFiles.value)
+const complete = computed(() => hasTopic.value && hasTemplate.value && hasLanguage.value && hasDuration.value && !tooManyFiles.value)
 const canSubmit = computed(() => !pending.value && complete.value)
 
 // --- Two steps, free to visit in either order: Topic, then Presenter. Creating needs a topic and a template. ---
@@ -273,7 +281,7 @@ function onNavigate(dir: 'back' | 'next') {
 const composer = ref<InstanceType<typeof TopicComposer> | null>(null)
 const look = ref<HTMLElement | null>(null)
 const chips = ref<InstanceType<typeof NewSetupChips> | null>(null)
-type BlockerId = 'topic' | 'look' | 'deck' | 'language' | 'files'
+type BlockerId = 'topic' | 'look' | 'deck' | 'language' | 'files' | 'duration'
 const blockers = computed(() => {
   const list: { id: BlockerId; text: string }[] = []
   if (isPptx.value) {
@@ -283,6 +291,7 @@ const blockers = computed(() => {
     if (tooManyFiles.value) list.push({ id: 'files', text: t('views.new.blockers.files') })
   }
   if ((!isPptx.value || isTemplate.value) && !hasPrompt.value) list.push({ id: 'topic', text: t('views.new.blockers.topic') })
+  if (!hasDuration.value) list.push({ id: 'duration', text: t('views.new.blockers.duration') })
   if (!hasTemplate.value) list.push({ id: 'look', text: t('views.new.blockers.look') })
   return list
 })
@@ -303,8 +312,8 @@ const footerStatus = computed(() => {
   if (step.value !== 'presenter') return ''
   if (wantsPresenter.value && !hasPhoto.value) return t('views.new.status.noPhoto')
   if (isImport.value) return t('views.new.status.importCount', { count: pptx.slideCount.value }, pptx.slideCount.value)
-  const n = Number(options.value.slides)
-  const scope = n > 0 ? t('views.new.status.outlineCount', { count: n }, n) : t('views.new.status.outlineAuto')
+  const n = slideTarget.value
+  const scope = n !== null ? t('views.new.status.outlineCount', { count: n }, n) : t('views.new.status.outlineAuto')
   return `${scope}. ${t('views.new.status.noSlidesYet')}`
 })
 
@@ -328,6 +337,10 @@ async function fixMissing(id: BlockerId) {
   }
   if (id === 'topic' || id === 'files') {
     composer.value?.focus()
+    return
+  }
+  if (id === 'duration') {
+    document.getElementById('opt-duration')?.focus()
     return
   }
   const grid = look.value
@@ -383,10 +396,9 @@ async function submit() {
       deckLook = await ownTemplate()
     }
     stage.value = 'outline'
-    const slides = Number(o.slides)
     const created = await createPresentation({
       content: isContent.value && !prompt.value.trim() ? CONTENT_PROMPT : prompt.value,
-      n_slides: slides > 0 ? slides : null,
+      n_slides: slidesForDuration(o.duration, o.includeTableOfContents),
       n_images: mediaCountForRequest(o.images),
       n_videos: mediaCountForRequest(effectiveVideos(o.videos, hasPhoto.value)),
       file_paths: filePaths,
@@ -569,7 +581,8 @@ watch(mode, (now, before) => {
           <span class="text-[12px] text-tx-8e9ca4">{{ t(isContent ? 'views.new.contentTopicHint' : 'views.new.topicHint') }}</span>
         </div>
         <TopicComposer ref="composer" v-model:prompt="prompt" v-model:files="files" :placeholder="isContent ? t('views.new.contentPlaceholder') : undefined" :disabled="pending" @submit="onCreate" />
-        <NewSetupChips ref="chips" v-model:options="options" :has-photo="hasPhoto" :disabled="pending" />
+        <NewSetupChips ref="chips" v-model:options="options" :disabled="pending" />
+        <DurationPicker v-model="options" :disabled="pending" />
         <p v-if="filesLost" role="note" class="text-[12px] text-tx-a9c4d2">{{ t('views.new.filesLost') }}</p>
         <p v-if="languageNeeded" role="note" class="text-[12px] text-tx-a9c4d2">
           {{ t('views.new.languageNeeded') }}
@@ -597,6 +610,7 @@ watch(mode, (now, before) => {
         <NewTemplateSelector v-else-if="templates.data.value?.length" v-model="selectedTemplate" :templates="templates.data.value" :allow-later="false" :disabled="pending" />
         <Alert v-else class="py-2 text-[12px]">{{ t('views.new.noTemplates') }}</Alert>
       </section>
+      <AdvancedOptions v-model="options" :has-photo="hasPhoto" :disabled="pending" />
       </template>
       </template>
 

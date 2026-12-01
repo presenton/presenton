@@ -4,7 +4,7 @@ import NewPresenterStep from '@/components/create/NewPresenterStep.vue'
 import type { CreateOptions } from '@/components/create/options'
 
 const base: CreateOptions = {
-  slides: '', images: '', videos: '3', language: 'English', tone: 'default', verbosity: 'standard',
+  duration: '', durationCustom: false, images: '', videos: '3', language: 'English', tone: 'default', verbosity: 'standard',
   instructions: '', includeTitleSlide: false, includeTableOfContents: false, webSearch: false, animate: true,
 }
 const photo = new File(['x'], 'p.png', { type: 'image/png' })

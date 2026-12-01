@@ -78,7 +78,7 @@ const status = (w: W) => w.get('[role="status"]').text()
 const chipText = (w: W, key: string) => w.get(`[data-testid="chip-${key}"]`).text()
 
 /** Opens a setup chip; its controls render in a portal, so they are read from the document. */
-async function openChip(w: W, key: 'language' | 'length' | 'style' | 'extras') {
+async function openChip(w: W, key: 'language') {
   await w.get(`[data-testid="chip-${key}"]`).trigger('click')
   await flushPromises()
   const panel = document.body.querySelector(`[data-testid="chip-${key}-panel"]`)
@@ -151,58 +151,45 @@ describe('NewView', () => {
       expect(wrapper.text()).not.toContain('Fine-tune details')
     })
 
-    it('shows the chip row directly under the composer, with a summary of the defaults', async () => {
+    it('shows the language chip directly under the composer', async () => {
       const { wrapper } = await mountView()
       const chips = wrapper.get('[data-testid="setup-chips"]')
       const composer = wrapper.get('[data-testid="dropzone"]')
       expect(composer.element.compareDocumentPosition(chips.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       expect(chipText(wrapper, 'language')).toBe('Auto (English)')
       expect(wrapper.find('[data-testid="chip-presenter"]').exists()).toBe(false)
-      expect(chipText(wrapper, 'length')).toBe('Auto length · Auto images')
-      expect(chipText(wrapper, 'style')).toBe('Tone: Default')
-      expect(chipText(wrapper, 'extras')).toBe('Extras: Animated')
     })
 
-    it('chip summaries follow the values', async () => {
+    const pick = (w: W, key: string) => w.get(`[data-testid="duration-${key}"]`).trigger('click')
+
+    it('asks for a duration and keeps the rest under closed Advanced options', async () => {
       const { wrapper } = await mountView()
-      let panel = await openChip(wrapper, 'length')
-      await panel.get('#opt-slides').setValue('5')
-      await panel.get('#opt-images').setValue('0')
-      expect(chipText(wrapper, 'length')).toBe('5 slides · No images')
-      panel = await openChip(wrapper, 'style')
-      await panel.findAll('[aria-label="Tone"] [role="radio"]').find((b) => b.text() === 'Casual')!.trigger('click')
-      await panel.findAll('[aria-label="Text per slide"] [role="radio"]').find((b) => b.text().includes('Concise'))!.trigger('click')
-      expect(chipText(wrapper, 'style')).toBe('Tone: Casual · Text per slide: Concise')
-      panel = await openChip(wrapper, 'extras')
-      await panel.get('#opt-title').trigger('click')
-      await panel.get('#opt-animate').trigger('click')
-      expect(chipText(wrapper, 'extras')).toBe('Extras: Title slide')
-      panel = await openChip(wrapper, 'language')
-      await panel.get('#opt-language').setValue('Spanish (Español)')
-      expect(chipText(wrapper, 'language')).toBe('Spanish (Español)')
+      expect(wrapper.get('[data-testid="duration-auto"]').attributes('aria-checked')).toBe('true')
+      const advanced = wrapper.get('[data-testid="advanced-options"]')
+      expect(advanced.attributes('open')).toBeUndefined()
+      for (const id of ['#opt-images', '#opt-title', '#opt-toc', '#opt-web', '#opt-animate', '#opt-instructions']) expect(advanced.find(id).exists()).toBe(true)
+      for (const k of ['length', 'style', 'extras']) expect(wrapper.find(`[data-testid="chip-${k}"]`).exists()).toBe(false)
     })
 
-    it('opens a chip into a popover with its controls, and closes it again', async () => {
+    it('sends the slide count for the duration, following the table of contents', async () => {
+      m.createPresentation.mockResolvedValue({ id: 'abc' })
       const { wrapper } = await mountView()
-      expect(document.body.querySelector('[data-testid="chip-length-panel"]')).toBeNull()
-      const chip = wrapper.get('[data-testid="chip-length"]')
-      expect(chip.attributes('aria-expanded')).toBe('false')
-      const panel = await openChip(wrapper, 'length')
-      expect(chip.attributes('aria-expanded')).toBe('true')
-      expect(panel.text()).toContain('Length & media')
-      expect(panel.find('#opt-slides').exists()).toBe(true)
-      // The groups the chip does not own are not in it.
-      expect(panel.find('[aria-label="Tone"]').exists()).toBe(false)
-      await chip.trigger('click')
-      await flushPromises()
-      expect(document.body.querySelector('[data-testid="chip-length-panel"]')).toBeNull()
+      await typeTopic(wrapper)
+      await pick(wrapper, 'custom')
+      await wrapper.get('#opt-duration').setValue('2')
+      expect(wrapper.get('[data-testid="duration-estimate"]').text()).toBe('About 2 slides')
+      await wrapper.get('#opt-toc').trigger('click')
+      expect(wrapper.get('[data-testid="duration-estimate"]').text()).toBe('About 3 slides')
+      await submit(wrapper)
+      expect(m.createPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_slides: 3 }))
     })
 
-    it('holds the controls without their own cards: one group per chip, extras with instructions', async () => {
+    it('blocks Next while Custom is empty', async () => {
       const { wrapper } = await mountView()
-      const extras = await openChip(wrapper, 'extras')
-      for (const id of ['#opt-title', '#opt-toc', '#opt-web', '#opt-animate', '#opt-instructions']) expect(extras.find(id).exists()).toBe(true)
-      expect(extras.find('#opt-slides').exists()).toBe(false)
+      await typeTopic(wrapper)
+      await pick(wrapper, 'custom')
+      expect(submitBtn(wrapper).attributes('disabled')).toBeDefined()
+      expect(wrapper.find('[data-testid="fix-duration"]').exists()).toBe(true)
     })
 
     it('becomes a bottom sheet below 560px', async () => {
@@ -217,10 +204,10 @@ describe('NewView', () => {
       })) as unknown as typeof window.matchMedia
       try {
         const { wrapper } = await mountView()
-        const panel = await openChip(wrapper, 'length')
+        const panel = await openChip(wrapper, 'language')
         const sheet = panel.element.closest('[role="dialog"]')
         expect(sheet?.classList.contains('anim-sheet-bottom')).toBe(true)
-        expect(panel.find('#opt-slides').exists()).toBe(true)
+        expect(panel.find('#opt-language').exists()).toBe(true)
       } finally {
         window.matchMedia = original
       }
@@ -306,14 +293,13 @@ describe('NewView', () => {
       expect(wrapper.get('[data-testid="presenter-note"]').text()).toContain('Presenter videos are rendered at the Narration step')
     })
 
-    it('chooses how many slides get a presenter video, here and not in Length & media', async () => {
+    it('chooses how many slides get a presenter video, here and not in Advanced options', async () => {
       const { wrapper } = await mountView()
       await goTo(wrapper, 'presenter')
       // Voice only: no count to choose.
       expect(wrapper.find('#opt-videos').exists()).toBe(false)
       await addPhoto(wrapper)
-      expect((await openChip(wrapper, 'length')).find('#opt-videos').exists()).toBe(false)
-      expect(chipText(wrapper, 'length')).not.toContain('presenter')
+      expect(wrapper.find('#opt-videos').exists()).toBe(false)
       await goTo(wrapper, 'presenter')
       expect(wrapper.get('#opt-videos').element).toHaveProperty('disabled', false)
       await wrapper.get('#opt-videos').setValue('3')
@@ -332,37 +318,18 @@ describe('NewView', () => {
       expect(wrapper.text()).toContain('Add a presenter photo to choose')
     })
 
-    it('Length & media no longer carries the presenter slots hint', async () => {
-      const { wrapper } = await mountView()
-      await addPhoto(wrapper)
-      const length = await openChip(wrapper, 'length')
-      expect(length.text()).not.toContain('Slots show a placeholder')
-      await goTo(wrapper, 'presenter')
-      expect(wrapper.text()).toContain('Shown as placeholders until rendered at the Narration step')
-    })
   })
 
   it('prefills web search from the runtime config', async () => {
     const { wrapper } = await mountView('both', { WEB_GROUNDING: true })
-    expect(chipText(wrapper, 'extras')).toContain('Web search')
-    const panel = await openChip(wrapper, 'extras')
-    expect(panel.get('#opt-web').attributes('aria-checked')).toBe('true')
+    expect(wrapper.get('#opt-web').attributes('aria-checked')).toBe('true')
   })
 
-  it('clamps the slide count to 1-50', async () => {
+  it('clamps the image count to 0-100, keeping 0 as "none"', async () => {
     const { wrapper } = await mountView()
-    const input = (await openChip(wrapper, 'length')).get('#opt-slides')
-    await input.setValue('99')
-    expect((input.element as HTMLInputElement).value).toBe('50')
-    await input.setValue('0')
-    expect((input.element as HTMLInputElement).value).toBe('')
-  })
-
-  it('clamps the image count to 0-50, keeping 0 as "none"', async () => {
-    const { wrapper } = await mountView()
-    const input = (await openChip(wrapper, 'length')).get('#opt-images')
-    await input.setValue('99')
-    expect((input.element as HTMLInputElement).value).toBe('50')
+    const input = wrapper.get('#opt-images')
+    await input.setValue('999')
+    expect((input.element as HTMLInputElement).value).toBe('100')
     await input.setValue('0')
     expect((input.element as HTMLInputElement).value).toBe('0')
     await input.setValue('')
@@ -377,13 +344,12 @@ describe('NewView', () => {
     m.createPresentation.mockResolvedValue({ id: 'abc' })
     const { wrapper } = await mountView()
     await typeTopic(wrapper)
-    const panel = await openChip(wrapper, 'length')
     if (label) {
-      const chip = panel.findAll('[aria-label="Image count"] [role="radio"]').find((b) => b.text() === label)!
+      const chip = wrapper.findAll('[aria-label="Image count"] [role="radio"]').find((b) => b.text() === label)!
       await chip.trigger('click')
       expect(chip.attributes('aria-checked')).toBe('true')
     }
-    if (typed) await panel.get('#opt-images').setValue(typed)
+    if (typed) await wrapper.get('#opt-images').setValue(typed)
     await submit(wrapper)
     expect(m.createPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_images: expected }))
   })
@@ -439,22 +405,21 @@ describe('NewView', () => {
     const { wrapper, router } = await mountView()
     expect(wrapper.text()).not.toMatch(/smart/i)
     await typeTopic(wrapper)
-    await (await openChip(wrapper, 'length')).get('#opt-slides').setValue('8')
+    await wrapper.get('[data-testid="duration-10"]').trigger('click')
     await submit(wrapper)
     expect(m.uploadFiles).not.toHaveBeenCalled()
     expect(m.decomposeFiles).not.toHaveBeenCalled()
     expect(m.createPresentation).toHaveBeenCalledWith(
-      expect.objectContaining({ content: 'Quarterly review', n_slides: 8, file_paths: [], generation_mode: 'standard', tone: 'default', verbosity: 'standard' }),
+      expect.objectContaining({ content: 'Quarterly review', n_slides: 10, file_paths: [], generation_mode: 'standard', tone: 'default', verbosity: 'standard' }),
     )
     expect(router.currentRoute.value.fullPath).toBe('/p/abc/create/outline?template=c1')
   })
 
-  it('animate is on by default (as the chip says) and is handed to the editor as a one-shot flag; off hands nothing', async () => {
+  it('animate is on by default and is handed to the editor as a one-shot flag; off hands nothing', async () => {
     m.createPresentation.mockResolvedValue({ id: 'abc' })
     const on = await mountView()
     await typeTopic(on.wrapper)
-    const panel = await openChip(on.wrapper, 'extras')
-    expect(panel.get('#opt-animate').attributes('aria-checked')).toBe('true')
+    expect(on.wrapper.get('#opt-animate').attributes('aria-checked')).toBe('true')
     await submit(on.wrapper)
     expect(m.createPresentation.mock.calls[0]![0]).not.toHaveProperty('animate')
     expect(sessionStorage.getItem('slideshows.animate.abc')).toBe('1')
@@ -464,7 +429,7 @@ describe('NewView', () => {
     m.createPresentation.mockResolvedValue({ id: 'def' })
     const off = await mountView()
     await typeTopic(off.wrapper)
-    await (await openChip(off.wrapper, 'extras')).get('#opt-animate').trigger('click')
+    await off.wrapper.get('#opt-animate').trigger('click')
     await submit(off.wrapper)
     expect(sessionStorage.getItem('slideshows.animate.def')).toBeNull()
   })
@@ -563,7 +528,7 @@ describe('NewView', () => {
       expect(wrapper.get('[data-testid="fix-topic"]').element.tagName).toBe('BUTTON')
 
       // Focus is somewhere else first, so the move is visible.
-      ;(wrapper.get('[data-testid="chip-style"]').element as HTMLElement).focus()
+      ;(wrapper.get('[data-testid="chip-language"]').element as HTMLElement).focus()
       await wrapper.get('[data-testid="fix-topic"]').trigger('click')
       expect(document.activeElement?.id).toBe('create-prompt')
 
@@ -640,7 +605,7 @@ describe('NewView', () => {
 
     it('Ctrl+Enter with nothing typed keeps the cursor in the composer', async () => {
       const { wrapper } = await mountView()
-      ;(wrapper.get('[data-testid="chip-style"]').element as HTMLElement).focus()
+      ;(wrapper.get('[data-testid="chip-language"]').element as HTMLElement).focus()
       await ctrlEnter(wrapper)
       await flushPromises()
       expect(m.createPresentation).not.toHaveBeenCalled()
@@ -681,16 +646,16 @@ describe('NewView', () => {
   })
 
   describe('draft', () => {
-    it('draft survives remount, chip values included', async () => {
+    it('draft survives remount, settings included', async () => {
       const first = await mountView()
       await typeTopic(first.wrapper, 'Octopuses')
-      await (await openChip(first.wrapper, 'length')).get('#opt-slides').setValue('7')
+      await first.wrapper.get('[data-testid="duration-custom"]').trigger('click')
+      await first.wrapper.get('#opt-duration').setValue('7')
       first.wrapper.unmount()
       document.body.innerHTML = ''
       const second = await mountView()
       expect((second.wrapper.get('#create-prompt').element as HTMLTextAreaElement).value).toBe('Octopuses')
-      expect(chipText(second.wrapper, 'length')).toContain('7 slides')
-      expect((await openChip(second.wrapper, 'length')).get('#opt-slides').element).toHaveProperty('value', '7')
+      expect(second.wrapper.get('#opt-duration').element).toHaveProperty('value', '7')
     })
 
     it('draft cleared after create', async () => {
@@ -727,6 +692,7 @@ describe('NewView', () => {
       localStorage.setItem('slideshows.newDraft.v1', JSON.stringify({ prompt: 'Kraken', options: { slides: '9' }, hadFiles: true, hadPhoto: false, savedAt: Date.now() }))
       const { wrapper } = await mountView()
       expect((wrapper.get('#create-prompt').element as HTMLTextAreaElement).value).toBe('Kraken')
+      expect(wrapper.get('[data-testid="duration-auto"]').attributes('aria-checked')).toBe('true')
       expect(wrapper.text()).toContain("Re-add your documents; files aren't kept after a reload.")
     })
 
