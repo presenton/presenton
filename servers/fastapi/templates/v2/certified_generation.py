@@ -26,6 +26,7 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 from templates.v2.anthropic_schema import (
     anthropic_compatible_json_schema,
     is_anthropic_model,
+    with_json_contract,
 )
 from templates.v2.models.layouts import (
     Component,
@@ -4208,26 +4209,34 @@ def _call_llm(
     client: Any,
     model: str,
     messages: TemplateMessages,
-    response_schema: dict[str, Any],
+    response_schema: dict[str, Any] | None,
     response_name: str,
     max_tokens: int,
 ) -> Any:
-    response_schema = _response_schema_for_model(
-        model=model,
-        response_name=response_name,
-        response_schema=response_schema,
-    )
-    response = client.generate(
-        model=model,
-        messages=messages,
-        response_format=JSONSchemaResponse(
+    if response_schema is not None:
+        response_schema = _response_schema_for_model(
+            model=model,
+            response_name=response_name,
+            response_schema=response_schema,
+        )
+    request: dict[str, Any] = {}
+    if response_schema is not None:
+        request["response_format"] = JSONSchemaResponse(
             name=response_name,
             strict=False,
             json_schema=response_schema,
-        ),
+        )
+    response = client.generate(
+        model=model,
+        messages=messages,
         max_tokens=max_tokens,
+        **request,
     )
     return response.content
+
+
+# Claude rejects these as "compiled grammar is too large", even in the compact Gemini form.
+ANTHROPIC_UNCOMPILABLE_RESPONSE_NAMES = frozenset({"VisualDataReplacementPlanResponse"})
 
 
 def _response_schema_for_model(
@@ -4235,13 +4244,16 @@ def _response_schema_for_model(
     model: str,
     response_name: str,
     response_schema: dict[str, Any],
-) -> dict[str, Any]:
+) -> dict[str, Any] | None:
+    """The schema to send as `response_format`, or None to send none."""
     if (
         "gemini" in model.lower()
         and response_name == "VisualDataReplacementPlanResponse"
     ):
         return visual_data_replacement_plan_llm_json_schema()
     if is_anthropic_model(model):
+        if response_name in ANTHROPIC_UNCOMPILABLE_RESPONSE_NAMES:
+            return None
         # Claude rejects `oneOf` and `anyOf` beside object keywords (HTTP 400 on every attempt).
         return anthropic_compatible_json_schema(response_schema)
     return response_schema
@@ -4252,7 +4264,18 @@ def _messages_for_structured_provider(
     messages: TemplateMessages,
     model: str,
     response_name: str,
+    response_schema: dict[str, Any] | None = None,
 ) -> TemplateMessages:
+    if (
+        response_schema is not None
+        and _response_schema_for_model(
+            model=model,
+            response_name=response_name,
+            response_schema=response_schema,
+        )
+        is None
+    ):
+        return with_json_contract(messages, response_schema)
     if not (
         "gemini" in model.lower()
         and response_name == "VisualDataReplacementPlanResponse"
@@ -4292,6 +4315,12 @@ def _generate_structured_with_provider_fallback(
     providers: list[TemplateStructuredProvider] | None = None,
     max_tokens: int | None = None,
 ) -> dict[str, Any]:
+    # Resolved here to avoid an import cycle: the public module imports this one.
+    from templates.v2.generation import (
+        _parse_unfenced_json_content,
+        is_grammar_too_large_error,
+    )
+
     response_schema = _llm_output_json_schema(output_model)
     effective_max_tokens = max_tokens or TEMPLATE_GENERATION_MAX_COMPLETION_TOKENS
     attempts_per_provider = max(1, validation_retries)
@@ -4307,6 +4336,7 @@ def _generate_structured_with_provider_fallback(
             messages=messages,
             model=provider.name,
             response_name=response_name,
+            response_schema=response_schema,
         )
         for attempt in range(1, attempts_per_provider + 1):
             attempt_started_at = perf_counter()
@@ -4321,13 +4351,36 @@ def _generate_structured_with_provider_fallback(
                     attempts_per_provider,
                     len(attempt_messages),
                 )
-                raw_response = provider.call(
-                    attempt_messages,
-                    provider_response_schema,
-                    response_name,
-                    effective_max_tokens,
+                try:
+                    raw_response = provider.call(
+                        attempt_messages,
+                        provider_response_schema,
+                        response_name,
+                        effective_max_tokens,
+                    )
+                except Exception as exc:
+                    if provider_response_schema is None or not is_grammar_too_large_error(exc):
+                        raise
+                    # Deterministic rejection: resend without the schema, within this attempt.
+                    LOGGER.warning(
+                        "[templates.v2.llm] schema too large for provider; continuing "
+                        "without response_format label=%s provider=%s",
+                        label,
+                        provider.name,
+                    )
+                    provider_response_schema = None
+                    attempt_messages = with_json_contract(attempt_messages, response_schema)
+                    raw_response = provider.call(
+                        attempt_messages,
+                        None,
+                        response_name,
+                        effective_max_tokens,
+                    )
+                parsed = (
+                    _parse_unfenced_json_content(raw_response)
+                    if provider_response_schema is None
+                    else _parse_json_content(raw_response)
                 )
-                parsed = _parse_json_content(raw_response)
                 validated = _validate_output_model(
                     parsed,
                     output_model,

@@ -5,7 +5,8 @@ object as `type`/`properties`/`required`/`additionalProperties`. Pydantic emits 
 discriminated unions (visual data replacements, slide layout elements) and the flexible-plan
 contract puts its exclusive variants in an `anyOf` beside the object keywords, so those passes
 failed with HTTP 400 on every attempt. Claude now receives an equivalent compatible schema; other
-providers keep the canonical schema.
+providers keep the canonical schema. The visual-data plan is the exception: it is too large for
+Claude even when converted, so none is sent (the conversion itself is still covered here).
 """
 
 import copy
@@ -15,6 +16,7 @@ import jsonschema
 import pytest
 
 from templates.v2 import certified_generation as generation
+from templates.v2.anthropic_schema import anthropic_compatible_json_schema
 from templates.v2.models import layouts
 
 CLAUDE_MODELS = ["anthropic/claude-haiku-5.5", "claude-sonnet-5-5"]
@@ -24,7 +26,6 @@ OUTPUT_MODELS = [
     (layouts.SemanticSlideManifest, "SemanticSlideManifestResponse"),
     (layouts.FlexibleSlidePlan, "FlexibleSlidePlanResponse"),
     (layouts.TextCapacityPlan, "TextCapacityPlanResponse"),
-    (layouts.VisualDataReplacementPlan, "VisualDataReplacementPlanResponse"),
     (layouts.SlideLayout, "SlideLayoutResponse"),
     (layouts.SimilarComponentsList, "SimilarComponentsListResponse"),
 ]
@@ -112,7 +113,9 @@ def test_flexible_flow_item_accepts_the_same_documents(item, valid):
 
 
 def test_visual_data_replacements_keep_every_variant():
-    schema = _claude_schema(layouts.VisualDataReplacementPlan, "VisualDataReplacementPlanResponse")
+    schema = anthropic_compatible_json_schema(
+        generation._llm_output_json_schema(layouts.VisualDataReplacementPlan)
+    )
     items = schema["properties"]["replacements"]["items"]
     refs = sorted(alternative["$ref"].rsplit("/", 1)[-1] for alternative in items["anyOf"])
     assert refs == [

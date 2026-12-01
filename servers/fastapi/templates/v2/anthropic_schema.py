@@ -15,7 +15,10 @@ model is constrained to produce.
 """
 
 import copy
+import json
 from typing import Any
+
+from llmai.shared import SystemMessage
 
 # Keywords that must not sit beside `anyOf` and so move into each variant.
 _DISTRIBUTED_KEYWORDS = ("type", "properties", "required", "additionalProperties")
@@ -24,6 +27,24 @@ _DISTRIBUTED_KEYWORDS = ("type", "properties", "required", "additionalProperties
 def is_anthropic_model(model: str) -> bool:
     name = model.lower()
     return "claude" in name or name.startswith("anthropic/")
+
+
+def with_json_contract(messages: list[Any], schema: dict[str, Any]) -> list[Any]:
+    """Return messages whose system prompt pins the reply to `schema`, for requests sent without
+    a `response_format`: Claude refuses large schemas ("compiled grammar is too large"), and
+    prompt text has no grammar limit."""
+    contract = (
+        "# Response format\n"
+        "Reply with ONLY one JSON object: no prose, no explanation and no code fence. "
+        "It must validate against this JSON Schema:\n"
+        f"{json.dumps(schema, separators=(',', ':'), ensure_ascii=False)}"
+    )
+    result = list(messages)
+    for index, message in enumerate(result):
+        if isinstance(message, SystemMessage) and isinstance(message.content, str):
+            result[index] = SystemMessage(content=f"{message.content.rstrip()}\n\n{contract}")
+            return result
+    return [SystemMessage(content=contract), *result]
 
 
 def anthropic_compatible_json_schema(schema: dict[str, Any]) -> dict[str, Any]:

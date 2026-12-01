@@ -1287,3 +1287,93 @@ def test_visual_data_plan_rejects_text_color_for_metric_infographic(kind):
                 ]
             }
         )
+
+
+_GRAMMAR_ERROR = (
+    "400 invalid_request_error: The compiled grammar is too large, "
+    "which would cause performance issues."
+)
+
+
+def test_anthropic_visual_data_pass_sends_the_contract_in_the_prompt_not_as_a_schema():
+    model = "anthropic/claude-haiku-5.5"
+    canonical = generation._llm_output_json_schema(
+        generation.VisualDataReplacementPlan
+    )
+    messages = [
+        generation.SystemMessage(content="Detect regions."),
+        generation.UserMessage(content="visual candidates"),
+    ]
+
+    assert (
+        generation._response_schema_for_model(
+            model=model,
+            response_name="VisualDataReplacementPlanResponse",
+            response_schema=canonical,
+        )
+        is None
+    )
+    provider_messages = generation._messages_for_structured_provider(
+        messages=messages,
+        model=model,
+        response_name="VisualDataReplacementPlanResponse",
+        response_schema=canonical,
+    )
+
+    system = provider_messages[0].content
+    assert system.startswith("Detect regions.")
+    assert "VisualTableReplacement" in system
+    assert "data_json" not in system
+    assert provider_messages[1:] == messages[1:]
+    assert messages[0].content == "Detect regions."
+
+
+def test_call_llm_without_a_schema_omits_response_format():
+    calls = []
+
+    class _Client:
+        def generate(self, **kwargs):
+            calls.append(kwargs)
+            return type("Response", (), {"content": "{}"})()
+
+    generation._call_llm(
+        client=_Client(),
+        model="anthropic/claude-haiku-5.5",
+        messages=[],
+        response_schema=None,
+        response_name="VisualDataReplacementPlanResponse",
+        max_tokens=100,
+    )
+
+    assert "response_format" not in calls[0]
+
+
+@pytest.mark.parametrize("validation_retries", [1, 5])
+def test_grammar_too_large_switches_to_the_prompt_contract_at_once(
+    validation_retries, caplog
+):
+    calls = []
+
+    def call(messages, schema, *_args):
+        calls.append((messages, schema))
+        if schema is not None:
+            raise RuntimeError(_GRAMMAR_ERROR)
+        return '```json\n{"adjustments": []}\n```'
+
+    result = generation._generate_structured_with_provider_fallback(
+        messages=[generation.SystemMessage(content="Fit text.")],
+        label="slide 1 text capacity",
+        output_model=generation.TextCapacityPlan,
+        response_name="TextCapacityPlanResponse",
+        validation_retries=validation_retries,
+        providers=[generation.TemplateStructuredProvider(name="test", call=call)],
+    )
+
+    assert result == {"adjustments": []}
+    assert [schema is None for _, schema in calls] == [False, True]
+    retry_messages = calls[1][0]
+    assert len(retry_messages) == 1
+    assert "JSON Schema" in retry_messages[0].content
+    warnings = [r for r in caplog.records if r.levelname == "WARNING"]
+    assert len(warnings) == 1
+    assert warnings[0].exc_info is None
