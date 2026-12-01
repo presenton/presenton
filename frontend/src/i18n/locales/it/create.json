@@ -36,6 +36,9 @@
     "presenterNone": "Nessun video del relatore richiesto, quindi la foto non verrà usata in nessuna diapositiva.",
     "presenterAdds": "Aggiunge {count} video del relatore nel passaggio Narrazione | Aggiunge {count} video del relatore nel passaggio Narrazione",
     "presenterAuto": "I video del relatore vengono generati nel passaggio Narrazione. L’autore e il modello decidono a quante diapositive assegnarne uno.",
+    "presenterShare": "Circa il {share} delle diapositive ha un video del relatore, calcolato quando le diapositive vengono generate",
+    "presenterShareAll": "Ogni diapositiva, tranne l’indice, ha un video del relatore",
+    "importPresenterAll": "Ogni tua diapositiva ha un presentatore, in più nuove slide del presentatore nel tuo stile. Servono alcuni minuti.",
     "importPresenterAuto": "Vengono aggiunte nuove slide del presentatore nello stile della tua presentazione. Crearle richiede qualche minuto.",
     "importPresenterAdds": "{picked} video del presentatore: prima nuove slide nel tuo stile, poi un angolo delle tue. Servono alcuni minuti. | {picked} video del presentatore: prima nuove slide nel tuo stile, poi gli angoli delle tue. Servono alcuni minuti."
   },
@@ -64,6 +67,7 @@
   "options": {
     "auto": "Auto",
     "none": "Nessuno",
+    "all": "Tutte",
     "photoType": "Usa una foto JPEG, PNG o WebP.",
     "photoSize": "La foto supera i 10 MB.",
     "videosTitle": "Video del relatore",

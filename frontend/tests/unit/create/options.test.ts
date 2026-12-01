@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { i18n } from '@/i18n'
-import { PHOTO_MAX_BYTES, clampMediaCount, effectiveVideos, validatePortrait } from '@/components/create/options'
+import { PHOTO_MAX_BYTES, clampMediaCount, effectiveVideos, isVideoShare, rememberVideoShare, rememberedVideoShare, shareCount, validatePortrait } from '@/components/create/options'
 import { importPresenterNote, presenterNote } from '@/components/create/setupSummary'
 
 const file = (type: string, size: number) => {
@@ -59,5 +59,56 @@ describe('importPresenterNote', () => {
       expect(importPresenterNote(true, '1', 12)).toMatch(/^1 video del presentatore:/)
       expect(importPresenterNote(true, '3', 12)).toMatch(/^3 video del presentatore:/)
     })
+  })
+})
+
+describe('presenter video share', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    localStorage.clear()
+  })
+
+  it('tells a share from a count', () => {
+    expect(['30%', '50%', '80%', '100%'].every(isVideoShare)).toBe(true)
+    expect(['', '0', '30', 'abc', '45%'].some(isVideoShare)).toBe(false)
+  })
+
+  it.each([
+    ['30%', 16, 5],
+    ['50%', 5, 3],
+    ['80%', 10, 8],
+    ['30%', 1, 1],
+    ['100%', 12, 12],
+    ['50%', 0, 0],
+  ])('%s of %i slides is %i', (share, base, count) => {
+    expect(shareCount(share, base)).toBe(count)
+  })
+
+  it('remembers a share per deck and ignores anything else', () => {
+    rememberVideoShare('a', '50%')
+    expect(rememberedVideoShare('a')).toBe('50%')
+    expect(rememberedVideoShare('b')).toBeNull()
+    localStorage.setItem('slideshows.videoShare.b', 'abc')
+    expect(rememberedVideoShare('b')).toBeNull()
+  })
+
+  it('survives storage being unavailable', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    expect(() => rememberVideoShare('a', '50%')).not.toThrow()
+    expect(rememberedVideoShare('a')).toBeNull()
+  })
+
+  it('has its own notes', () => {
+    expect(presenterNote(true, '30%')).toBe('About 30% of the slides get a presenter video, counted when the slides are generated')
+    expect(presenterNote(true, '100%')).toBe('Every slide except the table of contents gets a presenter video')
+    expect(importPresenterNote(true, '30%', 16)).toMatch(/^5 presenter videos/)
+    expect(importPresenterNote(true, '100%', 16)).toBe(
+      'Every one of your slides gets a presenter, plus new presenter slides in your style. Designing takes a few minutes.',
+    )
   })
 })

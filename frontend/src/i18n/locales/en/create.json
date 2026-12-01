@@ -36,6 +36,9 @@
     "presenterNone": "No presenter videos requested, so the photo will not be used on any slide.",
     "presenterAdds": "Adds {count} presenter video at the Narration step | Adds {count} presenter videos at the Narration step",
     "presenterAuto": "Presenter videos are rendered at the Narration step. The writer and template decide how many slides get one.",
+    "presenterShare": "About {share} of the slides get a presenter video, counted when the slides are generated",
+    "presenterShareAll": "Every slide except the table of contents gets a presenter video",
+    "importPresenterAll": "Every one of your slides gets a presenter, plus new presenter slides in your style. Designing takes a few minutes.",
     "importPresenterAuto": "New presenter slides in your deck’s style are added. Designing them takes a few minutes.",
     "importPresenterAdds": "{picked} presenter video: new slides in your style first, then a corner of your own. Designing takes a few minutes. | {picked} presenter videos: new slides in your style first, then corners of your own. Designing takes a few minutes."
   },
@@ -64,6 +67,7 @@
   "options": {
     "auto": "Auto",
     "none": "None",
+    "all": "All",
     "photoType": "Use a JPEG, PNG or WebP photo.",
     "photoSize": "The photo is over 10 MB.",
     "videosTitle": "Presenter videos",

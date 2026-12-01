@@ -10,7 +10,7 @@ export interface CreateOptions {
   durationCustom: boolean
   /** Slides that show an image: '' automatic, '0' none, otherwise the count. */
   images: string
-  /** Slides with a presenter (avatar) video slot: '' automatic, '0' none, otherwise the count. */
+  /** Slides with a presenter (avatar) video slot: '' automatic, '0' none, a share ('30%') or the count. */
   videos: string
   language: string
   tone: CreateBody['tone']
@@ -58,9 +58,15 @@ export const VIDEO_PRESETS: { value: string; label: string }[] = [
       return i18n.global.t('create.options.none')
     },
   },
-  { value: '1', label: '1' },
-  { value: '3', label: '3' },
-  { value: '5', label: '5' },
+  { value: '30%', label: '30%' },
+  { value: '50%', label: '50%' },
+  { value: '80%', label: '80%' },
+  {
+    value: '100%',
+    get label() {
+      return i18n.global.t('create.options.all')
+    },
+  },
 ]
 
 export const TONES: { value: CreateBody['tone']; label: string }[] = [
@@ -140,6 +146,39 @@ export const VERBOSITIES: { value: CreateBody['verbosity']; label: string; hint:
  * new deck, which the editor consumes when generation finishes.
  */
 export const animateFlagKey = (presentationId: string) => `slideshows.animate.${presentationId}`
+
+const VIDEO_SHARES = ['30%', '50%', '80%', '100%']
+
+/** A presenter video choice that is a part of the deck rather than a count of slides. */
+export const isVideoShare = (value: string) => VIDEO_SHARES.includes(value)
+
+/** The slides a share comes to: the nearest whole one (halves up), at least one when there is any slide. */
+export function shareCount(share: string, base: number): number {
+  if (base <= 0) return 0
+  return Math.min(base, Math.max(1, Math.round((base * Number.parseInt(share, 10)) / 100)))
+}
+
+const videoShareKey = (presentationId: string) => `slideshows.videoShare.${presentationId}`
+
+/**
+ * A new deck has no slide count yet: its share is kept in this browser until the Outline step turns it into one.
+ */
+export function rememberVideoShare(presentationId: string, share: string): void {
+  try {
+    localStorage.setItem(videoShareKey(presentationId), share)
+  } catch {
+    // Storage unavailable: the deck is generated with the automatic count.
+  }
+}
+
+export function rememberedVideoShare(presentationId: string): string | null {
+  try {
+    const share = localStorage.getItem(videoShareKey(presentationId))
+    return share !== null && isVideoShare(share) ? share : null
+  } catch {
+    return null
+  }
+}
 
 /** Digits only, at most `max` (MAX_SLIDES by default); '0' means none and '' means automatic. */
 export function clampMediaCount(value: string, max: number = MAX_SLIDES): string {
