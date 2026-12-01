@@ -7,7 +7,8 @@ Date: 2026-12-01 · Status: fixed on `fix/anthropic-grammar-too-large` (`bdc0059
 - Proposed fix step 1 does not work: the compact Gemini schema (8 KB) is **also** too large for Claude. Claude now gets no `response_format` for the visual-data plan and `SlideLayout`; the JSON Schema goes in the system prompt (`with_json_contract`).
 - The other schemas (semantic manifest, flexible plan, text capacity, clustering, theme, presenter planner and reviewer) compile on `anthropic/claude-haiku-5.5` and are still sent.
 - A grammar-too-large error from any provider drops the schema once, within the same attempt, with one WARNING line.
-- Live: 15/15 visual-data passes validated on the first attempt, no grammar errors; `/template/layouts/generate` returned 200. The imported template has 1 chart element and no table or infographic elements (not compared against the source deck).
+- Live: 15/15 visual-data passes validated on the first attempt, no grammar errors; `/template/layouts/generate` returned 200. Compared with the source slides: the deck has no native charts or tables. The visual pass turned the area chart image on slide 7 into a chart element. The attention heatmap (slide 5) and the flowcharts (slides 11, 14) stayed images; the neural-net, transformer and embedding illustrations (2, 6, 4) also did, as expected.
+- Open question: whether 5, 11 and 14 should have converted. That is a model-judgement or prompt matter, not a request failure; no other model was compared.
 
 The sections below are the original diagnosis.
 
