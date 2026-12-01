@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { rovingKeydown, rovingTab } from '@/lib/roving'
 import { clampDuration, DURATION_PRESETS, MAX_DURATION_MINUTES, slidesForDuration } from '@/lib/duration'
@@ -21,6 +20,13 @@ const checked = computed(() => choices.value.findIndex((c) => (model.value.durat
 
 function pick(minutes: string, custom: boolean) {
   model.value = { ...model.value, duration: minutes, durationCustom: custom }
+}
+
+/** A native box, written back on every keystroke: it never shows other digits than the ones used. */
+function onCustom(event: Event) {
+  const box = event.target as HTMLInputElement
+  box.value = clampDuration(box.value)
+  pick(box.value, true)
 }
 
 const estimate = computed(() => {
@@ -59,15 +65,15 @@ const chipOff = 'border-ov/[0.08] bg-ov/[0.02] text-tx-c3d1d8 hover:border-ov/[0
         </button>
       </div>
       <span v-if="model.durationCustom" class="flex items-center gap-2">
-        <Input
+        <input
           id="opt-duration"
           inputmode="numeric"
-          class="h-8 w-[68px] text-center tabular-nums max-[559px]:h-11"
-          :model-value="model.duration"
+          class="h-8 w-[68px] rounded-button border border-transparent bg-field px-3 text-center text-[12px] text-tx-dce6ec tabular-nums transition-colors duration-200 placeholder:text-muted hover:border-ov/15 focus-visible:border-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 max-[559px]:h-11"
+          :value="model.duration"
           :disabled="disabled"
           :aria-label="t('create.duration.customAria', { max: MAX_DURATION_MINUTES })"
           placeholder="—"
-          @update:model-value="pick(clampDuration(String($event)), true)"
+          @input="onCustom"
         />
         <Label for="opt-duration" class="text-[12px] text-tx-8e9ca4">{{ t('create.duration.minutes') }}</Label>
       </span>

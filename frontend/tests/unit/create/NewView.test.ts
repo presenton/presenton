@@ -184,6 +184,17 @@ describe('NewView', () => {
       expect(m.createPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_slides: 3 }))
     })
 
+    it('shows only the cleaned custom value in the box', async () => {
+      const { wrapper } = await mountView()
+      await pick(wrapper, 'custom')
+      const box = wrapper.get('#opt-duration')
+      const shown = () => (box.element as HTMLInputElement).value
+      for (const [typed, kept] of [['0', ''], ['950', '95'], ['950', '95'], ['1h', '1']] as const) {
+        await box.setValue(typed)
+        expect(shown()).toBe(kept)
+      }
+    })
+
     it('blocks Next while Custom is empty', async () => {
       const { wrapper } = await mountView()
       await typeTopic(wrapper)
