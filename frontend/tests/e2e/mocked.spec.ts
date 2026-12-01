@@ -1479,7 +1479,7 @@ test.describe('create wizard (mocked)', () => {
 
     // Step 3: the outline streams in; Generate builds the slides from the chosen template.
     await expect(page).toHaveURL(new RegExp(`/p/${DECK_ID}/create/outline\\?template=c1$`))
-    await expect(page.getByTestId('outline-count')).toHaveText('2 slides · max 50')
+    await expect(page.getByTestId('outline-count')).toHaveText('2 slides · max 100')
     await page.getByRole('button', { name: 'Generate slides' }).click()
 
     // Step 4: the slides stream in, then the grid shows them.
