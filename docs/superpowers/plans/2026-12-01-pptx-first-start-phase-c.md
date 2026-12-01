@@ -8,3 +8,5 @@
 
 **Not run:** any live run. In particular, no designed slide has been inserted into a real deck.
 Known limits: the user waits on the Presenter step while the design runs (minutes) and a reload loses it; if zero layouts are kept the deck silently gets corners only; slides are filled one after another.
+
+Final review: self-review (no subagent). Fixed from it: corners next to inserted slides; leaving `/new` mid-design still created the deck; designing for a full 50-slide deck.

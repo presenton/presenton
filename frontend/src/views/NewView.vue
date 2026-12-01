@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowRight, Sparkles } from 'lucide-vue-next'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoute, useRouter } from 'vue-router'
 import { deleteTemplate, getPresenterLayouts, listTemplates, templatesKey } from '@/api/templates'
@@ -196,6 +196,9 @@ watch(
   },
 )
 const stage = ref<'' | 'documents' | 'template' | 'presenterDesign' | 'presenterSlides' | 'outline' | 'photo' | 'import'>('')
+// The design takes minutes: a user who has left in the meantime must not get a deck, nor be pulled back to it.
+let left = false
+onBeforeUnmount(() => (left = true))
 /** How far the presenter design is, shown while an import waits for it. */
 const designProgress = ref('')
 const error = ref('')
@@ -472,7 +475,9 @@ async function submitImport() {
   try {
     // A count kept from topic mode can exceed this deck; '' (Automatic) stays ''.
     const videos = mediaCountForRequest(effectiveVideos(clampMediaCount(o.videos, pptx.slideCount.value), hasPhoto.value))
-    const design = videos === 0 ? null : await designPresenterSlides()
+    // A full deck has no room for another slide: nothing to design.
+    const design = videos === 0 || pptx.slideCount.value >= MAX_OUTLINE_SLIDES ? null : await designPresenterSlides()
+    if (left) return
     const plan = design ? allocatePresenters(videos, pptx.slideCount.value, design.kept) : { take: [], corners: videos }
     stage.value = 'import'
     const created = await importPresentation({

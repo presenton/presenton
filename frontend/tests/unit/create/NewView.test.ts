@@ -884,6 +884,28 @@ describe('From PowerPoint', () => {
       expect(router.currentRoute.value.name).toBe('create')
     })
 
+    it('does not create a deck, or pull the user back, after they left during the design', async () => {
+      let finish!: (task: unknown) => void
+      m.getTask.mockReturnValue(new Promise((r) => (finish = r)))
+      const { wrapper, router } = await readyToImport()
+      await wrapper.get('form').trigger('submit')
+      await flushPromises()
+      wrapper.unmount()
+      finish({ id: 'task-1', status: 'completed', data: {} })
+      await flushPromises()
+      expect(m.importPresentation).not.toHaveBeenCalled()
+      expect(router.currentRoute.value.name).toBe('new')
+    })
+
+    it('designs nothing for a deck with no room for another slide', async () => {
+      m.prepareImport.mockResolvedValue(previewOf(50))
+      const { wrapper } = await readyToImport()
+      await wrapper.get('form').trigger('submit')
+      await flushPromises()
+      expect(m.startImport).not.toHaveBeenCalled()
+      expect(m.importPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: null }))
+    })
+
     it('voice only designs nothing', async () => {
       const { wrapper } = await readyToImport('/new?start=pptx&mode=both', false)
       await wrapper.get('form').trigger('submit')
