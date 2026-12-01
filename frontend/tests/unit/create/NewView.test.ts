@@ -297,13 +297,6 @@ describe('NewView', () => {
       expect(wrapper.get('[data-testid="presenter-choice-voice"]').attributes('aria-checked')).toBe('true')
     })
 
-    it('says presenter videos are rendered at the Narration step when the count is Auto', async () => {
-      const { wrapper } = await mountView()
-      await addPhoto(wrapper)
-      await goTo(wrapper, 'presenter')
-      expect(wrapper.get('[data-testid="presenter-note"]').text()).toContain('Presenter videos are rendered at the Narration step')
-    })
-
     it('chooses how many slides get a presenter video, here and not in Advanced options', async () => {
       const { wrapper } = await mountView()
       await goTo(wrapper, 'presenter')
@@ -317,8 +310,6 @@ describe('NewView', () => {
       expect(wrapper.get('[data-testid="presenter-note"]').text()).toBe('Adds 3 presenter videos at the Narration step')
       await wrapper.get('#opt-videos').setValue('1')
       expect(wrapper.get('[data-testid="presenter-note"]').text()).toBe('Adds 1 presenter video at the Narration step')
-      await wrapper.findAll('[aria-label="Presenter video count"] [role="radio"]').find((b) => b.text() === 'None')!.trigger('click')
-      expect(wrapper.get('[data-testid="presenter-note"]').text()).toContain('No presenter videos requested')
     })
 
     it('the count is locked until a photo is added', async () => {
@@ -366,8 +357,6 @@ describe('NewView', () => {
   })
 
   it.each([
-    ['Auto', null, null],
-    ['None', null, 0],
     [null, '2', 2],
   ] as const)('sends n_videos for chip %s / typed %s as %s', async (label, typed, expected) => {
     m.createPresentation.mockResolvedValue({ id: 'abc' })
@@ -383,6 +372,55 @@ describe('NewView', () => {
     if (typed) await wrapper.get('#opt-videos').setValue(typed)
     await submit(wrapper)
     expect(m.createPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: expected, n_images: null }))
+  })
+
+  it('asks for presenter videos on 50% of the slides unless told otherwise', async () => {
+    localStorage.clear()
+    m.createPresentation.mockResolvedValue({ id: 'abc' })
+    const { wrapper } = await mountView()
+    await typeTopic(wrapper)
+    await addPhoto(wrapper)
+    await goTo(wrapper, 'presenter')
+    const checked = wrapper.find('[aria-label="Presenter video count"] [role="radio"][aria-checked="true"]')
+    expect(checked.text()).toBe('50%')
+    await submit(wrapper)
+    expect(localStorage.getItem('slideshows.videoShare.abc')).toBe('50%')
+  })
+
+  it.each(['', '0'])('turns an old draft’s "%s" presenter count into 50%%', async (videos) => {
+    localStorage.setItem('slideshows.newDraft.v1', JSON.stringify({ prompt: 'Kept', options: { videos }, savedAt: Date.now() }))
+    const { wrapper } = await mountView()
+    await addPhoto(wrapper)
+    await goTo(wrapper, 'presenter')
+    expect(wrapper.find('[aria-label="Presenter video count"] [role="radio"][aria-checked="true"]').text()).toBe('50%')
+    localStorage.clear()
+  })
+
+  it('keeps a presenter share in the browser and leaves the count to the Outline step', async () => {
+    localStorage.clear()
+    m.createPresentation.mockResolvedValue({ id: 'abc' })
+    const { wrapper } = await mountView()
+    await typeTopic(wrapper)
+    await addPhoto(wrapper)
+    await goTo(wrapper, 'presenter')
+    await wrapper.findAll('[aria-label="Presenter video count"] [role="radio"]').find((b) => b.text() === '30%')!.trigger('click')
+    await submit(wrapper)
+    expect(m.createPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: null }))
+    expect(localStorage.getItem('slideshows.videoShare.abc')).toBe('30%')
+  })
+
+  it('forgets nothing and asks for no videos when voice only follows a share', async () => {
+    localStorage.clear()
+    m.createPresentation.mockResolvedValue({ id: 'abc' })
+    const { wrapper } = await mountView()
+    await typeTopic(wrapper)
+    await addPhoto(wrapper)
+    await goTo(wrapper, 'presenter')
+    await wrapper.findAll('[aria-label="Presenter video count"] [role="radio"]').find((b) => b.text() === '30%')!.trigger('click')
+    await wrapper.get('[data-testid="presenter-choice-voice"]').trigger('click')
+    await submit(wrapper)
+    expect(m.createPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: 0 }))
+    expect(localStorage.getItem('slideshows.videoShare.abc')).toBeNull()
   })
 
   it('without a presenter photo the videos count is None and disabled, and n_videos is 0', async () => {
@@ -829,6 +867,34 @@ describe('From PowerPoint', () => {
       m.generateSpeakerNotes.mockResolvedValue({})
     })
 
+    const pickShare = async (w: W, label: string) => {
+      await w.findAll('[aria-label="Presenter video count"] [role="radio"]').find((b) => b.text() === label)!.trigger('click')
+      await w.get('form').trigger('submit')
+      await flushPromises()
+    }
+
+    it('counts a share from the PowerPoint’s slides, inserts included', async () => {
+      const { wrapper } = await readyToImport()
+      await pickShare(wrapper, '30%')
+      expect(m.importPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: 3, presenter_avoid: [0, 1] }))
+      expect(m.addPresenterSlides).toHaveBeenCalled()
+    })
+
+    it('All gives every one of the deck’s slides a presenter, next to the inserted ones too', async () => {
+      const { wrapper } = await readyToImport()
+      await pickShare(wrapper, 'All')
+      expect(m.importPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: 12, presenter_avoid: [] }))
+      expect(m.addPresenterSlides).toHaveBeenCalled()
+    })
+
+    it('counts a share on a full deck, which gets no new slides', async () => {
+      m.prepareImport.mockResolvedValue(previewOf(100))
+      const { wrapper } = await readyToImport()
+      await pickShare(wrapper, '50%')
+      expect(m.startImport).not.toHaveBeenCalled()
+      expect(m.importPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: 50 }))
+    })
+
     it('inserts designed slides, puts the rest in corners, writes their notes and drops the temporary template', async () => {
       const { wrapper, router } = await readyToImport()
       await wrapper.get('#opt-videos').setValue('3')
@@ -881,7 +947,7 @@ describe('From PowerPoint', () => {
       await wrapper.get('form').trigger('submit')
       await flushPromises()
       expect(m.startImport).not.toHaveBeenCalled()
-      expect(m.importPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: null }))
+      expect(m.importPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: 50 }))
     })
 
     it('voice only designs nothing', async () => {
@@ -1059,11 +1125,11 @@ describe('From PowerPoint', () => {
     expect(localStorage.getItem('slideshows.newDraft.v1')).toBeNull()
   })
 
-  it('Automatic presenter count is sent as null', async () => {
+  it('an import starts at 50% of the PowerPoint’s slides', async () => {
     const { wrapper } = await readyToImport()
     await wrapper.get('form').trigger('submit')
     await flushPromises()
-    expect(m.importPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: null }))
+    expect(m.importPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: 6 }))
   })
 
   it('no photo sends 0', async () => {
@@ -1102,7 +1168,7 @@ describe('From PowerPoint', () => {
     const { wrapper } = await mountView('both', {}, '/new?start=pptx&mode=both')
     await addPhoto(wrapper)
     await goTo(wrapper, 'presenter')
-    expect(wrapper.text()).toContain('The writer and template decide how many slides get one.')
+    expect(wrapper.text()).toContain('About 50% of the slides get a presenter video')
     expect(wrapper.text()).not.toContain('of 0 slides')
     await wrapper.get('#opt-videos').setValue('3')
     await flushPromises()

@@ -18,6 +18,7 @@ import NewTemplateSelector from '@/components/create/NewTemplateSelector.vue'
 import type { FooterAction } from '@/components/create/wizard/stepFooter'
 import WizardStepFooter from '@/components/create/wizard/WizardStepFooter.vue'
 import { useDeckLook } from '@/composables/useDeckLook'
+import { rememberedVideoShare, shareCount } from '@/components/create/options'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 import { readImportProgress, retryImport } from '@/api/templateImport'
 import { describeError } from '@/components/create/wizard/errorCopy'
@@ -228,10 +229,13 @@ async function generate() {
     // The edit made just before clicking must reach the server first. A failed save does not block:
     // the prepare call carries the outline itself.
     await flushSave()
+    // A presenter share is counted from the outline the first time only: regenerating keeps the deck's count.
+    const share = hasSlides.value ? null : rememberedVideoShare(id.value)
     await preparePresentation({
       presentation_id: id.value,
       outlines: items.value.map((i) => ({ content: i.content })),
       layout,
+      ...(share && { n_videos: shareCount(share, items.value.length) }),
     })
     // Keep the rest of the query: going Back to regenerate still needs the template.
     await router.replace({

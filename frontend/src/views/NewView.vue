@@ -39,7 +39,7 @@ import { useFooterNotice } from '@/components/create/wizard/stepFooter'
 import { presenterSummary } from '@/components/create/setupSummary'
 import { describeError } from '@/components/create/wizard/errorCopy'
 import { useNewDraft } from '@/components/create/wizard/useNewDraft'
-import { animateFlagKey, clampMediaCount, effectiveVideos, mediaCountForRequest, type CreateOptions } from '@/components/create/options'
+import { animateFlagKey, clampMediaCount, DEFAULT_VIDEOS, effectiveVideos, isVideoShare, mediaCountForRequest, rememberVideoShare, shareCount, type CreateOptions } from '@/components/create/options'
 import { AUTO_LANGUAGE } from '@/lib/languages'
 import { baseName } from '@/lib/pptxUpload'
 import { useI18n } from 'vue-i18n'
@@ -124,7 +124,7 @@ const options = ref<CreateOptions>({
   duration: '',
   durationCustom: false,
   images: '',
-  videos: '',
+  videos: DEFAULT_VIDEOS,
   language: AUTO_LANGUAGE,
   tone: 'default',
   verbosity: 'standard',
@@ -136,6 +136,8 @@ const options = ref<CreateOptions>({
 })
 // A reload keeps the prompt and options; files can't be kept, so the composer asks for them again.
 const draft = useNewDraft(prompt, options)
+// A draft saved while presenter videos still had Auto ('') and None ('0') choices.
+if (!Number.parseInt(options.value.videos, 10)) options.value = { ...options.value, videos: DEFAULT_VIDEOS }
 watch(
   () => files.value.length > 0,
   (has) => {
@@ -396,11 +398,14 @@ async function submit() {
       deckLook = await ownTemplate()
     }
     stage.value = 'outline'
+    // A share has no count until the outline exists: the Outline step turns it into one.
+    const videos = effectiveVideos(o.videos, hasPhoto.value)
+    const share = isVideoShare(videos) ? videos : null
     const created = await createPresentation({
       content: isContent.value && !prompt.value.trim() ? CONTENT_PROMPT : prompt.value,
       n_slides: slidesForDuration(o.duration, o.includeTableOfContents),
       n_images: mediaCountForRequest(o.images),
-      n_videos: mediaCountForRequest(effectiveVideos(o.videos, hasPhoto.value)),
+      n_videos: share ? null : mediaCountForRequest(videos),
       file_paths: filePaths,
       language: o.language,
       tone: o.tone,
@@ -412,6 +417,7 @@ async function submit() {
       // The backend calls template-based generation "standard".
       generation_mode: 'standard',
     })
+    if (share) rememberVideoShare(created.id, share)
     if (portrait.value) {
       stage.value = 'photo'
       try {
@@ -486,18 +492,22 @@ async function submitImport() {
   languageError.value = false
   error.value = ''
   try {
-    // A count kept from topic mode can exceed this deck; '' (Automatic) stays ''.
-    const videos = mediaCountForRequest(effectiveVideos(clampMediaCount(o.videos, pptx.slideCount.value), hasPhoto.value))
+    // A share is counted from the PowerPoint's own slides, before the clamp would read '30%' as 30.
+    // A count kept from topic mode can exceed this deck.
+    const choice = effectiveVideos(o.videos, hasPhoto.value)
+    const count = isVideoShare(choice) ? String(shareCount(choice, pptx.slideCount.value)) : clampMediaCount(choice, pptx.slideCount.value)
+    const videos = mediaCountForRequest(count)
+    const everySlide = choice === '100%'
     // A full deck has no room for another slide: nothing to design.
     const design = videos === 0 || pptx.slideCount.value >= MAX_OUTLINE_SLIDES ? null : await designPresenterSlides()
     if (left) return
-    const plan = design ? allocatePresenters(videos, pptx.slideCount.value, design.kept) : { take: [], corners: videos }
+    const plan = design ? allocatePresenters(videos, pptx.slideCount.value, design.kept, everySlide) : { take: [], corners: videos }
     stage.value = 'import'
     const created = await importPresentation({
       pptx_url: preview.modified_pptx_url,
       language: o.language,
       n_videos: plan.corners,
-      presenter_avoid: neighboursOfInserts(plan.take, pptx.slideCount.value),
+      presenter_avoid: everySlide ? [] : neighboursOfInserts(plan.take, pptx.slideCount.value),
       fonts: preview.fonts,
       title: baseName(file.name),
       source_name: file.name,

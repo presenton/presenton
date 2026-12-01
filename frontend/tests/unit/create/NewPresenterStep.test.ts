@@ -15,7 +15,7 @@ describe('NewPresenterStep', () => {
   it('shows the import note and caps videos when given a slide count', () => {
     const w = mountStep({ slideCount: 2 })
     expect(w.get('[data-testid="presenter-note"]').text()).toContain('2 presenter videos')
-    expect(w.get('[aria-label="Presenter video count"]').findAll('[role="radio"]').map((r) => r.text())).toEqual(['Auto', 'None', '1'])
+    expect(w.get('[aria-label="Presenter video count"]').findAll('[role="radio"]').map((r) => r.text())).toEqual(['10%', '30%', '50%', '80%', 'All'])
     expect(w.find('[data-testid="presenter-choice-photo"]').exists()).toBe(true)
   })
   it('keeps the usual note without a slide count', () => {

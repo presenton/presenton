@@ -26,6 +26,8 @@ export function preparePresentation(body: {
   outlines: OutlineItem[]
   layout: string
   title?: string | null
+  /** Slides that hold a presenter video slot; omitted keeps the deck's count. */
+  n_videos?: number | null
 }): Promise<unknown> {
   return unwrap(api.POST('/api/v1/ppt/presentation/prepare', { body }))
 }

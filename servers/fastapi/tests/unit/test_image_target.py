@@ -317,3 +317,20 @@ def test_raising_a_count_never_moves_table_or_chart_slides():
     result = enforce_media_targets([6, 1, 1, 1, 6], momentum, None, 1)
     assert result[1:4] == [1, 1, 1]
     assert _count_videos(result, momentum) == 1
+
+
+def test_presenter_slots_skip_the_inserted_contents_slides_whatever_their_layout():
+    from models.presentation_outline_model import SlideOutlineModel
+    from utils.image_target import contents_positions
+
+    outlines = [
+        SlideOutlineModel(content="## Intro"),
+        SlideOutlineModel(content="## Table of Contents\n\n- Page number: 3, Title: A"),
+        SlideOutlineModel(content="## A"),
+        SlideOutlineModel(content="## B"),
+    ]
+    skip = contents_positions(outlines)
+    assert skip == {1}
+    # "All" of the three real slides: the contents slide sits on an ordinary
+    # layout here, so only its position tells it apart.
+    assert video_slot_positions([1, 1, 1, 1], _momentum_like_layout(), 3, skip=skip) == [0, 2, 3]
