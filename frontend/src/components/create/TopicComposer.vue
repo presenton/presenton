@@ -6,7 +6,7 @@ import { ALLOWED_EXTENSIONS, MAX_FILES } from '@/api/files'
 const { t } = useI18n()
 
 /** Step 1 (Topic): one prompt surface that also takes documents (click the clip or drop anywhere on it). */
-const props = defineProps<{ disabled?: boolean }>()
+const props = defineProps<{ disabled?: boolean; placeholder?: string }>()
 const prompt = defineModel<string>('prompt', { required: true })
 const files = defineModel<File[]>('files', { required: true })
 const emit = defineEmits<{ submit: [] }>()
@@ -80,7 +80,7 @@ defineExpose({ focus: () => textarea.value?.focus() })
         :disabled="disabled"
         rows="4"
         class="min-h-[112px] w-full resize-none bg-transparent px-5 pt-[18px] pb-2 text-[14px] leading-[1.75] text-tx-e2eef5 outline-none! placeholder:text-tx-8a9ba6 max-[760px]:min-h-[104px] max-[760px]:px-4 max-[760px]:text-[13px]"
-        :placeholder="t('create.topic.placeholder')"
+        :placeholder="placeholder ?? t('create.topic.placeholder')"
         @keydown="onKeydown"
       />
       <ul v-if="files.length" class="flex flex-wrap gap-1.5 px-4 pb-1" :aria-label="t('create.topic.attachedFiles')">

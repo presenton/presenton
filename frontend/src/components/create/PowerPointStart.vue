@@ -15,8 +15,13 @@ import LanguagePicker from './LanguagePicker.vue'
  * lacks with a way to replace them, and the narration language. All state lives in `start` (owned by the view), so
  * switching modes and back keeps the deck.
  */
-const props = defineProps<{ start: Start; disabled?: boolean; languageError?: boolean }>()
-const language = defineModel<string>('language', { required: true })
+/**
+ * `import` (default) keeps the design: fonts, 16:9 fit and the narration language. `content` only shows the deck (its
+ * words are reused, not its look). `template` keeps its look but not its words. `start` is the start page's version of the same card, with the fonts note.
+ */
+const props = withDefaults(defineProps<{ start: Start; disabled?: boolean; languageError?: boolean; variant?: 'import' | 'content' | 'template' | 'start' }>(), { variant: 'import' })
+const language = defineModel<string>('language', { default: '' })
+const keepsDesign = computed(() => props.variant !== 'content')
 const { t } = useI18n()
 
 const root = ref<HTMLElement | null>(null)
@@ -127,11 +132,11 @@ defineExpose({ focusLanguage, focusDeck })
         </li>
       </ol>
 
-      <p v-if="start.originalSlideCount.value > start.slideCount.value" role="note" data-testid="pptx-limit-note" class="text-[12px] text-tx-a9c4d2">
+      <p v-if="keepsDesign && start.originalSlideCount.value > start.slideCount.value" role="note" data-testid="pptx-limit-note" class="text-[12px] text-tx-a9c4d2">
         {{ t('create.start.limitNote', { count: start.slideCount.value, total: start.originalSlideCount.value }) }}
       </p>
-      <p v-if="needsFit" role="note" data-testid="pptx-fit-note" class="text-[12px] text-tx-a9c4d2">{{ t('create.start.fitNote') }}</p>
-      <p v-if="unreplacedFonts.length" role="note" data-testid="pptx-fonts-note" class="flex items-start gap-2 rounded-control border border-ov/[0.07] bg-sx-1a2125 px-3 py-2.5 text-[12px] text-tx-a9c4d2 max-[559px]:flex-wrap">
+      <p v-if="needsFit && variant === 'import'" role="note" data-testid="pptx-fit-note" class="text-[12px] text-tx-a9c4d2">{{ t('create.start.fitNote') }}</p>
+      <p v-if="keepsDesign && unreplacedFonts.length" role="note" data-testid="pptx-fonts-note" class="flex items-start gap-2 rounded-control border border-ov/[0.07] bg-sx-1a2125 px-3 py-2.5 text-[12px] text-tx-a9c4d2 max-[559px]:flex-wrap">
         <TriangleAlert class="mt-px size-4 flex-none text-accent" aria-hidden="true" />
         <span class="min-w-0 flex-1">{{ t('create.start.fontsNote', { fonts: missingNames }) }}</span>
         <button
@@ -144,7 +149,7 @@ defineExpose({ focusLanguage, focusDeck })
           {{ t('create.start.fix') }}
         </button>
       </p>
-      <p v-else-if="allFontsReplaced" role="note" data-testid="pptx-fonts-done" class="flex items-start gap-2 text-[12px] text-tx-a9c4d2 max-[559px]:flex-wrap">
+      <p v-else-if="keepsDesign && allFontsReplaced" role="note" data-testid="pptx-fonts-done" class="flex items-start gap-2 text-[12px] text-tx-a9c4d2 max-[559px]:flex-wrap">
         <CircleCheck class="mt-px size-4 flex-none text-accent" aria-hidden="true" />
         <span class="min-w-0 flex-1">{{ t('create.start.fontsReplaced') }}</span>
         <button
@@ -162,10 +167,10 @@ defineExpose({ focusLanguage, focusDeck })
 
     <ImportDropzone v-else :disabled="disabled" :error="start.error.value" @select="(f) => start.selectFile(f)" />
 
-    <div :class="languageError && 'rounded-card ring-2 ring-danger-text/70'">
+    <div v-if="variant === 'import'" :class="languageError && 'rounded-card ring-2 ring-danger-text/70'">
       <LanguagePicker v-model="language" :disabled="disabled" />
     </div>
-    <p v-if="languageError" role="alert" data-testid="pptx-language-error" class="-mt-3 text-[12px] text-danger-text">{{ t('create.start.languageError') }}</p>
+    <p v-if="variant === 'import' && languageError" role="alert" data-testid="pptx-language-error" class="-mt-3 text-[12px] text-danger-text">{{ t('create.start.languageError') }}</p>
 
     <Dialog v-model:open="fontsOpen">
       <DialogContent class="w-[min(560px,calc(100vw-32px))]">

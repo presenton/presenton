@@ -16,6 +16,7 @@ from typing import Dict, List, Optional, Set, Tuple
 from fastapi import HTTPException, UploadFile
 from pydantic import BaseModel
 
+from constants.presentation import MAX_NUMBER_OF_SLIDES
 from services.export_task_service import EXPORT_TASK_SERVICE
 from templates.pptx_font_utils import (
     FontDetail,
@@ -147,7 +148,7 @@ CHART_JS_SCRIPT_PATH = "/static/vendor/chart-4.5.1.umd.min.js"
 CHART_DATALABELS_SCRIPT_PATH = (
     "/static/vendor/chartjs-plugin-datalabels-2.2.0.min.js"
 )
-MAX_TEMPLATE_PREVIEW_SLIDES = 50
+MAX_TEMPLATE_PREVIEW_SLIDES = MAX_NUMBER_OF_SLIDES
 MAX_FONT_CHECK_UPLOAD_SIZE_BYTES = 100 * 1024 * 1024
 FONT_CHECK_UPLOAD_SIZE_ERROR = "File size must be less than 100MB."
 INVALID_PPTX_UPLOAD_ERROR = (

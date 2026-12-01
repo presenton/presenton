@@ -23,37 +23,21 @@
   "chips": {
     "deckSettings": "Impostazioni presentazione",
     "language": "Lingua",
-    "languageHint": "La lingua in cui sono scritte le diapositive",
-    "lengthMedia": "Durata e media",
-    "lengthMediaHint": "Quanto è lunga la presentazione e cosa c’è nelle diapositive",
-    "style": "Stile",
-    "styleHint": "Come suona e quanto testo ha ogni diapositiva",
-    "extras": "Extra",
-    "extrasHint": "Aggiunte facoltative e istruzioni per l’autore",
-    "extrasValue": "Extra: {summary}"
+    "languageHint": "La lingua in cui sono scritte le diapositive"
   },
   "summary": {
     "autoLength": "Durata auto",
     "slides": "{count} diapositiva | {count} diapositive",
-    "autoImages": "Immagini auto",
-    "noImages": "Nessuna immagine",
-    "withImages": "{count} con immagini",
     "tone": "Tono: {tone}",
     "textPerSlide": "Testo per diapositiva: {level}",
-    "none": "Nessuno",
-    "titleSlide": "Diapositiva del titolo",
-    "contents": "Indice",
-    "webSearch": "Ricerca web",
-    "animated": "Animata",
-    "instructions": "Istruzioni",
     "photoSet": "Foto impostata",
     "photoNeeded": "Foto necessaria",
     "voiceOnly": "Solo voce",
     "presenterNone": "Nessun video del relatore richiesto, quindi la foto non verrà usata in nessuna diapositiva.",
     "presenterAdds": "Aggiunge {count} video del relatore nel passaggio Narrazione | Aggiunge {count} video del relatore nel passaggio Narrazione",
     "presenterAuto": "I video del relatore vengono generati nel passaggio Narrazione. L’autore e il modello decidono a quante diapositive assegnarne uno.",
-    "importPresenterAuto": "Prima e ultima diapositiva, più le introduzioni delle sezioni. L’AI lo posiziona in ogni diapositiva; spostalo nell’editor.",
-    "importPresenterAdds": "Relatore su {picked} diapositiva su {total}, posizionato dall’AI; spostalo nell’editor. | Relatore su {picked} delle {total} diapositive, posizionato dall’AI; spostalo nell’editor."
+    "importPresenterAuto": "Vengono aggiunte nuove slide del presentatore nello stile della tua presentazione. Crearle richiede qualche minuto.",
+    "importPresenterAdds": "{picked} video del presentatore: prima nuove slide nel tuo stile, poi un angolo delle tue. Servono alcuni minuti. | {picked} video del presentatore: prima nuove slide nel tuo stile, poi gli angoli delle tue. Servono alcuni minuti."
   },
   "tones": {
     "default": "Predefinito",
@@ -82,14 +66,8 @@
     "none": "Nessuno",
     "photoType": "Usa una foto JPEG, PNG o WebP.",
     "photoSize": "La foto supera i 10 MB.",
-    "lengthTitle": "Durata e media",
     "videosTitle": "Video del relatore",
-    "lengthHint": "Quanto è lunga la presentazione e cosa c’è nelle diapositive",
-    "slidesQuestion": "Quante diapositive?",
-    "slidesHint": "Con Auto decide la scaletta",
-    "slideCountGroup": "Numero di diapositive",
     "orExactly": "o esattamente",
-    "slidesExactlyAria": "Diapositive, da 1 a {max}, vuoto per auto",
     "imagesQuestion": "Quante diapositive con immagini?",
     "imagesHint": "Con Auto decide il modello",
     "imagesGroup": "Numero di immagini",
@@ -271,7 +249,13 @@
       "regenerate": "Rigenera le diapositive dalla scaletta…",
       "continueToPreview": "Continua con l’anteprima",
       "generate": "Genera diapositive",
-      "generating": "Preparazione…"
+      "generating": "Preparazione…",
+      "building": "Creo il tuo template: {done} slide di {total}",
+      "buildingStart": "Creo il template dal tuo PowerPoint",
+      "buildFailed": "Non è stato possibile creare il tuo template",
+      "buildFailedNext": "Riprova, o scegli un altro template.",
+      "retryTemplate": "Riprova il template",
+      "pickAnother": "Scegli un altro template"
     },
     "regenerate": {
       "title": "Rigenerare le diapositive dalla scaletta?",
@@ -384,25 +368,33 @@
     "gapsLine": "{gaps}.",
     "goToNarration": "Vai alla narrazione",
     "canExportNow": "Puoi comunque esportare ora.",
-    "afterExporting": "Dopo l’esportazione"
+    "afterExporting": "Dopo l’esportazione",
+    "lookNote": "Il look di questa presentazione viene dal tuo PowerPoint.",
+    "saveLook": "Salva nei miei template",
+    "lookSaved": "Salvato nei tuoi template.",
+    "saveLookFailed": "Non è stato possibile salvare il template",
+    "saveLookRetry": "Riprova."
   },
   "start": {
     "chooser": {
-      "heading": "Come vuoi iniziare?",
-      "lede": "Scegli il percorso adatto a ciò che hai. In entrambi i casi la presentazione avrà una voce narrante e, se vuoi, un presentatore parlante.",
-      "topic": {
-        "summary": "Descrivi un argomento o aggiungi documenti: l’AI scrive la presentazione per te.",
-        "points": ["L’AI scrive la scaletta e le slide", "Scegli un template per l’aspetto", "Rivedi e modifichi la scaletta prima che vengano create le slide"],
-        "cta": "Inizia da un argomento"
+      "heading": "Parti dal tuo PowerPoint",
+      "lede": "Carica la presentazione che hai già, poi scegli cosa tenere.",
+      "topicLink": "oppure parti da un argomento",
+      "modesLabel": "Cosa prendere dal tuo PowerPoint",
+      "continue": "Continua",
+      "both": {
+        "title": "Contenuti e template",
+        "summary": "Le slide restano come sono. Aggiungi la voce narrante e, se vuoi, un presentatore che parla."
       },
-      "pptx": {
-        "summary": "Carica un .pptx che hai già: slide e design restano come sono.",
-        "points": ["Contenuti e design vengono mantenuti, senza template né riscrittura dell’AI", "Le note del relatore guidano la narrazione", "Scegli tu la lingua della narrazione"],
-        "cta": "Inizia da PowerPoint"
+      "content": {
+        "title": "Solo i contenuti",
+        "summary": "L’AI riscrive i tuoi contenuti su uno dei nostri template."
+      },
+      "template": {
+        "title": "Solo il template",
+        "summary": "Il tuo PowerPoint diventa il look. Tu dici di cosa parla la nuova presentazione."
       }
     },
-    "fromTopic": "Da un argomento",
-    "fromPowerPoint": "Da PowerPoint",
     "checkingFonts": "Controllo dei font…",
     "readingSlides": "Lettura delle diapositive…",
     "progressLabel": "Preparazione del PowerPoint",
@@ -418,5 +410,15 @@
     "fix": "Correggi",
     "apply": "Applica",
     "languageError": "Scegli la lingua in cui parlerà la narrazione."
-  }
+  },
+  "duration": {
+    "label": "Durata",
+    "hint": "Del video, o il tempo che hai",
+    "custom": "Personalizzata",
+    "customAria": "Durata in minuti, da 1 a {max}",
+    "minutes": "minuti",
+    "estimate": "Circa {count} slide | Circa {count} slide",
+    "auto": "Decide la scaletta"
+  },
+  "advanced": "Opzioni avanzate"
 }

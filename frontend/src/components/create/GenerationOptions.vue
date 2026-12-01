@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { rovingKeydown, rovingTab } from '@/lib/roving'
-import { clampMediaCount, clampSlideCount, IMAGE_PRESETS, MAX_SLIDES, type OptionSection, SLIDE_PRESETS, TONES, VERBOSITIES, VIDEO_PRESETS, type CreateOptions } from './options'
+import { clampMediaCount, IMAGE_PRESETS, MAX_SLIDES, type OptionSection, TONES, VERBOSITIES, VIDEO_PRESETS, type CreateOptions } from './options'
 const { t } = useI18n()
 
 /**
@@ -16,7 +16,7 @@ const { t } = useI18n()
  * put one or two groups in a popover that already has its own title.
  */
 const props = withDefaults(defineProps<{ disabled?: boolean; hasPhoto: boolean; sections?: OptionSection[]; bare?: boolean; maxVideos?: number }>(), {
-  sections: () => ['length', 'videos', 'style', 'extras', 'instructions'],
+  sections: () => ['images', 'videos', 'style', 'extras', 'instructions'],
 })
 /** The largest count the input takes: the video count can be capped (an imported deck has a fixed slide count). */
 const maxFor = (key: 'images' | 'videos') => (key === 'videos' && props.maxVideos !== undefined ? props.maxVideos : MAX_SLIDES)
@@ -60,8 +60,8 @@ const mediaCounts = computed(() => [
   },
 ])
 
-/** Images belong to Length & media, the presenter video count to the Presenter step. */
-const visibleCounts = computed(() => mediaCounts.value.filter((m) => (m.key === 'images' ? show('length') : show('videos'))))
+/** Images are an advanced option, the presenter video count to the Presenter step. */
+const visibleCounts = computed(() => mediaCounts.value.filter((m) => show(m.key)))
 
 const groupLabel = 'text-[12px] font-medium text-tx-dbe5ea'
 const cardChrome = 'flex flex-col gap-6 rounded-card border border-ov/[0.07] bg-gradient-to-b from-ov/[0.03] to-ov/[0.01] p-5 shadow-[inset_0_1px_0_#ffffff0a] max-[520px]:p-4'
@@ -75,49 +75,13 @@ const hint = 'text-[12px] text-tx-8e9ca4'
 
 <template>
   <div class="flex flex-col gap-5">
-    <section v-if="show('length') || show('videos')" :class="card">
+    <section v-if="show('images') || show('videos')" :class="card">
       <header v-if="!bare" :class="head">
         <span :class="headIcon" aria-hidden="true"><LayoutGrid class="size-4" /></span>
         <span class="flex min-w-0 flex-col">
-          <span :class="headTitle">{{ show('length') ? t('create.options.lengthTitle') : t('create.options.videosTitle') }}</span>
-          <span :class="headSub">{{ t('create.options.lengthHint') }}</span>
+          <span :class="headTitle">{{ show('images') ? t('create.options.imagesGroup') : t('create.options.videosTitle') }}</span>
         </span>
       </header>
-        <fieldset v-if="show('length')" class="flex flex-col gap-3">
-          <legend class="mb-3 flex w-full items-baseline justify-between gap-3">
-            <span :class="groupLabel">{{ t('create.options.slidesQuestion') }}</span>
-            <span :class="hint">{{ t('create.options.slidesHint') }}</span>
-          </legend>
-          <div class="flex flex-wrap items-center gap-2" role="radiogroup" :aria-label="t('create.options.slideCountGroup')" @keydown="rovingKeydown">
-            <button
-              v-for="(p, i) in SLIDE_PRESETS"
-              :key="p.value"
-              type="button"
-              role="radio"
-              :tabindex="rovingTab(i, checked(SLIDE_PRESETS, model.slides))"
-              :aria-checked="model.slides === p.value"
-              :disabled="disabled"
-              :class="[chip, model.slides === p.value ? chipOn : chipOff]"
-              @click="patch({ slides: p.value })"
-            >
-              {{ p.label }}
-            </button>
-            <span class="ml-1 flex items-center gap-2">
-              <Label for="opt-slides" class="text-[12px] text-tx-8e9ca4">{{ t('create.options.orExactly') }}</Label>
-              <Input
-                id="opt-slides"
-                inputmode="numeric"
-                class="h-8 w-[68px] text-center tabular-nums max-[559px]:h-11"
-                :class="model.slides && !SLIDE_PRESETS.some((p) => p.value === model.slides) && 'border-accent'"
-                :model-value="model.slides"
-                :disabled="disabled"
-                :aria-label="t('create.options.slidesExactlyAria', { max: MAX_SLIDES })"
-                placeholder="—"
-                @update:model-value="patch({ slides: clampSlideCount(String($event)) })"
-              />
-            </span>
-          </div>
-        </fieldset>
         <fieldset v-for="m in visibleCounts" :key="m.key" class="flex flex-col gap-3">
           <legend class="mb-3 flex w-full items-baseline justify-between gap-3">
             <span :class="groupLabel">{{ m.label }}</span>
@@ -222,7 +186,7 @@ const hint = 'text-[12px] text-tx-8e9ca4'
       </header>
         <fieldset class="flex flex-col">
           <legend class="sr-only">{{ t('create.options.extrasTitle') }}</legend>
-          <div class="grid gap-2" :class="bare ? 'grid-cols-1' : 'grid-cols-3 max-[640px]:grid-cols-1'">
+          <div class="grid gap-2" :class="bare ? 'grid-cols-2 max-[640px]:grid-cols-1' : 'grid-cols-3 max-[640px]:grid-cols-1'">
             <label for="opt-title" class="flex cursor-pointer items-start gap-3 rounded-card border border-ov/[0.07] bg-ov/[0.02] p-3 hover:bg-ov/[0.04] has-[[data-state=checked]]:border-lx-bee3f355">
               <Presentation class="mt-px size-4 text-tx-8fb4c6" aria-hidden="true" />
               <span class="flex flex-1 flex-col gap-0.5">

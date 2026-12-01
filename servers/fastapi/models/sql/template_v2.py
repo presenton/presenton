@@ -58,3 +58,8 @@ class TemplateV2(SQLModel, table=True):
             onupdate=get_current_utc_datetime,
         )
     )
+
+    @property
+    def hidden(self) -> bool:
+        """Belongs to one deck: left out of template lists until the user saves it."""
+        return bool(isinstance(self.assets, dict) and self.assets.get("hidden"))

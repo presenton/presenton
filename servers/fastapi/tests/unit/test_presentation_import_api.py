@@ -293,17 +293,17 @@ def test_invalid_converter_output_is_500(tmp_path, session):
     )
 
 
-def test_deck_over_50_slides_is_capped(tmp_path, session):
+def test_deck_over_100_slides_is_capped(tmp_path, session):
     presentation = _run_import(
         session,
-        pptx_path=_deck(tmp_path, 55),
-        layouts=_layouts(55),
+        pptx_path=_deck(tmp_path, 105),
+        layouts=_layouts(105),
         n_videos=0,
     )
 
-    assert presentation.n_slides == 50
-    assert len(presentation.slides) == 50
-    assert presentation.slides[-1].ui["id"] == "slide_50"
+    assert presentation.n_slides == 100
+    assert len(presentation.slides) == 100
+    assert presentation.slides[-1].ui["id"] == "slide_100"
 
 
 def test_notes_failure_does_not_fail_import(tmp_path, session):

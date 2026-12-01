@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-MAX_NUMBER_OF_SLIDES = 50
+MAX_NUMBER_OF_SLIDES = 100
 PRESENTATION_SOURCE_PPTX = "pptx"
 IMPORTED_DECK_REBUILD_MESSAGE = (
     "This presentation was imported from PowerPoint; "

@@ -23,37 +23,21 @@
   "chips": {
     "deckSettings": "Deck settings",
     "language": "Language",
-    "languageHint": "What language the slides are written in",
-    "lengthMedia": "Length & media",
-    "lengthMediaHint": "How long the deck is and what goes on the slides",
-    "style": "Style",
-    "styleHint": "How it sounds and how much text each slide carries",
-    "extras": "Extras",
-    "extrasHint": "Optional additions and instructions for the writer",
-    "extrasValue": "Extras: {summary}"
+    "languageHint": "What language the slides are written in"
   },
   "summary": {
     "autoLength": "Auto length",
     "slides": "{count} slide | {count} slides",
-    "autoImages": "Auto images",
-    "noImages": "No images",
-    "withImages": "{count} with images",
     "tone": "Tone: {tone}",
     "textPerSlide": "Text per slide: {level}",
-    "none": "None",
-    "titleSlide": "Title slide",
-    "contents": "Contents",
-    "webSearch": "Web search",
-    "animated": "Animated",
-    "instructions": "Instructions",
     "photoSet": "Photo set",
     "photoNeeded": "Photo needed",
     "voiceOnly": "Voice only",
     "presenterNone": "No presenter videos requested, so the photo will not be used on any slide.",
     "presenterAdds": "Adds {count} presenter video at the Narration step | Adds {count} presenter videos at the Narration step",
     "presenterAuto": "Presenter videos are rendered at the Narration step. The writer and template decide how many slides get one.",
-    "importPresenterAuto": "First and last slide, plus section introductions. The AI places it on each slide; move it in the editor.",
-    "importPresenterAdds": "Presenter on {picked} of {total} slide, placed by the AI; move it in the editor. | Presenter on {picked} of {total} slides, placed by the AI; move it in the editor."
+    "importPresenterAuto": "New presenter slides in your deck’s style are added. Designing them takes a few minutes.",
+    "importPresenterAdds": "{picked} presenter video: new slides in your style first, then a corner of your own. Designing takes a few minutes. | {picked} presenter videos: new slides in your style first, then corners of your own. Designing takes a few minutes."
   },
   "tones": {
     "default": "Default",
@@ -82,14 +66,8 @@
     "none": "None",
     "photoType": "Use a JPEG, PNG or WebP photo.",
     "photoSize": "The photo is over 10 MB.",
-    "lengthTitle": "Length & media",
     "videosTitle": "Presenter videos",
-    "lengthHint": "How long the deck is and what goes on the slides",
-    "slidesQuestion": "How many slides?",
-    "slidesHint": "Auto lets the outline decide",
-    "slideCountGroup": "Slide count",
     "orExactly": "or exactly",
-    "slidesExactlyAria": "Slides, 1 to {max}, blank for auto",
     "imagesQuestion": "How many slides with images?",
     "imagesHint": "Auto lets the template decide",
     "imagesGroup": "Image count",
@@ -271,7 +249,13 @@
       "regenerate": "Regenerate slides from outline…",
       "continueToPreview": "Continue to Preview",
       "generate": "Generate slides",
-      "generating": "Preparing…"
+      "generating": "Preparing…",
+      "building": "Building your template: {done} of {total} slides",
+      "buildingStart": "Building your template from your PowerPoint",
+      "buildFailed": "Your template couldn’t be built",
+      "buildFailedNext": "Retry it, or pick another template.",
+      "retryTemplate": "Retry template",
+      "pickAnother": "Pick another template"
     },
     "regenerate": {
       "title": "Regenerate slides from the outline?",
@@ -384,25 +368,33 @@
     "gapsLine": "{gaps}.",
     "goToNarration": "Go to Narration",
     "canExportNow": "You can still export now.",
-    "afterExporting": "After exporting"
+    "afterExporting": "After exporting",
+    "lookNote": "This deck’s look comes from your PowerPoint.",
+    "saveLook": "Save to my templates",
+    "lookSaved": "Saved to your templates.",
+    "saveLookFailed": "Couldn’t save the template",
+    "saveLookRetry": "Try again."
   },
   "start": {
     "chooser": {
-      "heading": "How do you want to start?",
-      "lede": "Pick the path that fits what you have. Either way your deck gets a narrated voice and, if you like, a talking presenter.",
-      "topic": {
-        "summary": "Describe a subject or add documents; the AI writes the deck for you.",
-        "points": ["The AI writes the outline and the slides", "You pick a template for the look", "You review and edit the outline before any slide is made"],
-        "cta": "Start from a topic"
+      "heading": "Start from your PowerPoint",
+      "lede": "Drop in the deck you already have, then choose what to keep from it.",
+      "topicLink": "or start from a topic",
+      "modesLabel": "What to take from your PowerPoint",
+      "continue": "Continue",
+      "both": {
+        "title": "Content and template",
+        "summary": "Your slides stay as they are. Add a narrated voice and, if you like, a talking presenter."
       },
-      "pptx": {
-        "summary": "Upload a .pptx you already have; its slides and design stay as they are.",
-        "points": ["Your content and design are kept, no template and no AI rewrite", "Speaker notes guide the narration", "You choose the narration language"],
-        "cta": "Start from PowerPoint"
+      "content": {
+        "title": "Content only",
+        "summary": "The AI rewrites your content on one of our templates."
+      },
+      "template": {
+        "title": "Template only",
+        "summary": "Your PowerPoint becomes the look. You say what the new deck is about."
       }
     },
-    "fromTopic": "From a topic",
-    "fromPowerPoint": "From PowerPoint",
     "checkingFonts": "Checking fonts…",
     "readingSlides": "Reading your slides…",
     "progressLabel": "Preparing your PowerPoint",
@@ -418,5 +410,15 @@
     "fix": "Fix",
     "apply": "Apply",
     "languageError": "Choose the language the narration will speak."
-  }
+  },
+  "duration": {
+    "label": "Duration",
+    "hint": "Of the video, or the time you have",
+    "custom": "Custom",
+    "customAria": "Duration in minutes, 1 to {max}",
+    "minutes": "minutes",
+    "estimate": "About {count} slide | About {count} slides",
+    "auto": "The outline decides"
+  },
+  "advanced": "Advanced options"
 }

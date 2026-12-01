@@ -17,13 +17,6 @@ export function lengthSummary(slides: string): string {
   return slides ? t('create.summary.slides', { count: slides }, Number(slides)) : t('create.summary.autoLength')
 }
 
-/** Images only: the presenter video count is chosen on the Presenter step. */
-export function mediaSummary(o: Pick<CreateOptions, 'images'>): string {
-  return o.images === '' ? t('create.summary.autoImages') : o.images === '0' ? t('create.summary.noImages') : t('create.summary.withImages', { count: o.images }, Number(o.images))
-}
-
-export const lengthMediaSummary = (o: CreateOptions) => `${lengthSummary(o.slides)} · ${mediaSummary(o)}`
-
 const toneLabel = (tone: CreateOptions['tone']) => TONES.find((x) => x.value === tone)?.label ?? String(tone)
 const verbosityLabel = (v: CreateOptions['verbosity']) => VERBOSITIES.find((x) => x.value === v)?.label ?? String(v)
 
@@ -35,18 +28,6 @@ export function styleSummary(tone: CreateOptions['tone'], verbosity: CreateOptio
   ]
     .filter(Boolean)
     .join(' · ')
-}
-
-/** What the Extras chip says: the switched-on extras, or that none are. */
-export function extrasSummary(o: CreateOptions): string {
-  const on = [
-    o.includeTitleSlide && t('create.summary.titleSlide'),
-    o.includeTableOfContents && t('create.summary.contents'),
-    o.webSearch && t('create.summary.webSearch'),
-    o.animate && t('create.summary.animated'),
-    o.instructions.trim() && t('create.summary.instructions'),
-  ].filter(Boolean)
-  return on.length ? on.join(' · ') : t('create.summary.none')
 }
 
 /**
@@ -69,6 +50,6 @@ export function importPresenterNote(hasPhoto: boolean, videos: string, slideCoun
   if (!hasPhoto) return null
   if (videos === '0') return t('create.summary.presenterNone')
   if (videos === '') return t('create.summary.importPresenterAuto')
-  // The noun agrees with the total ("1 of 1 slide", "3 of 12 slides"); a named `count` would override that choice.
-  return t('create.summary.importPresenterAdds', { picked: Math.min(Number(videos), slideCount), total: slideCount }, slideCount)
+  const picked = Math.min(Number(videos), slideCount)
+  return t('create.summary.importPresenterAdds', { picked }, picked)
 }

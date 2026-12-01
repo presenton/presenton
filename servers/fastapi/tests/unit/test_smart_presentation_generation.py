@@ -886,4 +886,4 @@ def test_smart_deck_requires_exact_slide_count_and_omits_speaker_notes():
 def test_default_smart_slide_count_is_bounded():
     assert resolve_smart_slide_count(0) == 8
     assert resolve_smart_slide_count(None) == 8
-    assert resolve_smart_slide_count(200) == 50
+    assert resolve_smart_slide_count(200) == 100

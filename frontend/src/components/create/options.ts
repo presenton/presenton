@@ -1,10 +1,13 @@
 import type { CreateBody } from '@/api/generation'
 import { i18n } from '@/i18n'
 
-export const MAX_SLIDES = 50
+export const MAX_SLIDES = 100
 
 export interface CreateOptions {
-  slides: string
+  /** Minutes the presentation should last: '' is Auto. */
+  duration: string
+  /** "Custom" is picked, so a typed 15 doesn't turn into the 15m preset. */
+  durationCustom: boolean
   /** Slides that show an image: '' automatic, '0' none, otherwise the count. */
   images: string
   /** Slides with a presenter (avatar) video slot: '' automatic, '0' none, otherwise the count. */
@@ -21,22 +24,9 @@ export interface CreateOptions {
 }
 
 /** The groups of `GenerationOptions`, so a chip can show just the ones it owns. */
-export type OptionSection = 'length' | 'videos' | 'style' | 'extras' | 'instructions'
+export type OptionSection = 'images' | 'videos' | 'style' | 'extras' | 'instructions'
 
 // Labels are getters, so they are looked up when read (render time) and follow the UI locale.
-export const SLIDE_PRESETS: { value: string; label: string }[] = [
-  {
-    value: '',
-    get label() {
-      return i18n.global.t('create.options.auto')
-    },
-  },
-  { value: '5', label: '5' },
-  { value: '8', label: '8' },
-  { value: '12', label: '12' },
-  { value: '20', label: '20' },
-]
-
 export const IMAGE_PRESETS: { value: string; label: string }[] = [
   {
     value: '',
@@ -150,12 +140,6 @@ export const VERBOSITIES: { value: CreateBody['verbosity']; label: string; hint:
  * new deck, which the editor consumes when generation finishes.
  */
 export const animateFlagKey = (presentationId: string) => `slideshows.animate.${presentationId}`
-
-/** Digits only, no leading zeros, at most MAX_SLIDES; '' means automatic. */
-export function clampSlideCount(value: string): string {
-  const digits = value.replace(/\D+/g, '').replace(/^0+/, '')
-  return digits ? String(Math.min(Number(digits), MAX_SLIDES)) : ''
-}
 
 /** Digits only, at most `max` (MAX_SLIDES by default); '0' means none and '' means automatic. */
 export function clampMediaCount(value: string, max: number = MAX_SLIDES): string {

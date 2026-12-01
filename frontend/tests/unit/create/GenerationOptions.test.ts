@@ -4,7 +4,7 @@ import GenerationOptions from '@/components/create/GenerationOptions.vue'
 import type { CreateOptions } from '@/components/create/options'
 
 const base: CreateOptions = {
-  slides: '', images: '', videos: '', language: 'English', tone: 'default', verbosity: 'standard',
+  duration: '', durationCustom: false, images: '', videos: '', language: 'English', tone: 'default', verbosity: 'standard',
   instructions: '', includeTitleSlide: false, includeTableOfContents: false, webSearch: false, animate: true,
 }
 const videos = (w: ReturnType<typeof mount>) => w.get('[aria-label="Presenter video count"]')

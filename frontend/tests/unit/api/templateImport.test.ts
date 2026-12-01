@@ -81,7 +81,7 @@ describe('template import api', () => {
     const req = await sent(fetchMock.mock.calls[0])
     expect(req.method).toBe('POST')
     expect(req.url.pathname).toBe('/api/v1/ppt/template/async')
-    expect(req.body).toEqual({ pptx_url: '/m.pptx', slide_image_urls: ['/1.png'], fonts: {}, name: 'Deck', icon_type: 'bold', presenter_layouts: true })
+    expect(req.body).toEqual({ pptx_url: '/m.pptx', slide_image_urls: ['/1.png'], fonts: {}, name: 'Deck', icon_type: 'bold', presenter_layouts: true, hidden: false })
   })
 
   it('startImport sends presenter_layouts false', async () => {
@@ -104,6 +104,18 @@ describe('template import api', () => {
     expect(req.url.searchParams.get('type')).toBe('template.create')
     expect(req.url.searchParams.get('status')).toBeNull()
     expect(req.url.searchParams.get('created_at_from')).toBe('2026-11-26T06:00:00.000Z')
+  })
+
+  it('listImportTasks leaves out templates that belong to one deck', async () => {
+    const t = (id: string, data: object) => ({ id, type: 'template.create', status: 'error', data, created_at: '', updated_at: '' })
+    fetchMock.mockResolvedValueOnce(json([t('a', {}), t('b', { hidden: true })]))
+    expect((await listImportTasks()).map((x) => x.id)).toEqual(['a'])
+  })
+
+  it('startImport can ask for a hidden template', async () => {
+    fetchMock.mockResolvedValueOnce(json({ id: 't1', type: 'template.create', status: 'pending' }, 201))
+    await startImport({ slide_image_urls: [], pptx_url: '/p.pptx', modified_pptx_url: '/m.pptx', fonts: {} }, { name: 'Deck', presenterLayouts: true, hidden: true })
+    expect((await sent(fetchMock.mock.calls[0])).body).toMatchObject({ hidden: true })
   })
 
   it('readImportProgress parses task data', () => {

@@ -1,15 +1,21 @@
 <script setup lang="ts">
 import { ArrowRight, Sparkles } from 'lucide-vue-next'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoute, useRouter } from 'vue-router'
-import { listTemplates, templatesKey } from '@/api/templates'
-import { decomposeFiles, uploadFiles } from '@/api/files'
+import { deleteTemplate, getPresenterLayouts, listTemplates, templatesKey } from '@/api/templates'
+import { decomposeFiles, MAX_FILES, uploadFiles } from '@/api/files'
 import { createPresentation } from '@/api/generation'
+import { MAX_OUTLINE_SLIDES } from '@/api/outlines'
 import { uploadPortrait } from '@/api/videos'
-import { importPresentation } from '@/api/presentationImport'
+import { addPresenterSlides, importPresentation } from '@/api/presentationImport'
+import { generateSpeakerNotes } from '@/api/speakerNotes'
+import { waitForTask } from '@/lib/waitForTask'
+import type { Presentation } from '@/api/types'
+import { allocatePresenters, neighboursOfInserts, placeInserts, uiWords, type PresenterLayoutRef } from '@/lib/presenterAllocation'
+import { readImportProgress, startImport, type ImportPreview } from '@/api/templateImport'
 import { toast } from '@/components/ui/sonner'
-import { rememberDeckLook } from '@/composables/useDeckLook'
+import { rememberDeckLook, type DeckLook } from '@/composables/useDeckLook'
 import { usePowerPointStart } from '@/composables/usePowerPointStart'
 import { useSessionStore } from '@/stores/session'
 import { Alert } from '@/components/ui/alert'
@@ -17,6 +23,9 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import NewPresenterStep from '@/components/create/NewPresenterStep.vue'
 import NewSetupChips from '@/components/create/NewSetupChips.vue'
+import AdvancedOptions from '@/components/create/AdvancedOptions.vue'
+import DurationPicker from '@/components/create/DurationPicker.vue'
+import { slidesForDuration } from '@/lib/duration'
 import NewTemplateSelector from '@/components/create/NewTemplateSelector.vue'
 import PowerPointStart from '@/components/create/PowerPointStart.vue'
 import StartChooser from '@/components/create/StartChooser.vue'
@@ -55,48 +64,54 @@ const selectedTemplate = computed({
   get: () => chosen.value?.id ?? null,
   set: setTemplate,
 })
-// A deleted or garbage id must not linger in the URL.
+// A deleted or garbage id must not linger in the URL. Only on this page: leaving it for the deck's own (unlisted)
+// template, the query is already the next page's.
 watch(
   () => [templates.isSuccess.value, templates.data.value, templateId.value] as const,
   ([ok, list, id]) => {
-    if (ok && id && !list?.some((t) => t.id === id)) setTemplate(null)
+    if (route.name === 'new' && ok && id && !list?.some((t) => t.id === id)) setTemplate(null)
   },
   { immediate: true },
 )
 const session = useSessionStore()
 
-// Before the steps, a page asks how to start: from a topic (`?start=topic`) or a PowerPoint (`?start=pptx`). No `start`
-// means that page, except with a template already picked (Templates → Use): that is a topic. Both modes' state lives
-// here, so going back to the choice and switching keeps both.
-type StartMode = 'topic' | 'pptx'
+// Before the steps, a page opens on the PowerPoint upload. `?start=topic` is the topic path (also implied by a template
+// already picked: Templates → Use); `?start=pptx&mode=content|template|both` is a PowerPoint path. Anything else is that page.
+// Every path's state lives here, so going back and switching keeps it.
+type StartMode = 'topic' | 'content' | 'template' | 'both'
 const mode = computed<StartMode | null>(() => {
-  const start = route.query.start
-  if (start === 'pptx' || start === 'topic') return start
+  const { start, mode: from } = route.query
+  if (start === 'pptx') return from === 'content' || from === 'template' || from === 'both' ? from : null
+  if (start === 'topic') return 'topic'
   return templateId.value ? 'topic' : null
 })
-function setMode(m: StartMode | null, how: 'push' | 'replace' = 'replace') {
-  const rest = { ...route.query }
-  if (m) rest.start = m
-  else {
-    delete rest.start
-    // A template in the URL would skip the choice; it is kept in memory for when the topic path is picked again.
-    delete rest.template
-  }
-  void router[how]({ query: rest })
-}
-const isPptx = computed(() => mode.value === 'pptx')
-/** The template picked before going back to the choice, restored when the topic path is picked again. */
+/** The deck is imported as it is: no outline, no template, no prompt. */
+const isImport = computed(() => mode.value === 'both')
+/** The topic path with the PowerPoint's words as its source. */
+const isContent = computed(() => mode.value === 'content')
+/** The topic path on a hidden template made from the PowerPoint. */
+const isTemplate = computed(() => mode.value === 'template')
+const isPptx = computed(() => isImport.value || isContent.value || isTemplate.value)
+/** The template picked before going back to the start page, restored when a path that has one is picked again. */
 let parkedTemplate: string | null = null
+/** The PowerPoint mode last continued with, preselected on the way back. */
+let lastPptxMode: 'content' | 'template' | 'both' | null = null
 function choose(m: StartMode) {
-  const rest: Record<string, string> = { start: m }
-  if (m === 'topic' && parkedTemplate) rest.template = parkedTemplate
+  if (m !== 'topic') lastPptxMode = m
+  const rest: Record<string, string> = m === 'topic' ? { start: 'topic' } : { start: 'pptx', mode: m }
+  if ((m === 'topic' || m === 'content') && parkedTemplate) rest.template = parkedTemplate
   void router.push({ query: rest })
 }
 function backToChoice() {
   if (pending.value) return
   notice.clear()
   if (templateId.value) parkedTemplate = templateId.value
-  setMode(null, 'push')
+  const rest = { ...route.query }
+  delete rest.start
+  delete rest.mode
+  // A template in the URL would skip the start page.
+  delete rest.template
+  void router.push({ query: rest })
 }
 /** The PowerPoint is held in memory only: a reload keeps the mode (from the URL) with an empty dropzone. */
 const pptx = usePowerPointStart()
@@ -106,7 +121,8 @@ const hasDeck = computed(() => pptx.phase.value === 'ready' && pptx.preview.valu
 const prompt = ref('')
 const files = ref<File[]>([])
 const options = ref<CreateOptions>({
-  slides: '',
+  duration: '',
+  durationCustom: false,
   images: '',
   videos: '',
   language: AUTO_LANGUAGE,
@@ -135,13 +151,17 @@ watch(
   },
 )
 const pptxLost = computed(() => isPptx.value && draft.hadPptx.value && pptx.preview.value === null)
-/** A PowerPoint attached as a document: offer to start from it instead, keeping its design. */
-const pptxInTopic = computed(() => files.value.find((f) => f.name.toLowerCase().endsWith('.pptx')) ?? null)
+/** A PowerPoint attached as a document on the topic path: offer to start from it instead. */
+const pptxInTopic = computed(() => (isPptx.value ? null : (files.value.find((f) => f.name.toLowerCase().endsWith('.pptx')) ?? null)))
+/** In content mode the PowerPoint takes one of the file places. */
+const tooManyFiles = computed(() => isContent.value && files.value.length >= MAX_FILES)
+/** What the backend is asked to do when the content-only box is left empty. */
+const CONTENT_PROMPT = 'Build this presentation from the content of the attached PowerPoint.'
 function moveToPowerPoint() {
   const file = pptxInTopic.value
   if (!file) return
   files.value = files.value.filter((f) => f !== file)
-  setMode('pptx')
+  backToChoice()
   void pptx.selectFile(file)
 }
 
@@ -180,20 +200,31 @@ watch(
     error.value = ''
   },
 )
-const stage = ref<'' | 'documents' | 'outline' | 'photo' | 'import'>('')
+const stage = ref<'' | 'documents' | 'template' | 'presenterDesign' | 'presenterSlides' | 'outline' | 'photo' | 'import'>('')
+// The design takes minutes: a user who has left in the meantime must not get a deck, nor be pulled back to it.
+let left = false
+onBeforeUnmount(() => (left = true))
+/** How far the presenter design is, shown while an import waits for it. */
+const designProgress = ref('')
 const error = ref('')
-// In PowerPoint mode the deck is the topic and brings its own look; the narration language must be chosen.
-const hasTopic = computed(() => (isPptx.value ? hasDeck.value : prompt.value.trim() !== '' || files.value.length > 0))
-const hasTemplate = computed(() => isPptx.value || !!chosen.value)
-const hasLanguage = computed(() => !isPptx.value || options.value.language !== AUTO_LANGUAGE)
-/** Everything Next and Create outline / Import slides need (in topic mode: a topic and a template). */
-const complete = computed(() => hasTopic.value && hasTemplate.value && hasLanguage.value)
+// With an import or content only, the PowerPoint is the topic; on its template the user still says what it is about.
+// Only an import or content only reads documents up front, so only they need a language.
+const hasPrompt = computed(() => prompt.value.trim() !== '' || files.value.length > 0)
+const hasTopic = computed(() => (isTemplate.value ? hasDeck.value && hasPrompt.value : isPptx.value ? hasDeck.value : hasPrompt.value))
+const hasTemplate = computed(() => isImport.value || isTemplate.value || !!chosen.value)
+const hasLanguage = computed(() => !(isImport.value || isContent.value) || options.value.language !== AUTO_LANGUAGE)
+/** An import keeps the PowerPoint's slides, so it has no duration. */
+const hasDuration = computed(() => isImport.value || !options.value.durationCustom || options.value.duration !== '')
+/** How many slides the duration asks for; null leaves it to the outline. */
+const slideTarget = computed(() => slidesForDuration(options.value.duration, options.value.includeTableOfContents))
+/** Everything Next and Create outline / Import slides need. */
+const complete = computed(() => hasTopic.value && hasTemplate.value && hasLanguage.value && hasDuration.value && !tooManyFiles.value)
 const canSubmit = computed(() => !pending.value && complete.value)
 
 // --- Two steps, free to visit in either order: Topic, then Presenter. Creating needs a topic and a template. ---
 type NewStepKey = Extract<WizardStepKey, 'topic' | 'presenter'>
 const step = ref<NewStepKey>('topic')
-const languageNeeded = computed(() => files.value.length > 0 && options.value.language === AUTO_LANGUAGE)
+const languageNeeded = computed(() => !isImport.value && !isContent.value && files.value.length > 0 && options.value.language === AUTO_LANGUAGE)
 
 function clip(text: string, max = 44) {
   const t = text.trim().replace(/\s+/g, ' ')
@@ -201,7 +232,7 @@ function clip(text: string, max = 44) {
 }
 const items = computed<WizardStepItem[]>(() => {
   const n = files.value.length
-  const topic = isPptx.value
+  const topic = isImport.value || isContent.value
     ? hasDeck.value
       ? t('views.new.pptxSummary', { name: pptx.file.value?.name ?? '', count: pptx.slideCount.value }, pptx.slideCount.value)
       : ''
@@ -210,7 +241,7 @@ const items = computed<WizardStepItem[]>(() => {
       : n
         ? t('views.new.documentCount', { count: n }, n)
         : ''
-  const reason = isPptx.value ? t('views.new.lockedImport') : t('views.new.locked')
+  const reason = isImport.value ? t('views.new.lockedImport') : t('views.new.locked')
   const locked = (key: WizardStepKey, label: string): WizardStepItem => ({ key, label, summary: '', state: 'locked', reason })
   const mine = (key: NewStepKey, label: string, summary: string, done: boolean): WizardStepItem => ({
     key,
@@ -220,7 +251,7 @@ const items = computed<WizardStepItem[]>(() => {
     reason: null,
   })
   return [
-    mine('topic', t('views.new.steps.topic'), [topic, !isPptx.value && chosen.value?.name].filter(Boolean).join(' · '), complete.value),
+    mine('topic', t('views.new.steps.topic'), [topic, isTemplate.value ? pptx.file.value?.name : !isImport.value && chosen.value?.name].filter(Boolean).join(' · '), complete.value),
     mine('presenter', t('views.new.steps.presenter'), presenterSummary(hasPhoto.value, wantsPresenter.value), false),
     locked('outline', t('views.new.steps.outline')),
     locked('preview', t('views.new.steps.preview')),
@@ -230,7 +261,7 @@ const items = computed<WizardStepItem[]>(() => {
 })
 
 const copy = computed<Record<NewStepKey, { heading: string; lede: string }>>(() => ({
-  topic: { heading: t('views.new.copy.topicHeading'), lede: isPptx.value ? t('views.new.copy.pptxLede') : t('views.new.copy.topicLede') },
+  topic: { heading: t('views.new.copy.topicHeading'), lede: t(`views.new.copy.${isImport.value ? 'pptxLede' : isContent.value ? 'contentLede' : isTemplate.value ? 'templateLede' : 'topicLede'}`) },
   presenter: { heading: t('views.new.copy.presenterHeading'), lede: t('views.new.copy.presenterLede') },
 }))
 const isStep = (key: WizardStepKey): key is NewStepKey => key === 'topic' || key === 'presenter'
@@ -250,16 +281,17 @@ function onNavigate(dir: 'back' | 'next') {
 const composer = ref<InstanceType<typeof TopicComposer> | null>(null)
 const look = ref<HTMLElement | null>(null)
 const chips = ref<InstanceType<typeof NewSetupChips> | null>(null)
-type BlockerId = 'topic' | 'look' | 'deck' | 'language'
+type BlockerId = 'topic' | 'look' | 'deck' | 'language' | 'files' | 'duration'
 const blockers = computed(() => {
   const list: { id: BlockerId; text: string }[] = []
   if (isPptx.value) {
     // Only while nothing is being read: during a check or a re-render there is nothing to fix, just wait.
     if (pptx.phase.value === 'idle' && !pptx.preview.value) list.push({ id: 'deck', text: t('views.new.blockers.deck') })
     if (!hasLanguage.value) list.push({ id: 'language', text: t('views.new.blockers.language') })
-    return list
+    if (tooManyFiles.value) list.push({ id: 'files', text: t('views.new.blockers.files') })
   }
-  if (!hasTopic.value) list.push({ id: 'topic', text: t('views.new.blockers.topic') })
+  if ((!isPptx.value || isTemplate.value) && !hasPrompt.value) list.push({ id: 'topic', text: t('views.new.blockers.topic') })
+  if (!hasDuration.value) list.push({ id: 'duration', text: t('views.new.blockers.duration') })
   if (!hasTemplate.value) list.push({ id: 'look', text: t('views.new.blockers.look') })
   return list
 })
@@ -267,7 +299,7 @@ const notice = useFooterNotice()
 /** Locked steps are closed until the outline exists; say what opens them, from wherever the user is. */
 function explainLocked() {
   const onPresenter = step.value === 'presenter'
-  if (isPptx.value) notice.show(onPresenter ? t('views.new.lockedNotice.importPresenter') : t('views.new.lockedNotice.importTopic'))
+  if (isImport.value) notice.show(onPresenter ? t('views.new.lockedNotice.importPresenter') : t('views.new.lockedNotice.importTopic'))
   else notice.show(onPresenter ? t('views.new.lockedNotice.presenter') : t('views.new.lockedNotice.topic'))
 }
 /**
@@ -275,13 +307,13 @@ function explainLocked() {
  * a presenter chosen but no photo it goes ahead voice-only, and says so.
  */
 const footerStatus = computed(() => {
-  if (pending.value) return stage.value ? t(`views.new.stage.${stage.value}`) : ''
+  if (pending.value) return stage.value ? [t(`views.new.stage.${stage.value}`), stage.value === 'presenterDesign' && designProgress.value].filter(Boolean).join(' ') : ''
   if (notice.text.value) return notice.text.value
   if (step.value !== 'presenter') return ''
   if (wantsPresenter.value && !hasPhoto.value) return t('views.new.status.noPhoto')
-  if (isPptx.value) return t('views.new.status.importCount', { count: pptx.slideCount.value }, pptx.slideCount.value)
-  const n = Number(options.value.slides)
-  const scope = n > 0 ? t('views.new.status.outlineCount', { count: n }, n) : t('views.new.status.outlineAuto')
+  if (isImport.value) return t('views.new.status.importCount', { count: pptx.slideCount.value }, pptx.slideCount.value)
+  const n = slideTarget.value
+  const scope = n !== null ? t('views.new.status.outlineCount', { count: n }, n) : t('views.new.status.outlineAuto')
   return `${scope}. ${t('views.new.status.noSlidesYet')}`
 })
 
@@ -297,12 +329,18 @@ async function fixMissing(id: BlockerId) {
     return
   }
   if (id === 'language') {
-    languageError.value = true
-    pptxStart.value?.focusLanguage()
+    if (isImport.value) {
+      languageError.value = true
+      pptxStart.value?.focusLanguage()
+    } else await chips.value?.openLanguage()
     return
   }
-  if (id === 'topic') {
+  if (id === 'topic' || id === 'files') {
     composer.value?.focus()
+    return
+  }
+  if (id === 'duration') {
+    document.getElementById('opt-duration')?.focus()
     return
   }
   const grid = look.value
@@ -313,11 +351,27 @@ async function fixMissing(id: BlockerId) {
   ;(radios.find((r) => r.getAttribute('aria-checked') === 'true') ?? radios[0])?.focus({ preventScroll: true })
 }
 
+/** One template import per upload: trying Create outline again reuses it. */
+let started: { preview: ImportPreview; look: DeckLook } | null = null
+/** Starts building the deck's own template (hidden) from the PowerPoint; the Outline step waits for it. */
+async function ownTemplate(): Promise<DeckLook> {
+  const preview = pptx.preview.value
+  const file = pptx.file.value
+  if (!preview || !file) throw new Error(t('views.new.blockers.deck'))
+  if (started?.preview === preview) return started.look
+  const task = await startImport(preview, { name: baseName(file.name), presenterLayouts: true, hidden: true })
+  const template = (task.data as { template_v2_id?: unknown } | null | undefined)?.template_v2_id
+  if (typeof template !== 'string' || !template) throw new Error(t('views.new.templateFailed'))
+  started = { preview, look: { template, own: true, templateTask: task.id } }
+  return started.look
+}
+
 async function submit() {
   if (!canSubmit.value) return
-  if (isPptx.value) return submitImport()
+  if (isImport.value) return submitImport()
   const o = options.value
-  if (files.value.length > 0 && o.language === AUTO_LANGUAGE) {
+  const sources = isContent.value && pptx.file.value ? [pptx.file.value, ...files.value] : files.value
+  if (sources.length > 0 && o.language === AUTO_LANGUAGE) {
     languageError.value = true
     error.value = t('views.new.languageError')
     step.value = 'topic'
@@ -331,16 +385,20 @@ async function submit() {
   error.value = ''
   try {
     let filePaths: string[] = []
-    if (files.value.length > 0) {
+    if (sources.length > 0) {
       stage.value = 'documents'
-      const documents = await uploadFiles(files.value)
+      const documents = await uploadFiles(sources)
       filePaths = documents.length > 0 ? await decomposeFiles(documents, o.language) : []
     }
+    let deckLook: DeckLook | null = chosen.value ? { template: chosen.value.id } : null
+    if (isTemplate.value) {
+      stage.value = 'template'
+      deckLook = await ownTemplate()
+    }
     stage.value = 'outline'
-    const slides = Number(o.slides)
     const created = await createPresentation({
-      content: prompt.value,
-      n_slides: slides > 0 ? slides : null,
+      content: isContent.value && !prompt.value.trim() ? CONTENT_PROMPT : prompt.value,
+      n_slides: slidesForDuration(o.duration, o.includeTableOfContents),
       n_images: mediaCountForRequest(o.images),
       n_videos: mediaCountForRequest(effectiveVideos(o.videos, hasPhoto.value)),
       file_paths: filePaths,
@@ -364,7 +422,7 @@ async function submit() {
       }
     }
     // Each deck remembers its look: the Outline step finds it even when reached without the query.
-    if (chosen.value) rememberDeckLook(created.id, { template: chosen.value.id })
+    if (deckLook) rememberDeckLook(created.id, deckLook)
     if (o.animate) {
       try {
         sessionStorage.setItem(animateFlagKey(created.id), '1')
@@ -373,11 +431,48 @@ async function submit() {
       }
     }
     // Stay pending until the navigation settles; a failure leaves the draft intact.
-    await router.push({ name: 'create', params: { id: created.id, step: 'outline' }, query: { ...(chosen.value && { template: chosen.value.id }) } })
+    await router.push({ name: 'create', params: { id: created.id, step: 'outline' }, query: { ...(deckLook && { template: deckLook.template }) } })
     draft.clear()
   } catch (e) {
     error.value = describeError(t('views.new.startFailed'), e, t('views.new.startRetry'))
     pending.value = false
+  }
+}
+
+/**
+ * Presenter slides in the deck's own style come from a hidden template built from the same PowerPoint. Resolves to that
+ * template and the layouts it kept; null when it can't be made, and the presenter then only goes in corners.
+ */
+async function designPresenterSlides(): Promise<{ template: string; kept: PresenterLayoutRef[] } | null> {
+  stage.value = 'presenterDesign'
+  designProgress.value = ''
+  try {
+    const { template, templateTask } = await ownTemplate()
+    await waitForTask(templateTask!, (task) => {
+      const { done, total } = readImportProgress(task)
+      designProgress.value = total ? t('views.new.designProgress', { done, total }) : ''
+    })
+    return { template, kept: await getPresenterLayouts(template) }
+  } catch {
+    // A failed design is started afresh if the user tries again.
+    started = null
+    toast.error(t('views.new.presenterDesignFailed'))
+    return null
+  }
+}
+
+/** Inserts the designed slides and writes their speaker notes. The deck exists already, so a failure only warns. */
+async function insertPresenterSlides(deck: Presentation, template: string, layouts: PresenterLayoutRef[]) {
+  stage.value = 'presenterSlides'
+  try {
+    const originals = [...deck.slides].sort((a, b) => a.index - b.index)
+    const known = new Set(originals.map((s) => s.id))
+    const updated = await addPresenterSlides(deck.id, template, placeInserts(layouts, originals.map((s) => uiWords(s.ui))))
+    const added = updated.slides.filter((s) => !known.has(s.id)).map((s) => s.index)
+    if (added.length < layouts.length) toast.error(t('views.new.presenterSlidesFailed'))
+    if (added.length) await generateSpeakerNotes(deck.id, { slide_indexes: added })
+  } catch {
+    toast.error(t('views.new.presenterSlidesFailed'))
   }
 }
 
@@ -391,16 +486,28 @@ async function submitImport() {
   languageError.value = false
   error.value = ''
   try {
+    // A count kept from topic mode can exceed this deck; '' (Automatic) stays ''.
+    const videos = mediaCountForRequest(effectiveVideos(clampMediaCount(o.videos, pptx.slideCount.value), hasPhoto.value))
+    // A full deck has no room for another slide: nothing to design.
+    const design = videos === 0 || pptx.slideCount.value >= MAX_OUTLINE_SLIDES ? null : await designPresenterSlides()
+    if (left) return
+    const plan = design ? allocatePresenters(videos, pptx.slideCount.value, design.kept) : { take: [], corners: videos }
     stage.value = 'import'
     const created = await importPresentation({
       pptx_url: preview.modified_pptx_url,
       language: o.language,
-      // A count kept from topic mode can exceed this deck; '' (Automatic) stays ''.
-      n_videos: mediaCountForRequest(effectiveVideos(clampMediaCount(o.videos, pptx.slideCount.value), hasPhoto.value)),
+      n_videos: plan.corners,
+      presenter_avoid: neighboursOfInserts(plan.take, pptx.slideCount.value),
       fonts: preview.fonts,
       title: baseName(file.name),
       source_name: file.name,
     })
+    if (design) {
+      if (plan.take.length) await insertPresenterSlides(created, design.template, plan.take)
+      // The inserted slides are plain slides now; the temporary template has done its work.
+      await deleteTemplate(design.template).catch(() => {})
+      started = null
+    }
     if (portrait.value) {
       stage.value = 'photo'
       try {
@@ -439,13 +546,13 @@ watch(
 watch(mode, (now, before) => {
   if (now && !before) {
     step.value = 'topic'
-    void nextTick().then(() => nextTick(() => (now === 'pptx' ? pptxStart.value?.focusDeck() : composer.value?.focus())))
+    void nextTick().then(() => nextTick(() => (now === 'topic' ? composer.value?.focus() : pptxStart.value?.focusDeck())))
   }
 })
 </script>
 
 <template>
-  <StartChooser v-if="!mode" @choose="choose" />
+  <StartChooser v-if="!mode" :start="pptx" :initial="lastPptxMode" @choose="choose" />
   <WizardLayout
     v-else
     :title="t('views.new.title')"
@@ -463,18 +570,19 @@ watch(mode, (now, before) => {
     <form id="new-form" class="flex flex-col gap-6" @submit.prevent="onCreate">
       <template v-if="step === 'topic'">
       <p v-if="pptxLost" role="note" data-testid="pptx-lost" class="text-[12px] text-tx-a9c4d2">{{ t('views.new.pptxLost') }}</p>
-      <PowerPointStart v-if="isPptx" ref="pptxStart" v-model:language="options.language" :start="pptx" :disabled="pending" :language-error="languageError" />
-      <template v-else>
+      <PowerPointStart v-if="isPptx" ref="pptxStart" v-model:language="options.language" :start="pptx" :variant="isImport ? 'import' : isTemplate ? 'template' : 'content'" :disabled="pending" :language-error="languageError" />
+      <template v-if="!isImport">
       <section class="flex flex-col gap-3" aria-labelledby="new-topic-h">
         <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h3 id="new-topic-h" class="flex items-center gap-2 text-[13px] font-medium text-tx-e4ecf0">
             <span class="grid size-5 place-items-center rounded-full bg-sx-bee3f31f text-[12px] font-semibold text-accent">1</span>
-            {{ t('views.new.topicTitle') }}
+            {{ t(isContent ? 'views.new.contentTopicTitle' : 'views.new.topicTitle') }}
           </h3>
-          <span class="text-[12px] text-tx-8e9ca4">{{ t('views.new.topicHint') }}</span>
+          <span class="text-[12px] text-tx-8e9ca4">{{ t(isContent ? 'views.new.contentTopicHint' : 'views.new.topicHint') }}</span>
         </div>
-        <TopicComposer ref="composer" v-model:prompt="prompt" v-model:files="files" :disabled="pending" @submit="onCreate" />
-        <NewSetupChips ref="chips" v-model:options="options" :has-photo="hasPhoto" :disabled="pending" />
+        <TopicComposer ref="composer" v-model:prompt="prompt" v-model:files="files" :placeholder="isContent ? t('views.new.contentPlaceholder') : undefined" :disabled="pending" @submit="onCreate" />
+        <NewSetupChips ref="chips" v-model:options="options" :disabled="pending" />
+        <DurationPicker v-model="options" :disabled="pending" />
         <p v-if="filesLost" role="note" class="text-[12px] text-tx-a9c4d2">{{ t('views.new.filesLost') }}</p>
         <p v-if="languageNeeded" role="note" class="text-[12px] text-tx-a9c4d2">
           {{ t('views.new.languageNeeded') }}
@@ -486,7 +594,10 @@ watch(mode, (now, before) => {
         </p>
       </section>
 
-      <section ref="look" class="flex flex-col gap-3 border-t border-ov/[0.06] pt-5" aria-labelledby="new-look-h">
+      <p v-if="isTemplate" role="note" data-testid="pptx-look" class="flex items-center gap-2 border-t border-ov/[0.06] pt-5 text-[12px] text-tx-a9c4d2">
+        {{ t('views.new.pptxLook', { name: pptx.file.value?.name ?? t('views.new.yourPptx') }) }}
+      </p>
+      <section v-else ref="look" class="flex flex-col gap-3 border-t border-ov/[0.06] pt-5" aria-labelledby="new-look-h">
         <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h3 id="new-look-h" class="flex items-center gap-2 text-[13px] font-medium text-tx-e4ecf0">
             <span class="grid size-5 place-items-center rounded-full bg-sx-bee3f31f text-[12px] font-semibold text-accent">2</span>
@@ -499,6 +610,7 @@ watch(mode, (now, before) => {
         <NewTemplateSelector v-else-if="templates.data.value?.length" v-model="selectedTemplate" :templates="templates.data.value" :allow-later="false" :disabled="pending" />
         <Alert v-else class="py-2 text-[12px]">{{ t('views.new.noTemplates') }}</Alert>
       </section>
+      <AdvancedOptions v-model="options" :has-photo="hasPhoto" :disabled="pending" />
       </template>
       </template>
 
@@ -507,7 +619,7 @@ watch(mode, (now, before) => {
         v-model="portrait"
         v-model:wants="wantsPresenter"
         v-model:options="options"
-        :slide-count="isPptx && pptx.preview.value ? pptx.slideCount.value : undefined"
+        :slide-count="isImport && pptx.preview.value ? pptx.slideCount.value : undefined"
         :disabled="pending"
         :error="photoError"
         :photo-lost="photoLost"
@@ -538,7 +650,7 @@ watch(mode, (now, before) => {
             :disabled="!canSubmit"
           >
             <Sparkles class="size-[17px]" aria-hidden="true" />
-            {{ pending ? t('views.new.working') : isPptx ? t('views.new.importSlides') : t('views.new.createOutline') }}
+            {{ pending ? t('views.new.working') : isImport ? t('views.new.importSlides') : t('views.new.createOutline') }}
           </Button>
           <Button
             v-else

@@ -244,7 +244,9 @@ class _Phase:
         else:
             layout, silhouette_png = outcome
             self.kept[index] = layout
-            self.states[index] = PresenterLayoutState(status="kept", preview_url=_serve_preview(silhouette_png))
+            self.states[index] = PresenterLayoutState(
+                status="kept", preview_url=_serve_preview(silhouette_png), archetype=brief.archetype
+            )
         await self.report()
 
     async def run_all(self, timeout: float) -> None:
