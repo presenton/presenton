@@ -32,3 +32,8 @@
 **Files:** `OutlineStep.vue`, `ExportStep.vue`, `api/templates.ts`.
 - [ ] While `templateTask` is pending: footer says how far it is, Generate disabled. Error: Retry, or pick a template. Export shows "Save this look to my templates" for a hidden own look.
 - [ ] Tests, fail, implement, `npm run check`, commit.
+
+## Outcome (2026-12-01)
+Tasks 1-3 done; unit tests pass. **Not run:** a signed-in live run on a rebuilt stack.
+Rulings: running imports are filtered on `task.data.hidden` (task `payload` is not returned to clients); the unknown-template cleanup on `/new` now only runs on that page.
+Follow-up: orphaned hidden templates are never deleted; another browser (no localStorage) asks the user to pick a template.
