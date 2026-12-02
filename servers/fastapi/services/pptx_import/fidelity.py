@@ -17,6 +17,7 @@ import colorsys
 import copy
 import logging
 import math
+import os
 import posixpath
 import re
 import zipfile
@@ -1042,15 +1043,24 @@ def _fix_paragraphs(element: dict, shape: _Shape, scale: float) -> None:
             for ch, rep in symbols.items():
                 text = text.replace(ch, rep)
             expected.append((p_index, l_index, text))
-    # The converter drops empty paragraphs at the start or end of a text box.
-    while len(expected) > len(lines) and expected[0][2].strip() == "":
-        expected.pop(0)
-    if expected and expected[0][1] > 0:  # a dropped leading soft break: the line opens its paragraph
+    # The converter drops empty paragraphs at the start or end of a text box. Leading ones push
+    # the text down (often to leave room for a picture above it), so they are put back.
+    leading = 0
+    while len(expected) > len(lines) + leading and expected[leading][2].strip() == "":
+        leading += 1
+    if not leading and expected and expected[0][1] > 0:
+        # a dropped leading soft break: the line opens its paragraph
         expected[0] = (expected[0][0], 0, expected[0][2])
-    while len(expected) > len(lines) and expected[-1][2].strip() == "" and expected[-1][1] == 0:
+    while len(expected) > len(lines) + leading and expected[-1][2].strip() == "" and expected[-1][1] == 0:
         expected.pop()
-    if len(expected) != len(lines):
+    if len(expected) != len(lines) + leading:
         return
+    converted_lines = lines
+    if leading:
+        if not lines[0]:
+            return
+        # Empty lines in the font of the text they push down, not the element default.
+        lines = [[{**lines[0][0], "text": ""}] for _ in range(leading)] + lines
 
     element_align = (element.get("alignment") or {}).get("horizontal") if isinstance(element.get("alignment"), dict) else None
     paragraphs: list[dict] = []
@@ -1104,7 +1114,7 @@ def _fix_paragraphs(element: dict, shape: _Shape, scale: float) -> None:
         if bullet or indent or first_line or before or after:
             meaningful = True
         paragraphs.append(props)
-    if not meaningful and new_lines == lines:
+    if not meaningful and new_lines == converted_lines:
         return
     element["runs"] = _join_lines(new_lines)
     if meaningful:
@@ -1233,6 +1243,60 @@ def _merge_shape_text(elements: list, matched: list[Optional[_Shape]]) -> list:
     return out
 
 
+# PowerPoint line spacing (a:lnSpc/a:spcPct, which the converter copies as a ratio) is a share
+# of single spacing, about 1.2 em; CSS line-height is in em.
+_SINGLE_LINE_EM = 1.2
+
+
+def _css_line_heights(element: Any, seen: Optional[set[int]] = None) -> None:
+    """Convert every converter line_height in the element tree, each font dict once."""
+    seen = set() if seen is None else seen
+    if isinstance(element, list):
+        for item in element:
+            _css_line_heights(item, seen)
+        return
+    if not isinstance(element, dict):
+        return
+    for key, value in element.items():
+        if key == "font" and isinstance(value, dict):
+            if id(value) not in seen and _num(value.get("line_height")) is not None:
+                seen.add(id(value))
+                value["line_height"] = round(value["line_height"] * _SINGLE_LINE_EM, 3)
+        elif key in ("runs", "child", "children", "elements"):
+            _css_line_heights(value, seen)
+
+
+def _lower_strut(element: Any) -> None:
+    """Lower an element font size that every visible run overrides to the smallest run size.
+
+    In HTML the element font size sets every line's minimum height, so a title with a large
+    first line and smaller wrapped lines would space the small lines as if they were large.
+    PowerPoint sizes each line by its own text. Runs that rely on the element size keep it.
+    """
+    if not isinstance(element, dict):
+        return
+    for key in ("child", "children", "elements"):
+        nested = element.get(key)
+        for item in nested if isinstance(nested, list) else [nested]:
+            _lower_strut(item)
+    font, runs = element.get("font"), element.get("runs")
+    if element.get("type") != "text" or not isinstance(font, dict) or not isinstance(runs, list):
+        return
+    base = _num(font.get("size"))
+    sizes = []
+    for run in runs:
+        if not isinstance(run, dict) or not isinstance(run.get("text"), str):
+            return
+        if not run["text"].strip():
+            continue
+        size = _num((run.get("font") or {}).get("size")) if isinstance(run.get("font"), dict) else None
+        if size is None:
+            return
+        sizes.append(size)
+    if base is not None and sizes and min(sizes) < base:
+        element["font"] = {**font, "size": min(sizes)}
+
+
 def _slide_parts(package: _Package) -> list[str]:
     presentation = package.xml("ppt/presentation.xml")
     rels = package.rels("ppt/presentation.xml")
@@ -1270,10 +1334,81 @@ def _improve_slide(package: _Package, slide_part: str, layout: dict, scale: floa
     elements = []
     matched: list[Optional[_Shape]] = []
     for element in layout.get("elements") or []:
+        element = copy.deepcopy(element)
+        _css_line_heights(element)
+        _lower_strut(element)
         shape = _match(element, shapes) if isinstance(element, dict) else None
         elements.append(_improve_element(element, shape, scale) if shape else element)
         matched.append(shape)
     return {**layout, "elements": _merge_shape_text(elements, matched)}
+
+
+def _inherited_xfrm(ph, level_chain: list):
+    for i, parent_tree in enumerate(level_chain):
+        parent = _find_placeholder(parent_tree, ph, by_idx=i == 0)
+        xfrm = _xfrm(parent) if parent is not None else None
+        if xfrm is not None and xfrm.find("a:off", NS) is not None and xfrm.find("a:ext", NS) is not None:
+            return xfrm
+    return None
+
+
+def _position_placeholders(package: _Package, slide_part: str) -> Optional[bytes]:
+    """The slide XML with inherited positions written into its text placeholders, or None."""
+    layout_part = package.related(slide_part, "slideLayout")
+    master_part = package.related(layout_part, "slideMaster") if layout_part else None
+    if not master_part:
+        return None
+    level_chain = [package.xml(layout_part), package.xml(master_part)]
+    slide = etree.fromstring(package._archive.read(slide_part))  # a copy to change
+    sp_tree = slide.find("p:cSld/p:spTree", NS)
+    changed = False
+    for sp in sp_tree.findall("p:sp", NS) if sp_tree is not None else []:
+        ph, sp_pr = _ph(sp), sp.find("p:spPr", NS)
+        if ph is None or sp_pr is None or _xfrm(sp) is not None:
+            continue
+        if not "".join(sp.itertext()).strip() or sp.find("p:txBody", NS) is None:
+            continue
+        xfrm = _inherited_xfrm(ph, level_chain)
+        if xfrm is not None:
+            sp_pr.insert(0, copy.deepcopy(xfrm))
+            changed = True
+    if not changed:
+        return None
+    return etree.tostring(slide, xml_declaration=True, encoding="UTF-8", standalone=True)
+
+
+def with_placeholder_positions(pptx_path: str, target_path: str) -> bool:
+    """Write a copy of the deck whose text placeholders carry their inherited position.
+
+    The converter drops a placeholder that takes its position from the slide layout or master
+    (an empty ``p:spPr``), and with it the slide's body text. Returns False, writing nothing, when
+    no slide needs it or the deck cannot be read. Never raises.
+    """
+    try:
+        with zipfile.ZipFile(pptx_path) as archive:
+            package = _Package(archive)
+            patched = {}
+            for slide_part in _slide_parts(package):
+                try:
+                    data = _position_placeholders(package, slide_part)
+                except Exception:
+                    LOGGER.exception("[presentation.import] fidelity: placeholders of %s left as is", slide_part)
+                    continue
+                if data is not None:
+                    patched[slide_part] = data
+            if not patched:
+                return False
+            with zipfile.ZipFile(target_path, "w", zipfile.ZIP_DEFLATED) as out:
+                for item in archive.infolist():
+                    out.writestr(item, patched.get(item.filename) or archive.read(item.filename))
+        return True
+    except Exception:
+        LOGGER.exception("[presentation.import] fidelity: cannot position placeholders of %s", pptx_path)
+        try:
+            os.remove(target_path)
+        except OSError:
+            pass
+        return False
 
 
 def improve_imported_layouts(pptx_path: str, layouts: list[dict], width: float) -> list[dict]:

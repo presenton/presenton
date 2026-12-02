@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import os
+import tempfile
 from dataclasses import dataclass
 from pathlib import PurePath
 from typing import Any, Optional
@@ -13,7 +14,10 @@ from pydantic import ValidationError
 from constants.presentation import MAX_NUMBER_OF_SLIDES
 from models.presentation_import import ImportPresentationRequest
 from services.export_task_service import EXPORT_TASK_SERVICE
-from services.pptx_import.fidelity import improve_imported_layouts
+from services.pptx_import.fidelity import (
+    improve_imported_layouts,
+    with_placeholder_positions,
+)
 from services.pptx_import.fit import fit_slide_to_stage, slide_background_color
 from services.pptx_import.notes import align_speaker_notes, read_speaker_notes
 from services.pptx_import.presenter_slots import (
@@ -69,6 +73,34 @@ async def _converted_layouts(pptx_path: str) -> list[dict[str, Any]]:
     return pptx_json.layouts
 
 
+async def _converted_layouts_with_placeholders(pptx_path: str) -> list[dict[str, Any]]:
+    """Convert a copy whose layout-positioned placeholders carry their position.
+
+    The converter drops those placeholders (and their text). Everything else keeps reading the
+    original file.
+    """
+    handle, positioned = tempfile.mkstemp(
+        prefix=".positioned-", suffix=".pptx", dir=os.path.dirname(pptx_path)
+    )
+    os.close(handle)
+    try:
+        if await asyncio.to_thread(with_placeholder_positions, pptx_path, positioned):
+            try:
+                return await _converted_layouts(positioned)
+            except Exception:
+                LOGGER.exception(
+                    "[presentation.import] positioned copy failed to convert, "
+                    "converting the original pptx_path=%s",
+                    pptx_path,
+                )
+        return await _converted_layouts(pptx_path)
+    finally:
+        try:
+            os.remove(positioned)
+        except OSError:
+            pass
+
+
 async def _speaker_notes(pptx_path: str, layout_ids: list[str]) -> list[str]:
     try:
         notes = await asyncio.to_thread(read_speaker_notes, pptx_path)
@@ -120,7 +152,7 @@ async def build_imported_deck(request: ImportPresentationRequest) -> ImportedDec
             status_code=404, detail="PowerPoint file not found. Upload it again."
         )
 
-    layouts = await _converted_layouts(pptx_path)
+    layouts = await _converted_layouts_with_placeholders(pptx_path)
     if not layouts:
         raise HTTPException(status_code=400, detail="The PowerPoint has no slides.")
     if len(layouts) > MAX_NUMBER_OF_SLIDES:

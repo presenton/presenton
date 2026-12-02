@@ -220,7 +220,7 @@ def test_stored_autofit_shrink_scales_the_text(deck):
     [shrunk] = improve(deck, element)
     assert shrunk["font"]["size"] == pytest.approx(14.4)
     assert shrunk["runs"][0]["font"]["size"] == pytest.approx(14.4)
-    assert shrunk["font"]["line_height"] == pytest.approx(0.9)
+    assert shrunk["font"]["line_height"] == pytest.approx(1.2 * 0.9)  # CSS em, then the 10% reduction
     assert "vertical" not in (shrunk.get("alignment") or {})
 
 
@@ -417,3 +417,129 @@ def test_presenter_corner_sees_merged_card_text():
     ui = {"components": [{"id": "all", "position": {"x": 0, "y": 0}, "elements": [card]}]}
     [(_, box)] = content_element_boxes(ui, include_decorative=True)
     assert (box.position.x, box.position.y, box.size.width) == (1000, 560, 220)
+
+
+# ---- Leading empty paragraphs, line spacing, inherited placeholder positions -----------------
+
+
+@pytest.fixture
+def spaced_deck(tmp_path):
+    prs = Presentation()
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    box = slide.shapes.add_textbox(px(100), px(100), px(400), px(300))
+    box.name = "Spaced 1"
+    frame = box.text_frame
+    for index in range(2):  # empty lines that leave room for a picture above the text
+        _paragraph(frame, index == 0)
+    first = _paragraph(frame, False)
+    first.add_run().text = "Under the picture"
+    path = tmp_path / "spaced.pptx"
+    prs.save(str(path))
+    return str(path)
+
+
+def test_leading_empty_paragraphs_the_converter_drops_come_back(spaced_deck):
+    element = text("Spaced 1", 100, 100, 400, 300, ["Under the picture"])
+    element["alignment"] = {"horizontal": "justify"}
+    element["runs"][0]["font"] = {"size": 24, "family": "Century Gothic"}
+    [spaced] = improve(spaced_deck, element)
+    assert "".join(r["text"] for r in spaced["runs"]) == "\n\nUnder the picture"
+    # The empty lines keep the text's own size: the element font alone would be 18.
+    assert spaced["runs"][0]["font"] == {"size": 24, "family": "Century Gothic"}
+    assert len(spaced["paragraphs"]) == 3
+
+
+def test_line_spacing_becomes_a_css_line_height(para_deck):
+    # PowerPoint's spcPct is a share of single spacing (about 1.2 em); CSS line-height is in em.
+    shared = {"size": 18, "line_height": 0.95}
+    element = text("Para 1", 100, 100, 400, 200, ["Intro\nCentred\nsoft"])
+    element["font"]["line_height"] = 0.85
+    element["runs"][0]["font"] = shared
+    unmatched = text("Not in the deck", 0, 0, 50, 50, ["x"])
+    unmatched["font"]["line_height"] = 1.5
+    para, other = improve(para_deck, element, unmatched)
+    assert para["font"]["line_height"] == pytest.approx(1.02)
+    # Runs split into lines share a font dict: each is converted once.
+    assert [r["font"]["line_height"] for r in para["runs"]] == [pytest.approx(1.14)] * len(para["runs"])
+    assert other["font"]["line_height"] == pytest.approx(1.8)
+    assert "line_height" not in other["runs"][0]["font"]
+
+
+def test_placeholder_without_its_own_position_gets_the_inherited_one(tmp_path):
+    from services.pptx_import.fidelity import with_placeholder_positions
+
+    prs = Presentation()
+    slide = prs.slides.add_slide(prs.slide_layouts[1])  # Title and Content
+    title, body = slide.placeholders[0], slide.placeholders[1]
+    title.text_frame.text = "Title"
+    body.text_frame.text = "Body text"
+    for shape in (title, body):
+        assert shape._element.spPr.find(f"{A}xfrm") is None
+    source = tmp_path / "ph.pptx"
+    prs.save(str(source))
+
+    target = tmp_path / "ph-positioned.pptx"
+    assert with_placeholder_positions(str(source), str(target)) is True
+    patched = Presentation(str(target)).slides[0]
+    layout_body = prs.slide_layouts[1].placeholders[1]
+    body_xfrm = patched.placeholders[1]._element.spPr.find(f"{A}xfrm")
+    assert body_xfrm is not None
+    assert (patched.placeholders[1].left, patched.placeholders[1].top) == (layout_body.left, layout_body.top)
+    assert (patched.placeholders[1].width, patched.placeholders[1].height) == (layout_body.width, layout_body.height)
+    assert patched.placeholders[1].text_frame.text == "Body text"
+
+
+def test_deck_without_unpositioned_placeholders_is_not_copied(deck, tmp_path):
+    from services.pptx_import.fidelity import with_placeholder_positions
+
+    target = tmp_path / "copy.pptx"
+    assert with_placeholder_positions(deck, str(target)) is False
+    assert not target.exists()
+
+
+def test_import_falls_back_to_the_original_when_the_positioned_copy_fails(tmp_path, monkeypatch):
+    import asyncio
+
+    from services.pptx_import import service
+
+    prs = Presentation()
+    slide = prs.slides.add_slide(prs.slide_layouts[1])
+    slide.placeholders[1].text_frame.text = "Body text"
+    source = tmp_path / "ph.pptx"
+    prs.save(str(source))
+    converted = []
+
+    async def fake_convert(path):
+        converted.append(path)
+        if path != str(source):
+            raise RuntimeError("converter rejected the copy")
+        return [{"id": "slide_1"}]
+
+    monkeypatch.setattr(service, "_converted_layouts", fake_convert)
+    layouts = asyncio.run(service._converted_layouts_with_placeholders(str(source)))
+    assert layouts == [{"id": "slide_1"}]
+    assert converted[-1] == str(source) and len(converted) == 2
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["ph.pptx"]
+
+
+def test_element_font_size_does_not_hold_up_smaller_lines(deck):
+    # In HTML the element font size is every line's minimum height (the strut): a 52 px title
+    # with 26 px wrapped lines would space those lines 52 px apart.
+    element = text("Box 3", 400, 100, 200, 80, [])
+    element["font"] = {"size": 52, "color": "#000000"}
+    element["runs"] = [
+        {"text": "Big", "font": {"size": 52}},
+        {"text": "\n", "font": {}},
+        {"text": "small wrapped text", "font": {"size": 26, "bold": True}},
+    ]
+    [fixed] = improve(deck, element)
+    assert fixed["font"]["size"] == 26
+    assert [r["font"].get("size") for r in fixed["runs"]] == [52, None, 26]
+
+
+def test_element_font_size_stays_when_a_run_relies_on_it(deck):
+    element = text("Box 3", 400, 100, 200, 80, [])
+    element["font"] = {"size": 52, "color": "#000000"}
+    element["runs"] = [{"text": "Big", "font": {"size": 52}}, {"text": " default", "font": {}}]
+    [fixed] = improve(deck, element)
+    assert fixed["font"]["size"] == 52

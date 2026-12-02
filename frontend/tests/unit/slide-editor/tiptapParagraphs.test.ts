@@ -51,6 +51,20 @@ describe('paragraphs in the inline editor', () => {
     expect(nodes[1]!.content?.map((n) => n.type)).toEqual(['text', 'hardBreak', 'text'])
   })
 
+  it('keeps leading empty paragraphs (room left for a picture above the text)', () => {
+    const font = { size: 24, family: 'Century Gothic' }
+    const paragraphs = [
+      { alignment: 'justify' as const, space_after: 5.76 },
+      { alignment: 'justify' as const, space_after: 5.76 },
+      { alignment: 'justify' as const, space_after: 5.76 },
+      { alignment: 'justify' as const, space_after: 5.76 },
+    ]
+    const doc = runsToDoc([{ text: '\n\n\nText', font }], false, { align: 'justify', paragraphs })
+    expect(paragraphNodes(doc)).toHaveLength(4)
+    expect(docToRuns(doc, false).map((r) => ('text' in r ? r.text : '')).join('')).toBe('\n\n\nText')
+    expect(docToParagraphs(doc)).toEqual(paragraphs)
+  })
+
   it('round-trips runs and paragraphs', () => {
     const paragraphs = [{ space_after: 6, alignment: 'left' as const }, { alignment: 'center' as const }, { continues: true }]
     const doc = runsToDoc([{ text: 'Intro\nCentred\nsoft' }], false, { align: 'left', paragraphs })
