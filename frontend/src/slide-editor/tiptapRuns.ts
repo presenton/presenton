@@ -46,6 +46,14 @@ import {
   type TemplateV2TextEditStyle,
 } from '@/slide-editor/model'
 import { readableTableTextColor } from '@/slide-editor/tableColors'
+import {
+  applicableParagraphs,
+  bulletLabels,
+  lineCount,
+  paragraphBlocks,
+  splitRunsIntoLines,
+  type TextParagraph,
+} from '@/render/legacy/lib/text-paragraphs'
 import { cellBox } from '@/slide-editor/tableGeometry'
 import { tableCellAt, tableSize, updateTableCell, type RawRecord, type TableCellRef } from '@/slide-editor/tableOps'
 
@@ -58,6 +66,8 @@ export interface RunConvertOptions {
   baseFont?: Font
   /** Paragraph alignment written into the doc. */
   align?: TextAlignValue
+  /** Per-line paragraph properties (already checked against the runs' line count). */
+  paragraphs?: TextParagraph[] | null
 }
 
 /** Font fields stored as textStyle attributes (the rest are marks). */
@@ -118,6 +128,9 @@ function fontFromMarks(marks: JSONContent['marks'], baseFont?: Font): Font | und
 /** Text runs → Tiptap doc. Text is one paragraph with hard breaks; a list is one paragraph per item. */
 export function runsToDoc(runs: TextRun[], list: boolean, options: RunConvertOptions = {}): JSONContent {
   const { baseFont, align } = options
+  if (!list && options.paragraphs && applicableParagraphs(options.paragraphs, lineCount(runs as never[]))) {
+    return paragraphRunsToDoc(runs, options.paragraphs, baseFont, align)
+  }
   const paragraphs: JSONContent[][] = [[]]
   const current = () => paragraphs[paragraphs.length - 1]!
 
@@ -148,6 +161,79 @@ export function runsToDoc(runs: TextRun[], list: boolean, options: RunConvertOpt
       ...(content.length > 0 ? { content } : {}),
     })),
   }
+}
+
+function runNodes(run: TextRun, baseFont?: Font): JSONContent[] {
+  if (isLatexTextRun(run)) {
+    return [{ type: 'latexRun', attrs: { latex: run.latex, displayMode: run.display_mode ?? false, font: run.font ?? null } }]
+  }
+  if (!run.text) return []
+  const marks = marksForFont(runFont(run, baseFont))
+  return [{ type: 'text', text: encodeBoundarySpacesForEditor(run.text), ...(marks?.length ? { marks } : {}) }]
+}
+
+/** The paragraph properties a Tiptap paragraph carries, besides its textAlign. */
+function paragraphFormat(paragraph: TextParagraph, label: string | null): Record<string, unknown> | null {
+  const rest: Record<string, unknown> = { ...paragraph }
+  delete rest.alignment
+  delete rest.continues
+  for (const key of Object.keys(rest)) if (rest[key] == null) delete rest[key]
+  if (label) rest.label = label
+  return Object.keys(rest).length > 0 ? rest : null
+}
+
+/** Text with paragraphs: one Tiptap paragraph per paragraph, soft line breaks as hard breaks. */
+function paragraphRunsToDoc(
+  runs: TextRun[],
+  paragraphs: TextParagraph[],
+  baseFont: Font | undefined,
+  align: TextAlignValue | undefined,
+): JSONContent {
+  const blocks = paragraphBlocks(splitRunsIntoLines(runs as never[]) as unknown as TextRun[][], paragraphs)
+  const labels = bulletLabels(blocks.map((block) => block.paragraph))
+  return {
+    type: 'doc',
+    content: blocks.map((block, index) => {
+      const content: JSONContent[] = []
+      block.lines.forEach((line, lineIndex) => {
+        if (lineIndex > 0) content.push({ type: 'hardBreak' })
+        for (const run of line) content.push(...runNodes(run, baseFont))
+      })
+      const textAlign = block.paragraph.alignment ?? align
+      const format = paragraphFormat(block.paragraph, labels[index])
+      const attrs = { ...(textAlign ? { textAlign } : {}), ...(format ? { paragraphFormat: format } : {}) }
+      return {
+        type: 'paragraph',
+        ...(Object.keys(attrs).length ? { attrs } : {}),
+        ...(content.length > 0 ? { content } : {}),
+      }
+    }),
+  }
+}
+
+/**
+ * Per-line paragraph properties of a text doc, matching the lines `docToRuns` produces: each Tiptap
+ * paragraph opens a paragraph (its textAlign and stored format), each hard break continues it.
+ */
+export function docToParagraphs(doc: JSONContent): TextParagraph[] {
+  const out: TextParagraph[] = []
+  for (const block of doc.content ?? []) {
+    if (block.type !== 'paragraph') continue
+    const format = asRecord(block.attrs?.paragraphFormat) ?? {}
+    const { label: _label, ...stored } = format
+    void _label
+    const align = readString(block.attrs?.textAlign)
+    out.push({
+      ...(stored as TextParagraph),
+      ...(align === 'left' || align === 'center' || align === 'right' || align === 'justify' ? { alignment: align } : {}),
+    })
+    const visit = (node: JSONContent) => {
+      if (node.type === 'hardBreak') out.push({ continues: true })
+      node.content?.forEach(visit)
+    }
+    block.content?.forEach(visit)
+  }
+  return out.length > 0 ? out : [{}]
 }
 
 /**
@@ -262,6 +348,41 @@ const RunFont = Extension.create({
   },
 })
 
+// Paragraph properties of imported text (spacing, indent, bullet) kept on the Tiptap paragraph so
+// they survive editing; Enter copies them to the new paragraph (keepOnSplit).
+const ParagraphFormat = Extension.create({
+  name: 'paragraphFormat',
+  addGlobalAttributes() {
+    return [
+      {
+        types: ['paragraph'],
+        attributes: {
+          paragraphFormat: {
+            default: null,
+            keepOnSplit: true,
+            parseHTML: () => null,
+            renderHTML: (attrs: Record<string, unknown>) => {
+              const format = asRecord(attrs.paragraphFormat)
+              if (!format) return {}
+              const num = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : 0)
+              let style = ''
+              if (num(format.space_before) > 0) style += `padding-top: ${num(format.space_before)}px;`
+              if (num(format.space_after) > 0) style += `padding-bottom: ${num(format.space_after)}px;`
+              if (num(format.indent) !== 0) style += `padding-left: ${num(format.indent)}px;`
+              if (num(format.first_line) !== 0) style += `text-indent: ${num(format.first_line)}px;`
+              const label = typeof format.label === 'string' ? format.label : ''
+              return {
+                ...(style ? { style } : {}),
+                ...(label ? { 'data-bullet': label } : {}),
+              }
+            },
+          },
+        },
+      },
+    ]
+  },
+})
+
 const LatexRun = TiptapNode.create({
   name: 'latexRun',
   group: 'inline',
@@ -307,6 +428,7 @@ export function inlineTextExtensions() {
     Color.configure({ types: [] }),
     TextAlign.configure({ types: ['paragraph'] }),
     RunFont,
+    ParagraphFormat,
     LatexRun,
   ]
 }
@@ -339,15 +461,51 @@ export interface InlineEditSession {
   doc: JSONContent
   /** Runs signature at open, to skip a commit when nothing changed. */
   baseline: string
+  /** The text element's paragraphs at open, when they applied to its lines. */
+  paragraphs?: TextParagraph[] | null
+  /** Paragraphs signature at open. */
+  paragraphsBaseline?: string
   /** What the edit writes to: the element itself, or one cell of the table at `selection`. */
   target: InlineEditTarget
 }
 
 export type InlineEditTarget = { kind: 'element' } | { kind: 'cell'; row: number; col: number }
 
-function autoSizeInlineTextFrame(frame: Box | null, runs: TextRun[], style: TemplateV2TextEditStyle): Box | null {
+function autoSizeInlineTextFrame(
+  frame: Box | null,
+  runs: TextRun[],
+  style: TemplateV2TextEditStyle,
+  paragraphs?: TextParagraph[] | null,
+): Box | null {
   if (!frame) return frame
-  return { ...frame, height: Math.max(1, measureWordWrappedTextRunsHeight(runs, frame.width, style)) }
+  const applicable = paragraphs ? applicableParagraphs(paragraphs, lineCount(runs as never[])) : null
+  if (!applicable) return { ...frame, height: Math.max(1, measureWordWrappedTextRunsHeight(runs, frame.width, style)) }
+  // Paragraph text (imported decks) keeps its box: it only grows when the text no longer fits,
+  // so bottom or middle anchoring stays where PowerPoint put it.
+  return { ...frame, height: Math.max(frame.height, measureParagraphTextHeight(runs, applicable, frame.width, style)) }
+}
+
+/** Height of text laid out paragraph by paragraph: indent narrows the width, spacing adds height. */
+export function measureParagraphTextHeight(
+  runs: TextRun[],
+  paragraphs: TextParagraph[],
+  width: number,
+  style: TemplateV2TextEditStyle,
+): number {
+  const blocks = paragraphBlocks(splitRunsIntoLines(runs as never[]) as unknown as TextRun[][], paragraphs)
+  let total = 0
+  for (const block of blocks) {
+    const blockRuns: TextRun[] = []
+    block.lines.forEach((line, index) => {
+      if (index > 0) blockRuns.push({ text: '\n', font: line[0]?.font })
+      blockRuns.push(...line)
+    })
+    const indent = Math.max(0, block.paragraph.indent ?? 0)
+    const text = blockRuns.some((run) => isLatexTextRun(run) || run.text.length > 0) ? blockRuns : [{ text: ' ', font: blockRuns[0]?.font }]
+    total += measureWordWrappedTextRunsHeight(text as TextRun[], Math.max(1, width - indent), style)
+    total += Math.max(0, block.paragraph.space_before ?? 0) + Math.max(0, block.paragraph.space_after ?? 0)
+  }
+  return Math.ceil(total)
 }
 
 const runsSignature = (runs: TextRun[]) => JSON.stringify(runs)
@@ -373,7 +531,8 @@ export function startInlineEdit(ui: RawUi, selection: ElementSelection, slideId:
   const style = rawTextStyle(element)
   const baseFont: Font = { ...fontToSource(rawFont(element)), color: style.color }
   const list = kind === 'text-list'
-  const doc = runsToDoc(runs, list, { baseFont, align: style.horizontal })
+  const paragraphs = list ? null : applicableParagraphs(element.paragraphs, lineCount(runs as never[]))
+  const doc = runsToDoc(runs, list, { baseFont, align: style.horizontal, paragraphs })
   return {
     slideId,
     selection,
@@ -383,12 +542,26 @@ export function startInlineEdit(ui: RawUi, selection: ElementSelection, slideId:
     runs,
     style,
     baseFont,
-    frame: autoSizeInlineTextFrame(renderedLocalBoxForElementSelection(ui, selection), runs, style),
+    frame: autoSizeInlineTextFrame(renderedLocalBoxForElementSelection(ui, selection), runs, style, paragraphs),
     listMarker,
     doc,
     baseline: runsSignature(docToRuns(doc, list, { baseFont })),
     target: { kind: 'element' },
+    paragraphs,
+    paragraphsBaseline: list ? undefined : JSON.stringify(docToParagraphs(doc)),
   }
+}
+
+/**
+ * The paragraphs to store after an edit, or undefined to leave the element as is: text that had
+ * paragraphs keeps them, and plain text gains them only when its paragraphs now differ in alignment.
+ */
+function editedParagraphs(session: InlineEditSession, doc: JSONContent): TextParagraph[] | undefined {
+  if (session.kind !== 'text') return undefined
+  const paragraphs = docToParagraphs(doc)
+  if (session.paragraphs) return paragraphs
+  const aligns = new Set(paragraphs.filter((p) => !p.continues).map((p) => p.alignment ?? null))
+  return aligns.size > 1 ? paragraphs : undefined
 }
 
 /** The ui with the editor's doc committed into the edited element, or null when nothing changed. */
@@ -396,13 +569,17 @@ export function inlineEditUi(session: InlineEditSession, doc: JSONContent): RawU
   if (session.target.kind === 'cell') return cellEditUi(session, session.target, doc)
   const list = session.kind === 'text-list'
   const runs = docToRuns(doc, list, { baseFont: session.baseFont })
-  const align = docTextAlign(doc) ?? 'left'
+  const paragraphs = editedParagraphs(session, doc)
+  // With paragraphs, alignment lives on each paragraph and the element keeps its own.
+  const align = paragraphs ? session.style.horizontal : docTextAlign(doc) ?? 'left'
   const alignChanged = align !== session.style.horizontal
-  if (runsSignature(runs) === session.baseline && !alignChanged) return null
+  const paragraphsChanged = paragraphs != null && JSON.stringify(paragraphs) !== session.paragraphsBaseline
+  if (runsSignature(runs) === session.baseline && !alignChanged && !paragraphsChanged) return null
   const wrapped = wordWrappedTextRuns(runs)
-  const frame = autoSizeInlineTextFrame(session.frame, wrapped, session.style)
+  const frame = autoSizeInlineTextFrame(session.frame, wrapped, session.style, paragraphs)
   const next = updateElementInUi(session.ui, session.selection, () => {
-    const edited = elementWithInlineDraft(session.element, session.kind, textRunsContent(wrapped), session.style, frame, wrapped)
+    let edited = elementWithInlineDraft(session.element, session.kind, textRunsContent(wrapped), session.style, frame, wrapped)
+    if (paragraphs) edited = { ...edited, paragraphs }
     return alignChanged ? { ...edited, alignment: { ...(asRecord(edited.alignment) ?? {}), horizontal: align } } : edited
   })
   return normalizeMarkdownTextInUi(syncComponentHeightToElement(next, session.selection))

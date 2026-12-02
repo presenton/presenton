@@ -182,4 +182,11 @@ onBeforeUnmount(() => {
   margin: 0;
   line-height: inherit;
 }
+/* Imported paragraph bullets (paragraphFormat in tiptapRuns.ts); the renderer draws the same glyph. */
+.inline-text-editor :deep(.inline-text-prosemirror p[data-bullet])::before {
+  content: attr(data-bullet);
+  display: inline-block;
+  padding-right: 0.4em;
+  text-indent: 0;
+}
 </style>

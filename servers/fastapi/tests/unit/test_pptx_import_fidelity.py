@@ -265,3 +265,153 @@ def test_input_layouts_are_not_mutated(deck):
     original = copy.deepcopy(layouts)
     improve_imported_layouts(deck, layouts, WIDTH)
     assert layouts == original
+
+
+# ---- Paragraphs, bullets and containers ----------------------------------------------------
+
+
+def _paragraph(text_frame, first: bool):
+    return text_frame.paragraphs[0] if first else text_frame.add_paragraph()
+
+
+def _ppr(paragraph, **attrs):
+    p_pr = paragraph._p.get_or_add_pPr()
+    for key, value in attrs.items():
+        p_pr.set(key, str(value))
+    return p_pr
+
+
+@pytest.fixture
+def para_deck(tmp_path):
+    prs = Presentation()
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    shapes = slide.shapes
+
+    box = shapes.add_textbox(px(100), px(100), px(400), px(200))
+    box.name = "Para 1"
+    frame = box.text_frame
+    intro = _paragraph(frame, True)
+    intro.add_run().text = "Intro"
+    _ppr(intro, algn="l")
+    centred = _paragraph(frame, False)
+    p_pr = _ppr(centred, algn="ctr")
+    spc = etree.SubElement(p_pr, f"{A}spcBef")
+    etree.SubElement(spc, f"{A}spcPts", val="1200")
+    centred.add_run().text = "Centred"
+    etree.SubElement(centred._p, f"{A}br")
+    tail = etree.SubElement(centred._p, f"{A}r")
+    etree.SubElement(tail, f"{A}t").text = "soft"
+
+    bullets = shapes.add_textbox(px(100), px(350), px(400), px(150))
+    bullets.name = "Bullets 2"
+    frame = bullets.text_frame
+    for index, text in enumerate(["first", "second"]):
+        paragraph = _paragraph(frame, index == 0)
+        p_pr = _ppr(paragraph, marL=342900, indent=-342900)
+        etree.SubElement(p_pr, f"{A}buFont", typeface="Wingdings")
+        etree.SubElement(p_pr, f"{A}buChar", char="q")
+        paragraph.add_run().text = text
+    numbered = _paragraph(frame, False)
+    p_pr = _ppr(numbered)
+    etree.SubElement(p_pr, f"{A}buAutoNum", type="alphaLcParenR", startAt="2")
+    numbered.add_run().text = "third"
+
+    card = shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, px(600), px(100), px(200), px(100))
+    card.name = "Card 3"
+    card.text_frame.text = "Card"
+    card.text_frame._txBody.bodyPr.set("anchor", "ctr")
+
+    path = tmp_path / "para.pptx"
+    prs.save(str(path))
+    return str(path)
+
+
+def test_paragraph_alignment_spacing_and_soft_breaks(para_deck):
+    [para] = improve(para_deck, text("Para 1", 100, 100, 400, 200, ["Intro\nCentred\nsoft"]))
+    assert "".join(r["text"] for r in para["runs"]) == "Intro\nCentred\nsoft"
+    assert para["paragraphs"] == [
+        {"alignment": "left"},
+        {"alignment": "center", "space_before": 16.0},
+        {"continues": True},
+    ]
+
+
+def test_bullets_replace_the_converter_prefix(para_deck):
+    element = text("Bullets 2", 100, 350, 400, 150, ["q first\nq second\na) third"])
+    [bullets] = improve(para_deck, element)
+    assert "".join(r["text"] for r in bullets["runs"]) == "first\nsecond\nthird"
+    first, second, third = bullets["paragraphs"]
+    assert first["bullet"] == {"char": "❑"}
+    assert first["indent"] == 36.0 and first["first_line"] == -36.0
+    assert second == first
+    assert third["bullet"] == {"number": "alpha-lower-period", "start_at": 2}
+
+
+def test_text_that_does_not_line_up_is_left_alone(para_deck):
+    element = text("Para 1", 100, 100, 400, 200, ["Something else entirely"])
+    [para] = improve(para_deck, element)
+    assert "paragraphs" not in para
+    assert para["runs"][0]["text"] == "Something else entirely"
+
+
+def test_plain_paragraphs_are_not_stored(deck):
+    [label] = improve(deck, text("Box 3", 400, 100, 200, 80, ["Label"]))
+    assert "paragraphs" not in label
+
+
+def test_rectangle_with_its_text_becomes_one_container(para_deck):
+    elements = improve(
+        para_deck,
+        fill_vector(600, 100, 200, 100),
+        text("Card 3", 600, 100, 200, 100, ["Card"]),
+    )
+    assert len(elements) == 1
+    card = elements[0]
+    assert card["type"] == "container"
+    assert card["position"] == {"x": 600.0, "y": 100.0}
+    assert card["size"] == {"width": 200.0, "height": 100.0}
+    assert card["padding"] == {"top": 4.8, "right": 9.6, "bottom": 4.8, "left": 9.6}
+    assert card["alignment"]["vertical"] == "middle"
+    assert card["border_radius"]["tl"] == pytest.approx(16.67, abs=0.01)
+    assert card["fill"] == {"color": "#4472C4"}
+    child = card["child"]
+    assert child["type"] == "text" and child["name"] == "Card 3"
+    assert "position" not in child and "size" not in child
+    assert "vertical" not in child["alignment"]
+
+
+def test_shape_and_text_that_are_not_adjacent_stay_separate(para_deck):
+    elements = improve(
+        para_deck,
+        fill_vector(600, 100, 200, 100),
+        fill_vector(10, 10, 30, 30),
+        text("Card 3", 600, 100, 200, 100, ["Card"]),
+    )
+    assert [e["type"] for e in elements] == ["vector", "vector", "text"]
+
+
+def test_arrows_keep_shape_and_text_separate(deck):
+    elements = improve(deck, fill_vector(100, 100, 40, 60), text("Down Arrow 1", 100, 100, 40, 60, ["x"]))
+    assert [e["type"] for e in elements] == ["vector", "text"]
+
+
+def test_fit_scales_paragraph_lengths_but_not_bullet_size():
+    from services.pptx_import.fit import fit_slide_to_stage
+
+    element = text("T", 0, 0, 100, 50, ["a"])
+    element["paragraphs"] = [{"indent": 20, "first_line": -20, "space_before": 10, "space_after": 4,
+                              "bullet": {"char": "•", "size": 0.8}}]
+    [_, fitted] = fit_slide_to_stage([element], 2560, 1440)
+    assert fitted["paragraphs"][0] == {"indent": 10.0, "first_line": -10.0, "space_before": 5.0,
+                                       "space_after": 2.0, "bullet": {"char": "•", "size": 0.8}}
+
+
+def test_presenter_corner_avoids_merged_cards():
+    from services.slide_video_service import content_element_boxes
+
+    card = {"type": "container", "position": {"x": 1000, "y": 560}, "size": {"width": 240, "height": 120},
+            "child": {"type": "text", "runs": [{"text": "Card"}], "decorative": True}}
+    ui = {"components": [{"id": "all", "position": {"x": 0, "y": 0}, "elements": [card]}]}
+    boxes = [box for _, box in content_element_boxes(ui, include_decorative=True)]
+    assert len(boxes) == 1 and boxes[0].position.x == 1000
+    assert content_element_boxes(ui) == []  # generated slides: unchanged

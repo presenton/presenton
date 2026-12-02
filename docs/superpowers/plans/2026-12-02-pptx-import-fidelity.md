@@ -40,7 +40,7 @@ Measured overflows 12 → 18: text boxes are now (correctly) inset, and substitu
 than Century Gothic; expected to drop once fonts are handled.
 
 ## Deferred (need code rewrites or system changes)
-- Per-paragraph alignment and paragraph spacing (`spcBef`/`spcAft`): needs a paragraph-level field
+- ~~Per-paragraph alignment and paragraph spacing~~: done in a second pass (with bullets, indents and shape+text containers), see `docs/superpowers/specs/2026-12-02-text-paragraphs-design.md`.
   in the text model, renderer, editor run handling, PPTX export and LLM schemas.
 - Live autofit (shrinking text the converter's fonts make overflow); only PowerPoint's stored
   shrink is applied.

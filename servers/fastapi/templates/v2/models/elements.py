@@ -6,6 +6,7 @@ from enum import Enum
 from typing import Annotated, Any, Literal, Optional, TypeAlias, Union, List
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic.json_schema import SkipJsonSchema
 
 from utils.infographic_catalog import normalize_infographic_data
 
@@ -200,6 +201,43 @@ class LatexTextRun(BaseModel):
 TextRunValue: TypeAlias = Union[TextRun, LatexTextRun]
 
 
+BulletNumber: TypeAlias = Literal[
+    "arabic-period",
+    "arabic-paren",
+    "alpha-lower-period",
+    "alpha-upper-period",
+    "roman-lower-period",
+    "roman-upper-period",
+]
+
+
+class ParagraphBullet(BaseModel):
+    """The marker drawn before a paragraph: a glyph, or an automatic number."""
+
+    char: Optional[str] = Field(default=None, max_length=4)
+    number: Optional[BulletNumber] = None
+    start_at: Optional[int] = Field(default=None, ge=1)
+    color: Optional[str] = None
+    # Relative to the paragraph's text size: 1.0 = same size.
+    size: Optional[float] = Field(default=None, gt=0, le=4)
+    font_family: Optional[str] = None
+
+
+class Paragraph(BaseModel):
+    """Properties of one line of a text element's runs split on "\n".
+
+    A line with `continues` is a soft line break inside the previous paragraph.
+    """
+
+    alignment: Optional[HorizontalAlignment] = None
+    indent: Optional[float] = None
+    first_line: Optional[float] = None
+    space_before: Optional[float] = Field(default=None, ge=0)
+    space_after: Optional[float] = Field(default=None, ge=0)
+    bullet: Optional[ParagraphBullet] = None
+    continues: Optional[bool] = None
+
+
 class Text(BaseModel):
     type: Literal["text"]
     position: Optional[Position] = None
@@ -213,6 +251,10 @@ class Text(BaseModel):
     stroke: Optional[Stroke] = None
     shadow: Optional[Shadow] = None
     runs: list[TextRunValue]
+    # One entry per "\n"-separated line of the runs' text; renderers ignore it when the
+    # counts differ. Kept out of every JSON schema (LLM grammars, OpenAPI): only imported
+    # PowerPoint decks set it.
+    paragraphs: SkipJsonSchema[Optional[list[Paragraph]]] = None
 
     # Schema
     decorative: bool
@@ -687,6 +729,8 @@ __all__ = [
     "Table",
     "TableCell",
     "TableCellBorders",
+    "Paragraph",
+    "ParagraphBullet",
     "Text",
     "TextList",
     "TextRun",

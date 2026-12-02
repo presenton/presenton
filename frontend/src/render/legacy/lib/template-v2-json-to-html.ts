@@ -15,6 +15,7 @@ import {
 } from "../components/slide-editor/layout/flowLayout";
 import { normalizeMathLatex, renderMathHtml } from "./math";
 import { buildSvgUpdateUrl } from "./svg-color";
+import { renderParagraphsHtml } from "./text-paragraphs";
 import { normalizeInfographicIcon } from "../components/slide-editor/infographics/infographic-editing";
 import {
   CHART_BROWSER_SCRIPT_URL,
@@ -630,12 +631,28 @@ function renderText(item: JsonRecord, mode: RenderMode): string {
   const horizontal = readString(alignment.horizontal);
   const vertical = readString(alignment.vertical);
   const runs = normalizedRunsForHtml(item, font);
-  const runHtml = runs
-    .map((run) => {
-      const runFont = { ...font, ...readRecord(run.font) };
-      return renderTextRunHtml(run, runFont);
-    })
-    .join("");
+  const paragraphHtml = renderParagraphsHtml(runs, item.paragraphs, {
+    renderRun: (run) => renderTextRunHtml(run, { ...font, ...readRecord(run.font) }),
+    runFontStyle: (run) => fontStyle({ ...font, ...readRecord(run?.font) }),
+    textAlign,
+    cssNumber,
+    escapeHtml,
+    escapeCssColor,
+    escapeCssFont,
+    horizontal,
+  });
+  const runHtml =
+    paragraphHtml ??
+    runs
+      .map((run) => {
+        const runFont = { ...font, ...readRecord(run.font) };
+        return renderTextRunHtml(run, runFont);
+      })
+      .join("");
+  const inner =
+    paragraphHtml != null
+      ? `<div style="display:block;width:100%">${runHtml}</div>`
+      : `<span style="display:block;width:100%">${runHtml}</span>`;
 
   return `<div style="${frameStyle(item, mode)}${transformStyle(item)}${fontStyle(font, {
     includeLineHeight: false,
@@ -645,7 +662,7 @@ function renderText(item: JsonRecord, mode: RenderMode): string {
   )};justify-content:${horizontalAlign(horizontal)};${lineHeightStyle(
     font,
     1.1
-  )}${textOverflowStyle()}text-align:${textAlign(horizontal)};"><span style="display:block;width:100%">${runHtml}</span></div>`;
+  )}${textOverflowStyle()}text-align:${textAlign(horizontal)};">${inner}</div>`;
 }
 
 function renderTextList(item: JsonRecord, mode: RenderMode): string {

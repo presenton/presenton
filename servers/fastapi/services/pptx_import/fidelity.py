@@ -181,6 +181,7 @@ class _Shape:
     prst: Optional[str]
     theme: _Theme
     used: bool = field(default=False)
+    styles: Optional["_TextStyles"] = None
 
 
 def _xfrm(el):
@@ -796,6 +797,321 @@ def _fix_symbols(element: dict, shape: _Shape) -> None:
 
 
 # --------------------------------------------------------------------------------------------
+# Paragraphs: alignment, spacing, indent and bullets per paragraph (Text.paragraphs)
+
+
+@dataclass
+class _TextStyles:
+    """Master text styles and the presentation default, the end of PowerPoint's lookup chain."""
+
+    title: Any
+    body: Any
+    other: Any
+    default: Any
+    # Theme object defaults (a:objectDefaults): shapes (spDef) and text boxes (txDef).
+    shape_default: Any = None
+    textbox_default: Any = None
+
+
+_ALIGN = {"l": "left", "ctr": "center", "r": "right", "just": "justify", "dist": "justify",
+          "justLow": "justify", "thaiDist": "justify"}
+_AUTONUM = {
+    "arabicPeriod": "arabic-period", "arabicParenR": "arabic-paren", "arabicParenBoth": "arabic-paren",
+    "alphaLcPeriod": "alpha-lower-period", "alphaUcPeriod": "alpha-upper-period",
+    "alphaLcParenR": "alpha-lower-period", "alphaUcParenR": "alpha-upper-period",
+    "romanLcPeriod": "roman-lower-period", "romanUcPeriod": "roman-upper-period",
+}
+_BULLET_KINDS = ("buNone", "buChar", "buAutoNum", "buBlip")
+
+
+def _theme_text_defaults(package: _Package, master_part: str) -> dict:
+    theme_part = package.related(master_part, "theme")
+    if not theme_part:
+        return {}
+    defaults = package.xml(theme_part).find("a:objectDefaults", NS)
+    if defaults is None:
+        return {}
+    return {
+        "shape_default": defaults.find("a:spDef/a:lstStyle", NS),
+        "textbox_default": defaults.find("a:txDef/a:lstStyle", NS),
+    }
+
+
+def _level_sources(shape: _Shape, paragraph, level: int) -> list:
+    """pPr-like elements for one paragraph, nearest first."""
+    tag = f"a:lvl{level + 1}pPr"
+    sources = []
+    own = paragraph.find("a:pPr", NS)
+    if own is not None:
+        sources.append(own)
+    for link in shape.chain:
+        found = link.find(f"p:txBody/a:lstStyle/{tag}", NS)
+        if found is not None:
+            sources.append(found)
+    styles = shape.styles
+    if styles is not None:
+        ph = _ph(shape.el)
+        kind = _ph_kind(ph) if ph is not None else None
+        if kind == "title":
+            ends = [styles.title]
+        elif kind == "body":
+            ends = [styles.body]
+        elif kind is not None:
+            ends = [styles.other]
+        else:
+            sp_props = shape.el.find("p:nvSpPr/p:cNvSpPr", NS)
+            textbox = sp_props is not None and sp_props.get("txBox") in ("1", "true")
+            theme_default = styles.textbox_default if textbox else styles.shape_default
+            ends = [theme_default, styles.default, styles.other]
+        for end in ends:
+            found = end.find(tag, NS) if end is not None else None
+            if found is not None:
+                sources.append(found)
+    return sources
+
+
+def _first_attr(sources: list, attr: str) -> Optional[str]:
+    for source in sources:
+        if source.get(attr) is not None:
+            return source.get(attr)
+    return None
+
+
+def _first_child(sources: list, names: tuple[str, ...]):
+    for source in sources:
+        for name in names:
+            found = source.find(f"a:{name}", NS)
+            if found is not None:
+                return found
+    return None
+
+
+def _emu_attr(sources: list, attr: str, scale: float) -> Optional[float]:
+    raw = _first_attr(sources, attr)
+    try:
+        return round(int(raw) * scale, 2) if raw is not None else None
+    except ValueError:
+        return None
+
+
+def _spacing(sources: list, name: str, font_px: float, scale: float) -> Optional[float]:
+    spacing = _first_child(sources, (name,))
+    if spacing is None:
+        return None
+    pts = spacing.find("a:spcPts", NS)
+    pct = spacing.find("a:spcPct", NS)
+    try:
+        if pts is not None:
+            return round(int(pts.get("val", "0")) / 100 * 12700 * scale, 2)
+        if pct is not None:
+            return round(int(pct.get("val", "0")) / 100000 * font_px * 1.2, 2)
+    except ValueError:
+        return None
+    return None
+
+
+def _bullet_glyph(char: str, font: Optional[str]) -> str:
+    table = _SYMBOL_FONTS.get((font or "").strip().lower())
+    if table is None:
+        return char
+    code = ord(char[0]) if char else 0
+    code = code - 0xF000 if 0xF000 <= code <= 0xF0FF else code
+    return table.get(code, "•")
+
+
+def _bullet(sources: list, theme: _Theme) -> Optional[dict]:
+    kind = _first_child(sources, _BULLET_KINDS)
+    if kind is None:
+        return None
+    name = etree.QName(kind).localname
+    bullet: dict[str, Any] = {}
+    if name == "buChar":
+        font_el = _first_child(sources, ("buFont",))
+        font = font_el.get("typeface") if font_el is not None else None
+        char = kind.get("char", "•") or "•"
+        bullet["char"] = _bullet_glyph(char, font)
+        if font and font.strip().lower() not in _SYMBOL_FONTS:
+            bullet["font_family"] = font
+    elif name == "buAutoNum":
+        bullet["number"] = _AUTONUM.get(kind.get("type", ""), "arabic-period")
+        start = kind.get("startAt")
+        if start and start.isdigit() and int(start) > 1:
+            bullet["start_at"] = int(start)
+    elif name == "buBlip":
+        bullet["char"] = "•"
+    else:  # buNone
+        return None
+    color_el = _first_child(sources, ("buClr", "buClrTx"))
+    if color_el is not None and etree.QName(color_el).localname == "buClr":
+        color = _color(color_el, theme)
+        if color:
+            bullet["color"] = color
+    size_el = _first_child(sources, ("buSzPct",))
+    if size_el is not None:
+        try:
+            ratio = int(size_el.get("val", "100000")) / 100000
+            if 0 < ratio <= 4 and abs(ratio - 1) > 0.001:
+                bullet["size"] = round(ratio, 3)
+        except ValueError:
+            pass
+    return bullet
+
+
+def _xml_lines(paragraph) -> list[str]:
+    """The paragraph's text split at its soft line breaks (a:br)."""
+    lines = [""]
+    for child in paragraph:
+        name = etree.QName(child).localname
+        if name in ("r", "fld"):
+            lines[-1] += child.findtext("a:t", default="", namespaces=NS)
+        elif name == "br":
+            lines.append("")
+    return lines
+
+
+def _split_lines(runs: list[dict]) -> Optional[list[list[dict]]]:
+    lines: list[list[dict]] = [[]]
+    for run in runs:
+        if not isinstance(run, dict) or run.get("type") not in (None, "text") or not isinstance(run.get("text"), str):
+            return None
+        for i, part in enumerate(run["text"].split("\n")):
+            if i:
+                lines.append([])
+            lines[-1].append({**run, "text": part})
+    return lines
+
+
+def _join_lines(lines: list[list[dict]]) -> list[dict]:
+    runs: list[dict] = []
+    for i, line in enumerate(lines):
+        pieces = [dict(run) for run in line] or [{"text": ""}]
+        if i:
+            pieces[0]["text"] = "\n" + pieces[0]["text"]
+        for piece in pieces:
+            if runs and runs[-1].get("font") == piece.get("font"):
+                runs[-1]["text"] += piece["text"]
+            elif piece["text"] or not runs:
+                runs.append(piece)
+            else:
+                continue
+    return [run for run in runs if run["text"] or len(runs) == 1]
+
+
+def _strip_prefix(line: list[dict], count: int) -> list[dict]:
+    out = []
+    for run in line:
+        text = run["text"]
+        if count > 0:
+            cut = min(count, len(text))
+            text, count = text[cut:], count - cut
+        out.append({**run, "text": text})
+    return out
+
+
+def _normalize(text: str) -> str:
+    return text.replace("\u00a0", " ").replace("\t", " ").rstrip()
+
+
+def _line_font_px(line: list[dict], element: dict) -> float:
+    base = element.get("font") if isinstance(element.get("font"), dict) else {}
+    for run in line:
+        size = _num((run.get("font") or {}).get("size"))
+        if size:
+            return size
+    return _num(base.get("size")) or 18.0
+
+
+def _fix_paragraphs(element: dict, shape: _Shape, scale: float) -> None:
+    """Per-paragraph alignment, spacing, indent and bullets from the PowerPoint paragraphs.
+
+    The converter's runs (with their resolved fonts) are kept: they are matched line by line
+    against the XML text, and a bullet the converter wrote into the text is removed. Anything
+    that does not line up leaves the element as it was.
+    """
+    body = shape.el.find("p:txBody", NS)
+    if body is None or element.get("paragraphs") is not None:
+        return
+    lines = _split_lines(element.get("runs") or [])
+    if lines is None:
+        return
+    symbols = _symbol_map(shape)
+    xml_paragraphs = body.findall("a:p", NS)
+    expected: list[tuple[int, int, str]] = []  # (paragraph index, line in paragraph, text)
+    for p_index, paragraph in enumerate(xml_paragraphs):
+        for l_index, text in enumerate(_xml_lines(paragraph)):
+            for ch, rep in symbols.items():
+                text = text.replace(ch, rep)
+            expected.append((p_index, l_index, text))
+    # The converter drops empty paragraphs at the start or end of a text box.
+    while len(expected) > len(lines) and expected[0][2].strip() == "":
+        expected.pop(0)
+    if expected and expected[0][1] > 0:  # a dropped leading soft break: the line opens its paragraph
+        expected[0] = (expected[0][0], 0, expected[0][2])
+    while len(expected) > len(lines) and expected[-1][2].strip() == "" and expected[-1][1] == 0:
+        expected.pop()
+    if len(expected) != len(lines):
+        return
+
+    element_align = (element.get("alignment") or {}).get("horizontal") if isinstance(element.get("alignment"), dict) else None
+    paragraphs: list[dict] = []
+    new_lines: list[list[dict]] = []
+    meaningful = False
+    for (p_index, l_index, xml_text), line in zip(expected, lines):
+        converted = "".join(run["text"] for run in line)
+        want, got = _normalize(xml_text), _normalize(converted)
+        prefix = 0
+        if got != want:
+            # The converter writes a paragraph's bullet into the text ("• ", "q "): drop it.
+            if want and got.endswith(want):
+                head = got[: len(got) - len(want)]
+                if len(head.strip()) > 4 or not head[-1:].isspace():
+                    return
+                prefix = len(head)
+            elif not want and len(got.strip()) <= 4:
+                prefix = len(converted)
+            else:
+                return
+        new_lines.append(_strip_prefix(line, prefix) if prefix else line)
+        if l_index > 0:
+            paragraphs.append({"continues": True})
+            continue
+        paragraph = xml_paragraphs[p_index]
+        p_pr = paragraph.find("a:pPr", NS)
+        level = int(p_pr.get("lvl", "0")) if p_pr is not None and p_pr.get("lvl", "0").isdigit() else 0
+        sources = _level_sources(shape, paragraph, level)
+        props: dict[str, Any] = {}
+        align = _ALIGN.get(_first_attr(sources, "algn") or "l", "left")
+        props["alignment"] = align
+        if align != (element_align or "left"):
+            meaningful = True
+        indent = _emu_attr(sources, "marL", scale)
+        first_line = _emu_attr(sources, "indent", scale)
+        bullet = _bullet(sources, shape.theme)
+        font_px = _line_font_px(line, element)
+        if bullet:
+            props["bullet"] = bullet
+        if indent:
+            props["indent"] = indent
+        if first_line:
+            props["first_line"] = first_line
+        # PowerPoint ignores the space before the first paragraph of a text box.
+        before = _spacing(sources, "spcBef", font_px, scale) if paragraphs else None
+        after = _spacing(sources, "spcAft", font_px, scale)
+        if before:
+            props["space_before"] = before
+        if after:
+            props["space_after"] = after
+        if bullet or indent or first_line or before or after:
+            meaningful = True
+        paragraphs.append(props)
+    if not meaningful and new_lines == lines:
+        return
+    element["runs"] = _join_lines(new_lines)
+    if meaningful:
+        element["paragraphs"] = paragraphs
+
+
+# --------------------------------------------------------------------------------------------
 # Matching and driver
 
 
@@ -829,9 +1145,87 @@ def _improve_element(element: dict, shape: _Shape, scale: float) -> dict:
         _fix_markers(element, shape)
     elif kind == "text":
         _fix_text_color(element, shape)
-        _fix_text_box(element, shape, scale)
         _fix_symbols(element, shape)
+        _fix_paragraphs(element, shape, scale)
+        _fix_text_box(element, shape, scale)
     return element
+
+
+_CONTAINER_PRESETS = ("rect", "roundRect", "flowChartAlternateProcess")
+
+
+def _container(vector: dict, text: dict) -> Optional[dict]:
+    """One container for a rectangle-like shape and its text, or None when it cannot hold both."""
+    box = _element_box(vector)
+    text_box = _element_box(text)
+    if box is None or text_box is None or len(vector.get("points") or []) != 4:
+        return None
+    # A container has no opacity of its own; such shapes stay as they are.
+    if vector.get("opacity") not in (None, 1, 1.0) or vector.get("curve"):
+        return None
+    x, y, w, h = box
+    tx, ty, tw, th = text_box
+    padding = {
+        "top": round(ty - y, 2),
+        "right": round(x + w - (tx + tw), 2),
+        "bottom": round(y + h - (ty + th), 2),
+        "left": round(tx - x, 2),
+    }
+    if any(value < -_TOLERANCE for value in padding.values()):
+        return None
+    padding = {key: max(0.0, value) for key, value in padding.items()}
+    alignment = text.get("alignment") if isinstance(text.get("alignment"), dict) else {}
+    child = {key: value for key, value in text.items() if key not in ("position", "size")}
+    child["alignment"] = {k: v for k, v in alignment.items() if k != "vertical"}
+    container: dict[str, Any] = {
+        "type": "container",
+        "position": {"x": round(x, 2), "y": round(y, 2)},
+        "size": {"width": round(w, 2), "height": round(h, 2)},
+        "padding": padding,
+        "alignment": {
+            "horizontal": alignment.get("horizontal") or "left",
+            "vertical": alignment.get("vertical") or "top",
+        },
+        "child": child,
+    }
+    for key in ("fill", "stroke", "shadow"):
+        if vector.get(key):
+            container[key] = vector[key]
+    radii = vector.get("corner_radii")
+    if isinstance(radii, list) and radii:
+        radius = _num(radii[0]) or 0.0
+        container["border_radius"] = {"tl": radius, "tr": radius, "br": radius, "bl": radius}
+    return container
+
+
+def _merge_shape_text(elements: list, matched: list[Optional[_Shape]]) -> list:
+    """A rectangle-like shape directly followed by its own text becomes one container."""
+    out: list = []
+    index = 0
+    while index < len(elements):
+        element, shape = elements[index], matched[index]
+        following = elements[index + 1] if index + 1 < len(elements) else None
+        if (
+            shape is not None
+            and isinstance(element, dict)
+            and element.get("type") == "vector"
+            and element.get("closed") is not False
+            and shape.prst in _CONTAINER_PRESETS
+            and abs(shape.rot) <= 0.01
+            and not shape.flip_h
+            and not shape.flip_v
+            and isinstance(following, dict)
+            and following.get("type") == "text"
+            and matched[index + 1] is shape
+        ):
+            container = _container(element, following)
+            if container is not None:
+                out.append(container)
+                index += 2
+                continue
+        out.append(element)
+        index += 1
+    return out
 
 
 def _slide_parts(package: _Package) -> list[str]:
@@ -859,11 +1253,22 @@ def _improve_slide(package: _Package, slide_part: str, layout: dict, scale: floa
         + _shapes(package, layout_tree, [master_tree], theme, scale)
         + _shapes(package, master_tree, [], theme, scale)
     )
+    styles = _TextStyles(
+        title=master_tree.find("p:txStyles/p:titleStyle", NS),
+        body=master_tree.find("p:txStyles/p:bodyStyle", NS),
+        other=master_tree.find("p:txStyles/p:otherStyle", NS),
+        default=package.xml("ppt/presentation.xml").find("p:defaultTextStyle", NS),
+        **_theme_text_defaults(package, master_part),
+    )
+    for shape in shapes:
+        shape.styles = styles
     elements = []
+    matched: list[Optional[_Shape]] = []
     for element in layout.get("elements") or []:
         shape = _match(element, shapes) if isinstance(element, dict) else None
         elements.append(_improve_element(element, shape, scale) if shape else element)
-    return {**layout, "elements": elements}
+        matched.append(shape)
+    return {**layout, "elements": _merge_shape_text(elements, matched)}
 
 
 def improve_imported_layouts(pptx_path: str, layouts: list[dict], width: float) -> list[dict]:

@@ -1,3 +1,4 @@
+import { paragraphsWithoutAlignment } from '@/render/legacy/lib/text-paragraphs'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { i18n } from '@/i18n'
 import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Italic, Underline } from 'lucide-vue-next'
@@ -154,6 +155,7 @@ export function useTextControls(props: TextControlsProps) {
           ...el,
           font: { ...(asRecord(el.font) ?? {}), ...fontPatch },
           ...(horizontal ? { alignment: { ...(asRecord(el.alignment) ?? {}), horizontal } } : {}),
+          ...(horizontal && Array.isArray(el.paragraphs) ? { paragraphs: paragraphsWithoutAlignment(el.paragraphs) } : {}),
           ...(el.type === 'text-list' && items.length > 0 ? { items: items.map((item) => patchListItem(item, fontPatch)) } : {}),
           ...(runs.length > 0
             ? { runs: runs.map((run) => ({ ...(asRecord(run) ?? {}), font: { ...(asRecord(asRecord(run)?.font) ?? {}), ...fontPatch } })) }

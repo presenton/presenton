@@ -1,3 +1,4 @@
+import type { TextParagraph } from "../../lib/text-paragraphs";
 // Ported from servers/nextjs/components/slide-editor/types.ts @ 7cb5ab44
 // Template V2 editor geometry is stored in canvas pixels.
 export const EDITOR_STAGE_WIDTH = 1280;
@@ -454,6 +455,8 @@ export type TextElement = ElementBase & {
   fill?: Fill | null;
   stroke?: Stroke | null;
   runs: TextRun[];
+  /** One entry per "\n"-separated line of `runs` (imported PowerPoint text); ignored when the counts differ. */
+  paragraphs?: TextParagraph[] | null;
   max_length?: number | null;
   min_length?: number | null;
 };

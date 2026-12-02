@@ -263,6 +263,18 @@ def presenter_spot_boxes() -> dict[str, StageBox]:
 _BACKGROUND_STAGE_SHARE = 0.9
 
 
+def _container_holding_flow_content(node: dict[str, Any]) -> bool:
+    """A container whose direct child is content laid out in its flow (no size of its own),
+    like a PowerPoint shape with text merged on import."""
+    if node.get("type") != "container":
+        return False
+    child = node.get("child")
+    if not isinstance(child, dict) or child.get("type") not in _CONTENT_ELEMENT_TYPES:
+        return False
+    size = child.get("size")
+    return not (isinstance(size, dict) and (_number(size.get("width")) or 0) > 0)
+
+
 def content_element_boxes(
     ui: Any, *, include_decorative: bool = False
 ) -> list[tuple[dict[str, Any], StageBox]]:
@@ -273,7 +285,9 @@ def content_element_boxes(
     the full-slide background behind the content."""
     found: list[tuple[dict[str, Any], StageBox]] = []
     for node, (offset_x, offset_y) in _walk(ui):
-        if node.get("type") not in _CONTENT_ELEMENT_TYPES or _is_video_placeholder(node):
+        if include_decorative and _container_holding_flow_content(node):
+            pass  # an imported card: its text has no box of its own, the card's box stands for it
+        elif node.get("type") not in _CONTENT_ELEMENT_TYPES or _is_video_placeholder(node):
             continue
         if node.get("decorative") and not include_decorative:
             continue

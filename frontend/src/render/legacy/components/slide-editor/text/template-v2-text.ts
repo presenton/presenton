@@ -1,4 +1,5 @@
 // Ported from servers/nextjs/components/slide-editor/text/template-v2-text.ts @ 7cb5ab44
+import { paragraphsWithoutAlignment } from "../../../lib/text-paragraphs";
 import { renderMarkdownTextRuns } from "./markdown-text";
 import type { Font, TextRun } from "../types";
 import { effectiveLineHeight } from "./text-line-height";
@@ -171,6 +172,8 @@ export function applyTextStyle(
     opacity: style.opacity,
   };
   const runs = readArray(element.runs);
+  const horizontalChanged =
+    style.horizontal !== asRecord(element.alignment)?.horizontal;
   return {
     ...element,
     font: nextFont,
@@ -179,6 +182,9 @@ export function applyTextStyle(
       horizontal: style.horizontal,
       vertical: style.vertical,
     },
+    ...(horizontalChanged && Array.isArray(element.paragraphs)
+      ? { paragraphs: paragraphsWithoutAlignment(element.paragraphs) }
+      : {}),
     ...(runs.length > 0
       ? {
         runs: runs.map((run) => {

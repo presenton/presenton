@@ -34,11 +34,16 @@ _LENGTH_KEYS = frozenset(
         "blur",
         "offset_x",
         "offset_y",
+        # Text paragraphs (imported decks).
+        "indent",
+        "first_line",
+        "space_before",
+        "space_after",
     }
 )
 _LENGTH_LIST_KEYS = frozenset({"dash", "corner_radii"})
-# Chart and infographic data is not geometry.
-_OPAQUE_KEYS = frozenset({"data", "series", "categories", "values"})
+# Chart and infographic data is not geometry; a paragraph bullet's `size` is a ratio.
+_OPAQUE_KEYS = frozenset({"data", "series", "categories", "values", "bullet"})
 
 
 def _is_number(value: Any) -> bool:
