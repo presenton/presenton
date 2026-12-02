@@ -50,7 +50,7 @@ describe("chat and loading localization", () => {
 
       cy.contains('[role="status"]', messages.chat.loading).should("be.visible");
       cy.then(() => finishLoading());
-      cy.contains("h3", messages.chat.emptyDeck.replace("\n", " ")).should("be.visible");
+      cy.contains("h3", messages.chat.emptyDeck.replaceAll("\n", " ")).should("be.visible");
       cy.contains("button", messages.chat.history.newChat).should("be.visible");
       cy.get(`button[aria-label="${messages.chat.history.open}"]`).click();
       cy.contains(messages.chat.history.empty).should("be.visible");
