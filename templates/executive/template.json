@@ -1210,7 +1210,7 @@
               ],
               "decorative": false,
               "name": "main_headline",
-              "max_length": 46,
+              "max_length": 36,
               "min_length": 4
             },
             {
@@ -1251,7 +1251,7 @@
               ],
               "decorative": false,
               "name": "supporting_tagline",
-              "max_length": 109,
+              "max_length": 80,
               "min_length": 26
             }
           ]
@@ -1795,7 +1795,7 @@
                   "font": {
                     "size": 55.99,
                     "family": "Anton",
-                    "color": "5F4F9B",
+                    "color": "#5F4F9B",
                     "bold": false,
                     "italic": false,
                     "underline": false,
@@ -1821,7 +1821,7 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 99,
+              "max_length": 80,
               "min_length": 36
             },
             {
@@ -1883,7 +1883,7 @@
               },
               "size": {
                 "width": 1173.35,
-                "height": 62
+                "height": 122
               },
               "rotation": 0,
               "font": {
@@ -1918,7 +1918,7 @@
                   "font": {
                     "size": 55.99,
                     "family": "Anton",
-                    "color": "5F4F9B",
+                    "color": "#5F4F9B",
                     "bold": true,
                     "italic": false,
                     "underline": false,
@@ -1944,7 +1944,7 @@
               ],
               "decorative": false,
               "name": "main_headline",
-              "max_length": 93,
+              "max_length": 70,
               "min_length": 20
             },
             {
@@ -1955,7 +1955,7 @@
               },
               "size": {
                 "width": 1173.35,
-                "height": 60.94
+                "height": 75
               },
               "rotation": 0,
               "font": {
@@ -2250,7 +2250,7 @@
               ],
               "decorative": false,
               "name": "presenter_label",
-              "max_length": 30,
+              "max_length": 22,
               "min_length": 6
             },
             {
@@ -2260,7 +2260,7 @@
                 "y": 20.7
               },
               "size": {
-                "width": 103.77,
+                "width": 300,
                 "height": 23.78
               },
               "font": {
@@ -2290,7 +2290,7 @@
               ],
               "decorative": false,
               "name": "presenter_name",
-              "max_length": 30,
+              "max_length": 24,
               "min_length": 5
             }
           ]
@@ -2344,11 +2344,11 @@
             {
               "type": "text",
               "position": {
-                "x": 0,
+                "x": -50,
                 "y": 22.86
               },
               "size": {
-                "width": 139.97,
+                "width": 190,
                 "height": 18.49
               },
               "font": {
@@ -2431,7 +2431,7 @@
               ],
               "decorative": false,
               "name": "section_title",
-              "max_length": 26,
+              "max_length": 22,
               "min_length": 3
             }
           ]
@@ -2452,7 +2452,7 @@
               },
               "size": {
                 "width": 610,
-                "height": 118
+                "height": 300
               },
               "rotation": 0,
               "font": {
@@ -2487,7 +2487,7 @@
                   "font": {
                     "size": 55.99,
                     "family": "Anton",
-                    "color": "5F4F9B",
+                    "color": "#5F4F9B",
                     "bold": true,
                     "italic": false,
                     "underline": false,
@@ -2513,7 +2513,7 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 126,
+              "max_length": 80,
               "min_length": 20
             }
           ]
@@ -2564,8 +2564,8 @@
               ],
               "decorative": false,
               "name": "slide_heading",
-              "max_length": 92,
-              "min_length": 50
+              "max_length": 60,
+              "min_length": 6
             }
           ]
         }
@@ -3403,7 +3403,7 @@
               ],
               "decorative": true,
               "name": "footer_label",
-              "max_length": 8,
+              "max_length": 4,
               "min_length": 2
             },
             {
@@ -3441,7 +3441,7 @@
               ],
               "decorative": false,
               "name": "footer_number",
-              "max_length": 3,
+              "max_length": 2,
               "min_length": 1
             }
           ]
@@ -4524,7 +4524,7 @@
               ],
               "decorative": true,
               "name": "footer_label",
-              "max_length": 8,
+              "max_length": 4,
               "min_length": 2
             },
             {
@@ -4562,7 +4562,7 @@
               ],
               "decorative": false,
               "name": "footer_number",
-              "max_length": 3,
+              "max_length": 2,
               "min_length": 1
             }
           ]
@@ -5387,7 +5387,7 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 149,
+              "max_length": 100,
               "min_length": 19
             },
             {
@@ -5564,7 +5564,7 @@
               ],
               "decorative": false,
               "name": "title_primary_line",
-              "max_length": 43,
+              "max_length": 33,
               "min_length": 10
             },
             {
@@ -5603,7 +5603,7 @@
               ],
               "decorative": false,
               "name": "title_emphasis_line",
-              "max_length": 40,
+              "max_length": 33,
               "min_length": 14
             },
             {
@@ -5697,7 +5697,7 @@
               ],
               "decorative": false,
               "name": "main_heading",
-              "max_length": 46,
+              "max_length": 40,
               "min_length": 20
             },
             {
@@ -5708,7 +5708,7 @@
               },
               "size": {
                 "width": 647.92,
-                "height": 48.44
+                "height": 75
               },
               "font": {
                 "size": 17.78,
@@ -5758,7 +5758,7 @@
               },
               "size": {
                 "width": 590.33,
-                "height": 122.83
+                "height": 185
               },
               "rotation": 0,
               "font": {
@@ -5791,18 +5791,18 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 44,
+              "max_length": 40,
               "min_length": 20
             },
             {
               "type": "text",
               "position": {
                 "x": 0,
-                "y": 144.73
+                "y": 190
               },
               "size": {
                 "width": 579.31,
-                "height": 83.34
+                "height": 80
               },
               "rotation": 0,
               "font": {
@@ -5832,7 +5832,7 @@
               ],
               "decorative": false,
               "name": "intro_statement",
-              "max_length": 170,
+              "max_length": 140,
               "min_length": 61
             }
           ]
@@ -5853,7 +5853,7 @@
               },
               "size": {
                 "width": 580,
-                "height": 124
+                "height": 185
               },
               "font": {
                 "size": 55.99,
@@ -5889,11 +5889,11 @@
               "type": "text",
               "position": {
                 "x": 0,
-                "y": 145
+                "y": 205
               },
               "size": {
                 "width": 580,
-                "height": 228.37
+                "height": 250
               },
               "rotation": 0,
               "font": {
@@ -5960,7 +5960,7 @@
               },
               "runs": [
                 {
-                  "text": "Chart Title Projects complet successfully each month.",
+                  "text": "Projects completed successfully each month.",
                   "font": {
                     "size": 56,
                     "family": "Anton",
@@ -5984,7 +5984,7 @@
               },
               "size": {
                 "width": 681.52,
-                "height": 110.21
+                "height": 126
               },
               "rotation": 0,
               "font": {
@@ -6062,7 +6062,7 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 80,
+              "max_length": 64,
               "min_length": 32
             },
             {
@@ -6286,7 +6286,7 @@
               },
               "size": {
                 "width": 525,
-                "height": 155.25
+                "height": 176
               },
               "rotation": 0,
               "font": {
@@ -6353,7 +6353,7 @@
               },
               "runs": [
                 {
-                  "text": "Project Breakdown\nthat maintains features\n& functionalities",
+                  "text": "Project Breakdown\nthat keeps scope\n& quality",
                   "font": {
                     "size": 51,
                     "family": "Anton",
@@ -6366,7 +6366,7 @@
               ],
               "decorative": false,
               "name": "main_heading",
-              "max_length": 59,
+              "max_length": 44,
               "min_length": 30
             },
             {
@@ -6377,7 +6377,7 @@
               },
               "size": {
                 "width": 524.63,
-                "height": 90.15
+                "height": 100
               },
               "rotation": 0,
               "font": {
@@ -6918,7 +6918,7 @@
                   },
                   "size": {
                     "width": 538.57,
-                    "height": 108.81
+                    "height": 125
                   },
                   "rotation": 0,
                   "font": {
@@ -6934,7 +6934,7 @@
                   },
                   "runs": [
                     {
-                      "text": "A Smart Task Management Platform is a digital workspace that helps individuals, teams, and organizations organize their work efficiently. Instead of using spreadsheets, sticky notes, or multiple communication tools, the platform centralizes everything into one place.",
+                      "text": "A Smart Task Management Platform is a digital workspace that helps individuals, teams, and organizations organize their work efficiently. Instead of spreadsheets, sticky notes, or scattered tools, it centralizes everything into one place.",
                       "font": {
                         "size": 17.78,
                         "family": "Montserrat",
@@ -6946,14 +6946,14 @@
                   ],
                   "decorative": false,
                   "name": "body_paragraph",
-                  "max_length": 267,
+                  "max_length": 250,
                   "min_length": 134
                 },
                 {
                   "type": "text",
                   "size": {
                     "width": 527.25,
-                    "height": 97.78
+                    "height": 100
                   },
                   "font": {
                     "size": 17.78,
@@ -6985,7 +6985,7 @@
                 }
               ],
               "name": "body_text_stack",
-              "max_children": 3,
+              "max_children": 2,
               "min_children": 1
             }
           ]
@@ -7052,7 +7052,7 @@
                         },
                         "size": {
                           "width": 169.97,
-                          "height": 80.91
+                          "height": 100
                         },
                         "rotation": 0,
                         "font": {
@@ -7082,7 +7082,7 @@
                         ],
                         "decorative": false,
                         "name": "card_index",
-                        "max_length": 4,
+                        "max_length": 2,
                         "min_length": 1
                       },
                       {
@@ -7133,7 +7133,7 @@
                         },
                         "size": {
                           "width": 240,
-                          "height": 78
+                          "height": 95
                         },
                         "font": {
                           "size": 12.4,
@@ -7277,7 +7277,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Without proper is a analytics and reporting tools, educators cannot easily identify are learning trends, measure outcomes.",
+                              "text": "Without analytics tools, educators cannot easily identify learning trends.",
                               "font": {
                                 "size": 14.2,
                                 "family": "Montserrat",
@@ -7289,13 +7289,13 @@
                           ],
                           "decorative": false,
                           "name": "card_description",
-                          "max_length": 122,
+                          "max_length": 100,
                           "min_length": 61
                         }
                       ],
                       "name": "card_text_stack",
-                      "max_children": 4,
-                      "min_children": 1
+                      "max_children": 2,
+                      "min_children": 2
                     }
                   ],
                   "name": "card_lists_grid"
@@ -7405,7 +7405,7 @@
                         },
                         "size": {
                           "width": 250,
-                          "height": 80.27
+                          "height": 100
                         },
                         "rotation": 0,
                         "font": {
@@ -7433,8 +7433,8 @@
                         ],
                         "decorative": false,
                         "name": "card_title",
-                        "max_length": 9,
-                        "min_length": 5
+                        "max_length": 125,
+                        "min_length": 40
                       }
                     ],
                     "name": "card_text_stack",
@@ -7543,7 +7543,7 @@
                         "type": "text",
                         "size": {
                           "width": 183,
-                          "height": 92
+                          "height": 113
                         },
                         "font": {
                           "size": 12.5,
@@ -7570,8 +7570,8 @@
                         ],
                         "decorative": false,
                         "name": "metric_value",
-                        "max_length": 4,
-                        "min_length": 2
+                        "max_length": 110,
+                        "min_length": 40
                       }
                     ],
                     "name": "metric_card_content",
@@ -7608,7 +7608,7 @@
               },
               "size": {
                 "width": 583.26,
-                "height": 8
+                "height": 120
               },
               "rotation": 0,
               "font": {
@@ -7966,7 +7966,7 @@
                       ],
                       "decorative": false,
                       "name": "card_title",
-                      "max_length": 30,
+                      "max_length": 24,
                       "min_length": 9
                     },
                     {
@@ -8103,7 +8103,7 @@
                         ],
                         "decorative": false,
                         "name": "stage_label",
-                        "max_length": 9,
+                        "max_length": 8,
                         "min_length": 5
                       },
                       {
@@ -8144,7 +8144,7 @@
                         ],
                         "decorative": false,
                         "name": "stage_title",
-                        "max_length": 34,
+                        "max_length": 28,
                         "min_length": 6
                       },
                       {
@@ -8183,7 +8183,7 @@
                         ],
                         "decorative": false,
                         "name": "stage_description",
-                        "max_length": 219,
+                        "max_length": 150,
                         "min_length": 56
                       }
                     ],
@@ -8454,7 +8454,7 @@
                     "y": 86.16
                   },
                   "size": {
-                    "width": 225.46,
+                    "width": 300,
                     "height": 30.27
                   },
                   "font": {
@@ -8484,7 +8484,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_title",
-                  "max_length": 18,
+                  "max_length": 20,
                   "min_length": 9
                 },
                 {
@@ -8495,7 +8495,7 @@
                   },
                   "size": {
                     "width": 214.94,
-                    "height": 99.42
+                    "height": 128
                   },
                   "rotation": 0,
                   "font": {
@@ -8535,7 +8535,7 @@
                     "y": 167.25
                   },
                   "size": {
-                    "width": 261.04,
+                    "width": 300,
                     "height": 29.1
                   },
                   "font": {
@@ -8565,7 +8565,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_title",
-                  "max_length": 23,
+                  "max_length": 20,
                   "min_length": 9
                 },
                 {
@@ -8576,7 +8576,7 @@
                   },
                   "size": {
                     "width": 255.87,
-                    "height": 108.81
+                    "height": 128
                   },
                   "rotation": 0,
                   "font": {
@@ -8616,7 +8616,7 @@
                     "y": 167.25
                   },
                   "size": {
-                    "width": 255.66,
+                    "width": 280,
                     "height": 29.1
                   },
                   "rotation": 0,
@@ -8647,7 +8647,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_title",
-                  "max_length": 22,
+                  "max_length": 18,
                   "min_length": 7
                 },
                 {
@@ -8658,7 +8658,7 @@
                   },
                   "size": {
                     "width": 245.64,
-                    "height": 101.99
+                    "height": 128
                   },
                   "rotation": 0,
                   "font": {
@@ -8715,7 +8715,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Cloud Infrastructure",
+                      "text": "Cloud Platform",
                       "font": {
                         "size": 21.33,
                         "family": "Montserrat Bold",
@@ -8728,7 +8728,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_title",
-                  "max_length": 20,
+                  "max_length": 16,
                   "min_length": 10
                 },
                 {
@@ -8739,7 +8739,7 @@
                   },
                   "size": {
                     "width": 229.72,
-                    "height": 111.08
+                    "height": 128
                   },
                   "rotation": 0,
                   "font": {
@@ -9093,7 +9093,7 @@
                       },
                       "size": {
                         "width": 380,
-                        "height": 64
+                        "height": 82
                       },
                       "font": {
                         "size": 14.2,
@@ -9432,7 +9432,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 5,
+                      "max_length": 4,
                       "min_length": 2
                     },
                     {
@@ -9443,7 +9443,7 @@
                       },
                       "size": {
                         "width": 439.39,
-                        "height": 69.33
+                        "height": 82
                       },
                       "rotation": 0,
                       "font": {
@@ -9571,7 +9571,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_value",
-                  "max_length": 6,
+                  "max_length": 4,
                   "min_length": 2
                 },
                 {
@@ -9582,7 +9582,7 @@
                   },
                   "size": {
                     "width": 156,
-                    "height": 36.54
+                    "height": 45
                   },
                   "rotation": 0,
                   "font": {
@@ -9612,7 +9612,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_caption",
-                  "max_length": 48,
+                  "max_length": 51,
                   "min_length": 26
                 },
                 {
@@ -9677,7 +9677,7 @@
                   ],
                   "decorative": false,
                   "name": "large_metric_value",
-                  "max_length": 6,
+                  "max_length": 4,
                   "min_length": 2
                 },
                 {
@@ -9688,7 +9688,7 @@
                   },
                   "size": {
                     "width": 156,
-                    "height": 35.41
+                    "height": 45
                   },
                   "rotation": 0,
                   "font": {
@@ -9718,7 +9718,7 @@
                   ],
                   "decorative": false,
                   "name": "large_metric_caption",
-                  "max_length": 42,
+                  "max_length": 51,
                   "min_length": 26
                 },
                 {
@@ -9783,7 +9783,7 @@
                   ],
                   "decorative": false,
                   "name": "lower_metric_value",
-                  "max_length": 6,
+                  "max_length": 4,
                   "min_length": 2
                 },
                 {
@@ -9794,7 +9794,7 @@
                   },
                   "size": {
                     "width": 156,
-                    "height": 32
+                    "height": 45
                   },
                   "font": {
                     "size": 10.67,
@@ -9823,7 +9823,7 @@
                   ],
                   "decorative": false,
                   "name": "lower_metric_caption",
-                  "max_length": 45,
+                  "max_length": 51,
                   "min_length": 26
                 }
               ],
@@ -9937,11 +9937,11 @@
                     {
                       "type": "text",
                       "position": {
-                        "x": 62,
+                        "x": 41,
                         "y": 126
                       },
                       "size": {
-                        "width": 158,
+                        "width": 200,
                         "height": 34
                       },
                       "font": {
@@ -9982,7 +9982,7 @@
                       },
                       "size": {
                         "width": 232,
-                        "height": 56
+                        "height": 70
                       },
                       "font": {
                         "size": 14.9,
@@ -9997,7 +9997,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem Ipsum is simply dummy\ntypesetting industry.",
+                          "text": "Lorem Ipsum is simply dummy typesetting industry.",
                           "font": {
                             "size": 14.9,
                             "family": "Montserrat",
@@ -10178,7 +10178,7 @@
                   "font": {
                     "size": 55,
                     "family": "Anton",
-                    "color": "5F4F9B",
+                    "color": "#5F4F9B",
                     "bold": false,
                     "italic": false,
                     "underline": false,
@@ -10190,8 +10190,8 @@
               ],
               "decorative": false,
               "name": "main_heading_start",
-              "max_length": 25,
-              "min_length": 27
+              "max_length": 80,
+              "min_length": 40
             }
           ]
         }
@@ -10600,7 +10600,7 @@
                             "type": "text",
                             "size": {
                               "width": 255,
-                              "height": 58
+                              "height": 80
                             },
                             "font": {
                               "size": 14.22,
@@ -10715,7 +10715,7 @@
                             "type": "text",
                             "size": {
                               "width": 255,
-                              "height": 58
+                              "height": 80
                             },
                             "font": {
                               "size": 14.22,
@@ -10874,7 +10874,7 @@
                   "font": {
                     "size": 48,
                     "family": "Anton",
-                    "color": "5F4F9B",
+                    "color": "#5F4F9B",
                     "bold": false,
                     "italic": false,
                     "underline": false,
@@ -10900,8 +10900,8 @@
               ],
               "decorative": false,
               "name": "headline_leading_text",
-              "max_length": 19,
-              "min_length": 19
+              "max_length": 49,
+              "min_length": 20
             }
           ]
         }
@@ -10954,8 +10954,8 @@
               ],
               "decorative": false,
               "name": "headline_emphasis_text",
-              "max_length": 11,
-              "min_length": 11
+              "max_length": 1,
+              "min_length": 1
             }
           ]
         }
@@ -11008,8 +11008,8 @@
               ],
               "decorative": false,
               "name": "headline_secondary_text",
-              "max_length": 15,
-              "min_length": 15
+              "max_length": 1,
+              "min_length": 1
             }
           ]
         }
@@ -11067,8 +11067,8 @@
               ],
               "decorative": false,
               "name": "headline_closing_text",
-              "max_length": 15,
-              "min_length": 15
+              "max_length": 1,
+              "min_length": 1
             }
           ]
         }
@@ -11094,7 +11094,7 @@
               },
               "size": {
                 "width": 632,
-                "height": 126.98
+                "height": 152
               },
               "rotation": 0,
               "font": {
@@ -11253,7 +11253,7 @@
                       },
                       "size": {
                         "width": 297.61,
-                        "height": 41.73
+                        "height": 64
                       },
                       "font": {
                         "size": 14.22,
@@ -11550,7 +11550,7 @@
               },
               "size": {
                 "width": 513,
-                "height": 163.03
+                "height": 190
               },
               "rotation": 0,
               "font": {
@@ -11913,7 +11913,7 @@
                       ],
                       "decorative": false,
                       "name": "section_title",
-                      "max_length": 14,
+                      "max_length": 11,
                       "min_length": 3
                     },
                     {
@@ -11940,7 +11940,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Define project goals, gather requirements, identify stakeholders, and establish the project timeline.",
+                          "text": "Define goals, gather requirements, and set the timeline.",
                           "font": {
                             "size": 14.22,
                             "family": "Montserrat Medium",
@@ -11953,7 +11953,7 @@
                       ],
                       "decorative": false,
                       "name": "section_description",
-                      "max_length": 101,
+                      "max_length": 64,
                       "min_length": 51
                     }
                   ],
@@ -12003,7 +12003,7 @@
                       ],
                       "decorative": false,
                       "name": "section_title",
-                      "max_length": 14,
+                      "max_length": 11,
                       "min_length": 3
                     },
                     {
@@ -12030,7 +12030,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Define project goals, gather requirements, identify stakeholders, and establish the project timeline.",
+                          "text": "Define goals, gather requirements, and set the timeline.",
                           "font": {
                             "size": 14.22,
                             "family": "Montserrat Medium",
@@ -12043,7 +12043,7 @@
                       ],
                       "decorative": false,
                       "name": "section_description",
-                      "max_length": 101,
+                      "max_length": 64,
                       "min_length": 51
                     }
                   ],
@@ -12093,7 +12093,7 @@
                       ],
                       "decorative": false,
                       "name": "section_title",
-                      "max_length": 14,
+                      "max_length": 11,
                       "min_length": 3
                     },
                     {
@@ -12120,7 +12120,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Define project goals, gather requirements, identify stakeholders, and establish the project timeline.",
+                          "text": "Define goals, gather requirements, and set the timeline.",
                           "font": {
                             "size": 14.22,
                             "family": "Montserrat Medium",
@@ -12133,7 +12133,7 @@
                       ],
                       "decorative": false,
                       "name": "section_description",
-                      "max_length": 101,
+                      "max_length": 64,
                       "min_length": 51
                     }
                   ],
@@ -12183,7 +12183,7 @@
                       ],
                       "decorative": false,
                       "name": "section_title",
-                      "max_length": 14,
+                      "max_length": 11,
                       "min_length": 3
                     },
                     {
@@ -12210,7 +12210,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Define project goals, gather requirements, identify stakeholders, and establish the project timeline.",
+                          "text": "Define goals, gather requirements, and set the timeline.",
                           "font": {
                             "size": 14.22,
                             "family": "Montserrat Medium",
@@ -12223,7 +12223,7 @@
                       ],
                       "decorative": false,
                       "name": "section_description",
-                      "max_length": 101,
+                      "max_length": 64,
                       "min_length": 51
                     }
                   ],
@@ -12273,7 +12273,7 @@
                       ],
                       "decorative": false,
                       "name": "section_title",
-                      "max_length": 14,
+                      "max_length": 11,
                       "min_length": 3
                     },
                     {
@@ -12300,7 +12300,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Define project goals, gather requirements, identify stakeholders, and establish the project timeline.",
+                          "text": "Define goals, gather requirements, and set the timeline.",
                           "font": {
                             "size": 14.22,
                             "family": "Montserrat Medium",
@@ -12313,7 +12313,7 @@
                       ],
                       "decorative": false,
                       "name": "section_description",
-                      "max_length": 101,
+                      "max_length": 64,
                       "min_length": 51
                     }
                   ],
@@ -12686,7 +12686,7 @@
                       ],
                       "decorative": false,
                       "name": "step_title",
-                      "max_length": 21,
+                      "max_length": 18,
                       "min_length": 7
                     },
                     {
@@ -12697,7 +12697,7 @@
                       },
                       "size": {
                         "width": 229.52,
-                        "height": 54.77
+                        "height": 75
                       },
                       "font": {
                         "size": 12.44,
@@ -12834,7 +12834,7 @@
                       ],
                       "decorative": false,
                       "name": "plan_name",
-                      "max_length": 14,
+                      "max_length": 10,
                       "min_length": 2
                     },
                     {
@@ -13020,7 +13020,7 @@
                       ],
                       "decorative": false,
                       "name": "plan_name",
-                      "max_length": 14,
+                      "max_length": 10,
                       "min_length": 2
                     },
                     {
@@ -13182,7 +13182,7 @@
               },
               "size": {
                 "width": 603.75,
-                "height": 101.86
+                "height": 124
               },
               "rotation": 0,
               "font": {
@@ -13401,7 +13401,7 @@
               },
               "runs": [
                 {
-                  "text": "Unexpected hardware failures or cybe loss of important without proper backups. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque non elit mauris. Cras euismod, metus ac finibus finibus, felis dui suscipit.",
+                  "text": "Unexpected hardware failures or cyber attacks can cause the loss of important data without proper backups. Regular testing and clear recovery plans help limit the damage.",
                   "font": {
                     "size": 14.22,
                     "family": "Montserrat Medium",
@@ -13414,7 +13414,7 @@
               ],
               "decorative": false,
               "name": "section_body",
-              "max_length": 210,
+              "max_length": 180,
               "min_length": 110
             }
           ]
@@ -13471,7 +13471,7 @@
               ],
               "decorative": false,
               "name": "section_heading",
-              "max_length": 34,
+              "max_length": 24,
               "min_length": 9
             },
             {
@@ -13499,7 +13499,7 @@
               },
               "runs": [
                 {
-                  "text": "Sensitive user information may be exposed if proper security are not implemented. Quisque non elit mauris. Cras euismod, metus ac finibus finibus, felis dui suscipit purus, a maximus leo ligula at dolor. Morbi et malesuada purus.",
+                  "text": "Sensitive user information may be exposed if proper security controls are not implemented. Access reviews and encryption reduce the chance of a breach.",
                   "font": {
                     "size": 14.22,
                     "family": "Montserrat Medium",
@@ -13512,7 +13512,7 @@
               ],
               "decorative": false,
               "name": "section_body",
-              "max_length": 210,
+              "max_length": 180,
               "min_length": 115
             }
           ]
@@ -13563,7 +13563,7 @@
               ],
               "decorative": false,
               "name": "section_heading",
-              "max_length": 34,
+              "max_length": 24,
               "min_length": 5
             },
             {
@@ -13590,7 +13590,7 @@
               },
               "runs": [
                 {
-                  "text": "Unexpected hardware failures or cybe loss of important without proper backups.Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque non elit mauris. Cras euismod, metus ac finibus finibus, felis dui suscipit purus, a maximus leo ligula at dolor. Morbi et malesuada purus.",
+                  "text": "Unexpected hardware failures or cyber attacks can cause the loss of important data without proper backups. Automated backups and restore tests protect against it.",
                   "font": {
                     "size": 14.22,
                     "family": "Montserrat Medium",
@@ -13603,7 +13603,7 @@
               ],
               "decorative": false,
               "name": "section_body",
-              "max_length": 210,
+              "max_length": 180,
               "min_length": 141
             }
           ]
@@ -14073,7 +14073,7 @@
               },
               "size": {
                 "width": 378.6,
-                "height": 39.11
+                "height": 63
               },
               "font": {
                 "size": 14.22,
@@ -16211,7 +16211,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 61
+                "height": 78
               },
               "rotation": 0,
               "font": {
@@ -16331,7 +16331,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 61
+                "height": 78
               },
               "rotation": 0,
               "font": {
@@ -16451,7 +16451,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 61
+                "height": 78
               },
               "rotation": 0,
               "font": {
@@ -16617,7 +16617,7 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 149,
+              "max_length": 100,
               "min_length": 19
             },
             {
@@ -16777,7 +16777,7 @@
               },
               "size": {
                 "width": 590.33,
-                "height": 122.83
+                "height": 185
               },
               "rotation": 0,
               "font": {
@@ -16810,18 +16810,18 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 44,
+              "max_length": 40,
               "min_length": 20
             },
             {
               "type": "text",
               "position": {
                 "x": 0,
-                "y": 144.73
+                "y": 190
               },
               "size": {
                 "width": 579.31,
-                "height": 83.34
+                "height": 80
               },
               "rotation": 0,
               "font": {
@@ -16851,7 +16851,7 @@
               ],
               "decorative": false,
               "name": "intro_statement",
-              "max_length": 170,
+              "max_length": 140,
               "min_length": 61
             }
           ]
@@ -16954,7 +16954,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 5,
+                      "max_length": 4,
                       "min_length": 2
                     },
                     {
@@ -16965,7 +16965,7 @@
                       },
                       "size": {
                         "width": 439.39,
-                        "height": 69.33
+                        "height": 82
                       },
                       "rotation": 0,
                       "font": {
@@ -17135,7 +17135,7 @@
               ],
               "decorative": false,
               "name": "main_headline",
-              "max_length": 46,
+              "max_length": 36,
               "min_length": 4
             },
             {
@@ -17176,7 +17176,7 @@
               ],
               "decorative": false,
               "name": "supporting_tagline",
-              "max_length": 109,
+              "max_length": 80,
               "min_length": 26
             }
           ]
@@ -17225,7 +17225,7 @@
               ],
               "decorative": false,
               "name": "presenter_label",
-              "max_length": 30,
+              "max_length": 22,
               "min_length": 6
             },
             {
@@ -17235,7 +17235,7 @@
                 "y": 20.7
               },
               "size": {
-                "width": 103.77,
+                "width": 300,
                 "height": 23.78
               },
               "font": {
@@ -17265,7 +17265,7 @@
               ],
               "decorative": false,
               "name": "presenter_name",
-              "max_length": 30,
+              "max_length": 24,
               "min_length": 5
             }
           ]
@@ -17319,11 +17319,11 @@
             {
               "type": "text",
               "position": {
-                "x": 0,
+                "x": -50,
                 "y": 22.86
               },
               "size": {
-                "width": 139.97,
+                "width": 190,
                 "height": 18.49
               },
               "font": {
@@ -17484,7 +17484,7 @@
               ],
               "decorative": false,
               "name": "section_title",
-              "max_length": 26,
+              "max_length": 22,
               "min_length": 3
             }
           ]
@@ -17802,7 +17802,7 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 149,
+              "max_length": 100,
               "min_length": 19
             },
             {
@@ -18032,7 +18032,7 @@
               },
               "size": {
                 "width": 610,
-                "height": 118
+                "height": 300
               },
               "rotation": 0,
               "font": {
@@ -18067,7 +18067,7 @@
                   "font": {
                     "size": 55.99,
                     "family": "Anton",
-                    "color": "5F4F9B",
+                    "color": "#5F4F9B",
                     "bold": true,
                     "italic": false,
                     "underline": false,
@@ -18093,7 +18093,7 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 126,
+              "max_length": 80,
               "min_length": 20
             }
           ]
@@ -18121,7 +18121,7 @@
                   },
                   "size": {
                     "width": 538.57,
-                    "height": 108.81
+                    "height": 125
                   },
                   "rotation": 0,
                   "font": {
@@ -18137,7 +18137,7 @@
                   },
                   "runs": [
                     {
-                      "text": "A Smart Task Management Platform is a digital workspace that helps individuals, teams, and organizations organize their work efficiently. Instead of using spreadsheets, sticky notes, or multiple communication tools, the platform centralizes everything into one place.",
+                      "text": "A Smart Task Management Platform is a digital workspace that helps individuals, teams, and organizations organize their work efficiently. Instead of spreadsheets, sticky notes, or scattered tools, it centralizes everything into one place.",
                       "font": {
                         "size": 17.78,
                         "family": "Montserrat",
@@ -18149,14 +18149,14 @@
                   ],
                   "decorative": false,
                   "name": "body_paragraph",
-                  "max_length": 267,
+                  "max_length": 250,
                   "min_length": 134
                 },
                 {
                   "type": "text",
                   "size": {
                     "width": 527.25,
-                    "height": 97.78
+                    "height": 100
                   },
                   "font": {
                     "size": 17.78,
@@ -18188,7 +18188,7 @@
                 }
               ],
               "name": "body_text_stack",
-              "max_children": 3,
+              "max_children": 2,
               "min_children": 1
             }
           ]
@@ -18481,7 +18481,7 @@
                         },
                         "size": {
                           "width": 169.97,
-                          "height": 80.91
+                          "height": 100
                         },
                         "rotation": 0,
                         "font": {
@@ -18511,7 +18511,7 @@
                         ],
                         "decorative": false,
                         "name": "card_index",
-                        "max_length": 4,
+                        "max_length": 2,
                         "min_length": 1
                       },
                       {
@@ -18562,7 +18562,7 @@
                         },
                         "size": {
                           "width": 240,
-                          "height": 78
+                          "height": 95
                         },
                         "font": {
                           "size": 12.4,
@@ -18786,7 +18786,7 @@
               },
               "size": {
                 "width": 583.26,
-                "height": 8
+                "height": 120
               },
               "rotation": 0,
               "font": {
@@ -19464,7 +19464,7 @@
                     "y": 86.16
                   },
                   "size": {
-                    "width": 225.46,
+                    "width": 300,
                     "height": 30.27
                   },
                   "font": {
@@ -19494,7 +19494,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_title",
-                  "max_length": 18,
+                  "max_length": 20,
                   "min_length": 9
                 },
                 {
@@ -19505,7 +19505,7 @@
                   },
                   "size": {
                     "width": 214.94,
-                    "height": 99.42
+                    "height": 128
                   },
                   "rotation": 0,
                   "font": {
@@ -19545,7 +19545,7 @@
                     "y": 167.25
                   },
                   "size": {
-                    "width": 261.04,
+                    "width": 300,
                     "height": 29.1
                   },
                   "font": {
@@ -19575,7 +19575,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_title",
-                  "max_length": 23,
+                  "max_length": 20,
                   "min_length": 9
                 },
                 {
@@ -19586,7 +19586,7 @@
                   },
                   "size": {
                     "width": 255.87,
-                    "height": 108.81
+                    "height": 128
                   },
                   "rotation": 0,
                   "font": {
@@ -19626,7 +19626,7 @@
                     "y": 167.25
                   },
                   "size": {
-                    "width": 255.66,
+                    "width": 280,
                     "height": 29.1
                   },
                   "rotation": 0,
@@ -19657,7 +19657,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_title",
-                  "max_length": 22,
+                  "max_length": 18,
                   "min_length": 7
                 },
                 {
@@ -19668,7 +19668,7 @@
                   },
                   "size": {
                     "width": 245.64,
-                    "height": 101.99
+                    "height": 128
                   },
                   "rotation": 0,
                   "font": {
@@ -19725,7 +19725,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Cloud Infrastructure",
+                      "text": "Cloud Platform",
                       "font": {
                         "size": 21.33,
                         "family": "Montserrat Bold",
@@ -19738,7 +19738,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_title",
-                  "max_length": 20,
+                  "max_length": 16,
                   "min_length": 10
                 },
                 {
@@ -19749,7 +19749,7 @@
                   },
                   "size": {
                     "width": 229.72,
-                    "height": 111.08
+                    "height": 128
                   },
                   "rotation": 0,
                   "font": {
@@ -19925,7 +19925,7 @@
               ],
               "decorative": false,
               "name": "title_primary_line",
-              "max_length": 43,
+              "max_length": 33,
               "min_length": 10
             },
             {
@@ -19964,7 +19964,7 @@
               ],
               "decorative": false,
               "name": "title_emphasis_line",
-              "max_length": 40,
+              "max_length": 33,
               "min_length": 14
             },
             {
@@ -20431,7 +20431,7 @@
               ],
               "decorative": false,
               "name": "main_heading",
-              "max_length": 46,
+              "max_length": 40,
               "min_length": 20
             },
             {
@@ -20442,7 +20442,7 @@
               },
               "size": {
                 "width": 647.92,
-                "height": 48.44
+                "height": 75
               },
               "font": {
                 "size": 17.78,
@@ -20574,7 +20574,7 @@
                       ],
                       "decorative": false,
                       "name": "card_title",
-                      "max_length": 30,
+                      "max_length": 24,
                       "min_length": 9
                     },
                     {
@@ -20785,7 +20785,7 @@
               },
               "size": {
                 "width": 590.33,
-                "height": 122.83
+                "height": 185
               },
               "rotation": 0,
               "font": {
@@ -20818,18 +20818,18 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 44,
+              "max_length": 40,
               "min_length": 20
             },
             {
               "type": "text",
               "position": {
                 "x": 0,
-                "y": 144.73
+                "y": 190
               },
               "size": {
                 "width": 579.31,
-                "height": 83.34
+                "height": 80
               },
               "rotation": 0,
               "font": {
@@ -20859,7 +20859,7 @@
               ],
               "decorative": false,
               "name": "intro_statement",
-              "max_length": 170,
+              "max_length": 140,
               "min_length": 61
             }
           ]
@@ -20956,7 +20956,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 5,
+                      "max_length": 4,
                       "min_length": 2
                     },
                     {
@@ -20967,7 +20967,7 @@
                       },
                       "size": {
                         "width": 439.39,
-                        "height": 69.33
+                        "height": 82
                       },
                       "rotation": 0,
                       "font": {
@@ -21085,7 +21085,7 @@
               ],
               "decorative": true,
               "name": "footer_label",
-              "max_length": 8,
+              "max_length": 4,
               "min_length": 2
             },
             {
@@ -21123,7 +21123,7 @@
               ],
               "decorative": false,
               "name": "footer_number",
-              "max_length": 3,
+              "max_length": 2,
               "min_length": 1
             }
           ]
@@ -21211,7 +21211,7 @@
               },
               "size": {
                 "width": 580,
-                "height": 124
+                "height": 185
               },
               "font": {
                 "size": 55.99,
@@ -21247,11 +21247,11 @@
               "type": "text",
               "position": {
                 "x": 0,
-                "y": 145
+                "y": 205
               },
               "size": {
                 "width": 580,
-                "height": 228.37
+                "height": 250
               },
               "rotation": 0,
               "font": {
@@ -21367,7 +21367,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_value",
-                  "max_length": 6,
+                  "max_length": 4,
                   "min_length": 2
                 },
                 {
@@ -21378,7 +21378,7 @@
                   },
                   "size": {
                     "width": 156,
-                    "height": 36.54
+                    "height": 45
                   },
                   "rotation": 0,
                   "font": {
@@ -21408,7 +21408,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_caption",
-                  "max_length": 48,
+                  "max_length": 51,
                   "min_length": 26
                 },
                 {
@@ -21473,7 +21473,7 @@
                   ],
                   "decorative": false,
                   "name": "large_metric_value",
-                  "max_length": 6,
+                  "max_length": 4,
                   "min_length": 2
                 },
                 {
@@ -21484,7 +21484,7 @@
                   },
                   "size": {
                     "width": 156,
-                    "height": 35.41
+                    "height": 45
                   },
                   "rotation": 0,
                   "font": {
@@ -21514,7 +21514,7 @@
                   ],
                   "decorative": false,
                   "name": "large_metric_caption",
-                  "max_length": 42,
+                  "max_length": 51,
                   "min_length": 26
                 },
                 {
@@ -21579,7 +21579,7 @@
                   ],
                   "decorative": false,
                   "name": "lower_metric_value",
-                  "max_length": 6,
+                  "max_length": 4,
                   "min_length": 2
                 },
                 {
@@ -21590,7 +21590,7 @@
                   },
                   "size": {
                     "width": 156,
-                    "height": 32
+                    "height": 45
                   },
                   "font": {
                     "size": 10.67,
@@ -21619,7 +21619,7 @@
                   ],
                   "decorative": false,
                   "name": "lower_metric_caption",
-                  "max_length": 45,
+                  "max_length": 51,
                   "min_length": 26
                 }
               ],
@@ -21970,11 +21970,11 @@
                     {
                       "type": "text",
                       "position": {
-                        "x": 62,
+                        "x": 41,
                         "y": 126
                       },
                       "size": {
-                        "width": 158,
+                        "width": 200,
                         "height": 34
                       },
                       "font": {
@@ -22015,7 +22015,7 @@
                       },
                       "size": {
                         "width": 232,
-                        "height": 56
+                        "height": 70
                       },
                       "font": {
                         "size": 14.9,
@@ -22030,7 +22030,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem Ipsum is simply dummy\ntypesetting industry.",
+                          "text": "Lorem Ipsum is simply dummy typesetting industry.",
                           "font": {
                             "size": 14.9,
                             "family": "Montserrat",
@@ -22151,7 +22151,7 @@
               },
               "runs": [
                 {
-                  "text": "Chart Title Projects complet successfully each month.",
+                  "text": "Projects completed successfully each month.",
                   "font": {
                     "size": 56,
                     "family": "Anton",
@@ -22175,7 +22175,7 @@
               },
               "size": {
                 "width": 681.52,
-                "height": 110.21
+                "height": 126
               },
               "rotation": 0,
               "font": {
@@ -22312,7 +22312,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Without proper is a analytics and reporting tools, educators cannot easily identify are learning trends, measure outcomes.",
+                              "text": "Without analytics tools, educators cannot easily identify learning trends.",
                               "font": {
                                 "size": 14.2,
                                 "family": "Montserrat",
@@ -22324,13 +22324,13 @@
                           ],
                           "decorative": false,
                           "name": "card_description",
-                          "max_length": 122,
+                          "max_length": 100,
                           "min_length": 61
                         }
                       ],
                       "name": "card_text_stack",
-                      "max_children": 4,
-                      "min_children": 1
+                      "max_children": 2,
+                      "min_children": 2
                     }
                   ],
                   "name": "card_lists_grid"
@@ -22538,7 +22538,7 @@
                   "font": {
                     "size": 55,
                     "family": "Anton",
-                    "color": "5F4F9B",
+                    "color": "#5F4F9B",
                     "bold": false,
                     "italic": false,
                     "underline": false,
@@ -22550,8 +22550,8 @@
               ],
               "decorative": false,
               "name": "main_heading_start",
-              "max_length": 25,
-              "min_length": 27
+              "max_length": 80,
+              "min_length": 40
             }
           ]
         },
@@ -22836,7 +22836,7 @@
                       },
                       "size": {
                         "width": 380,
-                        "height": 64
+                        "height": 82
                       },
                       "font": {
                         "size": 14.2,
@@ -23536,7 +23536,7 @@
                         },
                         "size": {
                           "width": 250,
-                          "height": 80.27
+                          "height": 100
                         },
                         "rotation": 0,
                         "font": {
@@ -23564,8 +23564,8 @@
                         ],
                         "decorative": false,
                         "name": "card_title",
-                        "max_length": 9,
-                        "min_length": 5
+                        "max_length": 125,
+                        "min_length": 40
                       }
                     ],
                     "name": "card_text_stack",
@@ -23937,7 +23937,7 @@
                             "type": "text",
                             "size": {
                               "width": 255,
-                              "height": 58
+                              "height": 80
                             },
                             "font": {
                               "size": 14.22,
@@ -24052,7 +24052,7 @@
                             "type": "text",
                             "size": {
                               "width": 255,
-                              "height": 58
+                              "height": 80
                             },
                             "font": {
                               "size": 14.22,
@@ -24271,7 +24271,7 @@
                   "font": {
                     "size": 48,
                     "family": "Anton",
-                    "color": "5F4F9B",
+                    "color": "#5F4F9B",
                     "bold": false,
                     "italic": false,
                     "underline": false,
@@ -24297,8 +24297,8 @@
               ],
               "decorative": false,
               "name": "headline_leading_text",
-              "max_length": 19,
-              "min_length": 19
+              "max_length": 49,
+              "min_length": 20
             }
           ]
         },
@@ -24345,8 +24345,8 @@
               ],
               "decorative": false,
               "name": "headline_emphasis_text",
-              "max_length": 11,
-              "min_length": 11
+              "max_length": 1,
+              "min_length": 1
             }
           ]
         },
@@ -24393,8 +24393,8 @@
               ],
               "decorative": false,
               "name": "headline_secondary_text",
-              "max_length": 15,
-              "min_length": 15
+              "max_length": 1,
+              "min_length": 1
             }
           ]
         },
@@ -24446,8 +24446,8 @@
               ],
               "decorative": false,
               "name": "headline_closing_text",
-              "max_length": 15,
-              "min_length": 15
+              "max_length": 1,
+              "min_length": 1
             }
           ]
         },
@@ -24467,7 +24467,7 @@
               },
               "size": {
                 "width": 632,
-                "height": 126.98
+                "height": 152
               },
               "rotation": 0,
               "font": {
@@ -24729,7 +24729,7 @@
                         "type": "text",
                         "size": {
                           "width": 183,
-                          "height": 92
+                          "height": 113
                         },
                         "font": {
                           "size": 12.5,
@@ -24756,8 +24756,8 @@
                         ],
                         "decorative": false,
                         "name": "metric_value",
-                        "max_length": 4,
-                        "min_length": 2
+                        "max_length": 110,
+                        "min_length": 40
                       }
                     ],
                     "name": "metric_card_content",
@@ -24827,7 +24827,7 @@
                   "font": {
                     "size": 55.99,
                     "family": "Anton",
-                    "color": "5F4F9B",
+                    "color": "#5F4F9B",
                     "bold": false,
                     "italic": false,
                     "underline": false,
@@ -24853,7 +24853,7 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 99,
+              "max_length": 80,
               "min_length": 36
             },
             {
@@ -25017,7 +25017,7 @@
                       },
                       "size": {
                         "width": 297.61,
-                        "height": 41.73
+                        "height": 64
                       },
                       "font": {
                         "size": 14.22,
@@ -25233,7 +25233,7 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 80,
+              "max_length": 64,
               "min_length": 32
             },
             {
@@ -25638,7 +25638,7 @@
               },
               "size": {
                 "width": 513,
-                "height": 163.03
+                "height": 190
               },
               "rotation": 0,
               "font": {
@@ -26101,8 +26101,8 @@
               ],
               "decorative": false,
               "name": "slide_heading",
-              "max_length": 92,
-              "min_length": 50
+              "max_length": 60,
+              "min_length": 6
             }
           ]
         },
@@ -26578,7 +26578,7 @@
               },
               "size": {
                 "width": 1173.35,
-                "height": 62
+                "height": 122
               },
               "rotation": 0,
               "font": {
@@ -26613,7 +26613,7 @@
                   "font": {
                     "size": 55.99,
                     "family": "Anton",
-                    "color": "5F4F9B",
+                    "color": "#5F4F9B",
                     "bold": true,
                     "italic": false,
                     "underline": false,
@@ -26639,7 +26639,7 @@
               ],
               "decorative": false,
               "name": "main_headline",
-              "max_length": 93,
+              "max_length": 70,
               "min_length": 20
             },
             {
@@ -26650,7 +26650,7 @@
               },
               "size": {
                 "width": 1173.35,
-                "height": 60.94
+                "height": 75
               },
               "rotation": 0,
               "font": {
@@ -26754,7 +26754,7 @@
                       ],
                       "decorative": false,
                       "name": "section_title",
-                      "max_length": 14,
+                      "max_length": 11,
                       "min_length": 3
                     },
                     {
@@ -26781,7 +26781,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Define project goals, gather requirements, identify stakeholders, and establish the project timeline.",
+                          "text": "Define goals, gather requirements, and set the timeline.",
                           "font": {
                             "size": 14.22,
                             "family": "Montserrat Medium",
@@ -26794,7 +26794,7 @@
                       ],
                       "decorative": false,
                       "name": "section_description",
-                      "max_length": 101,
+                      "max_length": 64,
                       "min_length": 51
                     }
                   ],
@@ -26844,7 +26844,7 @@
                       ],
                       "decorative": false,
                       "name": "section_title",
-                      "max_length": 14,
+                      "max_length": 11,
                       "min_length": 3
                     },
                     {
@@ -26871,7 +26871,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Define project goals, gather requirements, identify stakeholders, and establish the project timeline.",
+                          "text": "Define goals, gather requirements, and set the timeline.",
                           "font": {
                             "size": 14.22,
                             "family": "Montserrat Medium",
@@ -26884,7 +26884,7 @@
                       ],
                       "decorative": false,
                       "name": "section_description",
-                      "max_length": 101,
+                      "max_length": 64,
                       "min_length": 51
                     }
                   ],
@@ -26934,7 +26934,7 @@
                       ],
                       "decorative": false,
                       "name": "section_title",
-                      "max_length": 14,
+                      "max_length": 11,
                       "min_length": 3
                     },
                     {
@@ -26961,7 +26961,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Define project goals, gather requirements, identify stakeholders, and establish the project timeline.",
+                          "text": "Define goals, gather requirements, and set the timeline.",
                           "font": {
                             "size": 14.22,
                             "family": "Montserrat Medium",
@@ -26974,7 +26974,7 @@
                       ],
                       "decorative": false,
                       "name": "section_description",
-                      "max_length": 101,
+                      "max_length": 64,
                       "min_length": 51
                     }
                   ],
@@ -27024,7 +27024,7 @@
                       ],
                       "decorative": false,
                       "name": "section_title",
-                      "max_length": 14,
+                      "max_length": 11,
                       "min_length": 3
                     },
                     {
@@ -27051,7 +27051,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Define project goals, gather requirements, identify stakeholders, and establish the project timeline.",
+                          "text": "Define goals, gather requirements, and set the timeline.",
                           "font": {
                             "size": 14.22,
                             "family": "Montserrat Medium",
@@ -27064,7 +27064,7 @@
                       ],
                       "decorative": false,
                       "name": "section_description",
-                      "max_length": 101,
+                      "max_length": 64,
                       "min_length": 51
                     }
                   ],
@@ -27114,7 +27114,7 @@
                       ],
                       "decorative": false,
                       "name": "section_title",
-                      "max_length": 14,
+                      "max_length": 11,
                       "min_length": 3
                     },
                     {
@@ -27141,7 +27141,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Define project goals, gather requirements, identify stakeholders, and establish the project timeline.",
+                          "text": "Define goals, gather requirements, and set the timeline.",
                           "font": {
                             "size": 14.22,
                             "family": "Montserrat Medium",
@@ -27154,7 +27154,7 @@
                       ],
                       "decorative": false,
                       "name": "section_description",
-                      "max_length": 101,
+                      "max_length": 64,
                       "min_length": 51
                     }
                   ],
@@ -27460,7 +27460,7 @@
               ],
               "decorative": true,
               "name": "footer_label",
-              "max_length": 8,
+              "max_length": 4,
               "min_length": 2
             },
             {
@@ -27498,7 +27498,7 @@
               ],
               "decorative": false,
               "name": "footer_number",
-              "max_length": 3,
+              "max_length": 2,
               "min_length": 1
             }
           ]
@@ -27565,7 +27565,7 @@
               },
               "size": {
                 "width": 525,
-                "height": 155.25
+                "height": 176
               },
               "rotation": 0,
               "font": {
@@ -27694,7 +27694,7 @@
                       ],
                       "decorative": false,
                       "name": "plan_name",
-                      "max_length": 14,
+                      "max_length": 10,
                       "min_length": 2
                     },
                     {
@@ -27880,7 +27880,7 @@
                       ],
                       "decorative": false,
                       "name": "plan_name",
-                      "max_length": 14,
+                      "max_length": 10,
                       "min_length": 2
                     },
                     {
@@ -28122,7 +28122,7 @@
               },
               "runs": [
                 {
-                  "text": "Project Breakdown\nthat maintains features\n& functionalities",
+                  "text": "Project Breakdown\nthat keeps scope\n& quality",
                   "font": {
                     "size": 51,
                     "family": "Anton",
@@ -28135,7 +28135,7 @@
               ],
               "decorative": false,
               "name": "main_heading",
-              "max_length": 59,
+              "max_length": 44,
               "min_length": 30
             },
             {
@@ -28146,7 +28146,7 @@
               },
               "size": {
                 "width": 524.63,
-                "height": 90.15
+                "height": 100
               },
               "rotation": 0,
               "font": {
@@ -28270,7 +28270,7 @@
                         ],
                         "decorative": false,
                         "name": "stage_label",
-                        "max_length": 9,
+                        "max_length": 8,
                         "min_length": 5
                       },
                       {
@@ -28311,7 +28311,7 @@
                         ],
                         "decorative": false,
                         "name": "stage_title",
-                        "max_length": 34,
+                        "max_length": 28,
                         "min_length": 6
                       },
                       {
@@ -28350,7 +28350,7 @@
                         ],
                         "decorative": false,
                         "name": "stage_description",
-                        "max_length": 219,
+                        "max_length": 150,
                         "min_length": 56
                       }
                     ],
@@ -28590,7 +28590,7 @@
               },
               "size": {
                 "width": 603.75,
-                "height": 101.86
+                "height": 124
               },
               "rotation": 0,
               "font": {
@@ -29279,7 +29279,7 @@
                       ],
                       "decorative": false,
                       "name": "step_title",
-                      "max_length": 21,
+                      "max_length": 18,
                       "min_length": 7
                     },
                     {
@@ -29290,7 +29290,7 @@
                       },
                       "size": {
                         "width": 229.52,
-                        "height": 54.77
+                        "height": 75
                       },
                       "font": {
                         "size": 12.44,
@@ -29833,7 +29833,7 @@
               },
               "runs": [
                 {
-                  "text": "Unexpected hardware failures or cybe loss of important without proper backups. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque non elit mauris. Cras euismod, metus ac finibus finibus, felis dui suscipit.",
+                  "text": "Unexpected hardware failures or cyber attacks can cause the loss of important data without proper backups. Regular testing and clear recovery plans help limit the damage.",
                   "font": {
                     "size": 14.22,
                     "family": "Montserrat Medium",
@@ -29846,7 +29846,7 @@
               ],
               "decorative": false,
               "name": "section_body",
-              "max_length": 210,
+              "max_length": 180,
               "min_length": 110
             }
           ]
@@ -29897,7 +29897,7 @@
               ],
               "decorative": false,
               "name": "section_heading",
-              "max_length": 34,
+              "max_length": 24,
               "min_length": 9
             },
             {
@@ -29925,7 +29925,7 @@
               },
               "runs": [
                 {
-                  "text": "Sensitive user information may be exposed if proper security are not implemented. Quisque non elit mauris. Cras euismod, metus ac finibus finibus, felis dui suscipit purus, a maximus leo ligula at dolor. Morbi et malesuada purus.",
+                  "text": "Sensitive user information may be exposed if proper security controls are not implemented. Access reviews and encryption reduce the chance of a breach.",
                   "font": {
                     "size": 14.22,
                     "family": "Montserrat Medium",
@@ -29938,7 +29938,7 @@
               ],
               "decorative": false,
               "name": "section_body",
-              "max_length": 210,
+              "max_length": 180,
               "min_length": 115
             }
           ]
@@ -29989,7 +29989,7 @@
               ],
               "decorative": false,
               "name": "section_heading",
-              "max_length": 34,
+              "max_length": 24,
               "min_length": 5
             },
             {
@@ -30016,7 +30016,7 @@
               },
               "runs": [
                 {
-                  "text": "Unexpected hardware failures or cybe loss of important without proper backups.Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque non elit mauris. Cras euismod, metus ac finibus finibus, felis dui suscipit purus, a maximus leo ligula at dolor. Morbi et malesuada purus.",
+                  "text": "Unexpected hardware failures or cyber attacks can cause the loss of important data without proper backups. Automated backups and restore tests protect against it.",
                   "font": {
                     "size": 14.22,
                     "family": "Montserrat Medium",
@@ -30029,7 +30029,7 @@
               ],
               "decorative": false,
               "name": "section_body",
-              "max_length": 210,
+              "max_length": 180,
               "min_length": 141
             }
           ]
@@ -30763,7 +30763,7 @@
               },
               "size": {
                 "width": 378.6,
-                "height": 39.11
+                "height": 63
               },
               "font": {
                 "size": 14.22,
@@ -33519,7 +33519,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 61
+                "height": 78
               },
               "rotation": 0,
               "font": {
@@ -33639,7 +33639,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 61
+                "height": 78
               },
               "rotation": 0,
               "font": {
@@ -33759,7 +33759,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 61
+                "height": 78
               },
               "rotation": 0,
               "font": {
@@ -33919,7 +33919,7 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 149,
+              "max_length": 100,
               "min_length": 19
             },
             {
@@ -34131,7 +34131,7 @@
               },
               "size": {
                 "width": 590.33,
-                "height": 122.83
+                "height": 185
               },
               "rotation": 0,
               "font": {
@@ -34164,18 +34164,18 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 44,
+              "max_length": 40,
               "min_length": 20
             },
             {
               "type": "text",
               "position": {
                 "x": 0,
-                "y": 144.73
+                "y": 190
               },
               "size": {
                 "width": 579.31,
-                "height": 83.34
+                "height": 80
               },
               "rotation": 0,
               "font": {
@@ -34205,7 +34205,7 @@
               ],
               "decorative": false,
               "name": "intro_statement",
-              "max_length": 170,
+              "max_length": 140,
               "min_length": 61
             }
           ]
@@ -34302,7 +34302,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 5,
+                      "max_length": 4,
                       "min_length": 2
                     },
                     {
@@ -34313,7 +34313,7 @@
                       },
                       "size": {
                         "width": 439.39,
-                        "height": 69.33
+                        "height": 82
                       },
                       "rotation": 0,
                       "font": {
@@ -34457,7 +34457,7 @@
               ],
               "decorative": true,
               "name": "footer_label",
-              "max_length": 8,
+              "max_length": 4,
               "min_length": 2
             },
             {
@@ -34495,7 +34495,7 @@
               ],
               "decorative": false,
               "name": "footer_number",
-              "max_length": 3,
+              "max_length": 2,
               "min_length": 1
             }
           ]

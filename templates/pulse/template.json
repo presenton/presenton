@@ -908,7 +908,7 @@
                   ],
                   "decorative": false,
                   "name": "subtitle",
-                  "max_length": 1041,
+                  "max_length": 800,
                   "min_length": 50
                 }
               ],
@@ -1146,7 +1146,7 @@
                   "type": "text",
                   "size": {
                     "width": 787.76,
-                    "height": 20.01
+                    "height": 40
                   },
                   "rotation": 0,
                   "font": {
@@ -1300,7 +1300,7 @@
                   ],
                   "decorative": false,
                   "name": "summary",
-                  "max_length": 337,
+                  "max_length": 260,
                   "min_length": 50
                 }
               ],
@@ -1353,7 +1353,7 @@
                   },
                   "runs": [
                     {
-                      "text": "UND",
+                      "text": "MED",
                       "font": {
                         "size": 66.66,
                         "family": "Inter 1 Bold",
@@ -1364,13 +1364,12 @@
                       }
                     },
                     {
-                      "text": "ERSTANDING MEDICAL FACILITY",
+                      "text": "ICAL FACILITY LAYOUT",
                       "font": {
                         "size": 66.66,
                         "family": "Inter 1 Bold",
                         "color": "#18324A",
                         "bold": false,
-                        "underline": false,
                         "line_height": 1,
                         "letter_spacing": -4.99
                       }
@@ -1378,7 +1377,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 30,
+                  "max_length": 24,
                   "min_length": 15
                 },
                 {
@@ -1773,7 +1772,7 @@
                   ],
                   "decorative": false,
                   "name": "summary",
-                  "max_length": 446,
+                  "max_length": 380,
                   "min_length": 223
                 }
               ],
@@ -2335,7 +2334,7 @@
                   ],
                   "decorative": false,
                   "name": "title_primary",
-                  "max_length": 14,
+                  "max_length": 11,
                   "min_length": 6
                 },
                 {
@@ -8556,7 +8555,7 @@
                       ],
                       "decorative": false,
                       "name": "summary_text",
-                      "max_length": 115,
+                      "max_length": 95,
                       "min_length": 58
                     }
                   ],
@@ -8939,11 +8938,11 @@
                       "type": "text",
                       "position": {
                         "x": 27.00999999999999,
-                        "y": 15.710000000000036
+                        "y": 5.7
                       },
                       "size": {
                         "width": 268.43,
-                        "height": 20.01
+                        "height": 40
                       },
                       "rotation": 0,
                       "font": {
@@ -9043,11 +9042,11 @@
                       "type": "text",
                       "position": {
                         "x": 21.449999999999932,
-                        "y": 15.710000000000036
+                        "y": 5.7
                       },
                       "size": {
                         "width": 269.54,
-                        "height": 20.01
+                        "height": 40
                       },
                       "rotation": 0,
                       "font": {
@@ -9604,7 +9603,7 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 14,
+                              "max_length": 18,
                               "min_length": 7
                             },
                             {
@@ -9639,8 +9638,8 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 107,
-                              "min_length": 54
+                              "max_length": 90,
+                              "min_length": 25
                             }
                           ],
                           "name": "timeline_step_copy",
@@ -9876,7 +9875,7 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 14,
+                              "max_length": 18,
                               "min_length": 7
                             },
                             {
@@ -9911,8 +9910,8 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 107,
-                              "min_length": 54
+                              "max_length": 90,
+                              "min_length": 25
                             }
                           ],
                           "name": "timeline_step_copy",
@@ -10160,7 +10159,7 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 14,
+                              "max_length": 18,
                               "min_length": 7
                             },
                             {
@@ -10195,8 +10194,8 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 107,
-                              "min_length": 54
+                              "max_length": 90,
+                              "min_length": 25
                             }
                           ],
                           "name": "timeline_step_copy",
@@ -10432,8 +10431,8 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 14,
-                              "min_length": 7
+                              "max_length": 18,
+                              "min_length": 6
                             },
                             {
                               "type": "text",
@@ -10467,8 +10466,8 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 107,
-                              "min_length": 54
+                              "max_length": 90,
+                              "min_length": 25
                             }
                           ],
                           "name": "timeline_step_copy",
@@ -10716,7 +10715,7 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 14,
+                              "max_length": 18,
                               "min_length": 7
                             },
                             {
@@ -10751,8 +10750,8 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 107,
-                              "min_length": 54
+                              "max_length": 90,
+                              "min_length": 25
                             }
                           ],
                           "name": "timeline_step_copy",
@@ -10988,7 +10987,7 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 14,
+                              "max_length": 18,
                               "min_length": 7
                             },
                             {
@@ -11023,8 +11022,8 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 107,
-                              "min_length": 54
+                              "max_length": 90,
+                              "min_length": 25
                             }
                           ],
                           "name": "timeline_step_copy",
@@ -17731,7 +17730,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Functionality ensures that every space has a clear purpose and logical relationship with other areas of the facility.",
+                          "text": "Every space has a clear purpose and a logical link.",
                           "font": {
                             "size": 10.67,
                             "family": "Inter 1",
@@ -17743,7 +17742,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 81,
+                      "max_length": 56,
                       "min_length": 40
                     },
                     {
@@ -17869,7 +17868,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Safety focuses on reducing risks and supporting secure movement and the facility.",
+                          "text": "Safety reduces risks and supports secure movement.",
                           "font": {
                             "size": 10.67,
                             "family": "Inter 1",
@@ -17881,7 +17880,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 81,
+                      "max_length": 56,
                       "min_length": 40
                     },
                     {
@@ -18007,7 +18006,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Human-centered design places the needs, comfort, dignity, and experience of patients and staff",
+                          "text": "Design that puts patient and staff comfort first.",
                           "font": {
                             "size": 10.67,
                             "family": "Inter 1",
@@ -18019,7 +18018,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 81,
+                      "max_length": 56,
                       "min_length": 40
                     },
                     {
@@ -18208,7 +18207,7 @@
                           "type": "text",
                           "size": {
                             "width": 145.27,
-                            "height": 24.43
+                            "height": 37.5
                           },
                           "rotation": 0,
                           "font": {
@@ -19854,7 +19853,7 @@
               ],
               "decorative": false,
               "name": "summary_description",
-              "max_length": 192,
+              "max_length": 130,
               "min_length": 96
             }
           ]
@@ -20278,7 +20277,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading",
-                      "max_length": 24,
+                      "max_length": 26,
                       "min_length": 12
                     },
                     {
@@ -20520,7 +20519,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading",
-                      "max_length": 24,
+                      "max_length": 26,
                       "min_length": 12
                     },
                     {
@@ -20682,7 +20681,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading",
-                      "max_length": 24,
+                      "max_length": 26,
                       "min_length": 12
                     },
                     {
@@ -20848,7 +20847,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading",
-                      "max_length": 24,
+                      "max_length": 26,
                       "min_length": 12
                     },
                     {
@@ -21092,7 +21091,7 @@
                           ],
                           "decorative": false,
                           "name": "card_heading",
-                          "max_length": 27,
+                          "max_length": 24,
                           "min_length": 14
                         },
                         {
@@ -21317,7 +21316,7 @@
                           ],
                           "decorative": false,
                           "name": "card_heading",
-                          "max_length": 27,
+                          "max_length": 24,
                           "min_length": 14
                         },
                         {
@@ -21672,7 +21671,7 @@
                       ],
                       "decorative": false,
                       "name": "item_description",
-                      "max_length": 162,
+                      "max_length": 130,
                       "min_length": 81
                     }
                   ],
@@ -21800,7 +21799,7 @@
                       ],
                       "decorative": false,
                       "name": "item_description",
-                      "max_length": 162,
+                      "max_length": 130,
                       "min_length": 81
                     }
                   ],
@@ -21928,7 +21927,7 @@
                       ],
                       "decorative": false,
                       "name": "item_description",
-                      "max_length": 162,
+                      "max_length": 130,
                       "min_length": 81
                     }
                   ],
@@ -22056,7 +22055,7 @@
                       ],
                       "decorative": false,
                       "name": "item_description",
-                      "max_length": 162,
+                      "max_length": 130,
                       "min_length": 81
                     }
                   ],
@@ -25427,7 +25426,7 @@
                           "type": "text",
                           "size": {
                             "width": 103.57,
-                            "height": 36.81
+                            "height": 48.81
                           },
                           "rotation": 0,
                           "font": {
@@ -27127,7 +27126,7 @@
                             "y": 0
                           },
                           "size": {
-                            "width": 88.37,
+                            "width": 110,
                             "height": 33.69
                           },
                           "rotation": 0,
@@ -27164,11 +27163,11 @@
                         {
                           "type": "text",
                           "position": {
-                            "x": 91.73,
+                            "x": 114,
                             "y": 7.07
                           },
                           "size": {
-                            "width": 125.91,
+                            "width": 101,
                             "height": 21.47
                           },
                           "rotation": 0,
@@ -27197,7 +27196,7 @@
                           ],
                           "decorative": false,
                           "name": "metric_unit",
-                          "max_length": 15,
+                          "max_length": 9,
                           "min_length": 8
                         }
                       ],
@@ -27585,7 +27584,7 @@
                               },
                               "runs": [
                                 {
-                                  "text": "Treatment",
+                                  "text": "Therapy",
                                   "font": {
                                     "size": 10.67,
                                     "family": "Inter 1",
@@ -27597,7 +27596,7 @@
                               ],
                               "decorative": false,
                               "name": "photo_card_tag",
-                              "max_length": 9,
+                              "max_length": 8,
                               "min_length": 4
                             }
                           ],
@@ -28024,7 +28023,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Flexible / Future-Oriented Layout",
+                          "text": "Flexible, Future-Ready Layout",
                           "font": {
                             "size": 16,
                             "family": "Inter 1 Bold",
@@ -28037,7 +28036,7 @@
                       ],
                       "decorative": false,
                       "name": "featured_card_heading",
-                      "max_length": 39,
+                      "max_length": 30,
                       "min_length": 20
                     },
                     {
@@ -28304,7 +28303,7 @@
                       ],
                       "decorative": false,
                       "name": "featured_metric_description",
-                      "max_length": 135,
+                      "max_length": 105,
                       "min_length": 68
                     }
                   ],
@@ -28605,7 +28604,7 @@
                       ],
                       "decorative": false,
                       "name": "chart_description",
-                      "max_length": 52,
+                      "max_length": 42,
                       "min_length": 26
                     },
                     {
@@ -30379,7 +30378,7 @@
                           "type": "text",
                           "size": {
                             "width": 293.56,
-                            "height": 60.62
+                            "height": 72
                           },
                           "rotation": 0,
                           "font": {
@@ -33011,7 +33010,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 57
+                "height": 90
               },
               "rotation": 0,
               "font": {
@@ -33131,7 +33130,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 57
+                "height": 90
               },
               "rotation": 0,
               "font": {
@@ -33251,7 +33250,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 57
+                "height": 90
               },
               "rotation": 0,
               "font": {
@@ -33843,7 +33842,7 @@
                   ],
                   "decorative": false,
                   "name": "subtitle",
-                  "max_length": 1041,
+                  "max_length": 800,
                   "min_length": 50
                 }
               ],
@@ -35207,7 +35206,7 @@
                   "type": "text",
                   "size": {
                     "width": 787.76,
-                    "height": 20.01
+                    "height": 40
                   },
                   "rotation": 0,
                   "font": {
@@ -36002,7 +36001,7 @@
                   ],
                   "decorative": false,
                   "name": "summary",
-                  "max_length": 337,
+                  "max_length": 260,
                   "min_length": 50
                 }
               ],
@@ -36313,11 +36312,11 @@
                       "type": "text",
                       "position": {
                         "x": 27.00999999999999,
-                        "y": 15.710000000000036
+                        "y": 5.7
                       },
                       "size": {
                         "width": 268.43,
-                        "height": 20.01
+                        "height": 40
                       },
                       "rotation": 0,
                       "font": {
@@ -36417,11 +36416,11 @@
                       "type": "text",
                       "position": {
                         "x": 21.449999999999932,
-                        "y": 15.710000000000036
+                        "y": 5.7
                       },
                       "size": {
                         "width": 269.54,
-                        "height": 20.01
+                        "height": 40
                       },
                       "rotation": 0,
                       "font": {
@@ -36545,7 +36544,7 @@
                   },
                   "runs": [
                     {
-                      "text": "UND",
+                      "text": "MED",
                       "font": {
                         "size": 66.66,
                         "family": "Inter 1 Bold",
@@ -36556,13 +36555,12 @@
                       }
                     },
                     {
-                      "text": "ERSTANDING MEDICAL FACILITY",
+                      "text": "ICAL FACILITY LAYOUT",
                       "font": {
                         "size": 66.66,
                         "family": "Inter 1 Bold",
                         "color": "#18324A",
                         "bold": false,
-                        "underline": false,
                         "line_height": 1,
                         "letter_spacing": -4.99
                       }
@@ -36570,7 +36568,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 30,
+                  "max_length": 24,
                   "min_length": 15
                 },
                 {
@@ -37603,7 +37601,7 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 14,
+                              "max_length": 18,
                               "min_length": 7
                             },
                             {
@@ -37638,8 +37636,8 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 107,
-                              "min_length": 54
+                              "max_length": 90,
+                              "min_length": 25
                             }
                           ],
                           "name": "timeline_step_copy",
@@ -37875,7 +37873,7 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 14,
+                              "max_length": 18,
                               "min_length": 7
                             },
                             {
@@ -37910,8 +37908,8 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 107,
-                              "min_length": 54
+                              "max_length": 90,
+                              "min_length": 25
                             }
                           ],
                           "name": "timeline_step_copy",
@@ -38159,7 +38157,7 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 14,
+                              "max_length": 18,
                               "min_length": 7
                             },
                             {
@@ -38194,8 +38192,8 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 107,
-                              "min_length": 54
+                              "max_length": 90,
+                              "min_length": 25
                             }
                           ],
                           "name": "timeline_step_copy",
@@ -38431,8 +38429,8 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 14,
-                              "min_length": 7
+                              "max_length": 18,
+                              "min_length": 6
                             },
                             {
                               "type": "text",
@@ -38466,8 +38464,8 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 107,
-                              "min_length": 54
+                              "max_length": 90,
+                              "min_length": 25
                             }
                           ],
                           "name": "timeline_step_copy",
@@ -38715,7 +38713,7 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 14,
+                              "max_length": 18,
                               "min_length": 7
                             },
                             {
@@ -38750,8 +38748,8 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 107,
-                              "min_length": 54
+                              "max_length": 90,
+                              "min_length": 25
                             }
                           ],
                           "name": "timeline_step_copy",
@@ -38987,7 +38985,7 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 14,
+                              "max_length": 18,
                               "min_length": 7
                             },
                             {
@@ -39022,8 +39020,8 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 107,
-                              "min_length": 54
+                              "max_length": 90,
+                              "min_length": 25
                             }
                           ],
                           "name": "timeline_step_copy",
@@ -42170,7 +42168,7 @@
                   ],
                   "decorative": false,
                   "name": "summary",
-                  "max_length": 446,
+                  "max_length": 380,
                   "min_length": 223
                 }
               ],
@@ -42677,7 +42675,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading",
-                      "max_length": 24,
+                      "max_length": 26,
                       "min_length": 12
                     },
                     {
@@ -42919,7 +42917,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading",
-                      "max_length": 24,
+                      "max_length": 26,
                       "min_length": 12
                     },
                     {
@@ -43081,7 +43079,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading",
-                      "max_length": 24,
+                      "max_length": 26,
                       "min_length": 12
                     },
                     {
@@ -43247,7 +43245,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading",
-                      "max_length": 24,
+                      "max_length": 26,
                       "min_length": 12
                     },
                     {
@@ -43673,7 +43671,7 @@
                       ],
                       "decorative": false,
                       "name": "summary_text",
-                      "max_length": 115,
+                      "max_length": 95,
                       "min_length": 58
                     }
                   ],
@@ -43972,7 +43970,7 @@
                       ],
                       "decorative": false,
                       "name": "item_description",
-                      "max_length": 162,
+                      "max_length": 130,
                       "min_length": 81
                     }
                   ],
@@ -44100,7 +44098,7 @@
                       ],
                       "decorative": false,
                       "name": "item_description",
-                      "max_length": 162,
+                      "max_length": 130,
                       "min_length": 81
                     }
                   ],
@@ -44228,7 +44226,7 @@
                       ],
                       "decorative": false,
                       "name": "item_description",
-                      "max_length": 162,
+                      "max_length": 130,
                       "min_length": 81
                     }
                   ],
@@ -44356,7 +44354,7 @@
                       ],
                       "decorative": false,
                       "name": "item_description",
-                      "max_length": 162,
+                      "max_length": 130,
                       "min_length": 81
                     }
                   ],
@@ -44908,7 +44906,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Functionality ensures that every space has a clear purpose and logical relationship with other areas of the facility.",
+                          "text": "Every space has a clear purpose and a logical link.",
                           "font": {
                             "size": 10.67,
                             "family": "Inter 1",
@@ -44920,7 +44918,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 81,
+                      "max_length": 56,
                       "min_length": 40
                     },
                     {
@@ -45046,7 +45044,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Safety focuses on reducing risks and supporting secure movement and the facility.",
+                          "text": "Safety reduces risks and supports secure movement.",
                           "font": {
                             "size": 10.67,
                             "family": "Inter 1",
@@ -45058,7 +45056,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 81,
+                      "max_length": 56,
                       "min_length": 40
                     },
                     {
@@ -45184,7 +45182,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Human-centered design places the needs, comfort, dignity, and experience of patients and staff",
+                          "text": "Design that puts patient and staff comfort first.",
                           "font": {
                             "size": 10.67,
                             "family": "Inter 1",
@@ -45196,7 +45194,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 81,
+                      "max_length": 56,
                       "min_length": 40
                     },
                     {
@@ -47121,7 +47119,7 @@
                               },
                               "runs": [
                                 {
-                                  "text": "Treatment",
+                                  "text": "Therapy",
                                   "font": {
                                     "size": 10.67,
                                     "family": "Inter 1",
@@ -47133,7 +47131,7 @@
                               ],
                               "decorative": false,
                               "name": "photo_card_tag",
-                              "max_length": 9,
+                              "max_length": 8,
                               "min_length": 4
                             }
                           ],
@@ -47553,7 +47551,7 @@
               ],
               "decorative": false,
               "name": "summary_description",
-              "max_length": 192,
+              "max_length": 130,
               "min_length": 96
             }
           ]
@@ -48067,7 +48065,7 @@
                           "type": "text",
                           "size": {
                             "width": 145.27,
-                            "height": 24.43
+                            "height": 37.5
                           },
                           "rotation": 0,
                           "font": {
@@ -50661,7 +50659,7 @@
                           "type": "text",
                           "size": {
                             "width": 103.57,
-                            "height": 36.81
+                            "height": 48.81
                           },
                           "rotation": 0,
                           "font": {
@@ -54559,7 +54557,7 @@
                           ],
                           "decorative": false,
                           "name": "card_heading",
-                          "max_length": 27,
+                          "max_length": 24,
                           "min_length": 14
                         },
                         {
@@ -54784,7 +54782,7 @@
                           ],
                           "decorative": false,
                           "name": "card_heading",
-                          "max_length": 27,
+                          "max_length": 24,
                           "min_length": 14
                         },
                         {
@@ -55037,7 +55035,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Flexible / Future-Oriented Layout",
+                          "text": "Flexible, Future-Ready Layout",
                           "font": {
                             "size": 16,
                             "family": "Inter 1 Bold",
@@ -55050,7 +55048,7 @@
                       ],
                       "decorative": false,
                       "name": "featured_card_heading",
-                      "max_length": 39,
+                      "max_length": 30,
                       "min_length": 20
                     },
                     {
@@ -55178,7 +55176,7 @@
                   ],
                   "decorative": false,
                   "name": "title_primary",
-                  "max_length": 14,
+                  "max_length": 11,
                   "min_length": 6
                 },
                 {
@@ -55674,7 +55672,7 @@
                       ],
                       "decorative": false,
                       "name": "chart_description",
-                      "max_length": 52,
+                      "max_length": 42,
                       "min_length": 26
                     },
                     {
@@ -56863,7 +56861,7 @@
                       ],
                       "decorative": false,
                       "name": "featured_metric_description",
-                      "max_length": 135,
+                      "max_length": 105,
                       "min_length": 68
                     }
                   ],
@@ -58527,7 +58525,7 @@
                             "y": 0
                           },
                           "size": {
-                            "width": 88.37,
+                            "width": 110,
                             "height": 33.69
                           },
                           "rotation": 0,
@@ -58564,11 +58562,11 @@
                         {
                           "type": "text",
                           "position": {
-                            "x": 91.73,
+                            "x": 114,
                             "y": 7.07
                           },
                           "size": {
-                            "width": 125.91,
+                            "width": 101,
                             "height": 21.47
                           },
                           "rotation": 0,
@@ -58597,7 +58595,7 @@
                           ],
                           "decorative": false,
                           "name": "metric_unit",
-                          "max_length": 15,
+                          "max_length": 9,
                           "min_length": 8
                         }
                       ],
@@ -60986,7 +60984,7 @@
                           "type": "text",
                           "size": {
                             "width": 293.56,
-                            "height": 60.62
+                            "height": 72
                           },
                           "rotation": 0,
                           "font": {
@@ -67122,7 +67120,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 57
+                "height": 90
               },
               "rotation": 0,
               "font": {
@@ -67242,7 +67240,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 57
+                "height": 90
               },
               "rotation": 0,
               "font": {
@@ -67362,7 +67360,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 57
+                "height": 90
               },
               "rotation": 0,
               "font": {

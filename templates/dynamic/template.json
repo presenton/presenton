@@ -1500,7 +1500,7 @@
               ],
               "decorative": false,
               "name": "primary_title",
-              "max_length": 31,
+              "max_length": 26,
               "min_length": 8
             },
             {
@@ -1539,7 +1539,7 @@
               ],
               "decorative": false,
               "name": "supporting_summary",
-              "max_length": 127,
+              "max_length": 102,
               "min_length": 52
             }
           ]
@@ -1590,7 +1590,7 @@
               ],
               "decorative": false,
               "name": "primary_title",
-              "max_length": 22,
+              "max_length": 18,
               "min_length": 7
             },
             {
@@ -1669,7 +1669,7 @@
                   },
                   "runs": [
                     {
-                      "text": "LOREM IPSUM DO\nCONSE CETUR SIT",
+                      "text": "LOREM IPSUM DO\nCONSE CETUR",
                       "font": {
                         "size": 64,
                         "family": "Montserrat Medium",
@@ -1682,7 +1682,7 @@
                   ],
                   "decorative": false,
                   "name": "primary_heading",
-                  "max_length": 30,
+                  "max_length": 26,
                   "min_length": 15
                 },
                 {
@@ -1777,7 +1777,7 @@
               ],
               "decorative": false,
               "name": "main_title_text",
-              "max_length": 27,
+              "max_length": 20,
               "min_length": 7
             },
             {
@@ -1867,7 +1867,7 @@
               ],
               "decorative": false,
               "name": "primary_title",
-              "max_length": 34,
+              "max_length": 28,
               "min_length": 14
             },
             {
@@ -1979,7 +1979,7 @@
               ],
               "decorative": false,
               "name": "main_title",
-              "max_length": 19,
+              "max_length": 16,
               "min_length": 8
             },
             {
@@ -2021,7 +2021,7 @@
               ],
               "decorative": false,
               "name": "subtitle_text",
-              "max_length": 123,
+              "max_length": 90,
               "min_length": 31,
               "rotation": 0
             }
@@ -2073,7 +2073,7 @@
               ],
               "decorative": false,
               "name": "primary_headline",
-              "max_length": 52,
+              "max_length": 42,
               "min_length": 20
             },
             {
@@ -2201,7 +2201,7 @@
               ],
               "decorative": false,
               "name": "heading_support_text",
-              "max_length": 151,
+              "max_length": 110,
               "min_length": 52,
               "rotation": 0
             }
@@ -2566,7 +2566,7 @@
                           },
                           "runs": [
                             {
-                              "text": "High growth in financial services, tech startups, and non-profit",
+                              "text": "High growth in financial services and tech startups",
                               "font": {
                                 "size": 21.33,
                                 "family": "Montserrat",
@@ -2578,7 +2578,7 @@
                           ],
                           "decorative": false,
                           "name": "column_body",
-                          "max_length": 69,
+                          "max_length": 52,
                           "min_length": 26
                         }
                       ],
@@ -2704,7 +2704,7 @@
               ],
               "decorative": false,
               "name": "supporting_text",
-              "max_length": 118,
+              "max_length": 102,
               "min_length": 52
             }
           ]
@@ -2758,7 +2758,7 @@
               ],
               "decorative": false,
               "name": "main_title",
-              "max_length": 30,
+              "max_length": 26,
               "min_length": 10
             },
             {
@@ -2847,7 +2847,7 @@
               ],
               "decorative": false,
               "name": "main_header_text",
-              "max_length": 25,
+              "max_length": 22,
               "min_length": 10
             },
             {
@@ -2948,7 +2948,7 @@
                   ],
                   "decorative": false,
                   "name": "headline_text",
-                  "max_length": 29,
+                  "max_length": 22,
                   "min_length": 8
                 },
                 {
@@ -2987,7 +2987,7 @@
                   ],
                   "decorative": false,
                   "name": "supporting_text",
-                  "max_length": 216,
+                  "max_length": 150,
                   "min_length": 52
                 }
               ],
@@ -3253,7 +3253,7 @@
               },
               "size": {
                 "width": 666.52,
-                "height": 78.3
+                "height": 88
               },
               "rotation": 0,
               "font": {
@@ -3359,7 +3359,7 @@
               },
               "runs": [
                 {
-                  "text": "LOREM IPSUM \nCONSE CETUR SIT",
+                  "text": "LOREM IPSUM\nCONSE CETUR",
                   "font": {
                     "size": 64,
                     "family": "Montserrat Medium",
@@ -3372,7 +3372,7 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 28,
+              "max_length": 24,
               "min_length": 15
             },
             {
@@ -3471,7 +3471,7 @@
               ],
               "decorative": false,
               "name": "heading_text",
-              "max_length": 75,
+              "max_length": 52,
               "min_length": 22
             }
           ]
@@ -3573,7 +3573,7 @@
               ],
               "decorative": false,
               "name": "primary_title",
-              "max_length": 60,
+              "max_length": 40,
               "min_length": 6
             }
           ]
@@ -3730,7 +3730,7 @@
               ],
               "decorative": false,
               "name": "main_heading",
-              "max_length": 24,
+              "max_length": 20,
               "min_length": 6,
               "rotation": 0
             }
@@ -3928,7 +3928,7 @@
                       ],
                       "decorative": false,
                       "name": "primary_label",
-                      "max_length": 24,
+                      "max_length": 18,
                       "min_length": 5
                     },
                     {
@@ -3967,7 +3967,7 @@
                       ],
                       "decorative": false,
                       "name": "secondary_label",
-                      "max_length": 25,
+                      "max_length": 18,
                       "min_length": 6
                     }
                   ],
@@ -4297,7 +4297,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading_text",
-                      "max_length": 17,
+                      "max_length": 12,
                       "min_length": 4
                     },
                     {
@@ -4325,7 +4325,7 @@
                       },
                       "runs": [
                         {
-                          "text": "$1 / Month",
+                          "text": "$1/Month",
                           "font": {
                             "size": 47.06,
                             "family": "Montserrat Medium",
@@ -4338,7 +4338,7 @@
                       ],
                       "decorative": false,
                       "name": "card_large_value",
-                      "max_length": 9,
+                      "max_length": 8,
                       "min_length": 5
                     },
                     {
@@ -4545,7 +4545,7 @@
                         },
                         "runs": [
                           {
-                            "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt",
+                            "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod",
                             "font": {
                               "size": 19.55,
                               "family": "Montserrat",
@@ -4557,7 +4557,7 @@
                         ],
                         "decorative": false,
                         "name": "metric_description",
-                        "max_length": 90,
+                        "max_length": 78,
                         "min_length": 45
                       }
                     ],
@@ -4626,7 +4626,7 @@
               ],
               "decorative": false,
               "name": "primary_heading",
-              "max_length": 24,
+              "max_length": 18,
               "min_length": 9
             }
           ]
@@ -4833,8 +4833,8 @@
                       ],
                       "decorative": false,
                       "name": "item_heading",
-                      "max_length": 7,
-                      "min_length": 4
+                      "max_length": 90,
+                      "min_length": 40
                     }
                   ],
                   "name": "summary_item_top",
@@ -5067,7 +5067,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
                           "font": {
                             "size": 21.33,
                             "family": "Montserrat",
@@ -5079,7 +5079,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body_text",
-                      "max_length": 129,
+                      "max_length": 82,
                       "min_length": 55
                     }
                   ],
@@ -5155,7 +5155,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
                           "font": {
                             "size": 21.33,
                             "family": "Montserrat",
@@ -5167,7 +5167,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body_text",
-                      "max_length": 129,
+                      "max_length": 82,
                       "min_length": 55
                     }
                   ],
@@ -5243,7 +5243,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
                           "font": {
                             "size": 21.33,
                             "family": "Montserrat",
@@ -5255,7 +5255,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body_text",
-                      "max_length": 129,
+                      "max_length": 82,
                       "min_length": 55
                     }
                   ],
@@ -5331,7 +5331,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
                           "font": {
                             "size": 21.33,
                             "family": "Montserrat",
@@ -5343,7 +5343,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body_text",
-                      "max_length": 129,
+                      "max_length": 82,
                       "min_length": 55
                     }
                   ],
@@ -5462,7 +5462,7 @@
               ],
               "decorative": false,
               "name": "supporting_heading",
-              "max_length": 112,
+              "max_length": 101,
               "min_length": 51
             }
           ]
@@ -5567,7 +5567,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_label",
-                  "max_length": 21,
+                  "max_length": 14,
                   "min_length": 5
                 },
                 {
@@ -5608,7 +5608,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_body",
-                  "max_length": 109,
+                  "max_length": 78,
                   "min_length": 40
                 }
               ],
@@ -5682,7 +5682,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_label",
-                  "max_length": 21,
+                  "max_length": 14,
                   "min_length": 5
                 },
                 {
@@ -5723,7 +5723,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_body",
-                  "max_length": 109,
+                  "max_length": 78,
                   "min_length": 40
                 }
               ],
@@ -5797,7 +5797,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_label",
-                  "max_length": 21,
+                  "max_length": 14,
                   "min_length": 5
                 },
                 {
@@ -5838,7 +5838,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_body",
-                  "max_length": 109,
+                  "max_length": 78,
                   "min_length": 40
                 }
               ],
@@ -5912,7 +5912,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_label",
-                  "max_length": 21,
+                  "max_length": 14,
                   "min_length": 5
                 },
                 {
@@ -5953,7 +5953,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_body",
-                  "max_length": 109,
+                  "max_length": 78,
                   "min_length": 40
                 }
               ],
@@ -6077,7 +6077,7 @@
                       ],
                       "decorative": false,
                       "name": "card_title",
-                      "max_length": 24,
+                      "max_length": 14,
                       "min_length": 4
                     },
                     {
@@ -6255,7 +6255,7 @@
                       ],
                       "decorative": false,
                       "name": "panel_caption",
-                      "max_length": 158,
+                      "max_length": 120,
                       "min_length": 52
                     }
                   ],
@@ -6407,7 +6407,7 @@
                         },
                         "runs": [
                           {
-                            "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                            "text": "Aligned goals and clear ownership keep every team moving forward.",
                             "font": {
                               "size": 19.73,
                               "family": "Montserrat",
@@ -6419,8 +6419,8 @@
                         ],
                         "decorative": false,
                         "name": "section_body",
-                        "max_length": 102,
-                        "min_length": 55
+                        "max_length": 70,
+                        "min_length": 40
                       }
                     ],
                     "name": "callout_content",
@@ -6513,7 +6513,7 @@
               ],
               "decorative": false,
               "name": "upper_card_title",
-              "max_length": 15,
+              "max_length": 10,
               "min_length": 4
             },
             {
@@ -6611,7 +6611,7 @@
               ],
               "decorative": false,
               "name": "lower_card_title",
-              "max_length": 15,
+              "max_length": 10,
               "min_length": 4
             },
             {
@@ -6855,7 +6855,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Heading",
+                          "text": "Phase",
                           "font": {
                             "size": 49.78,
                             "family": "Montserrat",
@@ -6867,7 +6867,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading",
-                      "max_length": 7,
+                      "max_length": 6,
                       "min_length": 4
                     },
                     {
@@ -6894,7 +6894,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do",
+                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
                           "font": {
                             "size": 19.55,
                             "family": "Montserrat",
@@ -6906,7 +6906,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body",
-                      "max_length": 97,
+                      "max_length": 80,
                       "min_length": 32
                     }
                   ],
@@ -6960,7 +6960,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Heading",
+                          "text": "Phase",
                           "font": {
                             "size": 49.78,
                             "family": "Montserrat",
@@ -6972,7 +6972,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading",
-                      "max_length": 7,
+                      "max_length": 6,
                       "min_length": 4
                     },
                     {
@@ -6998,7 +6998,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
                           "font": {
                             "size": 19.55,
                             "family": "Montserrat",
@@ -7010,8 +7010,8 @@
                       ],
                       "decorative": false,
                       "name": "card_body",
-                      "max_length": 100,
-                      "min_length": 55
+                      "max_length": 80,
+                      "min_length": 32
                     }
                   ],
                   "name": "information_card"
@@ -7064,7 +7064,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Heading",
+                          "text": "Phase",
                           "font": {
                             "size": 49.78,
                             "family": "Montserrat",
@@ -7076,7 +7076,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading",
-                      "max_length": 7,
+                      "max_length": 6,
                       "min_length": 4
                     },
                     {
@@ -7102,7 +7102,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
                           "font": {
                             "size": 19.55,
                             "family": "Montserrat",
@@ -7114,8 +7114,8 @@
                       ],
                       "decorative": false,
                       "name": "card_body",
-                      "max_length": 100,
-                      "min_length": 55
+                      "max_length": 80,
+                      "min_length": 32
                     }
                   ],
                   "name": "information_card"
@@ -7237,7 +7237,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do",
+                          "text": "Lorem ipsum dolor sit amet, consectetur",
                           "font": {
                             "size": 19.55,
                             "family": "Montserrat",
@@ -7249,7 +7249,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body_text",
-                      "max_length": 64,
+                      "max_length": 48,
                       "min_length": 32
                     }
                   ],
@@ -7341,7 +7341,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do",
+                          "text": "Lorem ipsum dolor sit amet, consectetur",
                           "font": {
                             "size": 19.55,
                             "family": "Montserrat",
@@ -7353,7 +7353,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body_text",
-                      "max_length": 64,
+                      "max_length": 48,
                       "min_length": 32
                     }
                   ],
@@ -7445,7 +7445,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do",
+                          "text": "Lorem ipsum dolor sit amet, consectetur",
                           "font": {
                             "size": 19.55,
                             "family": "Montserrat",
@@ -7457,7 +7457,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body_text",
-                      "max_length": 64,
+                      "max_length": 48,
                       "min_length": 32
                     }
                   ],
@@ -7651,7 +7651,7 @@
               ],
               "decorative": false,
               "name": "main_title",
-              "max_length": 84,
+              "max_length": 60,
               "min_length": 9,
               "rotation": 0
             }
@@ -7702,7 +7702,7 @@
               ],
               "decorative": false,
               "name": "main_heading",
-              "max_length": 44,
+              "max_length": 32,
               "min_length": 8,
               "rotation": 0
             }
@@ -7753,7 +7753,7 @@
               ],
               "decorative": false,
               "name": "main_heading",
-              "max_length": 80,
+              "max_length": 64,
               "min_length": 11,
               "rotation": 0
             }
@@ -7804,7 +7804,7 @@
               ],
               "decorative": false,
               "name": "main_title_text",
-              "max_length": 62,
+              "max_length": 44,
               "min_length": 17
             }
           ]
@@ -8072,7 +8072,7 @@
                       ],
                       "decorative": false,
                       "name": "item_label",
-                      "max_length": 12,
+                      "max_length": 7,
                       "min_length": 4
                     },
                     {
@@ -8127,7 +8127,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor\nsit amet,\nconsectetur\nadipiscing elit, sed\ndo eiusmod tempor",
+                          "text": "Clear roles and steady governance across all teams.",
                           "font": {
                             "size": 19.56,
                             "family": "Montserrat",
@@ -8139,7 +8139,7 @@
                       ],
                       "decorative": false,
                       "name": "item_body",
-                      "max_length": 72,
+                      "max_length": 51,
                       "min_length": 40
                     }
                   ],
@@ -8263,7 +8263,7 @@
               ],
               "decorative": false,
               "name": "callout_heading",
-              "max_length": 27,
+              "max_length": 18,
               "min_length": 4,
               "rotation": 0
             },
@@ -8290,7 +8290,7 @@
               },
               "runs": [
                 {
-                  "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                  "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed",
                   "font": {
                     "size": 19.55,
                     "family": "Montserrat",
@@ -8302,8 +8302,8 @@
               ],
               "decorative": false,
               "name": "callout_body",
-              "max_length": 109,
-              "min_length": 55,
+              "max_length": 60,
+              "min_length": 30,
               "rotation": 0
             }
           ]
@@ -8380,7 +8380,7 @@
               ],
               "decorative": false,
               "name": "callout_heading",
-              "max_length": 20,
+              "max_length": 18,
               "min_length": 4,
               "rotation": 0
             },
@@ -8407,7 +8407,7 @@
               },
               "runs": [
                 {
-                  "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                  "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do",
                   "font": {
                     "size": 19.55,
                     "family": "Montserrat",
@@ -8419,8 +8419,8 @@
               ],
               "decorative": false,
               "name": "callout_body",
-              "max_length": 109,
-              "min_length": 55,
+              "max_length": 70,
+              "min_length": 30,
               "rotation": 0
             }
           ]
@@ -8470,7 +8470,7 @@
               ],
               "decorative": false,
               "name": "callout_heading",
-              "max_length": 28,
+              "max_length": 18,
               "min_length": 4,
               "rotation": 0
             },
@@ -8497,7 +8497,7 @@
               },
               "runs": [
                 {
-                  "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                  "text": "Lorem ipsum dolor sit amet, consectetur",
                   "font": {
                     "size": 19.55,
                     "family": "Montserrat",
@@ -8509,8 +8509,8 @@
               ],
               "decorative": false,
               "name": "callout_body",
-              "max_length": 109,
-              "min_length": 55
+              "max_length": 44,
+              "min_length": 30
             },
             {
               "type": "vector",
@@ -8781,7 +8781,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing",
+                          "text": "Lorem ipsum dolor sit amet, consectetur",
                           "font": {
                             "size": 19.55,
                             "family": "Montserrat",
@@ -8793,7 +8793,7 @@
                       ],
                       "decorative": false,
                       "name": "section_body",
-                      "max_length": 51,
+                      "max_length": 44,
                       "min_length": 25
                     },
                     {
@@ -8926,7 +8926,7 @@
                   ],
                   "decorative": false,
                   "name": "card_heading",
-                  "max_length": 12,
+                  "max_length": 8,
                   "min_length": 4
                 },
                 {
@@ -8953,7 +8953,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et",
+                      "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt",
                       "font": {
                         "size": 14.63,
                         "family": "Montserrat",
@@ -8965,7 +8965,7 @@
                   ],
                   "decorative": false,
                   "name": "card_body",
-                  "max_length": 103,
+                  "max_length": 90,
                   "min_length": 52
                 }
               ],
@@ -9056,7 +9056,7 @@
                   ],
                   "decorative": false,
                   "name": "card_heading",
-                  "max_length": 13,
+                  "max_length": 8,
                   "min_length": 4
                 },
                 {
@@ -9083,7 +9083,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et",
+                      "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt",
                       "font": {
                         "size": 14.63,
                         "family": "Montserrat",
@@ -9095,7 +9095,7 @@
                   ],
                   "decorative": false,
                   "name": "card_body",
-                  "max_length": 103,
+                  "max_length": 90,
                   "min_length": 52
                 }
               ],
@@ -9186,7 +9186,7 @@
                   ],
                   "decorative": false,
                   "name": "card_heading",
-                  "max_length": 12,
+                  "max_length": 8,
                   "min_length": 4
                 },
                 {
@@ -9213,7 +9213,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et",
+                      "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt",
                       "font": {
                         "size": 14.63,
                         "family": "Montserrat",
@@ -9225,7 +9225,7 @@
                   ],
                   "decorative": false,
                   "name": "card_body",
-                  "max_length": 103,
+                  "max_length": 90,
                   "min_length": 52
                 }
               ],
@@ -9287,7 +9287,7 @@
               ],
               "decorative": false,
               "name": "main_title",
-              "max_length": 66,
+              "max_length": 40,
               "min_length": 8,
               "rotation": 0
             }
@@ -9387,7 +9387,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 14,
+                      "max_length": 9,
                       "min_length": 2
                     },
                     {
@@ -9467,7 +9467,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_description",
-                      "max_length": 70,
+                      "max_length": 56,
                       "min_length": 27
                     }
                   ],
@@ -9540,7 +9540,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
+                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing",
                           "font": {
                             "size": 19.55,
                             "family": "Montserrat",
@@ -9552,7 +9552,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_description",
-                      "max_length": 78,
+                      "max_length": 56,
                       "min_length": 39
                     },
                     {
@@ -9736,7 +9736,7 @@
               ],
               "decorative": false,
               "name": "left_column_header",
-              "max_length": 14,
+              "max_length": 9,
               "min_length": 3
             },
             {
@@ -9777,7 +9777,7 @@
               ],
               "decorative": false,
               "name": "middle_column_header",
-              "max_length": 12,
+              "max_length": 7,
               "min_length": 3
             },
             {
@@ -9804,7 +9804,7 @@
               },
               "runs": [
                 {
-                  "text": "Percent",
+                  "text": "Share",
                   "font": {
                     "size": 23.1,
                     "family": "Montserrat Semi-Bold",
@@ -9817,7 +9817,7 @@
               ],
               "decorative": false,
               "name": "right_column_header",
-              "max_length": 12,
+              "max_length": 6,
               "min_length": 4
             },
             {
@@ -9937,7 +9937,7 @@
               ],
               "decorative": false,
               "name": "first_row_title",
-              "max_length": 12,
+              "max_length": 6,
               "min_length": 1
             },
             {
@@ -9975,7 +9975,7 @@
               ],
               "decorative": false,
               "name": "first_row_description",
-              "max_length": 32,
+              "max_length": 13,
               "min_length": 7
             },
             {
@@ -10057,7 +10057,7 @@
               ],
               "decorative": false,
               "name": "first_row_secondary_value",
-              "max_length": 6,
+              "max_length": 4,
               "min_length": 1
             },
             {
@@ -10097,7 +10097,7 @@
               ],
               "decorative": false,
               "name": "second_row_title",
-              "max_length": 12,
+              "max_length": 7,
               "min_length": 3
             },
             {
@@ -10135,7 +10135,7 @@
               ],
               "decorative": false,
               "name": "second_row_description",
-              "max_length": 32,
+              "max_length": 13,
               "min_length": 7
             },
             {
@@ -10217,7 +10217,7 @@
               ],
               "decorative": false,
               "name": "second_row_secondary_value",
-              "max_length": 6,
+              "max_length": 5,
               "min_length": 1
             },
             {
@@ -10257,7 +10257,7 @@
               ],
               "decorative": false,
               "name": "third_row_title",
-              "max_length": 12,
+              "max_length": 8,
               "min_length": 4
             },
             {
@@ -10295,7 +10295,7 @@
               ],
               "decorative": false,
               "name": "third_row_description",
-              "max_length": 32,
+              "max_length": 13,
               "min_length": 7
             },
             {
@@ -10377,7 +10377,7 @@
               ],
               "decorative": false,
               "name": "third_row_secondary_value",
-              "max_length": 6,
+              "max_length": 4,
               "min_length": 1
             },
             {
@@ -10417,7 +10417,7 @@
               ],
               "decorative": false,
               "name": "fourth_row_title",
-              "max_length": 14,
+              "max_length": 9,
               "min_length": 5
             },
             {
@@ -10455,7 +10455,7 @@
               ],
               "decorative": false,
               "name": "fourth_row_description",
-              "max_length": 32,
+              "max_length": 15,
               "min_length": 7
             },
             {
@@ -10537,7 +10537,7 @@
               ],
               "decorative": false,
               "name": "fourth_row_secondary_value",
-              "max_length": 6,
+              "max_length": 4,
               "min_length": 1
             }
           ]
@@ -12850,7 +12850,7 @@
               "decorative": false,
               "name": "card_1_text",
               "min_length": 12,
-              "max_length": 56
+              "max_length": 44
             },
             {
               "type": "container",
@@ -12970,7 +12970,7 @@
               "decorative": false,
               "name": "card_2_text",
               "min_length": 12,
-              "max_length": 56
+              "max_length": 44
             },
             {
               "type": "container",
@@ -13090,7 +13090,7 @@
               "decorative": false,
               "name": "card_3_text",
               "min_length": 12,
-              "max_length": 56
+              "max_length": 44
             }
           ]
         }
@@ -13179,7 +13179,7 @@
               ],
               "decorative": false,
               "name": "primary_title",
-              "max_length": 60,
+              "max_length": 40,
               "min_length": 6
             }
           ]
@@ -13288,7 +13288,7 @@
                         },
                         "runs": [
                           {
-                            "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                            "text": "Aligned goals and clear ownership keep every team moving forward.",
                             "font": {
                               "size": 19.73,
                               "family": "Montserrat",
@@ -13300,8 +13300,8 @@
                         ],
                         "decorative": false,
                         "name": "section_body",
-                        "max_length": 102,
-                        "min_length": 55
+                        "max_length": 70,
+                        "min_length": 40
                       }
                     ],
                     "name": "callout_content",
@@ -13401,7 +13401,7 @@
               ],
               "decorative": false,
               "name": "primary_heading",
-              "max_length": 24,
+              "max_length": 18,
               "min_length": 9
             }
           ]
@@ -13576,8 +13576,8 @@
                       ],
                       "decorative": false,
                       "name": "item_heading",
-                      "max_length": 7,
-                      "min_length": 4
+                      "max_length": 90,
+                      "min_length": 40
                     }
                   ],
                   "name": "summary_item_top",
@@ -13801,7 +13801,7 @@
                   ],
                   "decorative": false,
                   "name": "caption_primary",
-                  "max_length": 36,
+                  "max_length": 28,
                   "min_length": 3
                 },
                 {
@@ -13842,7 +13842,7 @@
                   ],
                   "decorative": false,
                   "name": "caption_secondary",
-                  "max_length": 50,
+                  "max_length": 38,
                   "min_length": 4
                 }
               ],
@@ -14075,7 +14075,7 @@
                           },
                           "runs": [
                             {
-                              "text": "High growth in financial services, tech startups, and non-profit",
+                              "text": "High growth in financial services and tech startups",
                               "font": {
                                 "size": 21.33,
                                 "family": "Montserrat",
@@ -14087,7 +14087,7 @@
                           ],
                           "decorative": false,
                           "name": "column_body",
-                          "max_length": 69,
+                          "max_length": 52,
                           "min_length": 26
                         }
                       ],
@@ -14239,7 +14239,7 @@
               ],
               "decorative": false,
               "name": "supporting_text",
-              "max_length": 118,
+              "max_length": 102,
               "min_length": 52
             }
           ]
@@ -14477,7 +14477,7 @@
               },
               "size": {
                 "width": 666.52,
-                "height": 78.3
+                "height": 88
               },
               "rotation": 0,
               "font": {
@@ -14632,7 +14632,7 @@
               ],
               "decorative": false,
               "name": "heading_text",
-              "max_length": 75,
+              "max_length": 52,
               "min_length": 22
             }
           ]
@@ -14772,7 +14772,7 @@
                       ],
                       "decorative": false,
                       "name": "primary_label",
-                      "max_length": 24,
+                      "max_length": 18,
                       "min_length": 5
                     },
                     {
@@ -14811,7 +14811,7 @@
                       ],
                       "decorative": false,
                       "name": "secondary_label",
-                      "max_length": 25,
+                      "max_length": 18,
                       "min_length": 6
                     }
                   ],
@@ -14904,7 +14904,7 @@
               ],
               "decorative": false,
               "name": "primary_heading",
-              "max_length": 24,
+              "max_length": 18,
               "min_length": 9
             }
           ]
@@ -15093,8 +15093,8 @@
                       ],
                       "decorative": false,
                       "name": "item_heading",
-                      "max_length": 7,
-                      "min_length": 4
+                      "max_length": 90,
+                      "min_length": 40
                     }
                   ],
                   "name": "summary_item_top",
@@ -15404,7 +15404,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
                           "font": {
                             "size": 21.33,
                             "family": "Montserrat",
@@ -15416,7 +15416,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body_text",
-                      "max_length": 129,
+                      "max_length": 82,
                       "min_length": 55
                     }
                   ],
@@ -15492,7 +15492,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
                           "font": {
                             "size": 21.33,
                             "family": "Montserrat",
@@ -15504,7 +15504,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body_text",
-                      "max_length": 129,
+                      "max_length": 82,
                       "min_length": 55
                     }
                   ],
@@ -15580,7 +15580,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
                           "font": {
                             "size": 21.33,
                             "family": "Montserrat",
@@ -15592,7 +15592,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body_text",
-                      "max_length": 129,
+                      "max_length": 82,
                       "min_length": 55
                     }
                   ],
@@ -15668,7 +15668,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
                           "font": {
                             "size": 21.33,
                             "family": "Montserrat",
@@ -15680,7 +15680,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body_text",
-                      "max_length": 129,
+                      "max_length": 82,
                       "min_length": 55
                     }
                   ],
@@ -15847,7 +15847,7 @@
               ],
               "decorative": false,
               "name": "supporting_heading",
-              "max_length": 112,
+              "max_length": 101,
               "min_length": 51
             }
           ]
@@ -15940,7 +15940,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_label",
-                  "max_length": 21,
+                  "max_length": 14,
                   "min_length": 5
                 },
                 {
@@ -15981,7 +15981,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_body",
-                  "max_length": 109,
+                  "max_length": 78,
                   "min_length": 40
                 }
               ],
@@ -16055,7 +16055,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_label",
-                  "max_length": 21,
+                  "max_length": 14,
                   "min_length": 5
                 },
                 {
@@ -16096,7 +16096,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_body",
-                  "max_length": 109,
+                  "max_length": 78,
                   "min_length": 40
                 }
               ],
@@ -16170,7 +16170,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_label",
-                  "max_length": 21,
+                  "max_length": 14,
                   "min_length": 5
                 },
                 {
@@ -16211,7 +16211,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_body",
-                  "max_length": 109,
+                  "max_length": 78,
                   "min_length": 40
                 }
               ],
@@ -16285,7 +16285,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_label",
-                  "max_length": 21,
+                  "max_length": 14,
                   "min_length": 5
                 },
                 {
@@ -16326,7 +16326,7 @@
                   ],
                   "decorative": false,
                   "name": "callout_body",
-                  "max_length": 109,
+                  "max_length": 78,
                   "min_length": 40
                 }
               ],
@@ -16417,7 +16417,7 @@
               ],
               "decorative": false,
               "name": "main_title",
-              "max_length": 30,
+              "max_length": 26,
               "min_length": 10
             },
             {
@@ -16569,7 +16569,7 @@
                       ],
                       "decorative": false,
                       "name": "card_title",
-                      "max_length": 24,
+                      "max_length": 14,
                       "min_length": 4
                     },
                     {
@@ -16696,7 +16696,7 @@
               ],
               "decorative": false,
               "name": "primary_title",
-              "max_length": 60,
+              "max_length": 40,
               "min_length": 6
             }
           ]
@@ -16831,7 +16831,7 @@
                         },
                         "runs": [
                           {
-                            "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                            "text": "Aligned goals and clear ownership keep every team moving forward.",
                             "font": {
                               "size": 19.73,
                               "family": "Montserrat",
@@ -16843,8 +16843,8 @@
                         ],
                         "decorative": false,
                         "name": "section_body",
-                        "max_length": 102,
-                        "min_length": 55
+                        "max_length": 70,
+                        "min_length": 40
                       }
                     ],
                     "name": "callout_content",
@@ -17033,7 +17033,7 @@
                       ],
                       "decorative": false,
                       "name": "panel_caption",
-                      "max_length": 158,
+                      "max_length": 120,
                       "min_length": 52
                     }
                   ],
@@ -17121,7 +17121,7 @@
               ],
               "decorative": false,
               "name": "primary_title",
-              "max_length": 31,
+              "max_length": 26,
               "min_length": 8
             },
             {
@@ -17160,7 +17160,7 @@
               ],
               "decorative": false,
               "name": "supporting_summary",
-              "max_length": 127,
+              "max_length": 102,
               "min_length": 52
             }
           ]
@@ -17305,7 +17305,7 @@
               ],
               "decorative": false,
               "name": "upper_card_title",
-              "max_length": 15,
+              "max_length": 10,
               "min_length": 4
             },
             {
@@ -17403,7 +17403,7 @@
               ],
               "decorative": false,
               "name": "lower_card_title",
-              "max_length": 15,
+              "max_length": 10,
               "min_length": 4
             },
             {
@@ -17525,7 +17525,7 @@
               ],
               "decorative": false,
               "name": "primary_title",
-              "max_length": 22,
+              "max_length": 18,
               "min_length": 7
             },
             {
@@ -17641,7 +17641,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Heading",
+                          "text": "Phase",
                           "font": {
                             "size": 49.78,
                             "family": "Montserrat",
@@ -17653,7 +17653,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading",
-                      "max_length": 7,
+                      "max_length": 6,
                       "min_length": 4
                     },
                     {
@@ -17680,7 +17680,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do",
+                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
                           "font": {
                             "size": 19.55,
                             "family": "Montserrat",
@@ -17692,7 +17692,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body",
-                      "max_length": 97,
+                      "max_length": 80,
                       "min_length": 32
                     }
                   ],
@@ -17746,7 +17746,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Heading",
+                          "text": "Phase",
                           "font": {
                             "size": 49.78,
                             "family": "Montserrat",
@@ -17758,7 +17758,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading",
-                      "max_length": 7,
+                      "max_length": 6,
                       "min_length": 4
                     },
                     {
@@ -17784,7 +17784,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
                           "font": {
                             "size": 19.55,
                             "family": "Montserrat",
@@ -17796,8 +17796,8 @@
                       ],
                       "decorative": false,
                       "name": "card_body",
-                      "max_length": 100,
-                      "min_length": 55
+                      "max_length": 80,
+                      "min_length": 32
                     }
                   ],
                   "name": "information_card"
@@ -17850,7 +17850,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Heading",
+                          "text": "Phase",
                           "font": {
                             "size": 49.78,
                             "family": "Montserrat",
@@ -17862,7 +17862,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading",
-                      "max_length": 7,
+                      "max_length": 6,
                       "min_length": 4
                     },
                     {
@@ -17888,7 +17888,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
                           "font": {
                             "size": 19.55,
                             "family": "Montserrat",
@@ -17900,8 +17900,8 @@
                       ],
                       "decorative": false,
                       "name": "card_body",
-                      "max_length": 100,
-                      "min_length": 55
+                      "max_length": 80,
+                      "min_length": 32
                     }
                   ],
                   "name": "information_card"
@@ -18104,7 +18104,7 @@
                   },
                   "runs": [
                     {
-                      "text": "LOREM IPSUM DO\nCONSE CETUR SIT",
+                      "text": "LOREM IPSUM DO\nCONSE CETUR",
                       "font": {
                         "size": 64,
                         "family": "Montserrat Medium",
@@ -18117,7 +18117,7 @@
                   ],
                   "decorative": false,
                   "name": "primary_heading",
-                  "max_length": 30,
+                  "max_length": 26,
                   "min_length": 15
                 },
                 {
@@ -18242,7 +18242,7 @@
               },
               "runs": [
                 {
-                  "text": "LOREM IPSUM \nCONSE CETUR SIT",
+                  "text": "LOREM IPSUM\nCONSE CETUR",
                   "font": {
                     "size": 64,
                     "family": "Montserrat Medium",
@@ -18255,7 +18255,7 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 28,
+              "max_length": 24,
               "min_length": 15
             },
             {
@@ -18432,7 +18432,7 @@
               ],
               "decorative": false,
               "name": "main_title",
-              "max_length": 84,
+              "max_length": 60,
               "min_length": 9,
               "rotation": 0
             }
@@ -18922,7 +18922,7 @@
               ],
               "decorative": false,
               "name": "main_title_text",
-              "max_length": 27,
+              "max_length": 20,
               "min_length": 7
             },
             {
@@ -19228,7 +19228,7 @@
               ],
               "decorative": false,
               "name": "main_heading",
-              "max_length": 44,
+              "max_length": 32,
               "min_length": 8,
               "rotation": 0
             }
@@ -19303,7 +19303,7 @@
                       ],
                       "decorative": false,
                       "name": "item_label",
-                      "max_length": 12,
+                      "max_length": 7,
                       "min_length": 4
                     },
                     {
@@ -19358,7 +19358,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor\nsit amet,\nconsectetur\nadipiscing elit, sed\ndo eiusmod tempor",
+                          "text": "Clear roles and steady governance across all teams.",
                           "font": {
                             "size": 19.56,
                             "family": "Montserrat",
@@ -19370,7 +19370,7 @@
                       ],
                       "decorative": false,
                       "name": "item_body",
-                      "max_length": 72,
+                      "max_length": 51,
                       "min_length": 40
                     }
                   ],
@@ -19514,7 +19514,7 @@
               ],
               "decorative": false,
               "name": "callout_heading",
-              "max_length": 27,
+              "max_length": 18,
               "min_length": 4,
               "rotation": 0
             },
@@ -19541,7 +19541,7 @@
               },
               "runs": [
                 {
-                  "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                  "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed",
                   "font": {
                     "size": 19.55,
                     "family": "Montserrat",
@@ -19553,8 +19553,8 @@
               ],
               "decorative": false,
               "name": "callout_body",
-              "max_length": 109,
-              "min_length": 55,
+              "max_length": 60,
+              "min_length": 30,
               "rotation": 0
             }
           ]
@@ -19631,7 +19631,7 @@
               ],
               "decorative": false,
               "name": "callout_heading",
-              "max_length": 20,
+              "max_length": 18,
               "min_length": 4,
               "rotation": 0
             },
@@ -19658,7 +19658,7 @@
               },
               "runs": [
                 {
-                  "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                  "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do",
                   "font": {
                     "size": 19.55,
                     "family": "Montserrat",
@@ -19670,8 +19670,8 @@
               ],
               "decorative": false,
               "name": "callout_body",
-              "max_length": 109,
-              "min_length": 55,
+              "max_length": 70,
+              "min_length": 30,
               "rotation": 0
             }
           ]
@@ -19721,7 +19721,7 @@
               ],
               "decorative": false,
               "name": "callout_heading",
-              "max_length": 28,
+              "max_length": 18,
               "min_length": 4,
               "rotation": 0
             },
@@ -19748,7 +19748,7 @@
               },
               "runs": [
                 {
-                  "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                  "text": "Lorem ipsum dolor sit amet, consectetur",
                   "font": {
                     "size": 19.55,
                     "family": "Montserrat",
@@ -19760,8 +19760,8 @@
               ],
               "decorative": false,
               "name": "callout_body",
-              "max_length": 109,
-              "min_length": 55
+              "max_length": 44,
+              "min_length": 30
             },
             {
               "type": "vector",
@@ -19869,7 +19869,7 @@
               ],
               "decorative": false,
               "name": "main_header_text",
-              "max_length": 25,
+              "max_length": 22,
               "min_length": 10
             },
             {
@@ -20001,7 +20001,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading_text",
-                      "max_length": 17,
+                      "max_length": 12,
                       "min_length": 4
                     },
                     {
@@ -20029,7 +20029,7 @@
                       },
                       "runs": [
                         {
-                          "text": "$1 / Month",
+                          "text": "$1/Month",
                           "font": {
                             "size": 47.06,
                             "family": "Montserrat Medium",
@@ -20042,7 +20042,7 @@
                       ],
                       "decorative": false,
                       "name": "card_large_value",
-                      "max_length": 9,
+                      "max_length": 8,
                       "min_length": 5
                     },
                     {
@@ -20221,7 +20221,7 @@
               ],
               "decorative": false,
               "name": "primary_title",
-              "max_length": 34,
+              "max_length": 28,
               "min_length": 14
             },
             {
@@ -20536,7 +20536,7 @@
                   ],
                   "decorative": false,
                   "name": "headline_text",
-                  "max_length": 29,
+                  "max_length": 22,
                   "min_length": 8
                 },
                 {
@@ -20575,7 +20575,7 @@
                   ],
                   "decorative": false,
                   "name": "supporting_text",
-                  "max_length": 216,
+                  "max_length": 150,
                   "min_length": 52
                 }
               ],
@@ -20704,7 +20704,7 @@
               ],
               "decorative": false,
               "name": "main_title",
-              "max_length": 19,
+              "max_length": 16,
               "min_length": 8
             },
             {
@@ -20746,7 +20746,7 @@
               ],
               "decorative": false,
               "name": "subtitle_text",
-              "max_length": 123,
+              "max_length": 90,
               "min_length": 31,
               "rotation": 0
             }
@@ -20845,7 +20845,7 @@
                   ],
                   "decorative": false,
                   "name": "card_heading",
-                  "max_length": 12,
+                  "max_length": 8,
                   "min_length": 4
                 },
                 {
@@ -20872,7 +20872,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et",
+                      "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt",
                       "font": {
                         "size": 14.63,
                         "family": "Montserrat",
@@ -20884,7 +20884,7 @@
                   ],
                   "decorative": false,
                   "name": "card_body",
-                  "max_length": 103,
+                  "max_length": 90,
                   "min_length": 52
                 }
               ],
@@ -20975,7 +20975,7 @@
                   ],
                   "decorative": false,
                   "name": "card_heading",
-                  "max_length": 13,
+                  "max_length": 8,
                   "min_length": 4
                 },
                 {
@@ -21002,7 +21002,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et",
+                      "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt",
                       "font": {
                         "size": 14.63,
                         "family": "Montserrat",
@@ -21014,7 +21014,7 @@
                   ],
                   "decorative": false,
                   "name": "card_body",
-                  "max_length": 103,
+                  "max_length": 90,
                   "min_length": 52
                 }
               ],
@@ -21105,7 +21105,7 @@
                   ],
                   "decorative": false,
                   "name": "card_heading",
-                  "max_length": 12,
+                  "max_length": 8,
                   "min_length": 4
                 },
                 {
@@ -21132,7 +21132,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et",
+                      "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt",
                       "font": {
                         "size": 14.63,
                         "family": "Montserrat",
@@ -21144,7 +21144,7 @@
                   ],
                   "decorative": false,
                   "name": "card_body",
-                  "max_length": 103,
+                  "max_length": 90,
                   "min_length": 52
                 }
               ],
@@ -21307,7 +21307,7 @@
               ],
               "decorative": false,
               "name": "primary_headline",
-              "max_length": 52,
+              "max_length": 42,
               "min_length": 20
             },
             {
@@ -21458,7 +21458,7 @@
               ],
               "decorative": false,
               "name": "main_title",
-              "max_length": 66,
+              "max_length": 40,
               "min_length": 8,
               "rotation": 0
             }
@@ -21552,7 +21552,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 14,
+                      "max_length": 9,
                       "min_length": 2
                     },
                     {
@@ -21632,7 +21632,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_description",
-                      "max_length": 70,
+                      "max_length": 56,
                       "min_length": 27
                     }
                   ],
@@ -21800,7 +21800,7 @@
               ],
               "decorative": false,
               "name": "heading_support_text",
-              "max_length": 151,
+              "max_length": 110,
               "min_length": 52,
               "rotation": 0
             }
@@ -21916,7 +21916,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do",
+                          "text": "Lorem ipsum dolor sit amet, consectetur",
                           "font": {
                             "size": 19.55,
                             "family": "Montserrat",
@@ -21928,7 +21928,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body_text",
-                      "max_length": 64,
+                      "max_length": 48,
                       "min_length": 32
                     }
                   ],
@@ -22020,7 +22020,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do",
+                          "text": "Lorem ipsum dolor sit amet, consectetur",
                           "font": {
                             "size": 19.55,
                             "family": "Montserrat",
@@ -22032,7 +22032,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body_text",
-                      "max_length": 64,
+                      "max_length": 48,
                       "min_length": 32
                     }
                   ],
@@ -22124,7 +22124,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do",
+                          "text": "Lorem ipsum dolor sit amet, consectetur",
                           "font": {
                             "size": 19.55,
                             "family": "Montserrat",
@@ -22136,7 +22136,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body_text",
-                      "max_length": 64,
+                      "max_length": 48,
                       "min_length": 32
                     }
                   ],
@@ -22327,7 +22327,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
+                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing",
                           "font": {
                             "size": 19.55,
                             "family": "Montserrat",
@@ -22339,7 +22339,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_description",
-                      "max_length": 78,
+                      "max_length": 56,
                       "min_length": 39
                     },
                     {
@@ -22527,7 +22527,7 @@
               ],
               "decorative": false,
               "name": "main_heading",
-              "max_length": 80,
+              "max_length": 64,
               "min_length": 11,
               "rotation": 0
             }
@@ -22651,7 +22651,7 @@
                         },
                         "runs": [
                           {
-                            "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt",
+                            "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod",
                             "font": {
                               "size": 19.55,
                               "family": "Montserrat",
@@ -22663,7 +22663,7 @@
                         ],
                         "decorative": false,
                         "name": "metric_description",
-                        "max_length": 90,
+                        "max_length": 78,
                         "min_length": 45
                       }
                     ],
@@ -22796,7 +22796,7 @@
               ],
               "decorative": false,
               "name": "main_heading",
-              "max_length": 24,
+              "max_length": 20,
               "min_length": 6,
               "rotation": 0
             }
@@ -22903,7 +22903,7 @@
               ],
               "decorative": false,
               "name": "left_column_header",
-              "max_length": 14,
+              "max_length": 9,
               "min_length": 3
             },
             {
@@ -22944,7 +22944,7 @@
               ],
               "decorative": false,
               "name": "middle_column_header",
-              "max_length": 12,
+              "max_length": 7,
               "min_length": 3
             },
             {
@@ -22971,7 +22971,7 @@
               },
               "runs": [
                 {
-                  "text": "Percent",
+                  "text": "Share",
                   "font": {
                     "size": 23.1,
                     "family": "Montserrat Semi-Bold",
@@ -22984,7 +22984,7 @@
               ],
               "decorative": false,
               "name": "right_column_header",
-              "max_length": 12,
+              "max_length": 6,
               "min_length": 4
             },
             {
@@ -23104,7 +23104,7 @@
               ],
               "decorative": false,
               "name": "first_row_title",
-              "max_length": 12,
+              "max_length": 6,
               "min_length": 1
             },
             {
@@ -23142,7 +23142,7 @@
               ],
               "decorative": false,
               "name": "first_row_description",
-              "max_length": 32,
+              "max_length": 13,
               "min_length": 7
             },
             {
@@ -23224,7 +23224,7 @@
               ],
               "decorative": false,
               "name": "first_row_secondary_value",
-              "max_length": 6,
+              "max_length": 4,
               "min_length": 1
             },
             {
@@ -23264,7 +23264,7 @@
               ],
               "decorative": false,
               "name": "second_row_title",
-              "max_length": 12,
+              "max_length": 7,
               "min_length": 3
             },
             {
@@ -23302,7 +23302,7 @@
               ],
               "decorative": false,
               "name": "second_row_description",
-              "max_length": 32,
+              "max_length": 13,
               "min_length": 7
             },
             {
@@ -23384,7 +23384,7 @@
               ],
               "decorative": false,
               "name": "second_row_secondary_value",
-              "max_length": 6,
+              "max_length": 5,
               "min_length": 1
             },
             {
@@ -23424,7 +23424,7 @@
               ],
               "decorative": false,
               "name": "third_row_title",
-              "max_length": 12,
+              "max_length": 8,
               "min_length": 4
             },
             {
@@ -23462,7 +23462,7 @@
               ],
               "decorative": false,
               "name": "third_row_description",
-              "max_length": 32,
+              "max_length": 13,
               "min_length": 7
             },
             {
@@ -23544,7 +23544,7 @@
               ],
               "decorative": false,
               "name": "third_row_secondary_value",
-              "max_length": 6,
+              "max_length": 4,
               "min_length": 1
             },
             {
@@ -23584,7 +23584,7 @@
               ],
               "decorative": false,
               "name": "fourth_row_title",
-              "max_length": 14,
+              "max_length": 9,
               "min_length": 5
             },
             {
@@ -23622,7 +23622,7 @@
               ],
               "decorative": false,
               "name": "fourth_row_description",
-              "max_length": 32,
+              "max_length": 15,
               "min_length": 7
             },
             {
@@ -23704,7 +23704,7 @@
               ],
               "decorative": false,
               "name": "fourth_row_secondary_value",
-              "max_length": 6,
+              "max_length": 4,
               "min_length": 1
             }
           ]
@@ -23814,7 +23814,7 @@
               ],
               "decorative": false,
               "name": "main_title_text",
-              "max_length": 62,
+              "max_length": 44,
               "min_length": 17
             }
           ]
@@ -24245,7 +24245,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing",
+                          "text": "Lorem ipsum dolor sit amet, consectetur",
                           "font": {
                             "size": 19.55,
                             "family": "Montserrat",
@@ -24257,7 +24257,7 @@
                       ],
                       "decorative": false,
                       "name": "section_body",
-                      "max_length": 51,
+                      "max_length": 44,
                       "min_length": 25
                     },
                     {
@@ -26784,7 +26784,7 @@
               "decorative": false,
               "name": "card_1_text",
               "min_length": 12,
-              "max_length": 56
+              "max_length": 44
             },
             {
               "type": "container",
@@ -26904,7 +26904,7 @@
               "decorative": false,
               "name": "card_2_text",
               "min_length": 12,
-              "max_length": 56
+              "max_length": 44
             },
             {
               "type": "container",
@@ -27024,7 +27024,7 @@
               "decorative": false,
               "name": "card_3_text",
               "min_length": 12,
-              "max_length": 56
+              "max_length": 44
             }
           ]
         }
@@ -27107,7 +27107,7 @@
               ],
               "decorative": false,
               "name": "primary_title",
-              "max_length": 60,
+              "max_length": 40,
               "min_length": 6
             }
           ]
@@ -27268,7 +27268,7 @@
                         },
                         "runs": [
                           {
-                            "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore",
+                            "text": "Aligned goals and clear ownership keep every team moving forward.",
                             "font": {
                               "size": 19.73,
                               "family": "Montserrat",
@@ -27280,8 +27280,8 @@
                         ],
                         "decorative": false,
                         "name": "section_body",
-                        "max_length": 102,
-                        "min_length": 55
+                        "max_length": 70,
+                        "min_length": 40
                       }
                     ],
                     "name": "callout_content",
@@ -27375,7 +27375,7 @@
               ],
               "decorative": false,
               "name": "primary_heading",
-              "max_length": 24,
+              "max_length": 18,
               "min_length": 9
             }
           ]
@@ -27596,8 +27596,8 @@
                       ],
                       "decorative": false,
                       "name": "item_heading",
-                      "max_length": 7,
-                      "min_length": 4
+                      "max_length": 90,
+                      "min_length": 40
                     }
                   ],
                   "name": "summary_item_top",

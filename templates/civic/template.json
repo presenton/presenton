@@ -2199,7 +2199,7 @@
                   },
                   "runs": [
                     {
-                      "text": "INSTITUTIONALIZING BEHAVIORAL PUBLIC",
+                      "text": "LASTING BEHAVIORAL CHANGE",
                       "font": {
                         "size": 44.44,
                         "family": "Arimo Bold",
@@ -2212,8 +2212,8 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 36,
-                  "min_length": 18
+                  "max_length": 30,
+                  "min_length": 16
                 },
                 {
                   "type": "text",
@@ -20720,7 +20720,7 @@
               },
               "size": {
                 "width": 992.03,
-                "height": 132.02
+                "height": 150
               },
               "direction": "column",
               "align_items": "center",
@@ -20802,7 +20802,7 @@
                   "type": "text",
                   "size": {
                     "width": 980.42,
-                    "height": 16.91
+                    "height": 35.1
                   },
                   "rotation": 0,
                   "font": {
@@ -23454,8 +23454,8 @@
                 }
               ],
               "name": "comparison_table_layout",
-              "max_children": 3,
-              "min_children": 3
+              "max_children": 2,
+              "min_children": 2
             }
           ]
         }
@@ -26973,7 +26973,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 49
+                "height": 72
               },
               "rotation": 0,
               "font": {
@@ -27093,7 +27093,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 49
+                "height": 72
               },
               "rotation": 0,
               "font": {
@@ -27213,7 +27213,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 49
+                "height": 72
               },
               "rotation": 0,
               "font": {
@@ -41640,7 +41640,7 @@
                   },
                   "runs": [
                     {
-                      "text": "INSTITUTIONALIZING BEHAVIORAL PUBLIC",
+                      "text": "LASTING BEHAVIORAL CHANGE",
                       "font": {
                         "size": 44.44,
                         "family": "Arimo Bold",
@@ -41653,8 +41653,8 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 36,
-                  "min_length": 18
+                  "max_length": 30,
+                  "min_length": 16
                 },
                 {
                   "type": "text",
@@ -46461,7 +46461,7 @@
               },
               "size": {
                 "width": 992.03,
-                "height": 132.02
+                "height": 150
               },
               "direction": "column",
               "align_items": "center",
@@ -46543,7 +46543,7 @@
                   "type": "text",
                   "size": {
                     "width": 980.42,
-                    "height": 16.91
+                    "height": 35.1
                   },
                   "rotation": 0,
                   "font": {
@@ -51008,8 +51008,8 @@
                 }
               ],
               "name": "comparison_table_layout",
-              "max_children": 3,
-              "min_children": 3
+              "max_children": 2,
+              "min_children": 2
             }
           ]
         }
@@ -55174,7 +55174,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 49
+                "height": 72
               },
               "rotation": 0,
               "font": {
@@ -55294,7 +55294,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 49
+                "height": 72
               },
               "rotation": 0,
               "font": {
@@ -55414,7 +55414,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 49
+                "height": 72
               },
               "rotation": 0,
               "font": {

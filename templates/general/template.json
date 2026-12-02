@@ -500,7 +500,7 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 25,
+              "max_length": 16,
               "min_length": 8
             },
             {
@@ -566,7 +566,7 @@
               ],
               "decorative": false,
               "name": "body_copy",
-              "max_length": 275,
+              "max_length": 235,
               "min_length": 105
             },
             {
@@ -822,7 +822,7 @@
               ],
               "decorative": false,
               "name": "primary_heading",
-              "max_length": 25,
+              "max_length": 16,
               "min_length": 8,
               "rotation": 0
             },
@@ -953,7 +953,7 @@
                   ],
                   "decorative": false,
                   "name": "intro_heading",
-                  "max_length": 25,
+                  "max_length": 16,
                   "min_length": 8
                 },
                 {
@@ -1364,7 +1364,7 @@
               ],
               "decorative": false,
               "name": "slide_headline",
-              "max_length": 30,
+              "max_length": 22,
               "min_length": 5,
               "rotation": 0
             }
@@ -1539,7 +1539,7 @@
                       ],
                       "decorative": false,
                       "name": "feature_title",
-                      "max_length": 23,
+                      "max_length": 18,
                       "min_length": 8
                     },
                     {
@@ -1550,7 +1550,7 @@
                       },
                       "size": {
                         "width": 246,
-                        "height": 68.25
+                        "height": 75
                       },
                       "font": {
                         "size": 14,
@@ -1673,7 +1673,7 @@
                       ],
                       "decorative": false,
                       "name": "feature_title",
-                      "max_length": 23,
+                      "max_length": 18,
                       "min_length": 8
                     },
                     {
@@ -1684,7 +1684,7 @@
                       },
                       "size": {
                         "width": 246,
-                        "height": 68.25
+                        "height": 75
                       },
                       "font": {
                         "size": 14,
@@ -1807,7 +1807,7 @@
                       ],
                       "decorative": false,
                       "name": "feature_title",
-                      "max_length": 23,
+                      "max_length": 18,
                       "min_length": 8
                     },
                     {
@@ -1818,7 +1818,7 @@
                       },
                       "size": {
                         "width": 246,
-                        "height": 68.25
+                        "height": 75
                       },
                       "font": {
                         "size": 14,
@@ -1941,7 +1941,7 @@
                       ],
                       "decorative": false,
                       "name": "feature_title",
-                      "max_length": 23,
+                      "max_length": 18,
                       "min_length": 8
                     },
                     {
@@ -1952,7 +1952,7 @@
                       },
                       "size": {
                         "width": 246,
-                        "height": 68.25
+                        "height": 75
                       },
                       "font": {
                         "size": 14,
@@ -2117,7 +2117,7 @@
                       ],
                       "decorative": false,
                       "name": "card_title",
-                      "max_length": 27,
+                      "max_length": 30,
                       "min_length": 14
                     },
                     {
@@ -2128,7 +2128,7 @@
                       },
                       "size": {
                         "width": 274,
-                        "height": 45.5
+                        "height": 56
                       },
                       "font": {
                         "size": 14,
@@ -2157,7 +2157,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body",
-                      "max_length": 63,
+                      "max_length": 70,
                       "min_length": 32
                     }
                   ],
@@ -2261,7 +2261,7 @@
                       ],
                       "decorative": false,
                       "name": "card_title",
-                      "max_length": 27,
+                      "max_length": 30,
                       "min_length": 14
                     },
                     {
@@ -2272,7 +2272,7 @@
                       },
                       "size": {
                         "width": 274,
-                        "height": 45.5
+                        "height": 56
                       },
                       "font": {
                         "size": 14,
@@ -2301,7 +2301,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body",
-                      "max_length": 63,
+                      "max_length": 70,
                       "min_length": 32
                     }
                   ],
@@ -2405,7 +2405,7 @@
                       ],
                       "decorative": false,
                       "name": "card_title",
-                      "max_length": 27,
+                      "max_length": 30,
                       "min_length": 14
                     },
                     {
@@ -2416,7 +2416,7 @@
                       },
                       "size": {
                         "width": 274,
-                        "height": 45.5
+                        "height": 56
                       },
                       "font": {
                         "size": 14,
@@ -2445,7 +2445,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body",
-                      "max_length": 63,
+                      "max_length": 70,
                       "min_length": 32
                     }
                   ],
@@ -3524,7 +3524,7 @@
                       },
                       "size": {
                         "width": 471,
-                        "height": 52
+                        "height": 64
                       },
                       "font": {
                         "size": 16,
@@ -3658,7 +3658,7 @@
                       },
                       "size": {
                         "width": 470,
-                        "height": 52
+                        "height": 64
                       },
                       "font": {
                         "size": 16,
@@ -3792,7 +3792,7 @@
                       },
                       "size": {
                         "width": 466,
-                        "height": 52
+                        "height": 64
                       },
                       "font": {
                         "size": 16,
@@ -7619,7 +7619,7 @@
               ],
               "decorative": false,
               "name": "header_title",
-              "max_length": 21,
+              "max_length": 17,
               "min_length": 9
             },
             {
@@ -7869,7 +7869,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 10,
+                      "max_length": 6,
                       "min_length": 2
                     },
                     {
@@ -7946,7 +7946,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_description",
-                      "max_length": 200,
+                      "max_length": 170,
                       "min_length": 45,
                       "rotation": 0
                     }
@@ -7997,7 +7997,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 10,
+                      "max_length": 6,
                       "min_length": 2
                     },
                     {
@@ -8074,7 +8074,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_description",
-                      "max_length": 200,
+                      "max_length": 170,
                       "min_length": 45,
                       "rotation": 0
                     }
@@ -8125,7 +8125,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 10,
+                      "max_length": 6,
                       "min_length": 2
                     },
                     {
@@ -8202,7 +8202,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_description",
-                      "max_length": 200,
+                      "max_length": 170,
                       "min_length": 45,
                       "rotation": 0
                     }
@@ -8328,7 +8328,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 8,
+                      "max_length": 6,
                       "min_length": 2
                     }
                   ],
@@ -8422,7 +8422,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 8,
+                      "max_length": 6,
                       "min_length": 2
                     }
                   ],
@@ -8542,7 +8542,7 @@
               },
               "size": {
                 "width": 898,
-                "height": 108
+                "height": 116
               },
               "font": {
                 "size": 30,
@@ -8596,11 +8596,11 @@
             {
               "type": "text",
               "position": {
-                "x": 366.78,
+                "x": 249,
                 "y": 304
               },
               "size": {
-                "width": 164.44,
+                "width": 400,
                 "height": 28
               },
               "font": {
@@ -8670,7 +8670,7 @@
               },
               "size": {
                 "width": 898,
-                "height": 48
+                "height": 58
               },
               "font": {
                 "size": 16,
@@ -8909,7 +8909,7 @@
               "decorative": false,
               "name": "main_title",
               "min_length": 12,
-              "max_length": 48
+              "max_length": 42
             },
             {
               "type": "text",
@@ -10777,7 +10777,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 55
+                "height": 70
               },
               "rotation": 0,
               "font": {
@@ -10897,7 +10897,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 55
+                "height": 70
               },
               "rotation": 0,
               "font": {
@@ -11017,7 +11017,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 55
+                "height": 70
               },
               "rotation": 0,
               "font": {
@@ -11344,7 +11344,7 @@
               },
               "size": {
                 "width": 898,
-                "height": 108
+                "height": 116
               },
               "font": {
                 "size": 30,
@@ -11398,11 +11398,11 @@
             {
               "type": "text",
               "position": {
-                "x": 366.78,
+                "x": 249,
                 "y": 304
               },
               "size": {
-                "width": 164.44,
+                "width": 400,
                 "height": 28
               },
               "font": {
@@ -11803,7 +11803,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 8,
+                      "max_length": 6,
                       "min_length": 2
                     }
                   ],
@@ -11897,7 +11897,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 8,
+                      "max_length": 6,
                       "min_length": 2
                     }
                   ],
@@ -12072,7 +12072,7 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 25,
+              "max_length": 16,
               "min_length": 8
             },
             {
@@ -12138,7 +12138,7 @@
               ],
               "decorative": false,
               "name": "body_copy",
-              "max_length": 275,
+              "max_length": 235,
               "min_length": 105
             },
             {
@@ -12510,7 +12510,7 @@
               ],
               "decorative": false,
               "name": "primary_heading",
-              "max_length": 25,
+              "max_length": 16,
               "min_length": 8,
               "rotation": 0
             },
@@ -12741,7 +12741,7 @@
               ],
               "decorative": false,
               "name": "slide_headline",
-              "max_length": 30,
+              "max_length": 22,
               "min_length": 5,
               "rotation": 0
             }
@@ -12860,7 +12860,7 @@
                       ],
                       "decorative": false,
                       "name": "feature_title",
-                      "max_length": 23,
+                      "max_length": 18,
                       "min_length": 8
                     },
                     {
@@ -12871,7 +12871,7 @@
                       },
                       "size": {
                         "width": 246,
-                        "height": 68.25
+                        "height": 75
                       },
                       "font": {
                         "size": 14,
@@ -12994,7 +12994,7 @@
                       ],
                       "decorative": false,
                       "name": "feature_title",
-                      "max_length": 23,
+                      "max_length": 18,
                       "min_length": 8
                     },
                     {
@@ -13005,7 +13005,7 @@
                       },
                       "size": {
                         "width": 246,
-                        "height": 68.25
+                        "height": 75
                       },
                       "font": {
                         "size": 14,
@@ -13128,7 +13128,7 @@
                       ],
                       "decorative": false,
                       "name": "feature_title",
-                      "max_length": 23,
+                      "max_length": 18,
                       "min_length": 8
                     },
                     {
@@ -13139,7 +13139,7 @@
                       },
                       "size": {
                         "width": 246,
-                        "height": 68.25
+                        "height": 75
                       },
                       "font": {
                         "size": 14,
@@ -13262,7 +13262,7 @@
                       ],
                       "decorative": false,
                       "name": "feature_title",
-                      "max_length": 23,
+                      "max_length": 18,
                       "min_length": 8
                     },
                     {
@@ -13273,7 +13273,7 @@
                       },
                       "size": {
                         "width": 246,
-                        "height": 68.25
+                        "height": 75
                       },
                       "font": {
                         "size": 14,
@@ -14349,7 +14349,7 @@
                       ],
                       "decorative": false,
                       "name": "card_title",
-                      "max_length": 27,
+                      "max_length": 30,
                       "min_length": 14
                     },
                     {
@@ -14360,7 +14360,7 @@
                       },
                       "size": {
                         "width": 274,
-                        "height": 45.5
+                        "height": 56
                       },
                       "font": {
                         "size": 14,
@@ -14389,7 +14389,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body",
-                      "max_length": 63,
+                      "max_length": 70,
                       "min_length": 32
                     }
                   ],
@@ -14493,7 +14493,7 @@
                       ],
                       "decorative": false,
                       "name": "card_title",
-                      "max_length": 27,
+                      "max_length": 30,
                       "min_length": 14
                     },
                     {
@@ -14504,7 +14504,7 @@
                       },
                       "size": {
                         "width": 274,
-                        "height": 45.5
+                        "height": 56
                       },
                       "font": {
                         "size": 14,
@@ -14533,7 +14533,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body",
-                      "max_length": 63,
+                      "max_length": 70,
                       "min_length": 32
                     }
                   ],
@@ -14637,7 +14637,7 @@
                       ],
                       "decorative": false,
                       "name": "card_title",
-                      "max_length": 27,
+                      "max_length": 30,
                       "min_length": 14
                     },
                     {
@@ -14648,7 +14648,7 @@
                       },
                       "size": {
                         "width": 274,
-                        "height": 45.5
+                        "height": 56
                       },
                       "font": {
                         "size": 14,
@@ -14677,7 +14677,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body",
-                      "max_length": 63,
+                      "max_length": 70,
                       "min_length": 32
                     }
                   ],
@@ -14885,7 +14885,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 10,
+                      "max_length": 6,
                       "min_length": 2
                     },
                     {
@@ -14962,7 +14962,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_description",
-                      "max_length": 200,
+                      "max_length": 170,
                       "min_length": 45,
                       "rotation": 0
                     }
@@ -15013,7 +15013,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 10,
+                      "max_length": 6,
                       "min_length": 2
                     },
                     {
@@ -15090,7 +15090,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_description",
-                      "max_length": 200,
+                      "max_length": 170,
                       "min_length": 45,
                       "rotation": 0
                     }
@@ -15141,7 +15141,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 10,
+                      "max_length": 6,
                       "min_length": 2
                     },
                     {
@@ -15218,7 +15218,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_description",
-                      "max_length": 200,
+                      "max_length": 170,
                       "min_length": 45,
                       "rotation": 0
                     }
@@ -15584,7 +15584,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 8,
+                      "max_length": 6,
                       "min_length": 2
                     }
                   ],
@@ -15678,7 +15678,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 8,
+                      "max_length": 6,
                       "min_length": 2
                     }
                   ],
@@ -15796,7 +15796,7 @@
               ],
               "decorative": false,
               "name": "header_title",
-              "max_length": 21,
+              "max_length": 17,
               "min_length": 9
             },
             {
@@ -16121,7 +16121,7 @@
                       },
                       "size": {
                         "width": 471,
-                        "height": 52
+                        "height": 64
                       },
                       "font": {
                         "size": 16,
@@ -16255,7 +16255,7 @@
                       },
                       "size": {
                         "width": 470,
-                        "height": 52
+                        "height": 64
                       },
                       "font": {
                         "size": 16,
@@ -16389,7 +16389,7 @@
                       },
                       "size": {
                         "width": 466,
-                        "height": 52
+                        "height": 64
                       },
                       "font": {
                         "size": 16,
@@ -16736,7 +16736,7 @@
               },
               "size": {
                 "width": 898,
-                "height": 108
+                "height": 116
               },
               "font": {
                 "size": 30,
@@ -16790,11 +16790,11 @@
             {
               "type": "text",
               "position": {
-                "x": 366.78,
+                "x": 249,
                 "y": 304
               },
               "size": {
-                "width": 164.44,
+                "width": 400,
                 "height": 28
               },
               "font": {
@@ -17512,7 +17512,7 @@
               },
               "size": {
                 "width": 898,
-                "height": 48
+                "height": 58
               },
               "font": {
                 "size": 16,
@@ -19730,7 +19730,7 @@
                   ],
                   "decorative": false,
                   "name": "intro_heading",
-                  "max_length": 25,
+                  "max_length": 16,
                   "min_length": 8
                 },
                 {
@@ -20786,7 +20786,7 @@
               "decorative": false,
               "name": "main_title",
               "min_length": 12,
-              "max_length": 48
+              "max_length": 42
             },
             {
               "type": "text",
@@ -23063,7 +23063,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 55
+                "height": 70
               },
               "rotation": 0,
               "font": {
@@ -23183,7 +23183,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 55
+                "height": 70
               },
               "rotation": 0,
               "font": {
@@ -23303,7 +23303,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 55
+                "height": 70
               },
               "rotation": 0,
               "font": {
@@ -23682,7 +23682,7 @@
               },
               "size": {
                 "width": 898,
-                "height": 108
+                "height": 116
               },
               "font": {
                 "size": 30,
@@ -23736,11 +23736,11 @@
             {
               "type": "text",
               "position": {
-                "x": 366.78,
+                "x": 249,
                 "y": 304
               },
               "size": {
-                "width": 164.44,
+                "width": 400,
                 "height": 28
               },
               "font": {
@@ -24181,7 +24181,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 8,
+                      "max_length": 6,
                       "min_length": 2
                     }
                   ],
@@ -24275,7 +24275,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 8,
+                      "max_length": 6,
                       "min_length": 2
                     }
                   ],

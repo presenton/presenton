@@ -1595,7 +1595,7 @@
               },
               "size": {
                 "width": 583.33,
-                "height": 142.09
+                "height": 205
               },
               "font": {
                 "size": 75.55,
@@ -1743,7 +1743,7 @@
                 "y": 0
               },
               "size": {
-                "width": 556.52,
+                "width": 590,
                 "height": 295.47
               },
               "font": {
@@ -1760,7 +1760,7 @@
               },
               "runs": [
                 {
-                  "text": "Students spend more time on social and video apps than on educational apps.",
+                  "text": "Students spend more time on social and video apps.",
                   "font": {
                     "size": 75.55,
                     "family": "Tinos",
@@ -1773,7 +1773,7 @@
               ],
               "decorative": false,
               "name": "headline",
-              "max_length": 75,
+              "max_length": 56,
               "min_length": 37
             }
           ]
@@ -1993,7 +1993,7 @@
                 "y": 0
               },
               "size": {
-                "width": 559.39,
+                "width": 600,
                 "height": 151.47
               },
               "font": {
@@ -2044,7 +2044,7 @@
               },
               "size": {
                 "width": 620.62,
-                "height": 79.47
+                "height": 145
               },
               "font": {
                 "size": 75.55,
@@ -2217,8 +2217,8 @@
               ],
               "decorative": false,
               "name": "summary_text",
-              "max_length": 244,
-              "min_length": 122
+              "max_length": 170,
+              "min_length": 61
             }
           ]
         },
@@ -2263,8 +2263,8 @@
               ],
               "decorative": false,
               "name": "summary_text",
-              "max_length": 213,
-              "min_length": 107
+              "max_length": 170,
+              "min_length": 61
             }
           ]
         },
@@ -2447,7 +2447,7 @@
               ],
               "decorative": false,
               "name": "summary_body",
-              "max_length": 273,
+              "max_length": 200,
               "min_length": 137
             }
           ]
@@ -2493,7 +2493,7 @@
               ],
               "decorative": false,
               "name": "chart_summary_text",
-              "max_length": 346,
+              "max_length": 240,
               "min_length": 173
             }
           ]
@@ -3419,7 +3419,7 @@
                               "type": "text",
                               "size": {
                                 "width": 182.59,
-                                "height": 69.59
+                                "height": 90
                               },
                               "font": {
                                 "size": 12.44,
@@ -3583,7 +3583,7 @@
                               "type": "text",
                               "size": {
                                 "width": 182.59,
-                                "height": 86.92
+                                "height": 90
                               },
                               "font": {
                                 "size": 12.44,
@@ -3747,7 +3747,7 @@
                               "type": "text",
                               "size": {
                                 "width": 182.59,
-                                "height": 86.92
+                                "height": 90
                               },
                               "font": {
                                 "size": 12.44,
@@ -3911,7 +3911,7 @@
                               "type": "text",
                               "size": {
                                 "width": 182.59,
-                                "height": 86.92
+                                "height": 90
                               },
                               "font": {
                                 "size": 12.44,
@@ -4075,7 +4075,7 @@
                               "type": "text",
                               "size": {
                                 "width": 182.59,
-                                "height": 86.92
+                                "height": 90
                               },
                               "font": {
                                 "size": 12.44,
@@ -4839,7 +4839,7 @@
                       },
                       "size": {
                         "width": 242.56,
-                        "height": 69.59
+                        "height": 90
                       },
                       "font": {
                         "size": 12.44,
@@ -5002,7 +5002,7 @@
                       },
                       "size": {
                         "width": 242.56,
-                        "height": 69.59
+                        "height": 90
                       },
                       "font": {
                         "size": 12.44,
@@ -5167,7 +5167,7 @@
                       },
                       "size": {
                         "width": 242.56,
-                        "height": 69.59
+                        "height": 90
                       },
                       "font": {
                         "size": 12.44,
@@ -5958,7 +5958,7 @@
                 {
                   "type": "text",
                   "size": {
-                    "width": 614.3,
+                    "width": 675,
                     "height": 79.47
                   },
                   "font": {
@@ -6085,7 +6085,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 44,
+                  "max_length": 40,
                   "min_length": 22
                 },
                 {
@@ -6249,7 +6249,7 @@
                 {
                   "type": "text",
                   "size": {
-                    "width": 642.57,
+                    "width": 780,
                     "height": 79.47
                   },
                   "font": {
@@ -7400,7 +7400,7 @@
                           "type": "text",
                           "size": {
                             "width": 162.87,
-                            "height": 36.68
+                            "height": 57
                           },
                           "font": {
                             "size": 12.44,
@@ -7414,21 +7414,11 @@
                           },
                           "runs": [
                             {
-                              "text": "The ",
+                              "text": "It often begins with a single notification.",
                               "font": {
                                 "size": 12.44,
                                 "family": "DM Sans",
                                 "color": "#000000",
-                                "line_height": 1.52
-                              }
-                            },
-                            {
-                              "text": "process often begins with a notification..",
-                              "font": {
-                                "size": 12.44,
-                                "family": "DM Sans",
-                                "color": "#000000",
-                                "underline": false,
                                 "line_height": 1.52
                               }
                             }
@@ -8222,7 +8212,7 @@
                           "type": "text",
                           "size": {
                             "width": 162.87,
-                            "height": 36.68
+                            "height": 57
                           },
                           "font": {
                             "size": 12.44,
@@ -10369,7 +10359,7 @@
                         "y": 13.430000000000007
                       },
                       "size": {
-                        "width": 239.06,
+                        "width": 300,
                         "height": 24.48
                       },
                       "font": {
@@ -10407,7 +10397,7 @@
                         "y": 42.68000000000001
                       },
                       "size": {
-                        "width": 283.86,
+                        "width": 300,
                         "height": 44.61
                       },
                       "font": {
@@ -10422,7 +10412,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Users tend to spend less recreational time on smartphones and use them more for professiona.",
+                          "text": "Users tend to spend less recreational time on phones and use them for work.",
                           "font": {
                             "size": 12.44,
                             "family": "DM Sans",
@@ -10433,7 +10423,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 104,
+                      "max_length": 76,
                       "min_length": 52
                     }
                   ],
@@ -10471,7 +10461,7 @@
                         "y": 12.259999999999991
                       },
                       "size": {
-                        "width": 239.06,
+                        "width": 300,
                         "height": 25.64
                       },
                       "font": {
@@ -10509,7 +10499,7 @@
                         "y": 42.01999999999998
                       },
                       "size": {
-                        "width": 283.86,
+                        "width": 300,
                         "height": 45.27
                       },
                       "font": {
@@ -10524,7 +10514,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Usage is high due to social media, gaming, video streaming, and online communication",
+                          "text": "Usage is high due to social media, gaming, streaming, and online chat.",
                           "font": {
                             "size": 12.44,
                             "family": "DM Sans",
@@ -10535,7 +10525,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 104,
+                      "max_length": 76,
                       "min_length": 52
                     }
                   ],
@@ -10573,7 +10563,7 @@
                         "y": 13.430000000000064
                       },
                       "size": {
-                        "width": 262.15,
+                        "width": 300,
                         "height": 24.48
                       },
                       "font": {
@@ -10611,7 +10601,7 @@
                         "y": 42.680000000000064
                       },
                       "size": {
-                        "width": 283.86,
+                        "width": 300,
                         "height": 44.61
                       },
                       "font": {
@@ -10626,7 +10616,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Screen time remains substantial, but usage is more balanced between work-related tasks.",
+                          "text": "Screen time stays substantial, but usage is more balanced with work tasks.",
                           "font": {
                             "size": 12.44,
                             "family": "DM Sans",
@@ -10637,7 +10627,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 104,
+                      "max_length": 76,
                       "min_length": 52
                     }
                   ],
@@ -10675,7 +10665,7 @@
                         "y": 13.430000000000064
                       },
                       "size": {
-                        "width": 239.06,
+                        "width": 300,
                         "height": 24.48
                       },
                       "font": {
@@ -10713,7 +10703,7 @@
                         "y": 42.680000000000064
                       },
                       "size": {
-                        "width": 283.86,
+                        "width": 300,
                         "height": 44.61
                       },
                       "font": {
@@ -10728,7 +10718,7 @@
                       },
                       "runs": [
                         {
-                          "text": "This group shows the highest smartphone engagement, combining social networking",
+                          "text": "This group shows the highest smartphone engagement via social apps.",
                           "font": {
                             "size": 12.44,
                             "family": "DM Sans",
@@ -10739,7 +10729,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 104,
+                      "max_length": 76,
                       "min_length": 52
                     }
                   ],
@@ -11362,11 +11352,11 @@
             {
               "type": "text",
               "position": {
-                "x": 0,
+                "x": -142,
                 "y": 0
               },
               "size": {
-                "width": 1051.98,
+                "width": 1194,
                 "height": 79.47
               },
               "font": {
@@ -13310,7 +13300,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Alerts received from messaging apps, social media, email.",
+                              "text": "Alerts from messaging apps and social media.",
                               "font": {
                                 "size": 10.67,
                                 "family": "DM Sans",
@@ -15630,7 +15620,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 128.25,
+                            "width": 200,
                             "height": 23.07
                           },
                           "font": {
@@ -15850,7 +15840,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 67.16,
+                            "width": 103,
                             "height": 13.33
                           },
                           "font": {
@@ -16080,7 +16070,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 128.25,
+                            "width": 200,
                             "height": 23.07
                           },
                           "font": {
@@ -16300,7 +16290,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 67.16,
+                            "width": 103,
                             "height": 13.33
                           },
                           "font": {
@@ -16638,7 +16628,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 136.68,
+                            "width": 170,
                             "height": 49.9
                           },
                           "font": {
@@ -16877,7 +16867,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 136.68,
+                            "width": 170,
                             "height": 49.9
                           },
                           "font": {
@@ -17125,7 +17115,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 136.68,
+                            "width": 170,
                             "height": 49.9
                           },
                           "font": {
@@ -17373,7 +17363,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 136.68,
+                            "width": 170,
                             "height": 49.9
                           },
                           "font": {
@@ -18997,7 +18987,7 @@
                           ],
                           "decorative": false,
                           "name": "item_description",
-                          "max_length": 168,
+                          "max_length": 132,
                           "min_length": 84
                         }
                       ],
@@ -19159,7 +19149,7 @@
                           ],
                           "decorative": false,
                           "name": "item_description",
-                          "max_length": 168,
+                          "max_length": 132,
                           "min_length": 84
                         }
                       ],
@@ -19321,7 +19311,7 @@
                           ],
                           "decorative": false,
                           "name": "item_description",
-                          "max_length": 168,
+                          "max_length": 132,
                           "min_length": 84
                         }
                       ],
@@ -19483,7 +19473,7 @@
                           ],
                           "decorative": false,
                           "name": "item_description",
-                          "max_length": 168,
+                          "max_length": 132,
                           "min_length": 84
                         }
                       ],
@@ -21481,7 +21471,7 @@
                       "type": "text",
                       "size": {
                         "width": 182.22,
-                        "height": 31.92
+                        "height": 50
                       },
                       "font": {
                         "size": 10.67,
@@ -21495,21 +21485,11 @@
                       },
                       "runs": [
                         {
-                          "text": "Ma",
+                          "text": "Many smartphone interruptions come from non-urgent alerts.",
                           "font": {
                             "size": 10.67,
                             "family": "DM Sans",
                             "color": "#000000",
-                            "line_height": 1.52
-                          }
-                        },
-                        {
-                          "text": "ny smartphone interruptions come from alerts that are not urgent.",
-                          "font": {
-                            "size": 10.67,
-                            "family": "DM Sans",
-                            "color": "#000000",
-                            "underline": false,
                             "line_height": 1.52
                           }
                         }
@@ -21587,7 +21567,7 @@
                       "type": "text",
                       "size": {
                         "width": 214.24,
-                        "height": 46.92
+                        "height": 50
                       },
                       "font": {
                         "size": 10.67,
@@ -21601,21 +21581,11 @@
                       },
                       "runs": [
                         {
-                          "text": "Screen-t",
+                          "text": "Screen-time reports summarize daily and weekly app usage.",
                           "font": {
                             "size": 10.67,
                             "family": "DM Sans",
                             "color": "#000000",
-                            "line_height": 1.52
-                          }
-                        },
-                        {
-                          "text": "ime reports provide daily and weekly summaries of app usage, unlock frequency.",
-                          "font": {
-                            "size": 10.67,
-                            "family": "DM Sans",
-                            "color": "#000000",
-                            "underline": false,
                             "line_height": 1.52
                           }
                         }
@@ -21684,7 +21654,7 @@
                       "type": "text",
                       "size": {
                         "width": 182.22,
-                        "height": 46.92
+                        "height": 50
                       },
                       "font": {
                         "size": 10.67,
@@ -21698,21 +21668,11 @@
                       },
                       "runs": [
                         {
-                          "text": "en",
+                          "text": "Encourages intentional use, separating study from play.",
                           "font": {
                             "size": 10.67,
                             "family": "DM Sans",
                             "color": "#000000",
-                            "line_height": 1.52
-                          }
-                        },
-                        {
-                          "text": "courages intentional smartphone use and separates academic time from entertainment time. ",
-                          "font": {
-                            "size": 10.67,
-                            "family": "DM Sans",
-                            "color": "#000000",
-                            "underline": false,
                             "line_height": 1.52
                           }
                         }
@@ -21781,7 +21741,7 @@
                       "type": "text",
                       "size": {
                         "width": 182.22,
-                        "height": 31.25
+                        "height": 50
                       },
                       "font": {
                         "size": 10.67,
@@ -24308,7 +24268,7 @@
               },
               "size": {
                 "width": 583.33,
-                "height": 142.09
+                "height": 205
               },
               "font": {
                 "size": 75.55,
@@ -24974,7 +24934,7 @@
               },
               "size": {
                 "width": 583.33,
-                "height": 142.09
+                "height": 205
               },
               "font": {
                 "size": 75.55,
@@ -26165,7 +26125,7 @@
                               "type": "text",
                               "size": {
                                 "width": 182.59,
-                                "height": 69.59
+                                "height": 90
                               },
                               "font": {
                                 "size": 12.44,
@@ -26329,7 +26289,7 @@
                               "type": "text",
                               "size": {
                                 "width": 182.59,
-                                "height": 86.92
+                                "height": 90
                               },
                               "font": {
                                 "size": 12.44,
@@ -26493,7 +26453,7 @@
                               "type": "text",
                               "size": {
                                 "width": 182.59,
-                                "height": 86.92
+                                "height": 90
                               },
                               "font": {
                                 "size": 12.44,
@@ -26657,7 +26617,7 @@
                               "type": "text",
                               "size": {
                                 "width": 182.59,
-                                "height": 86.92
+                                "height": 90
                               },
                               "font": {
                                 "size": 12.44,
@@ -26821,7 +26781,7 @@
                               "type": "text",
                               "size": {
                                 "width": 182.59,
-                                "height": 86.92
+                                "height": 90
                               },
                               "font": {
                                 "size": 12.44,
@@ -27137,7 +27097,7 @@
                 "y": 0
               },
               "size": {
-                "width": 556.52,
+                "width": 590,
                 "height": 295.47
               },
               "font": {
@@ -27154,7 +27114,7 @@
               },
               "runs": [
                 {
-                  "text": "Students spend more time on social and video apps than on educational apps.",
+                  "text": "Students spend more time on social and video apps.",
                   "font": {
                     "size": 75.55,
                     "family": "Tinos",
@@ -27167,7 +27127,7 @@
               ],
               "decorative": false,
               "name": "headline",
-              "max_length": 75,
+              "max_length": 56,
               "min_length": 37
             }
           ]
@@ -27394,7 +27354,7 @@
                       },
                       "size": {
                         "width": 242.56,
-                        "height": 69.59
+                        "height": 90
                       },
                       "font": {
                         "size": 12.44,
@@ -27557,7 +27517,7 @@
                       },
                       "size": {
                         "width": 242.56,
-                        "height": 69.59
+                        "height": 90
                       },
                       "font": {
                         "size": 12.44,
@@ -27722,7 +27682,7 @@
                       },
                       "size": {
                         "width": 242.56,
-                        "height": 69.59
+                        "height": 90
                       },
                       "font": {
                         "size": 12.44,
@@ -30355,7 +30315,7 @@
                         "y": 13.430000000000007
                       },
                       "size": {
-                        "width": 239.06,
+                        "width": 300,
                         "height": 24.48
                       },
                       "font": {
@@ -30393,7 +30353,7 @@
                         "y": 42.68000000000001
                       },
                       "size": {
-                        "width": 283.86,
+                        "width": 300,
                         "height": 44.61
                       },
                       "font": {
@@ -30408,7 +30368,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Users tend to spend less recreational time on smartphones and use them more for professiona.",
+                          "text": "Users tend to spend less recreational time on phones and use them for work.",
                           "font": {
                             "size": 12.44,
                             "family": "DM Sans",
@@ -30419,7 +30379,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 104,
+                      "max_length": 76,
                       "min_length": 52
                     }
                   ],
@@ -30457,7 +30417,7 @@
                         "y": 12.259999999999991
                       },
                       "size": {
-                        "width": 239.06,
+                        "width": 300,
                         "height": 25.64
                       },
                       "font": {
@@ -30495,7 +30455,7 @@
                         "y": 42.01999999999998
                       },
                       "size": {
-                        "width": 283.86,
+                        "width": 300,
                         "height": 45.27
                       },
                       "font": {
@@ -30510,7 +30470,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Usage is high due to social media, gaming, video streaming, and online communication",
+                          "text": "Usage is high due to social media, gaming, streaming, and online chat.",
                           "font": {
                             "size": 12.44,
                             "family": "DM Sans",
@@ -30521,7 +30481,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 104,
+                      "max_length": 76,
                       "min_length": 52
                     }
                   ],
@@ -30559,7 +30519,7 @@
                         "y": 13.430000000000064
                       },
                       "size": {
-                        "width": 262.15,
+                        "width": 300,
                         "height": 24.48
                       },
                       "font": {
@@ -30597,7 +30557,7 @@
                         "y": 42.680000000000064
                       },
                       "size": {
-                        "width": 283.86,
+                        "width": 300,
                         "height": 44.61
                       },
                       "font": {
@@ -30612,7 +30572,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Screen time remains substantial, but usage is more balanced between work-related tasks.",
+                          "text": "Screen time stays substantial, but usage is more balanced with work tasks.",
                           "font": {
                             "size": 12.44,
                             "family": "DM Sans",
@@ -30623,7 +30583,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 104,
+                      "max_length": 76,
                       "min_length": 52
                     }
                   ],
@@ -30661,7 +30621,7 @@
                         "y": 13.430000000000064
                       },
                       "size": {
-                        "width": 239.06,
+                        "width": 300,
                         "height": 24.48
                       },
                       "font": {
@@ -30699,7 +30659,7 @@
                         "y": 42.680000000000064
                       },
                       "size": {
-                        "width": 283.86,
+                        "width": 300,
                         "height": 44.61
                       },
                       "font": {
@@ -30714,7 +30674,7 @@
                       },
                       "runs": [
                         {
-                          "text": "This group shows the highest smartphone engagement, combining social networking",
+                          "text": "This group shows the highest smartphone engagement via social apps.",
                           "font": {
                             "size": 12.44,
                             "family": "DM Sans",
@@ -30725,7 +30685,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 104,
+                      "max_length": 76,
                       "min_length": 52
                     }
                   ],
@@ -31851,8 +31811,8 @@
               ],
               "decorative": false,
               "name": "summary_text",
-              "max_length": 244,
-              "min_length": 122
+              "max_length": 170,
+              "min_length": 61
             }
           ]
         }
@@ -32395,8 +32355,8 @@
               ],
               "decorative": false,
               "name": "summary_text",
-              "max_length": 213,
-              "min_length": 107
+              "max_length": 170,
+              "min_length": 61
             }
           ]
         }
@@ -33163,7 +33123,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 128.25,
+                            "width": 200,
                             "height": 23.07
                           },
                           "font": {
@@ -33383,7 +33343,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 67.16,
+                            "width": 103,
                             "height": 13.33
                           },
                           "font": {
@@ -33613,7 +33573,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 128.25,
+                            "width": 200,
                             "height": 23.07
                           },
                           "font": {
@@ -33833,7 +33793,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 67.16,
+                            "width": 103,
                             "height": 13.33
                           },
                           "font": {
@@ -34007,7 +33967,7 @@
                 {
                   "type": "text",
                   "size": {
-                    "width": 614.3,
+                    "width": 675,
                     "height": 79.47
                   },
                   "font": {
@@ -35011,7 +34971,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 136.68,
+                            "width": 170,
                             "height": 49.9
                           },
                           "font": {
@@ -35250,7 +35210,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 136.68,
+                            "width": 170,
                             "height": 49.9
                           },
                           "font": {
@@ -35498,7 +35458,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 136.68,
+                            "width": 170,
                             "height": 49.9
                           },
                           "font": {
@@ -35746,7 +35706,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 136.68,
+                            "width": 170,
                             "height": 49.9
                           },
                           "font": {
@@ -35886,7 +35846,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 44,
+                  "max_length": 40,
                   "min_length": 22
                 },
                 {
@@ -37293,7 +37253,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Alerts received from messaging apps, social media, email.",
+                              "text": "Alerts from messaging apps and social media.",
                               "font": {
                                 "size": 10.67,
                                 "family": "DM Sans",
@@ -38731,7 +38691,7 @@
                 "y": 0
               },
               "size": {
-                "width": 559.39,
+                "width": 600,
                 "height": 151.47
               },
               "font": {
@@ -40267,7 +40227,7 @@
                           ],
                           "decorative": false,
                           "name": "item_description",
-                          "max_length": 168,
+                          "max_length": 132,
                           "min_length": 84
                         }
                       ],
@@ -40429,7 +40389,7 @@
                           ],
                           "decorative": false,
                           "name": "item_description",
-                          "max_length": 168,
+                          "max_length": 132,
                           "min_length": 84
                         }
                       ],
@@ -40591,7 +40551,7 @@
                           ],
                           "decorative": false,
                           "name": "item_description",
-                          "max_length": 168,
+                          "max_length": 132,
                           "min_length": 84
                         }
                       ],
@@ -40753,7 +40713,7 @@
                           ],
                           "decorative": false,
                           "name": "item_description",
-                          "max_length": 168,
+                          "max_length": 132,
                           "min_length": 84
                         }
                       ],
@@ -41179,7 +41139,7 @@
                   ],
                   "decorative": false,
                   "name": "card_description",
-                  "max_length": 233,
+                  "max_length": 190,
                   "min_length": 100,
                   "rotation": 0
                 }
@@ -41423,7 +41383,7 @@
                   ],
                   "decorative": false,
                   "name": "card_description",
-                  "max_length": 233,
+                  "max_length": 190,
                   "min_length": 100,
                   "rotation": 0
                 }
@@ -41939,11 +41899,11 @@
             {
               "type": "text",
               "position": {
-                "x": 0,
+                "x": -142,
                 "y": 0
               },
               "size": {
-                "width": 1051.98,
+                "width": 1194,
                 "height": 79.47
               },
               "font": {
@@ -42400,7 +42360,7 @@
               ],
               "decorative": false,
               "name": "summary_body",
-              "max_length": 273,
+              "max_length": 200,
               "min_length": 137
             }
           ]
@@ -43066,7 +43026,7 @@
               ],
               "decorative": false,
               "name": "chart_summary_text",
-              "max_length": 346,
+              "max_length": 240,
               "min_length": 173
             }
           ]
@@ -43460,7 +43420,7 @@
                 {
                   "type": "text",
                   "size": {
-                    "width": 642.57,
+                    "width": 780,
                     "height": 79.47
                   },
                   "font": {
@@ -43751,7 +43711,7 @@
                           "type": "text",
                           "size": {
                             "width": 162.87,
-                            "height": 36.68
+                            "height": 57
                           },
                           "font": {
                             "size": 12.44,
@@ -43765,21 +43725,11 @@
                           },
                           "runs": [
                             {
-                              "text": "The ",
+                              "text": "It often begins with a single notification.",
                               "font": {
                                 "size": 12.44,
                                 "family": "DM Sans",
                                 "color": "#000000",
-                                "line_height": 1.52
-                              }
-                            },
-                            {
-                              "text": "process often begins with a notification..",
-                              "font": {
-                                "size": 12.44,
-                                "family": "DM Sans",
-                                "color": "#000000",
-                                "underline": false,
                                 "line_height": 1.52
                               }
                             }
@@ -44573,7 +44523,7 @@
                           "type": "text",
                           "size": {
                             "width": 162.87,
-                            "height": 36.68
+                            "height": 57
                           },
                           "font": {
                             "size": 12.44,
@@ -45732,7 +45682,7 @@
                       "type": "text",
                       "size": {
                         "width": 182.22,
-                        "height": 31.92
+                        "height": 50
                       },
                       "font": {
                         "size": 10.67,
@@ -45746,21 +45696,11 @@
                       },
                       "runs": [
                         {
-                          "text": "Ma",
+                          "text": "Many smartphone interruptions come from non-urgent alerts.",
                           "font": {
                             "size": 10.67,
                             "family": "DM Sans",
                             "color": "#000000",
-                            "line_height": 1.52
-                          }
-                        },
-                        {
-                          "text": "ny smartphone interruptions come from alerts that are not urgent.",
-                          "font": {
-                            "size": 10.67,
-                            "family": "DM Sans",
-                            "color": "#000000",
-                            "underline": false,
                             "line_height": 1.52
                           }
                         }
@@ -45838,7 +45778,7 @@
                       "type": "text",
                       "size": {
                         "width": 214.24,
-                        "height": 46.92
+                        "height": 50
                       },
                       "font": {
                         "size": 10.67,
@@ -45852,21 +45792,11 @@
                       },
                       "runs": [
                         {
-                          "text": "Screen-t",
+                          "text": "Screen-time reports summarize daily and weekly app usage.",
                           "font": {
                             "size": 10.67,
                             "family": "DM Sans",
                             "color": "#000000",
-                            "line_height": 1.52
-                          }
-                        },
-                        {
-                          "text": "ime reports provide daily and weekly summaries of app usage, unlock frequency.",
-                          "font": {
-                            "size": 10.67,
-                            "family": "DM Sans",
-                            "color": "#000000",
-                            "underline": false,
                             "line_height": 1.52
                           }
                         }
@@ -45935,7 +45865,7 @@
                       "type": "text",
                       "size": {
                         "width": 182.22,
-                        "height": 46.92
+                        "height": 50
                       },
                       "font": {
                         "size": 10.67,
@@ -45949,21 +45879,11 @@
                       },
                       "runs": [
                         {
-                          "text": "en",
+                          "text": "Encourages intentional use, separating study from play.",
                           "font": {
                             "size": 10.67,
                             "family": "DM Sans",
                             "color": "#000000",
-                            "line_height": 1.52
-                          }
-                        },
-                        {
-                          "text": "courages intentional smartphone use and separates academic time from entertainment time. ",
-                          "font": {
-                            "size": 10.67,
-                            "family": "DM Sans",
-                            "color": "#000000",
-                            "underline": false,
                             "line_height": 1.52
                           }
                         }
@@ -46032,7 +45952,7 @@
                       "type": "text",
                       "size": {
                         "width": 182.22,
-                        "height": 31.25
+                        "height": 50
                       },
                       "font": {
                         "size": 10.67,
@@ -46096,7 +46016,7 @@
               },
               "size": {
                 "width": 620.62,
-                "height": 79.47
+                "height": 145
               },
               "font": {
                 "size": 75.55,
@@ -49046,7 +48966,7 @@
               },
               "size": {
                 "width": 583.33,
-                "height": 142.09
+                "height": 205
               },
               "font": {
                 "size": 75.55,

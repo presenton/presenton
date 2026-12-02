@@ -1247,7 +1247,7 @@
               },
               "runs": [
                 {
-                  "text": "ESG Performance",
+                  "text": "ESG Report",
                   "font": {
                     "size": 53.32,
                     "family": "DM Sans Bold",
@@ -1260,8 +1260,8 @@
               ],
               "decorative": false,
               "name": "main_heading",
-              "max_length": 15,
-              "min_length": 8
+              "max_length": 13,
+              "min_length": 6
             },
             {
               "type": "text",
@@ -1302,7 +1302,7 @@
               ],
               "decorative": false,
               "name": "accent_heading",
-              "max_length": 28,
+              "max_length": 23,
               "min_length": 9
             },
             {
@@ -1549,7 +1549,7 @@
               ],
               "decorative": false,
               "name": "profile_name",
-              "max_length": 11,
+              "max_length": 9,
               "min_length": 4
             },
             {
@@ -1585,7 +1585,7 @@
               ],
               "decorative": false,
               "name": "profile_metadata",
-              "max_length": 16,
+              "max_length": 13,
               "min_length": 7
             }
           ]
@@ -1637,7 +1637,7 @@
               ],
               "decorative": false,
               "name": "slide_heading",
-              "max_length": 52,
+              "max_length": 44,
               "min_length": 3,
               "rotation": 0
             }
@@ -1722,7 +1722,7 @@
                       },
                       "size": {
                         "width": 257.79,
-                        "height": 105.63
+                        "height": 116
                       },
                       "font": {
                         "size": 23.59,
@@ -1749,7 +1749,7 @@
                       ],
                       "decorative": false,
                       "name": "agenda_label",
-                      "max_length": 65,
+                      "max_length": 50,
                       "min_length": 6,
                       "rotation": 0
                     }
@@ -1956,7 +1956,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Environmental Challenges",
+                          "text": "Environmental Risks",
                           "font": {
                             "size": 19.59,
                             "family": "DM Sans Bold",
@@ -1969,7 +1969,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading",
-                      "max_length": 25,
+                      "max_length": 21,
                       "min_length": 12,
                       "rotation": 0
                     },
@@ -2015,7 +2015,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Increasing carbon emissions, resource depletion, and climate-related risks.",
+                          "text": "Rising emissions, resource depletion, and climate-related risks.",
                           "font": {
                             "size": 19.59,
                             "family": "DM Sans",
@@ -2027,7 +2027,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body",
-                      "max_length": 83,
+                      "max_length": 70,
                       "min_length": 38,
                       "rotation": 0
                     }
@@ -2212,7 +2212,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Reduce Environmental Impact",
+                          "text": "Reduce Emissions",
                           "font": {
                             "size": 17.81,
                             "family": "Playfair Display Bold",
@@ -2225,7 +2225,7 @@
                       ],
                       "decorative": false,
                       "name": "callout_heading",
-                      "max_length": 27,
+                      "max_length": 22,
                       "min_length": 14
                     },
                     {
@@ -2247,7 +2247,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lower emissions, improve energy efficiency, and conserve natural resources.",
+                          "text": "Lower emissions, improve energy efficiency, and conserve resources.",
                           "font": {
                             "size": 16.04,
                             "family": "DM Sans",
@@ -2259,7 +2259,7 @@
                       ],
                       "decorative": false,
                       "name": "callout_body",
-                      "max_length": 88,
+                      "max_length": 74,
                       "min_length": 38,
                       "position": {
                         "x": 0,
@@ -2306,7 +2306,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Empower People & Communities",
+                          "text": "Empower Communities",
                           "font": {
                             "size": 17.81,
                             "family": "Playfair Display Bold",
@@ -2319,7 +2319,7 @@
                       ],
                       "decorative": false,
                       "name": "callout_heading",
-                      "max_length": 28,
+                      "max_length": 23,
                       "min_length": 14
                     },
                     {
@@ -2353,7 +2353,7 @@
                       ],
                       "decorative": false,
                       "name": "callout_body",
-                      "max_length": 92,
+                      "max_length": 78,
                       "min_length": 38,
                       "position": {
                         "x": 0,
@@ -2494,7 +2494,7 @@
                       },
                       "runs": [
                         {
-                          "text": " Drive Sustainable Innovation",
+                          "text": " Drive Innovation",
                           "font": {
                             "size": 17.81,
                             "family": "Playfair Display Bold",
@@ -2507,7 +2507,7 @@
                       ],
                       "decorative": false,
                       "name": "callout_heading",
-                      "max_length": 29,
+                      "max_length": 24,
                       "min_length": 15
                     },
                     {
@@ -2529,7 +2529,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Develop innovative solutions that support long-term environmental and business goals.",
+                          "text": "Develop innovative solutions that support long-term environmental goals.",
                           "font": {
                             "size": 16.04,
                             "family": "DM Sans",
@@ -2541,7 +2541,7 @@
                       ],
                       "decorative": false,
                       "name": "callout_body",
-                      "max_length": 92,
+                      "max_length": 78,
                       "min_length": 43,
                       "position": {
                         "x": 0,
@@ -2669,7 +2669,7 @@
                       ],
                       "decorative": false,
                       "name": "section_description",
-                      "max_length": 120,
+                      "max_length": 92,
                       "min_length": 31,
                       "rotation": 0
                     },
@@ -2838,11 +2838,11 @@
                 {
                   "type": "text",
                   "position": {
-                    "x": 91.98,
+                    "x": 78.91,
                     "y": 0
                   },
                   "size": {
-                    "width": 23.86,
+                    "width": 50,
                     "height": 24.29
                   },
                   "font": {
@@ -2876,11 +2876,11 @@
                 {
                   "type": "text",
                   "position": {
-                    "x": 260.84,
+                    "x": 250.27,
                     "y": 0
                   },
                   "size": {
-                    "width": 28.86,
+                    "width": 50,
                     "height": 24.29
                   },
                   "font": {
@@ -2914,11 +2914,11 @@
                 {
                   "type": "text",
                   "position": {
-                    "x": 471.04,
+                    "x": 460.81,
                     "y": 0
                   },
                   "size": {
-                    "width": 29.53,
+                    "width": 50,
                     "height": 24.29
                   },
                   "font": {
@@ -2952,11 +2952,11 @@
                 {
                   "type": "text",
                   "position": {
-                    "x": 740.66,
+                    "x": 730.94,
                     "y": 0
                   },
                   "size": {
-                    "width": 30.56,
+                    "width": 50,
                     "height": 24.29
                   },
                   "font": {
@@ -3291,7 +3291,7 @@
                           },
                           "size": {
                             "width": 227.09,
-                            "height": 51.18
+                            "height": 60
                           },
                           "font": {
                             "size": 16.92,
@@ -3318,7 +3318,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_text",
-                          "max_length": 54,
+                          "max_length": 44,
                           "min_length": 22,
                           "rotation": 0
                         },
@@ -3393,7 +3393,7 @@
                           },
                           "size": {
                             "width": 133.09,
-                            "height": 45.67
+                            "height": 60
                           },
                           "font": {
                             "size": 16.92,
@@ -3420,7 +3420,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_text",
-                          "max_length": 25,
+                          "max_length": 30,
                           "min_length": 15,
                           "rotation": 0
                         },
@@ -3988,7 +3988,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_body",
-                          "max_length": 100,
+                          "max_length": 85,
                           "min_length": 17,
                           "position": {
                             "x": 0,
@@ -4159,7 +4159,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_body",
-                          "max_length": 100,
+                          "max_length": 85,
                           "min_length": 17,
                           "position": {
                             "x": 0,
@@ -4290,7 +4290,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_title",
-                          "max_length": 21,
+                          "max_length": 30,
                           "min_length": 8,
                           "position": {
                             "x": 9.62,
@@ -4330,7 +4330,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_body",
-                          "max_length": 100,
+                          "max_length": 85,
                           "min_length": 17,
                           "position": {
                             "x": 9.62,
@@ -4461,7 +4461,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_title",
-                          "max_length": 21,
+                          "max_length": 27,
                           "min_length": 8,
                           "position": {
                             "x": 0,
@@ -4501,7 +4501,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_body",
-                          "max_length": 100,
+                          "max_length": 67,
                           "min_length": 17,
                           "position": {
                             "x": 0,
@@ -5102,7 +5102,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 6,
+                      "max_length": 5,
                       "min_length": 2,
                       "rotation": 0
                     },
@@ -5165,7 +5165,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_heading",
-                      "max_length": 22,
+                      "max_length": 24,
                       "min_length": 12
                     },
                     {
@@ -5191,7 +5191,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Reduction in operational greenhouse gas emissions compared to the previous year.",
+                          "text": "Cut in operational greenhouse gas emissions versus the prior year.",
                           "font": {
                             "size": 15.15,
                             "family": "DM Sans",
@@ -5203,8 +5203,8 @@
                       ],
                       "decorative": false,
                       "name": "metric_description",
-                      "max_length": 87,
-                      "min_length": 40
+                      "max_length": 66,
+                      "min_length": 35
                     }
                   ],
                   "name": "metric_callout_item"
@@ -5272,7 +5272,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_value",
-                  "max_length": 15,
+                  "max_length": 12,
                   "min_length": 2,
                   "rotation": 0
                 },
@@ -5311,7 +5311,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_description",
-                  "max_length": 34,
+                  "max_length": 52,
                   "min_length": 19,
                   "rotation": 0
                 },
@@ -5463,7 +5463,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_value",
-                  "max_length": 15,
+                  "max_length": 12,
                   "min_length": 2,
                   "rotation": 0
                 },
@@ -5502,7 +5502,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_description",
-                  "max_length": 34,
+                  "max_length": 39,
                   "min_length": 19,
                   "rotation": 0
                 },
@@ -5654,7 +5654,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_value",
-                  "max_length": 15,
+                  "max_length": 12,
                   "min_length": 2,
                   "rotation": 0
                 },
@@ -5693,7 +5693,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_description",
-                  "max_length": 34,
+                  "max_length": 37,
                   "min_length": 19,
                   "rotation": 0
                 },
@@ -5845,7 +5845,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_value",
-                  "max_length": 15,
+                  "max_length": 12,
                   "min_length": 2,
                   "rotation": 0
                 },
@@ -5884,7 +5884,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_description",
-                  "max_length": 34,
+                  "max_length": 37,
                   "min_length": 19,
                   "rotation": 0
                 },
@@ -6268,7 +6268,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 4,
+                      "max_length": 3,
                       "min_length": 2
                     },
                     {
@@ -6363,7 +6363,7 @@
               ],
               "decorative": false,
               "name": "section_heading",
-              "max_length": 20,
+              "max_length": 17,
               "min_length": 5,
               "rotation": 0
             },
@@ -6506,7 +6506,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 80,
+                      "max_length": 60,
                       "min_length": 30,
                       "rotation": 0
                     }
@@ -6598,7 +6598,7 @@
               },
               "runs": [
                 {
-                  "text": "ESG Investment Distribution",
+                  "text": "ESG Investment Mix",
                   "font": {
                     "size": 16.92,
                     "family": "DM Sans Bold",
@@ -6611,7 +6611,7 @@
               ],
               "decorative": false,
               "name": "section_title",
-              "max_length": 27,
+              "max_length": 22,
               "min_length": 14
             },
             {
@@ -6951,7 +6951,7 @@
                 "y": 0
               },
               "size": {
-                "width": 199.4,
+                "width": 330,
                 "height": 20.17
               },
               "font": {
@@ -6992,7 +6992,7 @@
               },
               "size": {
                 "width": 428.82,
-                "height": 40.17
+                "height": 80
               },
               "font": {
                 "size": 16.92,
@@ -7019,8 +7019,8 @@
               ],
               "decorative": false,
               "name": "supporting_description",
-              "max_length": 104,
-              "min_length": 52
+              "max_length": 110,
+              "min_length": 40
             }
           ]
         },
@@ -7427,7 +7427,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 73,
+                      "max_length": 69,
                       "min_length": 32
                     }
                   ],
@@ -7590,7 +7590,7 @@
                       ],
                       "decorative": false,
                       "name": "card_label",
-                      "max_length": 25,
+                      "max_length": 21,
                       "min_length": 8
                     },
                     {
@@ -7628,7 +7628,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 73,
+                      "max_length": 64,
                       "min_length": 32
                     }
                   ],
@@ -7771,7 +7771,7 @@
                       ],
                       "decorative": false,
                       "name": "card_label",
-                      "max_length": 25,
+                      "max_length": 21,
                       "min_length": 8
                     },
                     {
@@ -7972,7 +7972,7 @@
                       ],
                       "decorative": false,
                       "name": "card_label",
-                      "max_length": 25,
+                      "max_length": 21,
                       "min_length": 8
                     },
                     {
@@ -8010,7 +8010,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 73,
+                      "max_length": 64,
                       "min_length": 32
                     }
                   ],
@@ -8173,7 +8173,7 @@
                       ],
                       "decorative": false,
                       "name": "card_label",
-                      "max_length": 25,
+                      "max_length": 21,
                       "min_length": 8
                     },
                     {
@@ -8211,7 +8211,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 73,
+                      "max_length": 69,
                       "min_length": 32
                     }
                   ],
@@ -8323,7 +8323,7 @@
               ],
               "decorative": false,
               "name": "quote_statement",
-              "max_length": 137,
+              "max_length": 118,
               "min_length": 71,
               "rotation": 0
             },
@@ -8412,7 +8412,7 @@
                       },
                       "size": {
                         "width": 228.31,
-                        "height": 20.17
+                        "height": 42
                       },
                       "font": {
                         "size": 16.92,
@@ -8500,7 +8500,7 @@
                       },
                       "size": {
                         "width": 228.31,
-                        "height": 20.17
+                        "height": 42
                       },
                       "font": {
                         "size": 16.92,
@@ -8588,7 +8588,7 @@
                       },
                       "size": {
                         "width": 228.31,
-                        "height": 20.17
+                        "height": 42
                       },
                       "font": {
                         "size": 16.92,
@@ -8676,7 +8676,7 @@
                       },
                       "size": {
                         "width": 228.31,
-                        "height": 20.17
+                        "height": 42
                       },
                       "font": {
                         "size": 16.92,
@@ -8940,7 +8940,7 @@
                         "y": 0
                       },
                       "size": {
-                        "width": 200,
+                        "width": 347,
                         "height": 20.17
                       },
                       "font": {
@@ -9010,7 +9010,7 @@
                       ],
                       "decorative": false,
                       "name": "timeline_body",
-                      "max_length": 142,
+                      "max_length": 120,
                       "min_length": 60
                     }
                   ],
@@ -9099,7 +9099,7 @@
                         "y": 0
                       },
                       "size": {
-                        "width": 200,
+                        "width": 347,
                         "height": 20.17
                       },
                       "font": {
@@ -9169,7 +9169,7 @@
                       ],
                       "decorative": false,
                       "name": "timeline_body",
-                      "max_length": 142,
+                      "max_length": 124,
                       "min_length": 60
                     }
                   ],
@@ -9258,7 +9258,7 @@
                         "y": 0
                       },
                       "size": {
-                        "width": 200,
+                        "width": 347,
                         "height": 20.17
                       },
                       "font": {
@@ -9503,7 +9503,7 @@
                       ],
                       "decorative": false,
                       "name": "person_role",
-                      "max_length": 41,
+                      "max_length": 28,
                       "min_length": 5,
                       "rotation": 0
                     }
@@ -9570,7 +9570,7 @@
               ],
               "decorative": false,
               "name": "headline",
-              "max_length": 39,
+              "max_length": 33,
               "min_length": 15,
               "rotation": 0
             },
@@ -9662,7 +9662,7 @@
               ],
               "decorative": false,
               "name": "intro_headline",
-              "max_length": 31,
+              "max_length": 26,
               "min_length": 7,
               "rotation": 0
             },
@@ -9701,7 +9701,7 @@
               ],
               "decorative": false,
               "name": "intro_description",
-              "max_length": 220,
+              "max_length": 202,
               "min_length": 55,
               "rotation": 0
             }
@@ -9754,7 +9754,7 @@
               ],
               "decorative": false,
               "name": "section_title",
-              "max_length": 26,
+              "max_length": 21,
               "min_length": 4,
               "rotation": 0
             },
@@ -9793,7 +9793,7 @@
               ],
               "decorative": false,
               "name": "section_description",
-              "max_length": 264,
+              "max_length": 224,
               "min_length": 86,
               "rotation": 0
             }
@@ -9846,7 +9846,7 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 30,
+              "max_length": 25,
               "min_length": 11,
               "rotation": 0
             },
@@ -9924,7 +9924,7 @@
               },
               "runs": [
                 {
-                  "text": "Traditional vs ESG Driven Business",
+                  "text": "Traditional vs ESG Business",
                   "font": {
                     "size": 47.11,
                     "family": "Playfair Display Bold Italics",
@@ -9938,8 +9938,8 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 41,
-              "min_length": 17
+              "max_length": 30,
+              "min_length": 15
             },
             {
               "type": "text",
@@ -9976,7 +9976,7 @@
               ],
               "decorative": false,
               "name": "slide_subtitle",
-              "max_length": 174,
+              "max_length": 96,
               "min_length": 48,
               "rotation": 0
             }
@@ -10029,7 +10029,7 @@
               ],
               "decorative": false,
               "name": "headline",
-              "max_length": 36,
+              "max_length": 26,
               "min_length": 12
             },
             {
@@ -10106,7 +10106,7 @@
               ],
               "decorative": false,
               "name": "body_text",
-              "max_length": 285,
+              "max_length": 286,
               "min_length": 143
             }
           ]
@@ -10158,7 +10158,7 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 38,
+              "max_length": 30,
               "min_length": 12,
               "rotation": 0
             },
@@ -10185,7 +10185,7 @@
               },
               "runs": [
                 {
-                  "text": "Illustrative trend showing the steady increase in global carbon dioxide emissions over time.",
+                  "text": "Illustrative trend of steadily rising global carbon dioxide emissions.",
                   "font": {
                     "size": 16.92,
                     "family": "DM Sans",
@@ -10197,7 +10197,7 @@
               ],
               "decorative": false,
               "name": "slide_subtitle",
-              "max_length": 92,
+              "max_length": 78,
               "min_length": 46
             }
           ]
@@ -10260,7 +10260,7 @@
               },
               "size": {
                 "width": 542.09,
-                "height": 20.17
+                "height": 40
               },
               "font": {
                 "size": 16.92,
@@ -10307,7 +10307,7 @@
                 "y": 0
               },
               "size": {
-                "width": 521.16,
+                "width": 1000,
                 "height": 52.91
               },
               "font": {
@@ -10340,7 +10340,7 @@
               "decorative": false,
               "name": "headline",
               "max_length": 23,
-              "min_length": 12
+              "min_length": 8
             },
             {
               "type": "text",
@@ -10416,7 +10416,7 @@
               },
               "runs": [
                 {
-                  "text": "Renewable Energy Transition Program",
+                  "text": "Renewable Energy Program",
                   "font": {
                     "size": 47.11,
                     "family": "Playfair Display Semi-Bold Italics",
@@ -10430,8 +10430,8 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 35,
-              "min_length": 18
+              "max_length": 30,
+              "min_length": 12
             },
             {
               "type": "text",
@@ -10520,7 +10520,7 @@
               ],
               "decorative": false,
               "name": "section_title",
-              "max_length": 30,
+              "max_length": 23,
               "min_length": 8,
               "rotation": 0
             },
@@ -10651,7 +10651,7 @@
               ],
               "decorative": false,
               "name": "intro_subtitle",
-              "max_length": 188,
+              "max_length": 141,
               "min_length": 48,
               "rotation": 0
             }
@@ -10710,7 +10710,7 @@
               ],
               "decorative": false,
               "name": "slide_headline",
-              "max_length": 54,
+              "max_length": 43,
               "min_length": 18,
               "rotation": 0
             }
@@ -10763,7 +10763,7 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 53,
+              "max_length": 41,
               "min_length": 14,
               "rotation": 0
             }
@@ -10816,8 +10816,8 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 53,
-              "min_length": 15,
+              "max_length": 41,
+              "min_length": 8,
               "rotation": 0
             }
           ]
@@ -10869,7 +10869,7 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 50,
+              "max_length": 33,
               "min_length": 15
             }
           ]
@@ -10921,7 +10921,7 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 53,
+              "max_length": 42,
               "min_length": 8,
               "rotation": 0
             }
@@ -10943,7 +10943,7 @@
               },
               "size": {
                 "width": 652.01,
-                "height": 52.91
+                "height": 105
               },
               "font": {
                 "size": 47.11,
@@ -11026,7 +11026,7 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 53,
+              "max_length": 44,
               "min_length": 13,
               "rotation": 0
             }
@@ -11100,7 +11100,7 @@
               },
               "size": {
                 "width": 535.27,
-                "height": 52.91
+                "height": 105
               },
               "font": {
                 "size": 47.11,
@@ -11132,7 +11132,7 @@
               "decorative": false,
               "name": "slide_heading",
               "max_length": 24,
-              "min_length": 12
+              "min_length": 8
             }
           ]
         }
@@ -11259,7 +11259,7 @@
                       ],
                       "decorative": false,
                       "name": "milestone_title",
-                      "max_length": 17,
+                      "max_length": 10,
                       "min_length": 4,
                       "rotation": 0
                     },
@@ -11298,7 +11298,7 @@
                       ],
                       "decorative": false,
                       "name": "milestone_description",
-                      "max_length": 55,
+                      "max_length": 42,
                       "min_length": 29,
                       "rotation": 0
                     },
@@ -11453,7 +11453,7 @@
                       ],
                       "decorative": false,
                       "name": "milestone_title",
-                      "max_length": 17,
+                      "max_length": 10,
                       "min_length": 4,
                       "rotation": 0
                     },
@@ -11492,8 +11492,8 @@
                       ],
                       "decorative": false,
                       "name": "milestone_description",
-                      "max_length": 55,
-                      "min_length": 29,
+                      "max_length": 31,
+                      "min_length": 13,
                       "rotation": 0
                     },
                     {
@@ -11647,7 +11647,7 @@
                       ],
                       "decorative": false,
                       "name": "milestone_title",
-                      "max_length": 17,
+                      "max_length": 10,
                       "min_length": 4,
                       "rotation": 0
                     },
@@ -11686,7 +11686,7 @@
                       ],
                       "decorative": false,
                       "name": "milestone_description",
-                      "max_length": 55,
+                      "max_length": 43,
                       "min_length": 29,
                       "rotation": 0
                     },
@@ -11841,7 +11841,7 @@
                       ],
                       "decorative": false,
                       "name": "milestone_title",
-                      "max_length": 17,
+                      "max_length": 10,
                       "min_length": 4,
                       "rotation": 0
                     },
@@ -11880,7 +11880,7 @@
                       ],
                       "decorative": false,
                       "name": "milestone_description",
-                      "max_length": 55,
+                      "max_length": 35,
                       "min_length": 29,
                       "rotation": 0
                     },
@@ -12035,7 +12035,7 @@
                       ],
                       "decorative": false,
                       "name": "milestone_title",
-                      "max_length": 17,
+                      "max_length": 10,
                       "min_length": 4,
                       "rotation": 0
                     },
@@ -12074,7 +12074,7 @@
                       ],
                       "decorative": false,
                       "name": "milestone_description",
-                      "max_length": 55,
+                      "max_length": 57,
                       "min_length": 29,
                       "rotation": 0
                     },
@@ -12421,7 +12421,7 @@
                       ],
                       "decorative": false,
                       "name": "step_heading",
-                      "max_length": 22,
+                      "max_length": 18,
                       "min_length": 6,
                       "rotation": 0
                     },
@@ -12589,7 +12589,7 @@
                       ],
                       "decorative": false,
                       "name": "step_heading",
-                      "max_length": 22,
+                      "max_length": 18,
                       "min_length": 6,
                       "rotation": 0
                     },
@@ -12628,7 +12628,7 @@
                       ],
                       "decorative": false,
                       "name": "step_description",
-                      "max_length": 112,
+                      "max_length": 89,
                       "min_length": 40,
                       "rotation": 0
                     }
@@ -12757,7 +12757,7 @@
                       ],
                       "decorative": false,
                       "name": "step_heading",
-                      "max_length": 22,
+                      "max_length": 20,
                       "min_length": 6,
                       "rotation": 0
                     },
@@ -12796,7 +12796,7 @@
                       ],
                       "decorative": false,
                       "name": "step_description",
-                      "max_length": 112,
+                      "max_length": 80,
                       "min_length": 40,
                       "rotation": 0
                     }
@@ -12925,7 +12925,7 @@
                       ],
                       "decorative": false,
                       "name": "step_heading",
-                      "max_length": 22,
+                      "max_length": 18,
                       "min_length": 6,
                       "rotation": 0
                     },
@@ -12964,7 +12964,7 @@
                       ],
                       "decorative": false,
                       "name": "step_description",
-                      "max_length": 112,
+                      "max_length": 81,
                       "min_length": 40,
                       "rotation": 0
                     }
@@ -13132,7 +13132,7 @@
                       ],
                       "decorative": false,
                       "name": "step_description",
-                      "max_length": 112,
+                      "max_length": 92,
                       "min_length": 40,
                       "rotation": 0
                     }
@@ -13261,7 +13261,7 @@
                       ],
                       "decorative": false,
                       "name": "step_heading",
-                      "max_length": 22,
+                      "max_length": 18,
                       "min_length": 6,
                       "rotation": 0
                     },
@@ -13300,7 +13300,7 @@
                       ],
                       "decorative": false,
                       "name": "step_description",
-                      "max_length": 112,
+                      "max_length": 72,
                       "min_length": 40,
                       "rotation": 0
                     }
@@ -14090,7 +14090,7 @@
                       ],
                       "decorative": false,
                       "name": "card_title",
-                      "max_length": 18,
+                      "max_length": 16,
                       "min_length": 8
                     },
                     {
@@ -14128,7 +14128,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 69,
+                      "max_length": 55,
                       "min_length": 21,
                       "rotation": 0
                     }
@@ -15978,7 +15978,7 @@
                 "family": "DM Sans Bold",
                 "color": "#000000",
                 "line_height": 1.11,
-                "bold": false
+                "bold": true
               },
               "alignment": {
                 "horizontal": "left",
@@ -15992,7 +15992,7 @@
                     "family": "DM Sans Bold",
                     "color": "#000000",
                     "line_height": 1.11,
-                    "bold": false
+                    "bold": true
                   }
                 }
               ],
@@ -16585,7 +16585,7 @@
               },
               "runs": [
                 {
-                  "text": "ESG Performance",
+                  "text": "ESG Report",
                   "font": {
                     "size": 53.32,
                     "family": "DM Sans Bold",
@@ -16598,8 +16598,8 @@
               ],
               "decorative": false,
               "name": "main_heading",
-              "max_length": 15,
-              "min_length": 8
+              "max_length": 13,
+              "min_length": 6
             },
             {
               "type": "text",
@@ -16640,7 +16640,7 @@
               ],
               "decorative": false,
               "name": "accent_heading",
-              "max_length": 28,
+              "max_length": 23,
               "min_length": 9
             },
             {
@@ -16877,7 +16877,7 @@
               ],
               "decorative": false,
               "name": "profile_name",
-              "max_length": 11,
+              "max_length": 9,
               "min_length": 4
             },
             {
@@ -16913,7 +16913,7 @@
               ],
               "decorative": false,
               "name": "profile_metadata",
-              "max_length": 16,
+              "max_length": 13,
               "min_length": 7
             }
           ]
@@ -17024,7 +17024,7 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 30,
+              "max_length": 25,
               "min_length": 11,
               "rotation": 0
             },
@@ -17176,7 +17176,7 @@
                           },
                           "size": {
                             "width": 227.09,
-                            "height": 51.18
+                            "height": 60
                           },
                           "font": {
                             "size": 16.92,
@@ -17203,7 +17203,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_text",
-                          "max_length": 54,
+                          "max_length": 44,
                           "min_length": 22,
                           "rotation": 0
                         },
@@ -17278,7 +17278,7 @@
                           },
                           "size": {
                             "width": 133.09,
-                            "height": 45.67
+                            "height": 60
                           },
                           "font": {
                             "size": 16.92,
@@ -17305,7 +17305,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_text",
-                          "max_length": 25,
+                          "max_length": 30,
                           "min_length": 15,
                           "rotation": 0
                         },
@@ -17432,7 +17432,7 @@
               },
               "runs": [
                 {
-                  "text": "ESG Performance",
+                  "text": "ESG Report",
                   "font": {
                     "size": 53.32,
                     "family": "DM Sans Bold",
@@ -17445,8 +17445,8 @@
               ],
               "decorative": false,
               "name": "main_heading",
-              "max_length": 15,
-              "min_length": 8
+              "max_length": 13,
+              "min_length": 6
             },
             {
               "type": "text",
@@ -17487,7 +17487,7 @@
               ],
               "decorative": false,
               "name": "accent_heading",
-              "max_length": 28,
+              "max_length": 23,
               "min_length": 9
             },
             {
@@ -17734,7 +17734,7 @@
               ],
               "decorative": false,
               "name": "profile_name",
-              "max_length": 11,
+              "max_length": 9,
               "min_length": 4
             },
             {
@@ -17770,7 +17770,7 @@
               ],
               "decorative": false,
               "name": "profile_metadata",
-              "max_length": 16,
+              "max_length": 13,
               "min_length": 7
             }
           ]
@@ -17960,7 +17960,7 @@
                       },
                       "size": {
                         "width": 257.79,
-                        "height": 105.63
+                        "height": 116
                       },
                       "font": {
                         "size": 23.59,
@@ -17987,7 +17987,7 @@
                       ],
                       "decorative": false,
                       "name": "agenda_label",
-                      "max_length": 65,
+                      "max_length": 50,
                       "min_length": 6,
                       "rotation": 0
                     }
@@ -18197,7 +18197,7 @@
               ],
               "decorative": false,
               "name": "headline",
-              "max_length": 39,
+              "max_length": 33,
               "min_length": 15,
               "rotation": 0
             },
@@ -18342,7 +18342,7 @@
               ],
               "decorative": false,
               "name": "intro_headline",
-              "max_length": 31,
+              "max_length": 26,
               "min_length": 7,
               "rotation": 0
             },
@@ -18381,7 +18381,7 @@
               ],
               "decorative": false,
               "name": "intro_description",
-              "max_length": 220,
+              "max_length": 202,
               "min_length": 55,
               "rotation": 0
             }
@@ -18515,7 +18515,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Environmental Challenges",
+                          "text": "Environmental Risks",
                           "font": {
                             "size": 19.59,
                             "family": "DM Sans Bold",
@@ -18528,7 +18528,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading",
-                      "max_length": 25,
+                      "max_length": 21,
                       "min_length": 12,
                       "rotation": 0
                     },
@@ -18574,7 +18574,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Increasing carbon emissions, resource depletion, and climate-related risks.",
+                          "text": "Rising emissions, resource depletion, and climate-related risks.",
                           "font": {
                             "size": 19.59,
                             "family": "DM Sans",
@@ -18586,7 +18586,7 @@
                       ],
                       "decorative": false,
                       "name": "card_body",
-                      "max_length": 83,
+                      "max_length": 70,
                       "min_length": 38,
                       "rotation": 0
                     }
@@ -18700,7 +18700,7 @@
               ],
               "decorative": false,
               "name": "slide_headline",
-              "max_length": 54,
+              "max_length": 43,
               "min_length": 18,
               "rotation": 0
             }
@@ -18877,7 +18877,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Reduce Environmental Impact",
+                          "text": "Reduce Emissions",
                           "font": {
                             "size": 17.81,
                             "family": "Playfair Display Bold",
@@ -18890,7 +18890,7 @@
                       ],
                       "decorative": false,
                       "name": "callout_heading",
-                      "max_length": 27,
+                      "max_length": 22,
                       "min_length": 14
                     },
                     {
@@ -18912,7 +18912,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Lower emissions, improve energy efficiency, and conserve natural resources.",
+                          "text": "Lower emissions, improve energy efficiency, and conserve resources.",
                           "font": {
                             "size": 16.04,
                             "family": "DM Sans",
@@ -18924,7 +18924,7 @@
                       ],
                       "decorative": false,
                       "name": "callout_body",
-                      "max_length": 88,
+                      "max_length": 74,
                       "min_length": 38,
                       "position": {
                         "x": 0,
@@ -18971,7 +18971,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Empower People & Communities",
+                          "text": "Empower Communities",
                           "font": {
                             "size": 17.81,
                             "family": "Playfair Display Bold",
@@ -18984,7 +18984,7 @@
                       ],
                       "decorative": false,
                       "name": "callout_heading",
-                      "max_length": 28,
+                      "max_length": 23,
                       "min_length": 14
                     },
                     {
@@ -19018,7 +19018,7 @@
                       ],
                       "decorative": false,
                       "name": "callout_body",
-                      "max_length": 92,
+                      "max_length": 78,
                       "min_length": 38,
                       "position": {
                         "x": 0,
@@ -19159,7 +19159,7 @@
                       },
                       "runs": [
                         {
-                          "text": " Drive Sustainable Innovation",
+                          "text": " Drive Innovation",
                           "font": {
                             "size": 17.81,
                             "family": "Playfair Display Bold",
@@ -19172,7 +19172,7 @@
                       ],
                       "decorative": false,
                       "name": "callout_heading",
-                      "max_length": 29,
+                      "max_length": 24,
                       "min_length": 15
                     },
                     {
@@ -19194,7 +19194,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Develop innovative solutions that support long-term environmental and business goals.",
+                          "text": "Develop innovative solutions that support long-term environmental goals.",
                           "font": {
                             "size": 16.04,
                             "family": "DM Sans",
@@ -19206,7 +19206,7 @@
                       ],
                       "decorative": false,
                       "name": "callout_body",
-                      "max_length": 92,
+                      "max_length": 78,
                       "min_length": 43,
                       "position": {
                         "x": 0,
@@ -19327,7 +19327,7 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 53,
+              "max_length": 41,
               "min_length": 14,
               "rotation": 0
             }
@@ -19440,7 +19440,7 @@
                       ],
                       "decorative": false,
                       "name": "section_description",
-                      "max_length": 120,
+                      "max_length": 92,
                       "min_length": 31,
                       "rotation": 0
                     },
@@ -19598,8 +19598,8 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 53,
-              "min_length": 15,
+              "max_length": 41,
+              "min_length": 8,
               "rotation": 0
             }
           ]
@@ -19721,7 +19721,7 @@
                       ],
                       "decorative": false,
                       "name": "milestone_title",
-                      "max_length": 17,
+                      "max_length": 10,
                       "min_length": 4,
                       "rotation": 0
                     },
@@ -19760,7 +19760,7 @@
                       ],
                       "decorative": false,
                       "name": "milestone_description",
-                      "max_length": 55,
+                      "max_length": 42,
                       "min_length": 29,
                       "rotation": 0
                     },
@@ -19915,7 +19915,7 @@
                       ],
                       "decorative": false,
                       "name": "milestone_title",
-                      "max_length": 17,
+                      "max_length": 10,
                       "min_length": 4,
                       "rotation": 0
                     },
@@ -19954,8 +19954,8 @@
                       ],
                       "decorative": false,
                       "name": "milestone_description",
-                      "max_length": 55,
-                      "min_length": 29,
+                      "max_length": 31,
+                      "min_length": 13,
                       "rotation": 0
                     },
                     {
@@ -20109,7 +20109,7 @@
                       ],
                       "decorative": false,
                       "name": "milestone_title",
-                      "max_length": 17,
+                      "max_length": 10,
                       "min_length": 4,
                       "rotation": 0
                     },
@@ -20148,7 +20148,7 @@
                       ],
                       "decorative": false,
                       "name": "milestone_description",
-                      "max_length": 55,
+                      "max_length": 43,
                       "min_length": 29,
                       "rotation": 0
                     },
@@ -20303,7 +20303,7 @@
                       ],
                       "decorative": false,
                       "name": "milestone_title",
-                      "max_length": 17,
+                      "max_length": 10,
                       "min_length": 4,
                       "rotation": 0
                     },
@@ -20342,7 +20342,7 @@
                       ],
                       "decorative": false,
                       "name": "milestone_description",
-                      "max_length": 55,
+                      "max_length": 35,
                       "min_length": 29,
                       "rotation": 0
                     },
@@ -20497,7 +20497,7 @@
                       ],
                       "decorative": false,
                       "name": "milestone_title",
-                      "max_length": 17,
+                      "max_length": 10,
                       "min_length": 4,
                       "rotation": 0
                     },
@@ -20536,7 +20536,7 @@
                       ],
                       "decorative": false,
                       "name": "milestone_description",
-                      "max_length": 55,
+                      "max_length": 57,
                       "min_length": 29,
                       "rotation": 0
                     },
@@ -20684,7 +20684,7 @@
               ],
               "decorative": false,
               "name": "section_title",
-              "max_length": 26,
+              "max_length": 21,
               "min_length": 4,
               "rotation": 0
             },
@@ -20723,7 +20723,7 @@
               ],
               "decorative": false,
               "name": "section_description",
-              "max_length": 264,
+              "max_length": 224,
               "min_length": 86,
               "rotation": 0
             }
@@ -20841,11 +20841,11 @@
                 {
                   "type": "text",
                   "position": {
-                    "x": 91.98,
+                    "x": 78.91,
                     "y": 0
                   },
                   "size": {
-                    "width": 23.86,
+                    "width": 50,
                     "height": 24.29
                   },
                   "font": {
@@ -20879,11 +20879,11 @@
                 {
                   "type": "text",
                   "position": {
-                    "x": 260.84,
+                    "x": 250.27,
                     "y": 0
                   },
                   "size": {
-                    "width": 28.86,
+                    "width": 50,
                     "height": 24.29
                   },
                   "font": {
@@ -20917,11 +20917,11 @@
                 {
                   "type": "text",
                   "position": {
-                    "x": 471.04,
+                    "x": 460.81,
                     "y": 0
                   },
                   "size": {
-                    "width": 29.53,
+                    "width": 50,
                     "height": 24.29
                   },
                   "font": {
@@ -20955,11 +20955,11 @@
                 {
                   "type": "text",
                   "position": {
-                    "x": 740.66,
+                    "x": 730.94,
                     "y": 0
                   },
                   "size": {
-                    "width": 30.56,
+                    "width": 50,
                     "height": 24.29
                   },
                   "font": {
@@ -21327,7 +21327,7 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 30,
+              "max_length": 25,
               "min_length": 11,
               "rotation": 0
             },
@@ -21490,7 +21490,7 @@
                           },
                           "size": {
                             "width": 227.09,
-                            "height": 51.18
+                            "height": 60
                           },
                           "font": {
                             "size": 16.92,
@@ -21517,7 +21517,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_text",
-                          "max_length": 54,
+                          "max_length": 44,
                           "min_length": 22,
                           "rotation": 0
                         },
@@ -21592,7 +21592,7 @@
                           },
                           "size": {
                             "width": 133.09,
-                            "height": 45.67
+                            "height": 60
                           },
                           "font": {
                             "size": 16.92,
@@ -21619,7 +21619,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_text",
-                          "max_length": 25,
+                          "max_length": 30,
                           "min_length": 15,
                           "rotation": 0
                         },
@@ -21745,7 +21745,7 @@
               },
               "runs": [
                 {
-                  "text": "Traditional vs ESG Driven Business",
+                  "text": "Traditional vs ESG Business",
                   "font": {
                     "size": 47.11,
                     "family": "Playfair Display Bold Italics",
@@ -21759,8 +21759,8 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 41,
-              "min_length": 17
+              "max_length": 30,
+              "min_length": 15
             },
             {
               "type": "text",
@@ -21797,7 +21797,7 @@
               ],
               "decorative": false,
               "name": "slide_subtitle",
-              "max_length": 174,
+              "max_length": 96,
               "min_length": 48,
               "rotation": 0
             }
@@ -22331,7 +22331,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_body",
-                          "max_length": 100,
+                          "max_length": 85,
                           "min_length": 17,
                           "position": {
                             "x": 0,
@@ -22502,7 +22502,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_body",
-                          "max_length": 100,
+                          "max_length": 85,
                           "min_length": 17,
                           "position": {
                             "x": 0,
@@ -22633,7 +22633,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_title",
-                          "max_length": 21,
+                          "max_length": 30,
                           "min_length": 8,
                           "position": {
                             "x": 9.62,
@@ -22673,7 +22673,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_body",
-                          "max_length": 100,
+                          "max_length": 85,
                           "min_length": 17,
                           "position": {
                             "x": 9.62,
@@ -22804,7 +22804,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_title",
-                          "max_length": 21,
+                          "max_length": 27,
                           "min_length": 8,
                           "position": {
                             "x": 0,
@@ -22844,7 +22844,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_body",
-                          "max_length": 100,
+                          "max_length": 67,
                           "min_length": 17,
                           "position": {
                             "x": 0,
@@ -22971,7 +22971,7 @@
               ],
               "decorative": false,
               "name": "headline",
-              "max_length": 36,
+              "max_length": 26,
               "min_length": 12
             },
             {
@@ -23048,7 +23048,7 @@
               ],
               "decorative": false,
               "name": "body_text",
-              "max_length": 285,
+              "max_length": 286,
               "min_length": 143
             }
           ]
@@ -23232,7 +23232,7 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 50,
+              "max_length": 33,
               "min_length": 15
             }
           ]
@@ -23634,7 +23634,7 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 53,
+              "max_length": 42,
               "min_length": 8,
               "rotation": 0
             }
@@ -23972,7 +23972,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 6,
+                      "max_length": 5,
                       "min_length": 2,
                       "rotation": 0
                     },
@@ -24035,7 +24035,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_heading",
-                      "max_length": 22,
+                      "max_length": 24,
                       "min_length": 12
                     },
                     {
@@ -24061,7 +24061,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Reduction in operational greenhouse gas emissions compared to the previous year.",
+                          "text": "Cut in operational greenhouse gas emissions versus the prior year.",
                           "font": {
                             "size": 15.15,
                             "family": "DM Sans",
@@ -24073,8 +24073,8 @@
                       ],
                       "decorative": false,
                       "name": "metric_description",
-                      "max_length": 87,
-                      "min_length": 40
+                      "max_length": 66,
+                      "min_length": 35
                     }
                   ],
                   "name": "metric_callout_item"
@@ -24172,7 +24172,7 @@
               },
               "size": {
                 "width": 652.01,
-                "height": 52.91
+                "height": 105
               },
               "font": {
                 "size": 47.11,
@@ -24264,7 +24264,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_value",
-                  "max_length": 15,
+                  "max_length": 12,
                   "min_length": 2,
                   "rotation": 0
                 },
@@ -24303,7 +24303,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_description",
-                  "max_length": 34,
+                  "max_length": 52,
                   "min_length": 19,
                   "rotation": 0
                 },
@@ -24455,7 +24455,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_value",
-                  "max_length": 15,
+                  "max_length": 12,
                   "min_length": 2,
                   "rotation": 0
                 },
@@ -24494,7 +24494,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_description",
-                  "max_length": 34,
+                  "max_length": 39,
                   "min_length": 19,
                   "rotation": 0
                 },
@@ -24646,7 +24646,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_value",
-                  "max_length": 15,
+                  "max_length": 12,
                   "min_length": 2,
                   "rotation": 0
                 },
@@ -24685,7 +24685,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_description",
-                  "max_length": 34,
+                  "max_length": 37,
                   "min_length": 19,
                   "rotation": 0
                 },
@@ -24837,7 +24837,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_value",
-                  "max_length": 15,
+                  "max_length": 12,
                   "min_length": 2,
                   "rotation": 0
                 },
@@ -24876,7 +24876,7 @@
                   ],
                   "decorative": false,
                   "name": "metric_description",
-                  "max_length": 34,
+                  "max_length": 37,
                   "min_length": 19,
                   "rotation": 0
                 },
@@ -25082,7 +25082,7 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 53,
+              "max_length": 44,
               "min_length": 13,
               "rotation": 0
             }
@@ -25495,7 +25495,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_value",
-                      "max_length": 4,
+                      "max_length": 3,
                       "min_length": 2
                     },
                     {
@@ -25590,7 +25590,7 @@
               ],
               "decorative": false,
               "name": "section_heading",
-              "max_length": 20,
+              "max_length": 17,
               "min_length": 5,
               "rotation": 0
             },
@@ -25733,7 +25733,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 80,
+                      "max_length": 60,
                       "min_length": 30,
                       "rotation": 0
                     }
@@ -25893,7 +25893,7 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 38,
+              "max_length": 30,
               "min_length": 12,
               "rotation": 0
             },
@@ -25920,7 +25920,7 @@
               },
               "runs": [
                 {
-                  "text": "Illustrative trend showing the steady increase in global carbon dioxide emissions over time.",
+                  "text": "Illustrative trend of steadily rising global carbon dioxide emissions.",
                   "font": {
                     "size": 16.92,
                     "family": "DM Sans",
@@ -25932,7 +25932,7 @@
               ],
               "decorative": false,
               "name": "slide_subtitle",
-              "max_length": 92,
+              "max_length": 78,
               "min_length": 46
             }
           ]
@@ -26189,7 +26189,7 @@
               },
               "runs": [
                 {
-                  "text": "ESG Investment Distribution",
+                  "text": "ESG Investment Mix",
                   "font": {
                     "size": 16.92,
                     "family": "DM Sans Bold",
@@ -26202,7 +26202,7 @@
               ],
               "decorative": false,
               "name": "section_title",
-              "max_length": 27,
+              "max_length": 22,
               "min_length": 14
             },
             {
@@ -26647,7 +26647,7 @@
                 "y": 0
               },
               "size": {
-                "width": 199.4,
+                "width": 330,
                 "height": 20.17
               },
               "font": {
@@ -26688,7 +26688,7 @@
               },
               "size": {
                 "width": 428.82,
-                "height": 40.17
+                "height": 80
               },
               "font": {
                 "size": 16.92,
@@ -26715,8 +26715,8 @@
               ],
               "decorative": false,
               "name": "supporting_description",
-              "max_length": 104,
-              "min_length": 52
+              "max_length": 110,
+              "min_length": 40
             }
           ]
         },
@@ -26955,7 +26955,7 @@
               },
               "size": {
                 "width": 535.27,
-                "height": 52.91
+                "height": 105
               },
               "font": {
                 "size": 47.11,
@@ -26987,7 +26987,7 @@
               "decorative": false,
               "name": "slide_heading",
               "max_length": 24,
-              "min_length": 12
+              "min_length": 8
             }
           ]
         },
@@ -27228,7 +27228,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 73,
+                      "max_length": 69,
                       "min_length": 32
                     }
                   ],
@@ -27391,7 +27391,7 @@
                       ],
                       "decorative": false,
                       "name": "card_label",
-                      "max_length": 25,
+                      "max_length": 21,
                       "min_length": 8
                     },
                     {
@@ -27429,7 +27429,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 73,
+                      "max_length": 64,
                       "min_length": 32
                     }
                   ],
@@ -27572,7 +27572,7 @@
                       ],
                       "decorative": false,
                       "name": "card_label",
-                      "max_length": 25,
+                      "max_length": 21,
                       "min_length": 8
                     },
                     {
@@ -27773,7 +27773,7 @@
                       ],
                       "decorative": false,
                       "name": "card_label",
-                      "max_length": 25,
+                      "max_length": 21,
                       "min_length": 8
                     },
                     {
@@ -27811,7 +27811,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 73,
+                      "max_length": 64,
                       "min_length": 32
                     }
                   ],
@@ -27974,7 +27974,7 @@
                       ],
                       "decorative": false,
                       "name": "card_label",
-                      "max_length": 25,
+                      "max_length": 21,
                       "min_length": 8
                     },
                     {
@@ -28012,7 +28012,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 73,
+                      "max_length": 69,
                       "min_length": 32
                     }
                   ],
@@ -28137,7 +28137,7 @@
               },
               "size": {
                 "width": 542.09,
-                "height": 20.17
+                "height": 40
               },
               "font": {
                 "size": 16.92,
@@ -28277,7 +28277,7 @@
                       ],
                       "decorative": false,
                       "name": "card_title",
-                      "max_length": 18,
+                      "max_length": 16,
                       "min_length": 8
                     },
                     {
@@ -28315,7 +28315,7 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 69,
+                      "max_length": 55,
                       "min_length": 21,
                       "rotation": 0
                     }
@@ -28403,7 +28403,7 @@
                 "y": 0
               },
               "size": {
-                "width": 521.16,
+                "width": 1000,
                 "height": 52.91
               },
               "font": {
@@ -28436,7 +28436,7 @@
               "decorative": false,
               "name": "headline",
               "max_length": 23,
-              "min_length": 12
+              "min_length": 8
             },
             {
               "type": "text",
@@ -28686,7 +28686,7 @@
               ],
               "decorative": false,
               "name": "quote_statement",
-              "max_length": 137,
+              "max_length": 118,
               "min_length": 71,
               "rotation": 0
             },
@@ -28896,7 +28896,7 @@
               },
               "runs": [
                 {
-                  "text": "Renewable Energy Transition Program",
+                  "text": "Renewable Energy Program",
                   "font": {
                     "size": 47.11,
                     "family": "Playfair Display Semi-Bold Italics",
@@ -28910,8 +28910,8 @@
               ],
               "decorative": false,
               "name": "headline_text",
-              "max_length": 35,
-              "min_length": 18
+              "max_length": 30,
+              "min_length": 12
             },
             {
               "type": "text",
@@ -28993,7 +28993,7 @@
                       },
                       "size": {
                         "width": 228.31,
-                        "height": 20.17
+                        "height": 42
                       },
                       "font": {
                         "size": 16.92,
@@ -29081,7 +29081,7 @@
                       },
                       "size": {
                         "width": 228.31,
-                        "height": 20.17
+                        "height": 42
                       },
                       "font": {
                         "size": 16.92,
@@ -29169,7 +29169,7 @@
                       },
                       "size": {
                         "width": 228.31,
-                        "height": 20.17
+                        "height": 42
                       },
                       "font": {
                         "size": 16.92,
@@ -29257,7 +29257,7 @@
                       },
                       "size": {
                         "width": 228.31,
-                        "height": 20.17
+                        "height": 42
                       },
                       "font": {
                         "size": 16.92,
@@ -29521,7 +29521,7 @@
                         "y": 0
                       },
                       "size": {
-                        "width": 200,
+                        "width": 347,
                         "height": 20.17
                       },
                       "font": {
@@ -29591,7 +29591,7 @@
                       ],
                       "decorative": false,
                       "name": "timeline_body",
-                      "max_length": 142,
+                      "max_length": 120,
                       "min_length": 60
                     }
                   ],
@@ -29680,7 +29680,7 @@
                         "y": 0
                       },
                       "size": {
-                        "width": 200,
+                        "width": 347,
                         "height": 20.17
                       },
                       "font": {
@@ -29750,7 +29750,7 @@
                       ],
                       "decorative": false,
                       "name": "timeline_body",
-                      "max_length": 142,
+                      "max_length": 124,
                       "min_length": 60
                     }
                   ],
@@ -29839,7 +29839,7 @@
                         "y": 0
                       },
                       "size": {
-                        "width": 200,
+                        "width": 347,
                         "height": 20.17
                       },
                       "font": {
@@ -30022,7 +30022,7 @@
               ],
               "decorative": false,
               "name": "section_title",
-              "max_length": 30,
+              "max_length": 23,
               "min_length": 8,
               "rotation": 0
             },
@@ -30229,7 +30229,7 @@
                       ],
                       "decorative": false,
                       "name": "person_role",
-                      "max_length": 41,
+                      "max_length": 28,
                       "min_length": 5,
                       "rotation": 0
                     }
@@ -30382,7 +30382,7 @@
               ],
               "decorative": false,
               "name": "intro_subtitle",
-              "max_length": 188,
+              "max_length": 141,
               "min_length": 48,
               "rotation": 0
             }
@@ -30687,7 +30687,7 @@
                       ],
                       "decorative": false,
                       "name": "step_heading",
-                      "max_length": 22,
+                      "max_length": 18,
                       "min_length": 6,
                       "rotation": 0
                     },
@@ -30855,7 +30855,7 @@
                       ],
                       "decorative": false,
                       "name": "step_heading",
-                      "max_length": 22,
+                      "max_length": 18,
                       "min_length": 6,
                       "rotation": 0
                     },
@@ -30894,7 +30894,7 @@
                       ],
                       "decorative": false,
                       "name": "step_description",
-                      "max_length": 112,
+                      "max_length": 89,
                       "min_length": 40,
                       "rotation": 0
                     }
@@ -31023,7 +31023,7 @@
                       ],
                       "decorative": false,
                       "name": "step_heading",
-                      "max_length": 22,
+                      "max_length": 20,
                       "min_length": 6,
                       "rotation": 0
                     },
@@ -31062,7 +31062,7 @@
                       ],
                       "decorative": false,
                       "name": "step_description",
-                      "max_length": 112,
+                      "max_length": 80,
                       "min_length": 40,
                       "rotation": 0
                     }
@@ -31191,7 +31191,7 @@
                       ],
                       "decorative": false,
                       "name": "step_heading",
-                      "max_length": 22,
+                      "max_length": 18,
                       "min_length": 6,
                       "rotation": 0
                     },
@@ -31230,7 +31230,7 @@
                       ],
                       "decorative": false,
                       "name": "step_description",
-                      "max_length": 112,
+                      "max_length": 81,
                       "min_length": 40,
                       "rotation": 0
                     }
@@ -31398,7 +31398,7 @@
                       ],
                       "decorative": false,
                       "name": "step_description",
-                      "max_length": 112,
+                      "max_length": 92,
                       "min_length": 40,
                       "rotation": 0
                     }
@@ -31527,7 +31527,7 @@
                       ],
                       "decorative": false,
                       "name": "step_heading",
-                      "max_length": 22,
+                      "max_length": 18,
                       "min_length": 6,
                       "rotation": 0
                     },
@@ -31566,7 +31566,7 @@
                       ],
                       "decorative": false,
                       "name": "step_description",
-                      "max_length": 112,
+                      "max_length": 72,
                       "min_length": 40,
                       "rotation": 0
                     }
@@ -33595,7 +33595,7 @@
                 "family": "DM Sans Bold",
                 "color": "#000000",
                 "line_height": 1.11,
-                "bold": false
+                "bold": true
               },
               "alignment": {
                 "horizontal": "left",
@@ -33609,7 +33609,7 @@
                     "family": "DM Sans Bold",
                     "color": "#000000",
                     "line_height": 1.11,
-                    "bold": false
+                    "bold": true
                   }
                 }
               ],
@@ -34400,7 +34400,7 @@
               },
               "runs": [
                 {
-                  "text": "ESG Performance",
+                  "text": "ESG Report",
                   "font": {
                     "size": 53.32,
                     "family": "DM Sans Bold",
@@ -34413,8 +34413,8 @@
               ],
               "decorative": false,
               "name": "main_heading",
-              "max_length": 15,
-              "min_length": 8
+              "max_length": 13,
+              "min_length": 6
             },
             {
               "type": "text",
@@ -34455,7 +34455,7 @@
               ],
               "decorative": false,
               "name": "accent_heading",
-              "max_length": 28,
+              "max_length": 23,
               "min_length": 9
             },
             {
@@ -34738,7 +34738,7 @@
               ],
               "decorative": false,
               "name": "profile_name",
-              "max_length": 11,
+              "max_length": 9,
               "min_length": 4
             },
             {
@@ -34774,7 +34774,7 @@
               ],
               "decorative": false,
               "name": "profile_metadata",
-              "max_length": 16,
+              "max_length": 13,
               "min_length": 7
             }
           ]
@@ -34879,7 +34879,7 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 30,
+              "max_length": 25,
               "min_length": 11,
               "rotation": 0
             },
@@ -35077,7 +35077,7 @@
                           },
                           "size": {
                             "width": 227.09,
-                            "height": 51.18
+                            "height": 60
                           },
                           "font": {
                             "size": 16.92,
@@ -35104,7 +35104,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_text",
-                          "max_length": 54,
+                          "max_length": 44,
                           "min_length": 22,
                           "rotation": 0
                         },
@@ -35179,7 +35179,7 @@
                           },
                           "size": {
                             "width": 133.09,
-                            "height": 45.67
+                            "height": 60
                           },
                           "font": {
                             "size": 16.92,
@@ -35206,7 +35206,7 @@
                           ],
                           "decorative": false,
                           "name": "callout_text",
-                          "max_length": 25,
+                          "max_length": 30,
                           "min_length": 15,
                           "rotation": 0
                         },

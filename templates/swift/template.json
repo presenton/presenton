@@ -620,7 +620,7 @@
                     "y": 0
                   },
                   "size": {
-                    "width": 139,
+                    "width": 260,
                     "height": 60
                   },
                   "font": {
@@ -1463,7 +1463,7 @@
               ],
               "decorative": false,
               "name": "footer_label",
-              "max_length": 40,
+              "max_length": 20,
               "min_length": 8
             },
             {
@@ -1536,7 +1536,7 @@
               ],
               "decorative": false,
               "name": "footer_label",
-              "max_length": 30,
+              "max_length": 20,
               "min_length": 8
             },
             {
@@ -2758,7 +2758,7 @@
                       },
                       "size": {
                         "width": 214,
-                        "height": 24
+                        "height": 48
                       },
                       "font": {
                         "size": 14,
@@ -2934,7 +2934,7 @@
                       },
                       "size": {
                         "width": 214,
-                        "height": 24
+                        "height": 48
                       },
                       "font": {
                         "size": 14,
@@ -3110,7 +3110,7 @@
                       },
                       "size": {
                         "width": 214,
-                        "height": 24
+                        "height": 48
                       },
                       "font": {
                         "size": 14,
@@ -7788,7 +7788,7 @@
                 "y": 124
               },
               "size": {
-                "width": 150,
+                "width": 300,
                 "height": 22
               },
               "font": {
@@ -7896,7 +7896,7 @@
                 "y": 170
               },
               "size": {
-                "width": 180,
+                "width": 300,
                 "height": 22
               },
               "font": {
@@ -14161,7 +14161,7 @@
                       },
                       "size": {
                         "width": 214,
-                        "height": 24
+                        "height": 48
                       },
                       "font": {
                         "size": 14,
@@ -14337,7 +14337,7 @@
                       },
                       "size": {
                         "width": 214,
-                        "height": 24
+                        "height": 48
                       },
                       "font": {
                         "size": 14,
@@ -14513,7 +14513,7 @@
                       },
                       "size": {
                         "width": 214,
-                        "height": 24
+                        "height": 48
                       },
                       "font": {
                         "size": 14,
@@ -15574,7 +15574,7 @@
                     "y": 0
                   },
                   "size": {
-                    "width": 139,
+                    "width": 260,
                     "height": 60
                   },
                   "font": {
@@ -18619,7 +18619,7 @@
               ],
               "decorative": false,
               "name": "footer_label",
-              "max_length": 40,
+              "max_length": 20,
               "min_length": 8
             },
             {
@@ -19501,7 +19501,7 @@
                 "y": 124
               },
               "size": {
-                "width": 150,
+                "width": 300,
                 "height": 22
               },
               "font": {
@@ -19609,7 +19609,7 @@
                 "y": 170
               },
               "size": {
-                "width": 180,
+                "width": 300,
                 "height": 22
               },
               "font": {
@@ -19717,7 +19717,7 @@
               ],
               "decorative": false,
               "name": "footer_label",
-              "max_length": 30,
+              "max_length": 20,
               "min_length": 8
             },
             {

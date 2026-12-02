@@ -694,7 +694,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 56,
+                  "max_length": 48,
                   "min_length": 24
                 },
                 {
@@ -896,7 +896,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 43,
+                  "max_length": 36,
                   "min_length": 15
                 },
                 {
@@ -1684,7 +1684,7 @@
               },
               "size": {
                 "width": 1122.11,
-                "height": 82.72
+                "height": 105
               },
               "direction": "column",
               "align_items": "center",
@@ -1740,7 +1740,7 @@
                   "type": "text",
                   "size": {
                     "width": 1122.11,
-                    "height": 22.8
+                    "height": 45
                   },
                   "rotation": 0,
                   "font": {
@@ -2317,17 +2317,17 @@
                 {
                   "type": "flex",
                   "size": {
-                    "width": 368.85999999999996,
+                    "width": 368,
                     "height": 19.82
                   },
                   "direction": "row",
                   "align_items": "flex-start",
-                  "gap": 32.96,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "text",
                       "size": {
-                        "width": 111.35,
+                        "width": 136,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -2356,7 +2356,7 @@
                       ],
                       "decorative": false,
                       "name": "metadata_label",
-                      "max_length": 8,
+                      "max_length": 14,
                       "min_length": 2,
                       "position": {
                         "x": 0,
@@ -2367,7 +2367,7 @@
                     {
                       "type": "text",
                       "size": {
-                        "width": 253.2,
+                        "width": 224,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -2410,17 +2410,17 @@
                 {
                   "type": "flex",
                   "size": {
-                    "width": 370.50000000000006,
+                    "width": 368,
                     "height": 19.82
                   },
                   "direction": "row",
                   "align_items": "flex-start",
-                  "gap": 3.33,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "text",
                       "size": {
-                        "width": 114.62,
+                        "width": 136,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -2449,13 +2449,13 @@
                       ],
                       "decorative": false,
                       "name": "metadata_label",
-                      "max_length": 8,
+                      "max_length": 14,
                       "min_length": 2
                     },
                     {
                       "type": "text",
                       "size": {
-                        "width": 252.55,
+                        "width": 224,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -2493,17 +2493,17 @@
                 {
                   "type": "flex",
                   "size": {
-                    "width": 361.36999999999995,
+                    "width": 368,
                     "height": 19.82
                   },
                   "direction": "row",
                   "align_items": "flex-start",
-                  "gap": 16.2,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "text",
                       "size": {
-                        "width": 101.75,
+                        "width": 136,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -2532,13 +2532,13 @@
                       ],
                       "decorative": false,
                       "name": "metadata_label",
-                      "max_length": 8,
+                      "max_length": 14,
                       "min_length": 2
                     },
                     {
                       "type": "text",
                       "size": {
-                        "width": 246.86,
+                        "width": 224,
                         "height": 19.73
                       },
                       "rotation": 0,
@@ -2581,17 +2581,17 @@
                 {
                   "type": "flex",
                   "size": {
-                    "width": 292.6499999999999,
+                    "width": 368,
                     "height": 19.82
                   },
                   "direction": "row",
                   "align_items": "flex-start",
-                  "gap": 64.73,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "text",
                       "size": {
-                        "width": 105.93,
+                        "width": 136,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -2620,7 +2620,7 @@
                       ],
                       "decorative": false,
                       "name": "metadata_label",
-                      "max_length": 8,
+                      "max_length": 14,
                       "min_length": 2,
                       "position": {
                         "x": 0,
@@ -2631,7 +2631,7 @@
                     {
                       "type": "text",
                       "size": {
-                        "width": 245.76,
+                        "width": 224,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -2714,7 +2714,7 @@
                         "y": 0
                       },
                       "size": {
-                        "width": 102,
+                        "width": 116,
                         "height": 17.34
                       },
                       "rotation": 0,
@@ -2749,11 +2749,11 @@
                     {
                       "type": "text",
                       "position": {
-                        "x": 93.99,
+                        "x": 120,
                         "y": 0
                       },
                       "size": {
-                        "width": 436.02,
+                        "width": 410,
                         "height": 17.34
                       },
                       "rotation": 0,
@@ -2800,7 +2800,7 @@
                         "y": 0
                       },
                       "size": {
-                        "width": 102,
+                        "width": 116,
                         "height": 17.34
                       },
                       "rotation": 0,
@@ -2835,11 +2835,11 @@
                     {
                       "type": "text",
                       "position": {
-                        "x": 93.99,
+                        "x": 120,
                         "y": 0
                       },
                       "size": {
-                        "width": 436.02,
+                        "width": 410,
                         "height": 17.34
                       },
                       "rotation": 0,
@@ -2886,7 +2886,7 @@
                         "y": 0
                       },
                       "size": {
-                        "width": 127.39,
+                        "width": 132,
                         "height": 17.34
                       },
                       "rotation": 0,
@@ -2915,17 +2915,17 @@
                       ],
                       "decorative": false,
                       "name": "metadata_label",
-                      "max_length": 12,
+                      "max_length": 17,
                       "min_length": 6
                     },
                     {
                       "type": "text",
                       "position": {
-                        "x": 120.83,
+                        "x": 136,
                         "y": 0
                       },
                       "size": {
-                        "width": 355.95,
+                        "width": 340,
                         "height": 17.34
                       },
                       "rotation": 0,
@@ -4906,7 +4906,7 @@
                       "type": "text",
                       "size": {
                         "width": 234.22,
-                        "height": 44.8
+                        "height": 67
                       },
                       "rotation": 0,
                       "font": {
@@ -5334,7 +5334,7 @@
                             {
                               "type": "text",
                               "size": {
-                                "width": 257.34,
+                                "width": 262,
                                 "height": 19.82
                               },
                               "rotation": 0,
@@ -5418,11 +5418,11 @@
                         {
                           "type": "text",
                           "position": {
-                            "x": 304.4200000000001,
+                            "x": 296,
                             "y": 1.9800000000000182
                           },
                           "size": {
-                            "width": 49.06,
+                            "width": 57,
                             "height": 18.18
                           },
                           "rotation": 0,
@@ -5499,7 +5499,7 @@
                             {
                               "type": "text",
                               "size": {
-                                "width": 257.34,
+                                "width": 262,
                                 "height": 19.82
                               },
                               "rotation": 0,
@@ -5583,11 +5583,11 @@
                         {
                           "type": "text",
                           "position": {
-                            "x": 304.4200000000001,
+                            "x": 296,
                             "y": 1.9800000000000182
                           },
                           "size": {
-                            "width": 49.06,
+                            "width": 57,
                             "height": 18.18
                           },
                           "rotation": 0,
@@ -5664,7 +5664,7 @@
                             {
                               "type": "text",
                               "size": {
-                                "width": 257.34,
+                                "width": 262,
                                 "height": 19.82
                               },
                               "rotation": 0,
@@ -5737,11 +5737,11 @@
                         {
                           "type": "text",
                           "position": {
-                            "x": 304.4200000000001,
+                            "x": 296,
                             "y": 1.9800000000000182
                           },
                           "size": {
-                            "width": 49.06,
+                            "width": 57,
                             "height": 18.18
                           },
                           "rotation": 0,
@@ -5818,7 +5818,7 @@
                             {
                               "type": "text",
                               "size": {
-                                "width": 257.34,
+                                "width": 262,
                                 "height": 19.82
                               },
                               "rotation": 0,
@@ -5902,11 +5902,11 @@
                         {
                           "type": "text",
                           "position": {
-                            "x": 304.4200000000001,
+                            "x": 296,
                             "y": 1.9800000000000182
                           },
                           "size": {
-                            "width": 49.06,
+                            "width": 57,
                             "height": 18.18
                           },
                           "rotation": 0,
@@ -6172,7 +6172,7 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 30,
+              "max_length": 26,
               "min_length": 13
             }
           ]
@@ -7206,7 +7206,7 @@
                               ],
                               "decorative": false,
                               "name": "card_metric",
-                              "max_length": 7,
+                              "max_length": 8,
                               "min_length": 3
                             },
                             {
@@ -7235,7 +7235,7 @@
                                   },
                                   "runs": [
                                     {
-                                      "text": "Horizon Heights",
+                                      "text": "Horizon Court",
                                       "font": {
                                         "size": 12.44,
                                         "family": "Poppins Bold",
@@ -7247,8 +7247,8 @@
                                   ],
                                   "decorative": false,
                                   "name": "card_heading",
-                                  "max_length": 15,
-                                  "min_length": 7
+                                  "max_length": 14,
+                                  "min_length": 6
                                 },
                                 {
                                   "type": "text",
@@ -7407,7 +7407,7 @@
                               ],
                               "decorative": false,
                               "name": "card_metric",
-                              "max_length": 7,
+                              "max_length": 8,
                               "min_length": 3
                             },
                             {
@@ -7436,7 +7436,7 @@
                                   },
                                   "runs": [
                                     {
-                                      "text": "Riverfront Resident",
+                                      "text": "Riverfront Row",
                                       "font": {
                                         "size": 12.44,
                                         "family": "Poppins Bold",
@@ -7448,8 +7448,8 @@
                                   ],
                                   "decorative": false,
                                   "name": "card_heading",
-                                  "max_length": 15,
-                                  "min_length": 7
+                                  "max_length": 14,
+                                  "min_length": 6
                                 },
                                 {
                                   "type": "text",
@@ -7608,7 +7608,7 @@
                               ],
                               "decorative": false,
                               "name": "card_metric",
-                              "max_length": 7,
+                              "max_length": 8,
                               "min_length": 3
                             },
                             {
@@ -7637,7 +7637,7 @@
                                   },
                                   "runs": [
                                     {
-                                      "text": "Valley View Towers",
+                                      "text": "Valley Towers",
                                       "font": {
                                         "size": 12.44,
                                         "family": "Poppins Bold",
@@ -7649,8 +7649,8 @@
                                   ],
                                   "decorative": false,
                                   "name": "card_heading",
-                                  "max_length": 15,
-                                  "min_length": 7
+                                  "max_length": 14,
+                                  "min_length": 6
                                 },
                                 {
                                   "type": "text",
@@ -7809,7 +7809,7 @@
                               ],
                               "decorative": false,
                               "name": "card_metric",
-                              "max_length": 7,
+                              "max_length": 8,
                               "min_length": 3
                             },
                             {
@@ -7838,7 +7838,7 @@
                                   },
                                   "runs": [
                                     {
-                                      "text": "Square Apartments",
+                                      "text": "Square Flats",
                                       "font": {
                                         "size": 12.44,
                                         "family": "Poppins Bold",
@@ -7850,8 +7850,8 @@
                                   ],
                                   "decorative": false,
                                   "name": "card_heading",
-                                  "max_length": 15,
-                                  "min_length": 7
+                                  "max_length": 14,
+                                  "min_length": 6
                                 },
                                 {
                                   "type": "text",
@@ -8014,7 +8014,7 @@
                             "y": 14.649999999999977
                           },
                           "size": {
-                            "width": 171.52,
+                            "width": 200,
                             "height": 25.78
                           },
                           "rotation": 0,
@@ -8067,7 +8067,7 @@
                         "y": 281.56
                       },
                       "size": {
-                        "width": 171.52,
+                        "width": 230,
                         "height": 99.77
                       },
                       "direction": "column",
@@ -8158,7 +8158,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 161.46,
+                            "width": 230,
                             "height": 43.78
                           },
                           "rotation": 0,
@@ -8283,7 +8283,7 @@
                             "y": 14.649999999999977
                           },
                           "size": {
-                            "width": 171.52,
+                            "width": 200,
                             "height": 25.78
                           },
                           "rotation": 0,
@@ -8336,7 +8336,7 @@
                         "y": 281.56
                       },
                       "size": {
-                        "width": 197.20000000000005,
+                        "width": 230,
                         "height": 99.77
                       },
                       "direction": "column",
@@ -8427,7 +8427,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 197.2,
+                            "width": 230,
                             "height": 43.78
                           },
                           "rotation": 0,
@@ -8552,7 +8552,7 @@
                             "y": 14.649999999999977
                           },
                           "size": {
-                            "width": 171.52,
+                            "width": 200,
                             "height": 25.78
                           },
                           "rotation": 0,
@@ -8605,7 +8605,7 @@
                         "y": 281.56
                       },
                       "size": {
-                        "width": 181.02999999999997,
+                        "width": 230,
                         "height": 99.77
                       },
                       "direction": "column",
@@ -8696,7 +8696,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 181.03,
+                            "width": 230,
                             "height": 43.78
                           },
                           "rotation": 0,
@@ -13344,7 +13344,7 @@
                             {
                               "type": "text",
                               "size": {
-                                "width": 178.7,
+                                "width": 238,
                                 "height": 19.82
                               },
                               "rotation": 0,
@@ -13694,7 +13694,7 @@
                             {
                               "type": "text",
                               "size": {
-                                "width": 222.81,
+                                "width": 238,
                                 "height": 19.82
                               },
                               "rotation": 0,
@@ -13869,7 +13869,7 @@
                             {
                               "type": "text",
                               "size": {
-                                "width": 178.7,
+                                "width": 238,
                                 "height": 19.82
                               },
                               "rotation": 0,
@@ -14613,7 +14613,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Premium living room interior",
+                              "text": "Premium living room view",
                               "font": {
                                 "size": 16,
                                 "family": "Poppins Semi-Bold",
@@ -14625,7 +14625,7 @@
                           ],
                           "decorative": false,
                           "name": "card_heading",
-                          "max_length": 28,
+                          "max_length": 24,
                           "min_length": 14
                         },
                         {
@@ -16196,7 +16196,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.07,
+                            "width": 170,
                             "height": 50.22
                           },
                           "rotation": 0,
@@ -16231,7 +16231,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.97,
+                            "width": 177,
                             "height": 19.82
                           },
                           "rotation": 0,
@@ -16352,7 +16352,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.07,
+                            "width": 170,
                             "height": 50.22
                           },
                           "rotation": 0,
@@ -16508,7 +16508,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.07,
+                            "width": 170,
                             "height": 50.22
                           },
                           "rotation": 0,
@@ -16664,7 +16664,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.07,
+                            "width": 170,
                             "height": 50.22
                           },
                           "rotation": 0,
@@ -17218,7 +17218,7 @@
                     {
                       "type": "text",
                       "size": {
-                        "width": 130.07,
+                        "width": 192,
                         "height": 91.07
                       },
                       "rotation": 0,
@@ -17253,7 +17253,7 @@
                     {
                       "type": "text",
                       "size": {
-                        "width": 130.97,
+                        "width": 192,
                         "height": 22.8
                       },
                       "rotation": 0,
@@ -17820,7 +17820,7 @@
               },
               "runs": [
                 {
-                  "text": "Annual Price Growth",
+                  "text": "Annual Growth",
                   "font": {
                     "size": 14.22,
                     "family": "Poppins Semi-Bold",
@@ -17833,7 +17833,7 @@
               ],
               "decorative": false,
               "name": "metric_label",
-              "max_length": 19,
+              "max_length": 16,
               "min_length": 9
             },
             {
@@ -17915,7 +17915,7 @@
               ],
               "decorative": false,
               "name": "metric_label",
-              "max_length": 17,
+              "max_length": 16,
               "min_length": 6
             },
             {
@@ -18006,7 +18006,7 @@
               ],
               "decorative": false,
               "name": "metric_label",
-              "max_length": 17,
+              "max_length": 16,
               "min_length": 6
             },
             {
@@ -24100,7 +24100,7 @@
                           },
                           "size": {
                             "width": 199.11000000000004,
-                            "height": 65.94
+                            "height": 83
                           },
                           "direction": "column",
                           "align_items": "center",
@@ -24109,7 +24109,7 @@
                             {
                               "type": "text",
                               "size": {
-                                "width": 136.66,
+                                "width": 199,
                                 "height": 22.8
                               },
                               "rotation": 0,
@@ -24149,14 +24149,14 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 11,
+                              "max_length": 15,
                               "min_length": 3
                             },
                             {
                               "type": "text",
                               "size": {
                                 "width": 199.11,
-                                "height": 35.51
+                                "height": 53
                               },
                               "rotation": 0,
                               "font": {
@@ -24192,7 +24192,7 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 53,
+                              "max_length": 68,
                               "min_length": 26
                             }
                           ],
@@ -24436,7 +24436,7 @@
                           },
                           "size": {
                             "width": 196.64,
-                            "height": 65.79
+                            "height": 83
                           },
                           "direction": "column",
                           "align_items": "center",
@@ -24485,14 +24485,14 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 11,
+                              "max_length": 15,
                               "min_length": 3
                             },
                             {
                               "type": "text",
                               "size": {
                                 "width": 196.64,
-                                "height": 35.51
+                                "height": 53
                               },
                               "rotation": 0,
                               "font": {
@@ -24528,7 +24528,7 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 53,
+                              "max_length": 68,
                               "min_length": 26
                             }
                           ],
@@ -24772,7 +24772,7 @@
                           },
                           "size": {
                             "width": 209.10000000000002,
-                            "height": 65.94
+                            "height": 83
                           },
                           "direction": "column",
                           "align_items": "flex-start",
@@ -24821,14 +24821,14 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 11,
+                              "max_length": 15,
                               "min_length": 3
                             },
                             {
                               "type": "text",
                               "size": {
                                 "width": 209.1,
-                                "height": 35.51
+                                "height": 53
                               },
                               "rotation": 0,
                               "font": {
@@ -24864,7 +24864,7 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 53,
+                              "max_length": 68,
                               "min_length": 26
                             }
                           ],
@@ -25157,14 +25157,14 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 11,
+                              "max_length": 15,
                               "min_length": 3
                             },
                             {
                               "type": "text",
                               "size": {
                                 "width": 212,
-                                "height": 52.84
+                                "height": 53
                               },
                               "rotation": 0,
                               "font": {
@@ -25179,28 +25179,18 @@
                               },
                               "runs": [
                                 {
-                                  "text": "Structural and",
+                                  "text": "Structural and core construction is actively progressing on site.",
                                   "font": {
                                     "size": 12.44,
                                     "family": "Poppins",
                                     "color": "#321A00",
-                                    "line_height": 1.4
-                                  }
-                                },
-                                {
-                                  "text": " core construction activities are actively progressing on site.",
-                                  "font": {
-                                    "size": 12.44,
-                                    "family": "Poppins",
-                                    "color": "#321A00",
-                                    "underline": false,
                                     "line_height": 1.4
                                   }
                                 }
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 53,
+                              "max_length": 68,
                               "min_length": 26
                             }
                           ],
@@ -25444,7 +25434,7 @@
                           },
                           "size": {
                             "width": 205.42000000000007,
-                            "height": 65.94
+                            "height": 83
                           },
                           "direction": "column",
                           "align_items": "center",
@@ -25453,7 +25443,7 @@
                             {
                               "type": "text",
                               "size": {
-                                "width": 129.09,
+                                "width": 205,
                                 "height": 22.99
                               },
                               "rotation": 0,
@@ -25493,14 +25483,14 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 11,
+                              "max_length": 15,
                               "min_length": 3
                             },
                             {
                               "type": "text",
                               "size": {
                                 "width": 205.42,
-                                "height": 35.51
+                                "height": 53
                               },
                               "rotation": 0,
                               "font": {
@@ -25536,7 +25526,7 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 53,
+                              "max_length": 68,
                               "min_length": 26
                             }
                           ],
@@ -26025,7 +26015,7 @@
               },
               "runs": [
                 {
-                  "text": "A clear message from the person behind it",
+                  "text": "A clear message from the presenter",
                   "font": {
                     "size": 44,
                     "family": "Archivo Black",
@@ -26038,7 +26028,7 @@
               "decorative": false,
               "name": "main_title",
               "min_length": 12,
-              "max_length": 48
+              "max_length": 38
             },
             {
               "type": "text",
@@ -27906,7 +27896,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 61
+                "height": 80
               },
               "rotation": 0,
               "font": {
@@ -28026,7 +28016,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 61
+                "height": 80
               },
               "rotation": 0,
               "font": {
@@ -28146,7 +28136,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 61
+                "height": 80
               },
               "rotation": 0,
               "font": {
@@ -28402,7 +28392,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.07,
+                            "width": 170,
                             "height": 50.22
                           },
                           "rotation": 0,
@@ -28437,7 +28427,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.97,
+                            "width": 177,
                             "height": 19.82
                           },
                           "rotation": 0,
@@ -28558,7 +28548,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.07,
+                            "width": 170,
                             "height": 50.22
                           },
                           "rotation": 0,
@@ -28714,7 +28704,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.07,
+                            "width": 170,
                             "height": 50.22
                           },
                           "rotation": 0,
@@ -28870,7 +28860,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.07,
+                            "width": 170,
                             "height": 50.22
                           },
                           "rotation": 0,
@@ -29045,7 +29035,7 @@
                     {
                       "type": "text",
                       "size": {
-                        "width": 130.07,
+                        "width": 192,
                         "height": 91.07
                       },
                       "rotation": 0,
@@ -29080,7 +29070,7 @@
                     {
                       "type": "text",
                       "size": {
-                        "width": 130.97,
+                        "width": 192,
                         "height": 22.8
                       },
                       "rotation": 0,
@@ -29403,17 +29393,17 @@
                 {
                   "type": "flex",
                   "size": {
-                    "width": 368.85999999999996,
+                    "width": 368,
                     "height": 19.82
                   },
                   "direction": "row",
                   "align_items": "flex-start",
-                  "gap": 32.96,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "text",
                       "size": {
-                        "width": 111.35,
+                        "width": 136,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -29442,7 +29432,7 @@
                       ],
                       "decorative": false,
                       "name": "metadata_label",
-                      "max_length": 8,
+                      "max_length": 14,
                       "min_length": 2,
                       "position": {
                         "x": 0,
@@ -29453,7 +29443,7 @@
                     {
                       "type": "text",
                       "size": {
-                        "width": 253.2,
+                        "width": 224,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -29496,17 +29486,17 @@
                 {
                   "type": "flex",
                   "size": {
-                    "width": 370.50000000000006,
+                    "width": 368,
                     "height": 19.82
                   },
                   "direction": "row",
                   "align_items": "flex-start",
-                  "gap": 3.33,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "text",
                       "size": {
-                        "width": 114.62,
+                        "width": 136,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -29535,13 +29525,13 @@
                       ],
                       "decorative": false,
                       "name": "metadata_label",
-                      "max_length": 8,
+                      "max_length": 14,
                       "min_length": 2
                     },
                     {
                       "type": "text",
                       "size": {
-                        "width": 252.55,
+                        "width": 224,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -29579,17 +29569,17 @@
                 {
                   "type": "flex",
                   "size": {
-                    "width": 361.36999999999995,
+                    "width": 368,
                     "height": 19.82
                   },
                   "direction": "row",
                   "align_items": "flex-start",
-                  "gap": 16.2,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "text",
                       "size": {
-                        "width": 101.75,
+                        "width": 136,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -29618,13 +29608,13 @@
                       ],
                       "decorative": false,
                       "name": "metadata_label",
-                      "max_length": 8,
+                      "max_length": 14,
                       "min_length": 2
                     },
                     {
                       "type": "text",
                       "size": {
-                        "width": 246.86,
+                        "width": 224,
                         "height": 19.73
                       },
                       "rotation": 0,
@@ -29667,17 +29657,17 @@
                 {
                   "type": "flex",
                   "size": {
-                    "width": 292.6499999999999,
+                    "width": 368,
                     "height": 19.82
                   },
                   "direction": "row",
                   "align_items": "flex-start",
-                  "gap": 64.73,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "text",
                       "size": {
-                        "width": 105.93,
+                        "width": 136,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -29706,7 +29696,7 @@
                       ],
                       "decorative": false,
                       "name": "metadata_label",
-                      "max_length": 8,
+                      "max_length": 14,
                       "min_length": 2,
                       "position": {
                         "x": 0,
@@ -29717,7 +29707,7 @@
                     {
                       "type": "text",
                       "size": {
-                        "width": 245.76,
+                        "width": 224,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -30105,17 +30095,17 @@
                 {
                   "type": "flex",
                   "size": {
-                    "width": 368.85999999999996,
+                    "width": 368,
                     "height": 19.82
                   },
                   "direction": "row",
                   "align_items": "flex-start",
-                  "gap": 32.96,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "text",
                       "size": {
-                        "width": 111.35,
+                        "width": 136,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -30144,7 +30134,7 @@
                       ],
                       "decorative": false,
                       "name": "metadata_label",
-                      "max_length": 8,
+                      "max_length": 14,
                       "min_length": 2,
                       "position": {
                         "x": 0,
@@ -30155,7 +30145,7 @@
                     {
                       "type": "text",
                       "size": {
-                        "width": 253.2,
+                        "width": 224,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -30198,17 +30188,17 @@
                 {
                   "type": "flex",
                   "size": {
-                    "width": 370.50000000000006,
+                    "width": 368,
                     "height": 19.82
                   },
                   "direction": "row",
                   "align_items": "flex-start",
-                  "gap": 3.33,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "text",
                       "size": {
-                        "width": 114.62,
+                        "width": 136,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -30237,13 +30227,13 @@
                       ],
                       "decorative": false,
                       "name": "metadata_label",
-                      "max_length": 8,
+                      "max_length": 14,
                       "min_length": 2
                     },
                     {
                       "type": "text",
                       "size": {
-                        "width": 252.55,
+                        "width": 224,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -30281,17 +30271,17 @@
                 {
                   "type": "flex",
                   "size": {
-                    "width": 361.36999999999995,
+                    "width": 368,
                     "height": 19.82
                   },
                   "direction": "row",
                   "align_items": "flex-start",
-                  "gap": 16.2,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "text",
                       "size": {
-                        "width": 101.75,
+                        "width": 136,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -30320,13 +30310,13 @@
                       ],
                       "decorative": false,
                       "name": "metadata_label",
-                      "max_length": 8,
+                      "max_length": 14,
                       "min_length": 2
                     },
                     {
                       "type": "text",
                       "size": {
-                        "width": 246.86,
+                        "width": 224,
                         "height": 19.73
                       },
                       "rotation": 0,
@@ -30369,17 +30359,17 @@
                 {
                   "type": "flex",
                   "size": {
-                    "width": 292.6499999999999,
+                    "width": 368,
                     "height": 19.82
                   },
                   "direction": "row",
                   "align_items": "flex-start",
-                  "gap": 64.73,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "text",
                       "size": {
-                        "width": 105.93,
+                        "width": 136,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -30408,7 +30398,7 @@
                       ],
                       "decorative": false,
                       "name": "metadata_label",
-                      "max_length": 8,
+                      "max_length": 14,
                       "min_length": 2,
                       "position": {
                         "x": 0,
@@ -30419,7 +30409,7 @@
                     {
                       "type": "text",
                       "size": {
-                        "width": 245.76,
+                        "width": 224,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -31244,7 +31234,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 56,
+                  "max_length": 48,
                   "min_length": 24
                 },
                 {
@@ -31432,7 +31422,7 @@
                         "y": 0
                       },
                       "size": {
-                        "width": 102,
+                        "width": 116,
                         "height": 17.34
                       },
                       "rotation": 0,
@@ -31467,11 +31457,11 @@
                     {
                       "type": "text",
                       "position": {
-                        "x": 93.99,
+                        "x": 120,
                         "y": 0
                       },
                       "size": {
-                        "width": 436.02,
+                        "width": 410,
                         "height": 17.34
                       },
                       "rotation": 0,
@@ -31518,7 +31508,7 @@
                         "y": 0
                       },
                       "size": {
-                        "width": 102,
+                        "width": 116,
                         "height": 17.34
                       },
                       "rotation": 0,
@@ -31553,11 +31543,11 @@
                     {
                       "type": "text",
                       "position": {
-                        "x": 93.99,
+                        "x": 120,
                         "y": 0
                       },
                       "size": {
-                        "width": 436.02,
+                        "width": 410,
                         "height": 17.34
                       },
                       "rotation": 0,
@@ -31604,7 +31594,7 @@
                         "y": 0
                       },
                       "size": {
-                        "width": 127.39,
+                        "width": 132,
                         "height": 17.34
                       },
                       "rotation": 0,
@@ -31633,17 +31623,17 @@
                       ],
                       "decorative": false,
                       "name": "metadata_label",
-                      "max_length": 12,
+                      "max_length": 17,
                       "min_length": 6
                     },
                     {
                       "type": "text",
                       "position": {
-                        "x": 120.83,
+                        "x": 136,
                         "y": 0
                       },
                       "size": {
-                        "width": 355.95,
+                        "width": 340,
                         "height": 17.34
                       },
                       "rotation": 0,
@@ -31852,7 +31842,7 @@
                               ],
                               "decorative": false,
                               "name": "card_metric",
-                              "max_length": 7,
+                              "max_length": 8,
                               "min_length": 3
                             },
                             {
@@ -31881,7 +31871,7 @@
                                   },
                                   "runs": [
                                     {
-                                      "text": "Horizon Heights",
+                                      "text": "Horizon Court",
                                       "font": {
                                         "size": 12.44,
                                         "family": "Poppins Bold",
@@ -31893,8 +31883,8 @@
                                   ],
                                   "decorative": false,
                                   "name": "card_heading",
-                                  "max_length": 15,
-                                  "min_length": 7
+                                  "max_length": 14,
+                                  "min_length": 6
                                 },
                                 {
                                   "type": "text",
@@ -32053,7 +32043,7 @@
                               ],
                               "decorative": false,
                               "name": "card_metric",
-                              "max_length": 7,
+                              "max_length": 8,
                               "min_length": 3
                             },
                             {
@@ -32082,7 +32072,7 @@
                                   },
                                   "runs": [
                                     {
-                                      "text": "Riverfront Resident",
+                                      "text": "Riverfront Row",
                                       "font": {
                                         "size": 12.44,
                                         "family": "Poppins Bold",
@@ -32094,8 +32084,8 @@
                                   ],
                                   "decorative": false,
                                   "name": "card_heading",
-                                  "max_length": 15,
-                                  "min_length": 7
+                                  "max_length": 14,
+                                  "min_length": 6
                                 },
                                 {
                                   "type": "text",
@@ -32254,7 +32244,7 @@
                               ],
                               "decorative": false,
                               "name": "card_metric",
-                              "max_length": 7,
+                              "max_length": 8,
                               "min_length": 3
                             },
                             {
@@ -32283,7 +32273,7 @@
                                   },
                                   "runs": [
                                     {
-                                      "text": "Valley View Towers",
+                                      "text": "Valley Towers",
                                       "font": {
                                         "size": 12.44,
                                         "family": "Poppins Bold",
@@ -32295,8 +32285,8 @@
                                   ],
                                   "decorative": false,
                                   "name": "card_heading",
-                                  "max_length": 15,
-                                  "min_length": 7
+                                  "max_length": 14,
+                                  "min_length": 6
                                 },
                                 {
                                   "type": "text",
@@ -32455,7 +32445,7 @@
                               ],
                               "decorative": false,
                               "name": "card_metric",
-                              "max_length": 7,
+                              "max_length": 8,
                               "min_length": 3
                             },
                             {
@@ -32484,7 +32474,7 @@
                                   },
                                   "runs": [
                                     {
-                                      "text": "Square Apartments",
+                                      "text": "Square Flats",
                                       "font": {
                                         "size": 12.44,
                                         "family": "Poppins Bold",
@@ -32496,8 +32486,8 @@
                                   ],
                                   "decorative": false,
                                   "name": "card_heading",
-                                  "max_length": 15,
-                                  "min_length": 7
+                                  "max_length": 14,
+                                  "min_length": 6
                                 },
                                 {
                                   "type": "text",
@@ -33869,7 +33859,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 43,
+                  "max_length": 36,
                   "min_length": 15
                 },
                 {
@@ -37030,7 +37020,7 @@
                             {
                               "type": "text",
                               "size": {
-                                "width": 178.7,
+                                "width": 238,
                                 "height": 19.82
                               },
                               "rotation": 0,
@@ -37380,7 +37370,7 @@
                             {
                               "type": "text",
                               "size": {
-                                "width": 222.81,
+                                "width": 238,
                                 "height": 19.82
                               },
                               "rotation": 0,
@@ -37555,7 +37545,7 @@
                             {
                               "type": "text",
                               "size": {
-                                "width": 178.7,
+                                "width": 238,
                                 "height": 19.82
                               },
                               "rotation": 0,
@@ -37998,7 +37988,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Premium living room interior",
+                              "text": "Premium living room view",
                               "font": {
                                 "size": 16,
                                 "family": "Poppins Semi-Bold",
@@ -38010,7 +38000,7 @@
                           ],
                           "decorative": false,
                           "name": "card_heading",
-                          "max_length": 28,
+                          "max_length": 24,
                           "min_length": 14
                         },
                         {
@@ -38699,7 +38689,7 @@
                       "type": "text",
                       "size": {
                         "width": 234.22,
-                        "height": 44.8
+                        "height": 67
                       },
                       "rotation": 0,
                       "font": {
@@ -39856,7 +39846,7 @@
               ],
               "decorative": false,
               "name": "slide_title",
-              "max_length": 30,
+              "max_length": 26,
               "min_length": 13
             }
           ]
@@ -40954,7 +40944,7 @@
                             {
                               "type": "text",
                               "size": {
-                                "width": 257.34,
+                                "width": 262,
                                 "height": 19.82
                               },
                               "rotation": 0,
@@ -41038,11 +41028,11 @@
                         {
                           "type": "text",
                           "position": {
-                            "x": 304.4200000000001,
+                            "x": 296,
                             "y": 1.9800000000000182
                           },
                           "size": {
-                            "width": 49.06,
+                            "width": 57,
                             "height": 18.18
                           },
                           "rotation": 0,
@@ -41119,7 +41109,7 @@
                             {
                               "type": "text",
                               "size": {
-                                "width": 257.34,
+                                "width": 262,
                                 "height": 19.82
                               },
                               "rotation": 0,
@@ -41203,11 +41193,11 @@
                         {
                           "type": "text",
                           "position": {
-                            "x": 304.4200000000001,
+                            "x": 296,
                             "y": 1.9800000000000182
                           },
                           "size": {
-                            "width": 49.06,
+                            "width": 57,
                             "height": 18.18
                           },
                           "rotation": 0,
@@ -41284,7 +41274,7 @@
                             {
                               "type": "text",
                               "size": {
-                                "width": 257.34,
+                                "width": 262,
                                 "height": 19.82
                               },
                               "rotation": 0,
@@ -41357,11 +41347,11 @@
                         {
                           "type": "text",
                           "position": {
-                            "x": 304.4200000000001,
+                            "x": 296,
                             "y": 1.9800000000000182
                           },
                           "size": {
-                            "width": 49.06,
+                            "width": 57,
                             "height": 18.18
                           },
                           "rotation": 0,
@@ -41438,7 +41428,7 @@
                             {
                               "type": "text",
                               "size": {
-                                "width": 257.34,
+                                "width": 262,
                                 "height": 19.82
                               },
                               "rotation": 0,
@@ -41522,11 +41512,11 @@
                         {
                           "type": "text",
                           "position": {
-                            "x": 304.4200000000001,
+                            "x": 296,
                             "y": 1.9800000000000182
                           },
                           "size": {
-                            "width": 49.06,
+                            "width": 57,
                             "height": 18.18
                           },
                           "rotation": 0,
@@ -42312,7 +42302,7 @@
               },
               "size": {
                 "width": 1122.11,
-                "height": 82.72
+                "height": 105
               },
               "direction": "column",
               "align_items": "center",
@@ -42368,7 +42358,7 @@
                   "type": "text",
                   "size": {
                     "width": 1122.11,
-                    "height": 22.8
+                    "height": 45
                   },
                   "rotation": 0,
                   "font": {
@@ -43489,7 +43479,7 @@
               },
               "runs": [
                 {
-                  "text": "Annual Price Growth",
+                  "text": "Annual Growth",
                   "font": {
                     "size": 14.22,
                     "family": "Poppins Semi-Bold",
@@ -43502,7 +43492,7 @@
               ],
               "decorative": false,
               "name": "metric_label",
-              "max_length": 19,
+              "max_length": 16,
               "min_length": 9
             },
             {
@@ -43584,7 +43574,7 @@
               ],
               "decorative": false,
               "name": "metric_label",
-              "max_length": 17,
+              "max_length": 16,
               "min_length": 6
             },
             {
@@ -43675,7 +43665,7 @@
               ],
               "decorative": false,
               "name": "metric_label",
-              "max_length": 17,
+              "max_length": 16,
               "min_length": 6
             },
             {
@@ -44550,7 +44540,7 @@
                             "y": 14.649999999999977
                           },
                           "size": {
-                            "width": 171.52,
+                            "width": 200,
                             "height": 25.78
                           },
                           "rotation": 0,
@@ -44603,7 +44593,7 @@
                         "y": 281.56
                       },
                       "size": {
-                        "width": 171.52,
+                        "width": 230,
                         "height": 99.77
                       },
                       "direction": "column",
@@ -44694,7 +44684,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 161.46,
+                            "width": 230,
                             "height": 43.78
                           },
                           "rotation": 0,
@@ -44819,7 +44809,7 @@
                             "y": 14.649999999999977
                           },
                           "size": {
-                            "width": 171.52,
+                            "width": 200,
                             "height": 25.78
                           },
                           "rotation": 0,
@@ -44872,7 +44862,7 @@
                         "y": 281.56
                       },
                       "size": {
-                        "width": 197.20000000000005,
+                        "width": 230,
                         "height": 99.77
                       },
                       "direction": "column",
@@ -44963,7 +44953,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 197.2,
+                            "width": 230,
                             "height": 43.78
                           },
                           "rotation": 0,
@@ -45088,7 +45078,7 @@
                             "y": 14.649999999999977
                           },
                           "size": {
-                            "width": 171.52,
+                            "width": 200,
                             "height": 25.78
                           },
                           "rotation": 0,
@@ -45141,7 +45131,7 @@
                         "y": 281.56
                       },
                       "size": {
-                        "width": 181.02999999999997,
+                        "width": 230,
                         "height": 99.77
                       },
                       "direction": "column",
@@ -45232,7 +45222,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 181.03,
+                            "width": 230,
                             "height": 43.78
                           },
                           "rotation": 0,
@@ -46608,7 +46598,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.07,
+                            "width": 170,
                             "height": 50.22
                           },
                           "rotation": 0,
@@ -46643,7 +46633,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.97,
+                            "width": 177,
                             "height": 19.82
                           },
                           "rotation": 0,
@@ -46764,7 +46754,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.07,
+                            "width": 170,
                             "height": 50.22
                           },
                           "rotation": 0,
@@ -46920,7 +46910,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.07,
+                            "width": 170,
                             "height": 50.22
                           },
                           "rotation": 0,
@@ -47076,7 +47066,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.07,
+                            "width": 170,
                             "height": 50.22
                           },
                           "rotation": 0,
@@ -47245,7 +47235,7 @@
                     {
                       "type": "text",
                       "size": {
-                        "width": 130.07,
+                        "width": 192,
                         "height": 91.07
                       },
                       "rotation": 0,
@@ -47280,7 +47270,7 @@
                     {
                       "type": "text",
                       "size": {
-                        "width": 130.97,
+                        "width": 192,
                         "height": 22.8
                       },
                       "rotation": 0,
@@ -52743,7 +52733,7 @@
                           },
                           "size": {
                             "width": 199.11000000000004,
-                            "height": 65.94
+                            "height": 83
                           },
                           "direction": "column",
                           "align_items": "center",
@@ -52752,7 +52742,7 @@
                             {
                               "type": "text",
                               "size": {
-                                "width": 136.66,
+                                "width": 199,
                                 "height": 22.8
                               },
                               "rotation": 0,
@@ -52792,14 +52782,14 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 11,
+                              "max_length": 15,
                               "min_length": 3
                             },
                             {
                               "type": "text",
                               "size": {
                                 "width": 199.11,
-                                "height": 35.51
+                                "height": 53
                               },
                               "rotation": 0,
                               "font": {
@@ -52835,7 +52825,7 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 53,
+                              "max_length": 68,
                               "min_length": 26
                             }
                           ],
@@ -53079,7 +53069,7 @@
                           },
                           "size": {
                             "width": 196.64,
-                            "height": 65.79
+                            "height": 83
                           },
                           "direction": "column",
                           "align_items": "center",
@@ -53128,14 +53118,14 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 11,
+                              "max_length": 15,
                               "min_length": 3
                             },
                             {
                               "type": "text",
                               "size": {
                                 "width": 196.64,
-                                "height": 35.51
+                                "height": 53
                               },
                               "rotation": 0,
                               "font": {
@@ -53171,7 +53161,7 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 53,
+                              "max_length": 68,
                               "min_length": 26
                             }
                           ],
@@ -53415,7 +53405,7 @@
                           },
                           "size": {
                             "width": 209.10000000000002,
-                            "height": 65.94
+                            "height": 83
                           },
                           "direction": "column",
                           "align_items": "flex-start",
@@ -53464,14 +53454,14 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 11,
+                              "max_length": 15,
                               "min_length": 3
                             },
                             {
                               "type": "text",
                               "size": {
                                 "width": 209.1,
-                                "height": 35.51
+                                "height": 53
                               },
                               "rotation": 0,
                               "font": {
@@ -53507,7 +53497,7 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 53,
+                              "max_length": 68,
                               "min_length": 26
                             }
                           ],
@@ -53800,14 +53790,14 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 11,
+                              "max_length": 15,
                               "min_length": 3
                             },
                             {
                               "type": "text",
                               "size": {
                                 "width": 212,
-                                "height": 52.84
+                                "height": 53
                               },
                               "rotation": 0,
                               "font": {
@@ -53822,28 +53812,18 @@
                               },
                               "runs": [
                                 {
-                                  "text": "Structural and",
+                                  "text": "Structural and core construction is actively progressing on site.",
                                   "font": {
                                     "size": 12.44,
                                     "family": "Poppins",
                                     "color": "#321A00",
-                                    "line_height": 1.4
-                                  }
-                                },
-                                {
-                                  "text": " core construction activities are actively progressing on site.",
-                                  "font": {
-                                    "size": 12.44,
-                                    "family": "Poppins",
-                                    "color": "#321A00",
-                                    "underline": false,
                                     "line_height": 1.4
                                   }
                                 }
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 53,
+                              "max_length": 68,
                               "min_length": 26
                             }
                           ],
@@ -54087,7 +54067,7 @@
                           },
                           "size": {
                             "width": 205.42000000000007,
-                            "height": 65.94
+                            "height": 83
                           },
                           "direction": "column",
                           "align_items": "center",
@@ -54096,7 +54076,7 @@
                             {
                               "type": "text",
                               "size": {
-                                "width": 129.09,
+                                "width": 205,
                                 "height": 22.99
                               },
                               "rotation": 0,
@@ -54136,14 +54116,14 @@
                               ],
                               "decorative": false,
                               "name": "step_heading",
-                              "max_length": 11,
+                              "max_length": 15,
                               "min_length": 3
                             },
                             {
                               "type": "text",
                               "size": {
                                 "width": 205.42,
-                                "height": 35.51
+                                "height": 53
                               },
                               "rotation": 0,
                               "font": {
@@ -54179,7 +54159,7 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 53,
+                              "max_length": 68,
                               "min_length": 26
                             }
                           ],
@@ -55834,7 +55814,7 @@
               },
               "runs": [
                 {
-                  "text": "A clear message from the person behind it",
+                  "text": "A clear message from the presenter",
                   "font": {
                     "size": 44,
                     "family": "Archivo Black",
@@ -55847,7 +55827,7 @@
               "decorative": false,
               "name": "main_title",
               "min_length": 12,
-              "max_length": 48
+              "max_length": 38
             },
             {
               "type": "text",
@@ -58124,7 +58104,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 61
+                "height": 80
               },
               "rotation": 0,
               "font": {
@@ -58244,7 +58224,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 61
+                "height": 80
               },
               "rotation": 0,
               "font": {
@@ -58364,7 +58344,7 @@
               },
               "size": {
                 "width": 192,
-                "height": 61
+                "height": 80
               },
               "rotation": 0,
               "font": {
@@ -58660,7 +58640,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.07,
+                            "width": 170,
                             "height": 50.22
                           },
                           "rotation": 0,
@@ -58695,7 +58675,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.97,
+                            "width": 177,
                             "height": 19.82
                           },
                           "rotation": 0,
@@ -58816,7 +58796,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.07,
+                            "width": 170,
                             "height": 50.22
                           },
                           "rotation": 0,
@@ -58972,7 +58952,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.07,
+                            "width": 170,
                             "height": 50.22
                           },
                           "rotation": 0,
@@ -59128,7 +59108,7 @@
                         {
                           "type": "text",
                           "size": {
-                            "width": 130.07,
+                            "width": 170,
                             "height": 50.22
                           },
                           "rotation": 0,
@@ -59297,7 +59277,7 @@
                     {
                       "type": "text",
                       "size": {
-                        "width": 130.07,
+                        "width": 192,
                         "height": 91.07
                       },
                       "rotation": 0,
@@ -59332,7 +59312,7 @@
                     {
                       "type": "text",
                       "size": {
-                        "width": 130.97,
+                        "width": 192,
                         "height": 22.8
                       },
                       "rotation": 0,
@@ -59695,17 +59675,17 @@
                 {
                   "type": "flex",
                   "size": {
-                    "width": 368.85999999999996,
+                    "width": 368,
                     "height": 19.82
                   },
                   "direction": "row",
                   "align_items": "flex-start",
-                  "gap": 32.96,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "text",
                       "size": {
-                        "width": 111.35,
+                        "width": 136,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -59734,7 +59714,7 @@
                       ],
                       "decorative": false,
                       "name": "metadata_label",
-                      "max_length": 8,
+                      "max_length": 14,
                       "min_length": 2,
                       "position": {
                         "x": 0,
@@ -59745,7 +59725,7 @@
                     {
                       "type": "text",
                       "size": {
-                        "width": 253.2,
+                        "width": 224,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -59788,17 +59768,17 @@
                 {
                   "type": "flex",
                   "size": {
-                    "width": 370.50000000000006,
+                    "width": 368,
                     "height": 19.82
                   },
                   "direction": "row",
                   "align_items": "flex-start",
-                  "gap": 3.33,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "text",
                       "size": {
-                        "width": 114.62,
+                        "width": 136,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -59827,13 +59807,13 @@
                       ],
                       "decorative": false,
                       "name": "metadata_label",
-                      "max_length": 8,
+                      "max_length": 14,
                       "min_length": 2
                     },
                     {
                       "type": "text",
                       "size": {
-                        "width": 252.55,
+                        "width": 224,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -59871,17 +59851,17 @@
                 {
                   "type": "flex",
                   "size": {
-                    "width": 361.36999999999995,
+                    "width": 368,
                     "height": 19.82
                   },
                   "direction": "row",
                   "align_items": "flex-start",
-                  "gap": 16.2,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "text",
                       "size": {
-                        "width": 101.75,
+                        "width": 136,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -59910,13 +59890,13 @@
                       ],
                       "decorative": false,
                       "name": "metadata_label",
-                      "max_length": 8,
+                      "max_length": 14,
                       "min_length": 2
                     },
                     {
                       "type": "text",
                       "size": {
-                        "width": 246.86,
+                        "width": 224,
                         "height": 19.73
                       },
                       "rotation": 0,
@@ -59959,17 +59939,17 @@
                 {
                   "type": "flex",
                   "size": {
-                    "width": 292.6499999999999,
+                    "width": 368,
                     "height": 19.82
                   },
                   "direction": "row",
                   "align_items": "flex-start",
-                  "gap": 64.73,
+                  "gap": 8,
                   "children": [
                     {
                       "type": "text",
                       "size": {
-                        "width": 105.93,
+                        "width": 136,
                         "height": 19.82
                       },
                       "rotation": 0,
@@ -59998,7 +59978,7 @@
                       ],
                       "decorative": false,
                       "name": "metadata_label",
-                      "max_length": 8,
+                      "max_length": 14,
                       "min_length": 2,
                       "position": {
                         "x": 0,
@@ -60009,7 +59989,7 @@
                     {
                       "type": "text",
                       "size": {
-                        "width": 245.76,
+                        "width": 224,
                         "height": 19.82
                       },
                       "rotation": 0,

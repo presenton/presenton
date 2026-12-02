@@ -197,7 +197,7 @@
               ],
               "decorative": false,
               "name": "primary_title",
-              "max_length": 33,
+              "max_length": 28,
               "min_length": 17
             }
           ]
@@ -246,7 +246,7 @@
               ],
               "decorative": false,
               "name": "main_title",
-              "max_length": 42,
+              "max_length": 33,
               "min_length": 21
             }
           ]
@@ -497,7 +497,7 @@
               ],
               "decorative": false,
               "name": "summary_text",
-              "max_length": 443,
+              "max_length": 411,
               "min_length": 222
             }
           ]
@@ -593,7 +593,7 @@
               ],
               "decorative": false,
               "name": "summary_description",
-              "max_length": 217,
+              "max_length": 200,
               "min_length": 109
             }
           ]
@@ -1188,7 +1188,7 @@
                   ],
                   "decorative": false,
                   "name": "headline",
-                  "max_length": 51,
+                  "max_length": 41,
                   "min_length": 26,
                   "position": {
                     "x": 0,
@@ -1397,7 +1397,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 25,
+                  "max_length": 19,
                   "min_length": 13
                 },
                 {
@@ -1618,7 +1618,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Key performance metrics alongside the trend that shaped results throughout the reporting period.",
+                      "text": "Key metrics alongside the trend that shaped this period.",
                       "font": {
                         "size": 13.33,
                         "family": "Montserrat",
@@ -1630,8 +1630,8 @@
                   ],
                   "decorative": false,
                   "name": "intro_description",
-                  "max_length": 96,
-                  "min_length": 48
+                  "max_length": 70,
+                  "min_length": 35
                 }
               ],
               "name": "title_intro_stack",
@@ -1991,7 +1991,7 @@
                   ],
                   "decorative": false,
                   "name": "slide_title",
-                  "max_length": 30,
+                  "max_length": 22,
                   "min_length": 15
                 },
                 {
@@ -2189,7 +2189,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 30,
+                  "max_length": 29,
                   "min_length": 15
                 },
                 {
@@ -2224,8 +2224,8 @@
                   ],
                   "decorative": false,
                   "name": "subtitle",
-                  "max_length": 460,
-                  "min_length": 230
+                  "max_length": 412,
+                  "min_length": 92
                 }
               ],
               "name": "header_copy_stack",
@@ -2288,7 +2288,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 37,
+                  "max_length": 32,
                   "min_length": 19
                 },
                 {
@@ -2387,7 +2387,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 37,
+                  "max_length": 29,
                   "min_length": 19
                 },
                 {
@@ -2410,7 +2410,7 @@
                   },
                   "runs": [
                     {
-                      "text": "A visual overview of channel contribution, growth, and performance.",
+                      "text": "Channel contribution, growth and performance.",
                       "font": {
                         "size": 13.33,
                         "family": "Montserrat",
@@ -2422,8 +2422,8 @@
                   ],
                   "decorative": false,
                   "name": "subtitle",
-                  "max_length": 67,
-                  "min_length": 33
+                  "max_length": 48,
+                  "min_length": 24
                 }
               ],
               "name": "title_and_subtitle_stack",
@@ -2486,7 +2486,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 30,
+                  "max_length": 28,
                   "min_length": 15
                 },
                 {
@@ -2719,8 +2719,8 @@
                   ],
                   "decorative": false,
                   "name": "subtitle",
-                  "max_length": 238,
-                  "min_length": 119
+                  "max_length": 200,
+                  "min_length": 68
                 }
               ],
               "name": "title_stack",
@@ -2882,7 +2882,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 33,
+                  "max_length": 31,
                   "min_length": 17
                 },
                 {
@@ -3301,7 +3301,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Insights that inform smarter decisions, stronger campaigns, and sustainable growth.",
+                      "text": "Insights that inform smarter decisions and stronger campaigns.",
                       "font": {
                         "size": 13.33,
                         "family": "Montserrat",
@@ -3313,8 +3313,8 @@
                   ],
                   "decorative": false,
                   "name": "supporting_description",
-                  "max_length": 83,
-                  "min_length": 41
+                  "max_length": 62,
+                  "min_length": 31
                 }
               ],
               "name": "closing_copy_stack",
@@ -4221,8 +4221,8 @@
                       ],
                       "decorative": false,
                       "name": "item_description",
-                      "max_length": 191,
-                      "min_length": 96
+                      "max_length": 177,
+                      "min_length": 66
                     }
                   ],
                   "name": "information_item_1",
@@ -4341,8 +4341,8 @@
                       ],
                       "decorative": false,
                       "name": "item_description",
-                      "max_length": 191,
-                      "min_length": 96
+                      "max_length": 177,
+                      "min_length": 66
                     }
                   ],
                   "name": "information_item_2",
@@ -4461,8 +4461,8 @@
                       ],
                       "decorative": false,
                       "name": "item_description",
-                      "max_length": 191,
-                      "min_length": 96
+                      "max_length": 177,
+                      "min_length": 55
                     }
                   ],
                   "name": "information_item_3",
@@ -4581,8 +4581,8 @@
                       ],
                       "decorative": false,
                       "name": "item_description",
-                      "max_length": 191,
-                      "min_length": 96
+                      "max_length": 177,
+                      "min_length": 64
                     }
                   ],
                   "name": "information_item_4",
@@ -5381,8 +5381,8 @@
                   ],
                   "decorative": false,
                   "name": "description",
-                  "max_length": 159,
-                  "min_length": 80
+                  "max_length": 133,
+                  "min_length": 53
                 }
               ],
               "name": "introductory_text_stack",
@@ -5547,7 +5547,7 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 161,
+                              "max_length": 144,
                               "min_length": 81
                             }
                           ],
@@ -5659,7 +5659,7 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 161,
+                              "max_length": 144,
                               "min_length": 81
                             }
                           ],
@@ -5771,7 +5771,7 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 161,
+                              "max_length": 144,
                               "min_length": 81
                             }
                           ],
@@ -5883,7 +5883,7 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 161,
+                              "max_length": 144,
                               "min_length": 81
                             }
                           ],
@@ -6152,7 +6152,7 @@
                           ],
                           "decorative": false,
                           "name": "metric_description",
-                          "max_length": 85,
+                          "max_length": 73,
                           "min_length": 43
                         }
                       ],
@@ -6266,7 +6266,7 @@
                               ],
                               "decorative": false,
                               "name": "metric_description",
-                              "max_length": 85,
+                              "max_length": 73,
                               "min_length": 43
                             }
                           ],
@@ -7161,8 +7161,8 @@
                           ],
                           "decorative": false,
                           "name": "summary_card_description",
-                          "max_length": 200,
-                          "min_length": 100
+                          "max_length": 184,
+                          "min_length": 86
                         }
                       ],
                       "name": "summary_card_text_stack",
@@ -7447,8 +7447,8 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 145,
-                      "min_length": 73
+                      "max_length": 129,
+                      "min_length": 58
                     }
                   ],
                   "name": "insight_card_1"
@@ -7555,8 +7555,8 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 145,
-                      "min_length": 73
+                      "max_length": 129,
+                      "min_length": 64
                     }
                   ],
                   "name": "insight_card_2"
@@ -8547,8 +8547,8 @@
                       ],
                       "decorative": false,
                       "name": "metric_label_with_delta",
-                      "max_length": 42,
-                      "min_length": 21
+                      "max_length": 32,
+                      "min_length": 19
                     }
                   ],
                   "name": "metric_item_1"
@@ -8655,8 +8655,8 @@
                       ],
                       "decorative": false,
                       "name": "metric_label_with_delta",
-                      "max_length": 42,
-                      "min_length": 21
+                      "max_length": 32,
+                      "min_length": 14
                     }
                   ],
                   "name": "metric_item_2"
@@ -8763,8 +8763,8 @@
                       ],
                       "decorative": false,
                       "name": "metric_label_with_delta",
-                      "max_length": 42,
-                      "min_length": 21
+                      "max_length": 32,
+                      "min_length": 13
                     }
                   ],
                   "name": "metric_item_3"
@@ -8871,8 +8871,8 @@
                       ],
                       "decorative": false,
                       "name": "metric_label_with_delta",
-                      "max_length": 42,
-                      "min_length": 21
+                      "max_length": 32,
+                      "min_length": 20
                     }
                   ],
                   "name": "metric_item_4"
@@ -9264,7 +9264,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Overall Conversion Rate",
+                          "text": "Conversion Rate",
                           "font": {
                             "size": 13.98,
                             "family": "Montserrat",
@@ -9276,8 +9276,8 @@
                       ],
                       "decorative": false,
                       "name": "card_label",
-                      "max_length": 20,
-                      "min_length": 10
+                      "max_length": 15,
+                      "min_length": 8
                     }
                   ],
                   "name": "metric_item_1"
@@ -9372,7 +9372,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Overall Conversion Rate",
+                          "text": "Conversion Rate",
                           "font": {
                             "size": 13.98,
                             "family": "Montserrat",
@@ -9384,8 +9384,8 @@
                       ],
                       "decorative": false,
                       "name": "card_label",
-                      "max_length": 20,
-                      "min_length": 10
+                      "max_length": 15,
+                      "min_length": 8
                     }
                   ],
                   "name": "metric_item_2"
@@ -9480,7 +9480,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Final-Stage Drop-off",
+                          "text": "Final Drop-off",
                           "font": {
                             "size": 13.98,
                             "family": "Montserrat",
@@ -9492,8 +9492,8 @@
                       ],
                       "decorative": false,
                       "name": "card_label",
-                      "max_length": 20,
-                      "min_length": 10
+                      "max_length": 15,
+                      "min_length": 8
                     }
                   ],
                   "name": "metric_item_3"
@@ -9588,7 +9588,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Final-Stage Drop-off",
+                          "text": "Final Drop-off",
                           "font": {
                             "size": 13.98,
                             "family": "Montserrat",
@@ -9600,8 +9600,8 @@
                       ],
                       "decorative": false,
                       "name": "card_label",
-                      "max_length": 20,
-                      "min_length": 10
+                      "max_length": 15,
+                      "min_length": 8
                     }
                   ],
                   "name": "metric_item_4"
@@ -9765,7 +9765,7 @@
                       ],
                       "decorative": false,
                       "name": "center_label",
-                      "max_length": 28,
+                      "max_length": 21,
                       "min_length": 14
                     }
                   ],
@@ -10465,8 +10465,8 @@
                           ],
                           "decorative": false,
                           "name": "metric_label_and_change",
-                          "max_length": 42,
-                          "min_length": 21
+                          "max_length": 32,
+                          "min_length": 16
                         }
                       ],
                       "name": "metric_item_1",
@@ -10550,8 +10550,8 @@
                           ],
                           "decorative": false,
                           "name": "metric_label_and_change",
-                          "max_length": 42,
-                          "min_length": 21
+                          "max_length": 32,
+                          "min_length": 16
                         }
                       ],
                       "name": "metric_item_2",
@@ -10635,8 +10635,8 @@
                           ],
                           "decorative": false,
                           "name": "metric_label_and_change",
-                          "max_length": 42,
-                          "min_length": 21
+                          "max_length": 32,
+                          "min_length": 18
                         }
                       ],
                       "name": "metric_item_3",
@@ -10796,8 +10796,8 @@
                       ],
                       "decorative": false,
                       "name": "list_item_text",
-                      "max_length": 72,
-                      "min_length": 36
+                      "max_length": 54,
+                      "min_length": 27
                     }
                   ],
                   "name": "statement_item_1",
@@ -10880,7 +10880,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Encourage stronger interaction with campaign content and channels.",
+                              "text": "Encourage stronger interaction with campaign content.",
                               "font": {
                                 "size": 13.33,
                                 "family": "Montserrat",
@@ -10892,8 +10892,8 @@
                           ],
                           "decorative": false,
                           "name": "list_item_text",
-                          "max_length": 66,
-                          "min_length": 33
+                          "max_length": 54,
+                          "min_length": 27
                         }
                       ],
                       "name": "statement_item_2_content",
@@ -10981,7 +10981,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Increase the number of relevant prospects entering the marketing funnel.",
+                              "text": "Bring more relevant prospects into the funnel.",
                               "font": {
                                 "size": 13.33,
                                 "family": "Montserrat",
@@ -10993,8 +10993,8 @@
                           ],
                           "decorative": false,
                           "name": "list_item_text",
-                          "max_length": 72,
-                          "min_length": 36
+                          "max_length": 54,
+                          "min_length": 27
                         }
                       ],
                       "name": "statement_item_3_content",
@@ -11082,7 +11082,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Generate stronger results while maintaining efficient use of the budget.",
+                              "text": "Deliver stronger results with an efficient budget.",
                               "font": {
                                 "size": 13.33,
                                 "family": "Montserrat",
@@ -11094,8 +11094,8 @@
                           ],
                           "decorative": false,
                           "name": "list_item_text",
-                          "max_length": 72,
-                          "min_length": 36
+                          "max_length": 54,
+                          "min_length": 27
                         }
                       ],
                       "name": "statement_item_4_content",
@@ -11602,7 +11602,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading_and_description",
-                      "max_length": 64,
+                      "max_length": 50,
                       "min_length": 32
                     },
                     {
@@ -11682,7 +11682,7 @@
                       ],
                       "decorative": false,
                       "name": "card_value",
-                      "max_length": 19,
+                      "max_length": 13,
                       "min_length": 10
                     },
                     {
@@ -11787,7 +11787,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading_and_description",
-                      "max_length": 64,
+                      "max_length": 50,
                       "min_length": 32
                     },
                     {
@@ -11867,7 +11867,7 @@
                       ],
                       "decorative": false,
                       "name": "card_value",
-                      "max_length": 19,
+                      "max_length": 13,
                       "min_length": 10
                     },
                     {
@@ -11972,7 +11972,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading_and_description",
-                      "max_length": 64,
+                      "max_length": 50,
                       "min_length": 32
                     },
                     {
@@ -12052,7 +12052,7 @@
                       ],
                       "decorative": false,
                       "name": "card_value",
-                      "max_length": 19,
+                      "max_length": 13,
                       "min_length": 10
                     },
                     {
@@ -12597,8 +12597,8 @@
                       ],
                       "decorative": false,
                       "name": "detail_card_content",
-                      "max_length": 85,
-                      "min_length": 43
+                      "max_length": 65,
+                      "min_length": 42
                     }
                   ],
                   "name": "detail_card_1"
@@ -12708,8 +12708,8 @@
                       ],
                       "decorative": false,
                       "name": "detail_card_content",
-                      "max_length": 85,
-                      "min_length": 43
+                      "max_length": 65,
+                      "min_length": 37
                     }
                   ],
                   "name": "detail_card_2"
@@ -12819,8 +12819,8 @@
                       ],
                       "decorative": false,
                       "name": "detail_card_content",
-                      "max_length": 85,
-                      "min_length": 43
+                      "max_length": 65,
+                      "min_length": 36
                     }
                   ],
                   "name": "detail_card_3"
@@ -13383,7 +13383,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_details",
-                      "max_length": 63,
+                      "max_length": 57,
                       "min_length": 32
                     }
                   ],
@@ -13552,7 +13552,7 @@
                           ],
                           "decorative": false,
                           "name": "metric_details",
-                          "max_length": 63,
+                          "max_length": 57,
                           "min_length": 32
                         }
                       ],
@@ -13731,7 +13731,7 @@
                           ],
                           "decorative": false,
                           "name": "metric_details",
-                          "max_length": 63,
+                          "max_length": 57,
                           "min_length": 32
                         }
                       ],
@@ -13910,7 +13910,7 @@
                           ],
                           "decorative": false,
                           "name": "metric_details",
-                          "max_length": 63,
+                          "max_length": 57,
                           "min_length": 32
                         }
                       ],
@@ -14449,8 +14449,8 @@
                       ],
                       "decorative": false,
                       "name": "summary_metric_label",
-                      "max_length": 35,
-                      "min_length": 18
+                      "max_length": 27,
+                      "min_length": 16
                     },
                     {
                       "type": "flex",
@@ -14566,7 +14566,7 @@
                       ],
                       "decorative": false,
                       "name": "summary_metric_label",
-                      "max_length": 35,
+                      "max_length": 27,
                       "min_length": 18
                     },
                     {
@@ -17129,7 +17129,7 @@
                       ],
                       "decorative": false,
                       "name": "takeaway_description",
-                      "max_length": 138,
+                      "max_length": 123,
                       "min_length": 69
                     }
                   ],
@@ -17486,7 +17486,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_description",
-                      "max_length": 43,
+                      "max_length": 36,
                       "min_length": 22
                     }
                   ],
@@ -17658,7 +17658,7 @@
                               },
                               "runs": [
                                 {
-                                  "text": "Growth in Paid Social",
+                                  "text": "Paid Social",
                                   "font": {
                                     "size": 13.33,
                                     "family": "Montserrat",
@@ -17670,8 +17670,8 @@
                               ],
                               "decorative": false,
                               "name": "primary_metric_label",
-                              "max_length": 21,
-                              "min_length": 10
+                              "max_length": 16,
+                              "min_length": 8
                             }
                           ],
                           "name": "primary_metric",
@@ -17955,7 +17955,7 @@
                               },
                               "runs": [
                                 {
-                                  "text": "Growth from Paid Search",
+                                  "text": "Paid Search",
                                   "font": {
                                     "size": 13.33,
                                     "family": "Montserrat",
@@ -17967,8 +17967,8 @@
                               ],
                               "decorative": false,
                               "name": "primary_metric_label",
-                              "max_length": 21,
-                              "min_length": 10
+                              "max_length": 16,
+                              "min_length": 8
                             }
                           ],
                           "name": "primary_metric",
@@ -19643,7 +19643,7 @@
                               },
                               "runs": [
                                 {
-                                  "text": "Reach & Acquisition",
+                                  "text": "Reach & Growth",
                                   "font": {
                                     "size": 13.33,
                                     "family": "Montserrat",
@@ -19655,8 +19655,8 @@
                               ],
                               "decorative": false,
                               "name": "card_label",
-                              "max_length": 19,
-                              "min_length": 9
+                              "max_length": 14,
+                              "min_length": 7
                             }
                           ],
                           "name": "metric_label_badge"
@@ -19847,7 +19847,7 @@
                               },
                               "runs": [
                                 {
-                                  "text": "Engagement & Visibility",
+                                  "text": "Engagement",
                                   "font": {
                                     "size": 13.33,
                                     "family": "Montserrat",
@@ -19859,8 +19859,8 @@
                               ],
                               "decorative": false,
                               "name": "card_label",
-                              "max_length": 19,
-                              "min_length": 9
+                              "max_length": 14,
+                              "min_length": 7
                             }
                           ],
                           "name": "metric_label_badge"
@@ -21852,7 +21852,7 @@
                           ],
                           "decorative": false,
                           "name": "circle_card_text",
-                          "max_length": 38,
+                          "max_length": 31,
                           "min_length": 19
                         }
                       ],
@@ -21925,7 +21925,7 @@
                           ],
                           "decorative": false,
                           "name": "circle_card_text",
-                          "max_length": 38,
+                          "max_length": 31,
                           "min_length": 19
                         }
                       ],
@@ -21998,7 +21998,7 @@
                           ],
                           "decorative": false,
                           "name": "circle_card_text",
-                          "max_length": 38,
+                          "max_length": 31,
                           "min_length": 19
                         }
                       ],
@@ -22273,7 +22273,7 @@
                           ],
                           "decorative": false,
                           "name": "profile_card_text",
-                          "max_length": 45,
+                          "max_length": 35,
                           "min_length": 23
                         }
                       ],
@@ -22358,7 +22358,7 @@
                           ],
                           "decorative": false,
                           "name": "profile_card_text",
-                          "max_length": 45,
+                          "max_length": 35,
                           "min_length": 23
                         }
                       ],
@@ -22443,7 +22443,7 @@
                           ],
                           "decorative": false,
                           "name": "profile_card_text",
-                          "max_length": 45,
+                          "max_length": 35,
                           "min_length": 23
                         }
                       ],
@@ -22560,7 +22560,7 @@
                       ],
                       "decorative": false,
                       "name": "detail_value",
-                      "max_length": 31,
+                      "max_length": 24,
                       "min_length": 16
                     }
                   ],
@@ -22643,7 +22643,7 @@
                       ],
                       "decorative": false,
                       "name": "detail_value",
-                      "max_length": 31,
+                      "max_length": 24,
                       "min_length": 16
                     }
                   ],
@@ -22726,7 +22726,7 @@
                       ],
                       "decorative": false,
                       "name": "detail_value",
-                      "max_length": 31,
+                      "max_length": 24,
                       "min_length": 16
                     }
                   ],
@@ -22917,7 +22917,7 @@
                               ],
                               "decorative": false,
                               "name": "metric_description",
-                              "max_length": 57,
+                              "max_length": 42,
                               "min_length": 29
                             }
                           ],
@@ -23078,7 +23078,7 @@
                                   ],
                                   "decorative": false,
                                   "name": "metric_description",
-                                  "max_length": 57,
+                                  "max_length": 42,
                                   "min_length": 29
                                 }
                               ],
@@ -23253,7 +23253,7 @@
                                   ],
                                   "decorative": false,
                                   "name": "metric_description",
-                                  "max_length": 57,
+                                  "max_length": 42,
                                   "min_length": 29
                                 }
                               ],
@@ -25161,7 +25161,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Focus on top-performing channels.",
+                              "text": "Focus on top performers.",
                               "font": {
                                 "size": 13.33,
                                 "family": "Montserrat",
@@ -25173,7 +25173,7 @@
                           ],
                           "decorative": false,
                           "name": "step_description",
-                          "max_length": 34,
+                          "max_length": 31,
                           "min_length": 17
                         }
                       ],
@@ -25312,7 +25312,7 @@
                           ],
                           "decorative": false,
                           "name": "step_description",
-                          "max_length": 34,
+                          "max_length": 31,
                           "min_length": 17
                         }
                       ],
@@ -25451,7 +25451,7 @@
                           ],
                           "decorative": false,
                           "name": "step_description",
-                          "max_length": 34,
+                          "max_length": 31,
                           "min_length": 17
                         }
                       ],
@@ -25590,7 +25590,7 @@
                           ],
                           "decorative": false,
                           "name": "step_description",
-                          "max_length": 34,
+                          "max_length": 31,
                           "min_length": 17
                         }
                       ],
@@ -25729,7 +25729,7 @@
                           ],
                           "decorative": false,
                           "name": "step_description",
-                          "max_length": 34,
+                          "max_length": 31,
                           "min_length": 17
                         }
                       ],
@@ -25868,7 +25868,7 @@
                           ],
                           "decorative": false,
                           "name": "step_description",
-                          "max_length": 34,
+                          "max_length": 31,
                           "min_length": 17
                         }
                       ],
@@ -28337,7 +28337,7 @@
               "decorative": false,
               "name": "card_1_text",
               "min_length": 12,
-              "max_length": 56
+              "max_length": 48
             },
             {
               "type": "container",
@@ -28457,7 +28457,7 @@
               "decorative": false,
               "name": "card_2_text",
               "min_length": 12,
-              "max_length": 56
+              "max_length": 48
             },
             {
               "type": "container",
@@ -28577,7 +28577,7 @@
               "decorative": false,
               "name": "card_3_text",
               "min_length": 12,
-              "max_length": 56
+              "max_length": 48
             }
           ]
         }
@@ -29203,7 +29203,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Insights that inform smarter decisions, stronger campaigns, and sustainable growth.",
+                      "text": "Insights that inform smarter decisions and stronger campaigns.",
                       "font": {
                         "size": 13.33,
                         "family": "Montserrat",
@@ -29215,8 +29215,8 @@
                   ],
                   "decorative": false,
                   "name": "supporting_description",
-                  "max_length": 83,
-                  "min_length": 41
+                  "max_length": 62,
+                  "min_length": 31
                 }
               ],
               "name": "closing_copy_stack",
@@ -29378,7 +29378,7 @@
               ],
               "decorative": false,
               "name": "primary_title",
-              "max_length": 33,
+              "max_length": 28,
               "min_length": 17
             }
           ]
@@ -29519,7 +29519,7 @@
               ],
               "decorative": false,
               "name": "summary_text",
-              "max_length": 443,
+              "max_length": 411,
               "min_length": 222
             }
           ]
@@ -30713,8 +30713,8 @@
                       ],
                       "decorative": false,
                       "name": "item_description",
-                      "max_length": 191,
-                      "min_length": 96
+                      "max_length": 177,
+                      "min_length": 66
                     }
                   ],
                   "name": "information_item_1",
@@ -30833,8 +30833,8 @@
                       ],
                       "decorative": false,
                       "name": "item_description",
-                      "max_length": 191,
-                      "min_length": 96
+                      "max_length": 177,
+                      "min_length": 66
                     }
                   ],
                   "name": "information_item_2",
@@ -30953,8 +30953,8 @@
                       ],
                       "decorative": false,
                       "name": "item_description",
-                      "max_length": 191,
-                      "min_length": 96
+                      "max_length": 177,
+                      "min_length": 55
                     }
                   ],
                   "name": "information_item_3",
@@ -31073,8 +31073,8 @@
                       ],
                       "decorative": false,
                       "name": "item_description",
-                      "max_length": 191,
-                      "min_length": 96
+                      "max_length": 177,
+                      "min_length": 64
                     }
                   ],
                   "name": "information_item_4",
@@ -31132,7 +31132,7 @@
               ],
               "decorative": false,
               "name": "summary_description",
-              "max_length": 217,
+              "max_length": 200,
               "min_length": 109
             }
           ]
@@ -31252,7 +31252,7 @@
               ],
               "decorative": false,
               "name": "main_title",
-              "max_length": 42,
+              "max_length": 33,
               "min_length": 21
             }
           ]
@@ -32079,8 +32079,8 @@
                   ],
                   "decorative": false,
                   "name": "description",
-                  "max_length": 159,
-                  "min_length": 80
+                  "max_length": 133,
+                  "min_length": 53
                 }
               ],
               "name": "introductory_text_stack",
@@ -32245,7 +32245,7 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 161,
+                              "max_length": 144,
                               "min_length": 81
                             }
                           ],
@@ -32357,7 +32357,7 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 161,
+                              "max_length": 144,
                               "min_length": 81
                             }
                           ],
@@ -32469,7 +32469,7 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 161,
+                              "max_length": 144,
                               "min_length": 81
                             }
                           ],
@@ -32581,7 +32581,7 @@
                               ],
                               "decorative": false,
                               "name": "step_description",
-                              "max_length": 161,
+                              "max_length": 144,
                               "min_length": 81
                             }
                           ],
@@ -32887,7 +32887,7 @@
                           ],
                           "decorative": false,
                           "name": "metric_description",
-                          "max_length": 85,
+                          "max_length": 73,
                           "min_length": 43
                         }
                       ],
@@ -33001,7 +33001,7 @@
                               ],
                               "decorative": false,
                               "name": "metric_description",
-                              "max_length": 85,
+                              "max_length": 73,
                               "min_length": 43
                             }
                           ],
@@ -33546,8 +33546,8 @@
                           ],
                           "decorative": false,
                           "name": "summary_card_description",
-                          "max_length": 200,
-                          "min_length": 100
+                          "max_length": 184,
+                          "min_length": 86
                         }
                       ],
                       "name": "summary_card_text_stack",
@@ -34148,7 +34148,7 @@
                   ],
                   "decorative": false,
                   "name": "headline",
-                  "max_length": 51,
+                  "max_length": 41,
                   "min_length": 26,
                   "position": {
                     "x": 0,
@@ -34356,7 +34356,7 @@
                       ],
                       "decorative": false,
                       "name": "center_label",
-                      "max_length": 28,
+                      "max_length": 21,
                       "min_length": 14
                     }
                   ],
@@ -35520,8 +35520,8 @@
                           ],
                           "decorative": false,
                           "name": "metric_label_and_change",
-                          "max_length": 42,
-                          "min_length": 21
+                          "max_length": 32,
+                          "min_length": 16
                         }
                       ],
                       "name": "metric_item_1",
@@ -35605,8 +35605,8 @@
                           ],
                           "decorative": false,
                           "name": "metric_label_and_change",
-                          "max_length": 42,
-                          "min_length": 21
+                          "max_length": 32,
+                          "min_length": 16
                         }
                       ],
                       "name": "metric_item_2",
@@ -35690,8 +35690,8 @@
                           ],
                           "decorative": false,
                           "name": "metric_label_and_change",
-                          "max_length": 42,
-                          "min_length": 21
+                          "max_length": 32,
+                          "min_length": 18
                         }
                       ],
                       "name": "metric_item_3",
@@ -35832,8 +35832,8 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 145,
-                      "min_length": 73
+                      "max_length": 129,
+                      "min_length": 58
                     }
                   ],
                   "name": "insight_card_1"
@@ -35940,8 +35940,8 @@
                       ],
                       "decorative": false,
                       "name": "card_description",
-                      "max_length": 145,
-                      "min_length": 73
+                      "max_length": 129,
+                      "min_length": 64
                     }
                   ],
                   "name": "insight_card_2"
@@ -36188,8 +36188,8 @@
                       ],
                       "decorative": false,
                       "name": "list_item_text",
-                      "max_length": 72,
-                      "min_length": 36
+                      "max_length": 54,
+                      "min_length": 27
                     }
                   ],
                   "name": "statement_item_1",
@@ -36272,7 +36272,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Encourage stronger interaction with campaign content and channels.",
+                              "text": "Encourage stronger interaction with campaign content.",
                               "font": {
                                 "size": 13.33,
                                 "family": "Montserrat",
@@ -36284,8 +36284,8 @@
                           ],
                           "decorative": false,
                           "name": "list_item_text",
-                          "max_length": 66,
-                          "min_length": 33
+                          "max_length": 54,
+                          "min_length": 27
                         }
                       ],
                       "name": "statement_item_2_content",
@@ -36373,7 +36373,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Increase the number of relevant prospects entering the marketing funnel.",
+                              "text": "Bring more relevant prospects into the funnel.",
                               "font": {
                                 "size": 13.33,
                                 "family": "Montserrat",
@@ -36385,8 +36385,8 @@
                           ],
                           "decorative": false,
                           "name": "list_item_text",
-                          "max_length": 72,
-                          "min_length": 36
+                          "max_length": 54,
+                          "min_length": 27
                         }
                       ],
                       "name": "statement_item_3_content",
@@ -36474,7 +36474,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Generate stronger results while maintaining efficient use of the budget.",
+                              "text": "Deliver stronger results with an efficient budget.",
                               "font": {
                                 "size": 13.33,
                                 "family": "Montserrat",
@@ -36486,8 +36486,8 @@
                           ],
                           "decorative": false,
                           "name": "list_item_text",
-                          "max_length": 72,
-                          "min_length": 36
+                          "max_length": 54,
+                          "min_length": 27
                         }
                       ],
                       "name": "statement_item_4_content",
@@ -36578,7 +36578,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 25,
+                  "max_length": 19,
                   "min_length": 13
                 },
                 {
@@ -36893,7 +36893,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading_and_description",
-                      "max_length": 64,
+                      "max_length": 50,
                       "min_length": 32
                     },
                     {
@@ -36973,7 +36973,7 @@
                       ],
                       "decorative": false,
                       "name": "card_value",
-                      "max_length": 19,
+                      "max_length": 13,
                       "min_length": 10
                     },
                     {
@@ -37078,7 +37078,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading_and_description",
-                      "max_length": 64,
+                      "max_length": 50,
                       "min_length": 32
                     },
                     {
@@ -37158,7 +37158,7 @@
                       ],
                       "decorative": false,
                       "name": "card_value",
-                      "max_length": 19,
+                      "max_length": 13,
                       "min_length": 10
                     },
                     {
@@ -37263,7 +37263,7 @@
                       ],
                       "decorative": false,
                       "name": "card_heading_and_description",
-                      "max_length": 64,
+                      "max_length": 50,
                       "min_length": 32
                     },
                     {
@@ -37343,7 +37343,7 @@
                       ],
                       "decorative": false,
                       "name": "card_value",
-                      "max_length": 19,
+                      "max_length": 13,
                       "min_length": 10
                     },
                     {
@@ -37513,8 +37513,8 @@
                       ],
                       "decorative": false,
                       "name": "detail_card_content",
-                      "max_length": 85,
-                      "min_length": 43
+                      "max_length": 65,
+                      "min_length": 42
                     }
                   ],
                   "name": "detail_card_1"
@@ -37624,8 +37624,8 @@
                       ],
                       "decorative": false,
                       "name": "detail_card_content",
-                      "max_length": 85,
-                      "min_length": 43
+                      "max_length": 65,
+                      "min_length": 37
                     }
                   ],
                   "name": "detail_card_2"
@@ -37735,8 +37735,8 @@
                       ],
                       "decorative": false,
                       "name": "detail_card_content",
-                      "max_length": 85,
-                      "min_length": 43
+                      "max_length": 65,
+                      "min_length": 36
                     }
                   ],
                   "name": "detail_card_3"
@@ -38599,8 +38599,8 @@
                       ],
                       "decorative": false,
                       "name": "metric_label_with_delta",
-                      "max_length": 42,
-                      "min_length": 21
+                      "max_length": 32,
+                      "min_length": 19
                     }
                   ],
                   "name": "metric_item_1"
@@ -38707,8 +38707,8 @@
                       ],
                       "decorative": false,
                       "name": "metric_label_with_delta",
-                      "max_length": 42,
-                      "min_length": 21
+                      "max_length": 32,
+                      "min_length": 14
                     }
                   ],
                   "name": "metric_item_2"
@@ -38815,8 +38815,8 @@
                       ],
                       "decorative": false,
                       "name": "metric_label_with_delta",
-                      "max_length": 42,
-                      "min_length": 21
+                      "max_length": 32,
+                      "min_length": 13
                     }
                   ],
                   "name": "metric_item_3"
@@ -38923,8 +38923,8 @@
                       ],
                       "decorative": false,
                       "name": "metric_label_with_delta",
-                      "max_length": 42,
-                      "min_length": 21
+                      "max_length": 32,
+                      "min_length": 20
                     }
                   ],
                   "name": "metric_item_4"
@@ -39078,7 +39078,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Key performance metrics alongside the trend that shaped results throughout the reporting period.",
+                      "text": "Key metrics alongside the trend that shaped this period.",
                       "font": {
                         "size": 13.33,
                         "family": "Montserrat",
@@ -39090,8 +39090,8 @@
                   ],
                   "decorative": false,
                   "name": "intro_description",
-                  "max_length": 96,
-                  "min_length": 48
+                  "max_length": 70,
+                  "min_length": 35
                 }
               ],
               "name": "title_intro_stack",
@@ -39483,7 +39483,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_details",
-                      "max_length": 63,
+                      "max_length": 57,
                       "min_length": 32
                     }
                   ],
@@ -39652,7 +39652,7 @@
                           ],
                           "decorative": false,
                           "name": "metric_details",
-                          "max_length": 63,
+                          "max_length": 57,
                           "min_length": 32
                         }
                       ],
@@ -39831,7 +39831,7 @@
                           ],
                           "decorative": false,
                           "name": "metric_details",
-                          "max_length": 63,
+                          "max_length": 57,
                           "min_length": 32
                         }
                       ],
@@ -40010,7 +40010,7 @@
                           ],
                           "decorative": false,
                           "name": "metric_details",
-                          "max_length": 63,
+                          "max_length": 57,
                           "min_length": 32
                         }
                       ],
@@ -40648,8 +40648,8 @@
                       ],
                       "decorative": false,
                       "name": "summary_metric_label",
-                      "max_length": 35,
-                      "min_length": 18
+                      "max_length": 27,
+                      "min_length": 16
                     },
                     {
                       "type": "flex",
@@ -40765,7 +40765,7 @@
                       ],
                       "decorative": false,
                       "name": "summary_metric_label",
-                      "max_length": 35,
+                      "max_length": 27,
                       "min_length": 18
                     },
                     {
@@ -42604,7 +42604,7 @@
                   ],
                   "decorative": false,
                   "name": "slide_title",
-                  "max_length": 30,
+                  "max_length": 22,
                   "min_length": 15
                 },
                 {
@@ -42955,7 +42955,7 @@
                       ],
                       "decorative": false,
                       "name": "metric_description",
-                      "max_length": 43,
+                      "max_length": 36,
                       "min_length": 22
                     }
                   ],
@@ -43112,7 +43112,7 @@
                       ],
                       "decorative": false,
                       "name": "takeaway_description",
-                      "max_length": 138,
+                      "max_length": 123,
                       "min_length": 69
                     }
                   ],
@@ -43262,7 +43262,7 @@
                               },
                               "runs": [
                                 {
-                                  "text": "Growth in Paid Social",
+                                  "text": "Paid Social",
                                   "font": {
                                     "size": 13.33,
                                     "family": "Montserrat",
@@ -43274,8 +43274,8 @@
                               ],
                               "decorative": false,
                               "name": "primary_metric_label",
-                              "max_length": 21,
-                              "min_length": 10
+                              "max_length": 16,
+                              "min_length": 8
                             }
                           ],
                           "name": "primary_metric",
@@ -43559,7 +43559,7 @@
                               },
                               "runs": [
                                 {
-                                  "text": "Growth from Paid Search",
+                                  "text": "Paid Search",
                                   "font": {
                                     "size": 13.33,
                                     "family": "Montserrat",
@@ -43571,8 +43571,8 @@
                               ],
                               "decorative": false,
                               "name": "primary_metric_label",
-                              "max_length": 21,
-                              "min_length": 10
+                              "max_length": 16,
+                              "min_length": 8
                             }
                           ],
                           "name": "primary_metric",
@@ -43846,7 +43846,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 30,
+                  "max_length": 29,
                   "min_length": 15
                 },
                 {
@@ -43881,8 +43881,8 @@
                   ],
                   "decorative": false,
                   "name": "subtitle",
-                  "max_length": 460,
-                  "min_length": 230
+                  "max_length": 412,
+                  "min_length": 92
                 }
               ],
               "name": "header_copy_stack",
@@ -43951,7 +43951,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 37,
+                  "max_length": 32,
                   "min_length": 19
                 },
                 {
@@ -45166,7 +45166,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 37,
+                  "max_length": 29,
                   "min_length": 19
                 },
                 {
@@ -45189,7 +45189,7 @@
                   },
                   "runs": [
                     {
-                      "text": "A visual overview of channel contribution, growth, and performance.",
+                      "text": "Channel contribution, growth and performance.",
                       "font": {
                         "size": 13.33,
                         "family": "Montserrat",
@@ -45201,8 +45201,8 @@
                   ],
                   "decorative": false,
                   "name": "subtitle",
-                  "max_length": 67,
-                  "min_length": 33
+                  "max_length": 48,
+                  "min_length": 24
                 }
               ],
               "name": "title_and_subtitle_stack",
@@ -45901,7 +45901,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 30,
+                  "max_length": 28,
                   "min_length": 15
                 },
                 {
@@ -47095,7 +47095,7 @@
                               },
                               "runs": [
                                 {
-                                  "text": "Reach & Acquisition",
+                                  "text": "Reach & Growth",
                                   "font": {
                                     "size": 13.33,
                                     "family": "Montserrat",
@@ -47107,8 +47107,8 @@
                               ],
                               "decorative": false,
                               "name": "card_label",
-                              "max_length": 19,
-                              "min_length": 9
+                              "max_length": 14,
+                              "min_length": 7
                             }
                           ],
                           "name": "metric_label_badge"
@@ -47299,7 +47299,7 @@
                               },
                               "runs": [
                                 {
-                                  "text": "Engagement & Visibility",
+                                  "text": "Engagement",
                                   "font": {
                                     "size": 13.33,
                                     "family": "Montserrat",
@@ -47311,8 +47311,8 @@
                               ],
                               "decorative": false,
                               "name": "card_label",
-                              "max_length": 19,
-                              "min_length": 9
+                              "max_length": 14,
+                              "min_length": 7
                             }
                           ],
                           "name": "metric_label_badge"
@@ -47744,8 +47744,8 @@
                   ],
                   "decorative": false,
                   "name": "subtitle",
-                  "max_length": 238,
-                  "min_length": 119
+                  "max_length": 200,
+                  "min_length": 68
                 }
               ],
               "name": "title_stack",
@@ -47929,7 +47929,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Overall Conversion Rate",
+                          "text": "Conversion Rate",
                           "font": {
                             "size": 13.98,
                             "family": "Montserrat",
@@ -47941,8 +47941,8 @@
                       ],
                       "decorative": false,
                       "name": "card_label",
-                      "max_length": 20,
-                      "min_length": 10
+                      "max_length": 15,
+                      "min_length": 8
                     }
                   ],
                   "name": "metric_item_1"
@@ -48037,7 +48037,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Overall Conversion Rate",
+                          "text": "Conversion Rate",
                           "font": {
                             "size": 13.98,
                             "family": "Montserrat",
@@ -48049,8 +48049,8 @@
                       ],
                       "decorative": false,
                       "name": "card_label",
-                      "max_length": 20,
-                      "min_length": 10
+                      "max_length": 15,
+                      "min_length": 8
                     }
                   ],
                   "name": "metric_item_2"
@@ -48145,7 +48145,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Final-Stage Drop-off",
+                          "text": "Final Drop-off",
                           "font": {
                             "size": 13.98,
                             "family": "Montserrat",
@@ -48157,8 +48157,8 @@
                       ],
                       "decorative": false,
                       "name": "card_label",
-                      "max_length": 20,
-                      "min_length": 10
+                      "max_length": 15,
+                      "min_length": 8
                     }
                   ],
                   "name": "metric_item_3"
@@ -48253,7 +48253,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Final-Stage Drop-off",
+                          "text": "Final Drop-off",
                           "font": {
                             "size": 13.98,
                             "family": "Montserrat",
@@ -48265,8 +48265,8 @@
                       ],
                       "decorative": false,
                       "name": "card_label",
-                      "max_length": 20,
-                      "min_length": 10
+                      "max_length": 15,
+                      "min_length": 8
                     }
                   ],
                   "name": "metric_item_4"
@@ -50057,7 +50057,7 @@
                           ],
                           "decorative": false,
                           "name": "circle_card_text",
-                          "max_length": 38,
+                          "max_length": 31,
                           "min_length": 19
                         }
                       ],
@@ -50130,7 +50130,7 @@
                           ],
                           "decorative": false,
                           "name": "circle_card_text",
-                          "max_length": 38,
+                          "max_length": 31,
                           "min_length": 19
                         }
                       ],
@@ -50203,7 +50203,7 @@
                           ],
                           "decorative": false,
                           "name": "circle_card_text",
-                          "max_length": 38,
+                          "max_length": 31,
                           "min_length": 19
                         }
                       ],
@@ -50478,7 +50478,7 @@
                           ],
                           "decorative": false,
                           "name": "profile_card_text",
-                          "max_length": 45,
+                          "max_length": 35,
                           "min_length": 23
                         }
                       ],
@@ -50563,7 +50563,7 @@
                           ],
                           "decorative": false,
                           "name": "profile_card_text",
-                          "max_length": 45,
+                          "max_length": 35,
                           "min_length": 23
                         }
                       ],
@@ -50648,7 +50648,7 @@
                           ],
                           "decorative": false,
                           "name": "profile_card_text",
-                          "max_length": 45,
+                          "max_length": 35,
                           "min_length": 23
                         }
                       ],
@@ -50716,7 +50716,7 @@
                   ],
                   "decorative": false,
                   "name": "title",
-                  "max_length": 33,
+                  "max_length": 31,
                   "min_length": 17
                 },
                 {
@@ -50858,7 +50858,7 @@
                       ],
                       "decorative": false,
                       "name": "detail_value",
-                      "max_length": 31,
+                      "max_length": 24,
                       "min_length": 16
                     }
                   ],
@@ -50941,7 +50941,7 @@
                       ],
                       "decorative": false,
                       "name": "detail_value",
-                      "max_length": 31,
+                      "max_length": 24,
                       "min_length": 16
                     }
                   ],
@@ -51024,7 +51024,7 @@
                       ],
                       "decorative": false,
                       "name": "detail_value",
-                      "max_length": 31,
+                      "max_length": 24,
                       "min_length": 16
                     }
                   ],
@@ -51215,7 +51215,7 @@
                               ],
                               "decorative": false,
                               "name": "metric_description",
-                              "max_length": 57,
+                              "max_length": 42,
                               "min_length": 29
                             }
                           ],
@@ -51376,7 +51376,7 @@
                                   ],
                                   "decorative": false,
                                   "name": "metric_description",
-                                  "max_length": 57,
+                                  "max_length": 42,
                                   "min_length": 29
                                 }
                               ],
@@ -51551,7 +51551,7 @@
                                   ],
                                   "decorative": false,
                                   "name": "metric_description",
-                                  "max_length": 57,
+                                  "max_length": 42,
                                   "min_length": 29
                                 }
                               ],
@@ -53964,7 +53964,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Focus on top-performing channels.",
+                              "text": "Focus on top performers.",
                               "font": {
                                 "size": 13.33,
                                 "family": "Montserrat",
@@ -53976,7 +53976,7 @@
                           ],
                           "decorative": false,
                           "name": "step_description",
-                          "max_length": 34,
+                          "max_length": 31,
                           "min_length": 17
                         }
                       ],
@@ -54115,7 +54115,7 @@
                           ],
                           "decorative": false,
                           "name": "step_description",
-                          "max_length": 34,
+                          "max_length": 31,
                           "min_length": 17
                         }
                       ],
@@ -54254,7 +54254,7 @@
                           ],
                           "decorative": false,
                           "name": "step_description",
-                          "max_length": 34,
+                          "max_length": 31,
                           "min_length": 17
                         }
                       ],
@@ -54393,7 +54393,7 @@
                           ],
                           "decorative": false,
                           "name": "step_description",
-                          "max_length": 34,
+                          "max_length": 31,
                           "min_length": 17
                         }
                       ],
@@ -54532,7 +54532,7 @@
                           ],
                           "decorative": false,
                           "name": "step_description",
-                          "max_length": 34,
+                          "max_length": 31,
                           "min_length": 17
                         }
                       ],
@@ -54671,7 +54671,7 @@
                           ],
                           "decorative": false,
                           "name": "step_description",
-                          "max_length": 34,
+                          "max_length": 31,
                           "min_length": 17
                         }
                       ],
@@ -55208,7 +55208,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Insights that inform smarter decisions, stronger campaigns, and sustainable growth.",
+                      "text": "Insights that inform smarter decisions and stronger campaigns.",
                       "font": {
                         "size": 13.33,
                         "family": "Montserrat",
@@ -55220,8 +55220,8 @@
                   ],
                   "decorative": false,
                   "name": "supporting_description",
-                  "max_length": 83,
-                  "min_length": 41
+                  "max_length": 62,
+                  "min_length": 31
                 }
               ],
               "name": "closing_copy_stack",
@@ -57723,7 +57723,7 @@
               "decorative": false,
               "name": "card_1_text",
               "min_length": 12,
-              "max_length": 56
+              "max_length": 48
             },
             {
               "type": "container",
@@ -57843,7 +57843,7 @@
               "decorative": false,
               "name": "card_2_text",
               "min_length": 12,
-              "max_length": 56
+              "max_length": 48
             },
             {
               "type": "container",
@@ -57963,7 +57963,7 @@
               "decorative": false,
               "name": "card_3_text",
               "min_length": 12,
-              "max_length": 56
+              "max_length": 48
             }
           ]
         }
@@ -58687,7 +58687,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Insights that inform smarter decisions, stronger campaigns, and sustainable growth.",
+                      "text": "Insights that inform smarter decisions and stronger campaigns.",
                       "font": {
                         "size": 13.33,
                         "family": "Montserrat",
@@ -58699,8 +58699,8 @@
                   ],
                   "decorative": false,
                   "name": "supporting_description",
-                  "max_length": 83,
-                  "min_length": 41
+                  "max_length": 62,
+                  "min_length": 31
                 }
               ],
               "name": "closing_copy_stack",
