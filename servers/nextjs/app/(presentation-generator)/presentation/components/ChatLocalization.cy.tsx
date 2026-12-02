@@ -1,10 +1,11 @@
-// Exercises chat loading, empty history and preset prompts in both interface
+// Exercises chat loading, empty history and preset prompts in the supported interface
 // languages against an in-memory chat adapter.
 import { NextIntlClientProvider } from "next-intl";
 import { Provider } from "react-redux";
 import { AppDirectionProvider } from "@/components/AppDirectionProvider";
 import { getLocaleDir } from "@/i18n/config";
 import arabicMessages from "@/messages/ar.json";
+import germanMessages from "@/messages/de.json";
 import englishMessages from "@/messages/en.json";
 import { store } from "@/store/store";
 import Chat, { type ChatApiAdapter } from "./Chat";
@@ -12,6 +13,7 @@ import { TemplatePreviewLoadingState } from "../../template-preview/components/e
 
 const locales = [
   { locale: "en", messages: englishMessages },
+  { locale: "de", messages: germanMessages },
   { locale: "ar", messages: arabicMessages },
 ] as const;
 
