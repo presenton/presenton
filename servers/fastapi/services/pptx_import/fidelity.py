@@ -1176,7 +1176,12 @@ def _container(vector: dict, text: dict) -> Optional[dict]:
     padding = {key: max(0.0, value) for key, value in padding.items()}
     alignment = text.get("alignment") if isinstance(text.get("alignment"), dict) else {}
     child = {key: value for key, value in text.items() if key not in ("position", "size")}
-    child["alignment"] = {k: v for k, v in alignment.items() if k != "vertical"}
+    # The text fills the card's content box and keeps its own anchor: a flow child without a
+    # size is drawn one line wide by the export renderer, and has no box for presenter placement.
+    child["size"] = {
+        "width": round(max(1.0, w - padding["left"] - padding["right"]), 2),
+        "height": round(max(1.0, h - padding["top"] - padding["bottom"]), 2),
+    }
     container: dict[str, Any] = {
         "type": "container",
         "position": {"x": round(x, 2), "y": round(y, 2)},

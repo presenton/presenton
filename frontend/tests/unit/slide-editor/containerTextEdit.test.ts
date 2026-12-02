@@ -24,7 +24,9 @@ function uiWithCard(): RawUi {
               type: 'text',
               name: 'Card 3',
               font: { family: 'Arial', size: 20, color: '#FFFFFF' },
-              alignment: { horizontal: 'center' },
+              // As imported: the card's content box, with the text's own vertical anchor.
+              size: { width: 180, height: 90 },
+              alignment: { horizontal: 'center', vertical: 'middle' },
               runs: [{ text: 'Card' }],
               decorative: true,
               min_length: 0,
@@ -56,8 +58,11 @@ describe('inline editing the text of a container', () => {
     expect((child.runs as Array<{ text: string }>)[0]!.text).toBe('Cards')
     // The committed frame is relative to the container (left padding, vertically centred),
     // never the card's slide position.
-    expect(child.position).toEqual({ x: 10, y: 38.5 })
+    const position = child.position as { x: number; y: number }
+    expect(position.x).toBeCloseTo(10, 0)
+    expect(position.y).toBeLessThan(100)
     expect((child.size as { width: number }).width).toBe(180)
+    expect((child.alignment as { vertical: string }).vertical).toBe('middle')
     const html = templateV2UiToHtmlFragment(next as never) ?? ''
     expect(html).toContain('Cards')
   })

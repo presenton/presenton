@@ -112,13 +112,12 @@ Fonts, WMF/EMF, smiley/multi-part presets, rotated presets, live autofit.
 
 ## Status (2026-12-02)
 
-Built, uncommitted on `dev`. On the IFRS deck: 40 of 104 text boxes get `paragraphs` (the rest are
+Built and committed on `dev`. On the IFRS deck: 40 of 104 text boxes get `paragraphs` (the rest are
 single-style and need none), 25 shape+text pairs become containers, every layout validates.
-Verified: inline-editing a container's text keeps its frame relative to the container
-(`frontend/tests/unit/slide-editor/containerTextEdit.test.ts`); presenter corner placement on imported
-slides counts merged cards (`content_element_boxes`, `include_decorative` only, so generation is
-unchanged). The paragraph resolver also reads the theme's `objectDefaults` (spDef/txDef) and
-tolerates empty paragraphs and a leading soft break the converter drops.
-
-Not yet verified end to end: re-import after a rebuild, editor round trip through the API, PDF export
-through the Next.js renderer copy.
+A merged card's text keeps a size (the card's content box) and its own vertical anchor, with no
+position: the Next.js export renderer draws a sizeless flow child one line wide, and presenter
+placement only sees content with a box. Verified live: re-import on the rebuilt stack and a PDF export
+(paragraph alignment, bullets and wrapped, centred card text); inline-editing a card's text keeps its
+frame relative to the card (`frontend/tests/unit/slide-editor/containerTextEdit.test.ts`). The
+paragraph resolver also reads the theme's `objectDefaults` (spDef/txDef) and tolerates empty
+paragraphs and a leading soft break the converter drops.

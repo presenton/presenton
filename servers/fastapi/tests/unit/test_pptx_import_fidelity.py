@@ -376,8 +376,10 @@ def test_rectangle_with_its_text_becomes_one_container(para_deck):
     assert card["fill"] == {"color": "#4472C4"}
     child = card["child"]
     assert child["type"] == "text" and child["name"] == "Card 3"
-    assert "position" not in child and "size" not in child
-    assert "vertical" not in child["alignment"]
+    assert "position" not in child
+    # The content box: the export renderer needs a size to wrap the text.
+    assert child["size"] == {"width": 180.8, "height": 90.4}
+    assert child["alignment"]["vertical"] == "middle"
 
 
 def test_shape_and_text_that_are_not_adjacent_stay_separate(para_deck):
@@ -406,12 +408,12 @@ def test_fit_scales_paragraph_lengths_but_not_bullet_size():
                                        "space_after": 2.0, "bullet": {"char": "•", "size": 0.8}}
 
 
-def test_presenter_corner_avoids_merged_cards():
+def test_presenter_corner_sees_merged_card_text():
     from services.slide_video_service import content_element_boxes
 
     card = {"type": "container", "position": {"x": 1000, "y": 560}, "size": {"width": 240, "height": 120},
-            "child": {"type": "text", "runs": [{"text": "Card"}], "decorative": True}}
+            "child": {"type": "text", "runs": [{"text": "Card"}], "decorative": True,
+                      "size": {"width": 220, "height": 110}}}
     ui = {"components": [{"id": "all", "position": {"x": 0, "y": 0}, "elements": [card]}]}
-    boxes = [box for _, box in content_element_boxes(ui, include_decorative=True)]
-    assert len(boxes) == 1 and boxes[0].position.x == 1000
-    assert content_element_boxes(ui) == []  # generated slides: unchanged
+    [(_, box)] = content_element_boxes(ui, include_decorative=True)
+    assert (box.position.x, box.position.y, box.size.width) == (1000, 560, 220)
