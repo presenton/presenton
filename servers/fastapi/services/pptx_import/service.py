@@ -13,6 +13,7 @@ from pydantic import ValidationError
 from constants.presentation import MAX_NUMBER_OF_SLIDES
 from models.presentation_import import ImportPresentationRequest
 from services.export_task_service import EXPORT_TASK_SERVICE
+from services.pptx_import.fidelity import improve_imported_layouts
 from services.pptx_import.fit import fit_slide_to_stage, slide_background_color
 from services.pptx_import.notes import align_speaker_notes, read_speaker_notes
 from services.pptx_import.presenter_slots import (
@@ -131,7 +132,10 @@ async def build_imported_deck(request: ImportPresentationRequest) -> ImportedDec
         layouts = layouts[:MAX_NUMBER_OF_SLIDES]
 
     width, height = _preview_dimensions_from_pptx(pptx_path)
-    notes = await _speaker_notes(pptx_path, [layout["id"] for layout in layouts])
+    layouts = await asyncio.to_thread(
+        improve_imported_layouts, pptx_path, layouts, width
+    )
+    notes =await _speaker_notes(pptx_path, [layout["id"] for layout in layouts])
     slides = [
         ImportedSlide(
             ui={
