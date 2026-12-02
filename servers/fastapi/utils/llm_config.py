@@ -57,7 +57,6 @@ from utils.get_env import (
     get_litellm_base_url_env,
     get_lmstudio_api_key_env,
     get_lmstudio_base_url_env,
-    get_ollama_url_env,
     get_openai_api_key_env,
     get_openrouter_api_key_env,
     get_openrouter_base_url_env,
@@ -81,6 +80,7 @@ from utils.get_env import (
 )
 from utils.available_models import normalize_openai_compatible_base_url
 from utils.llm_provider import get_llm_provider
+from utils.ollama import _get_ollama_url
 from utils.parsers import parse_bool_or_none
 
 
@@ -390,7 +390,7 @@ def _get_llm_config(*, use_openai_responses_api: bool = False) -> ClientConfig:
             return LMStudioClientConfig(**kwargs)
         case LLMProvider.OLLAMA:
             return OpenAIClientConfig(
-                base_url=(get_ollama_url_env() or "http://localhost:11434") + "/v1",
+                base_url=f"{_get_ollama_url()}/v1",
                 api_key="ollama",
             )
         case LLMProvider.CUSTOM:
