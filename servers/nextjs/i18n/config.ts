@@ -9,6 +9,8 @@ export type AppLocale = (typeof SUPPORTED_LOCALES)[number]["code"];
 
 export const DEFAULT_LOCALE: AppLocale = "en";
 
+const LANGUAGE_RANGE = /^([a-z]{1,8}(?:-[a-z0-9]{1,8})*)(?:\s*;\s*q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?))?$/i;
+
 export function isAppLocale(value: string | null | undefined): value is AppLocale {
   return SUPPORTED_LOCALES.some((locale) => locale.code === value);
 }
@@ -31,19 +33,16 @@ export function resolveLocale(
 
   const ranked = (acceptLanguage ?? "")
     .split(",")
-    .map((part) => {
-      const [tag, quality] = part.trim().split(";q=");
-      return { tag: tag.trim().toLowerCase(), quality: quality ? Number(quality) : 1 };
+    .flatMap((part) => {
+      const match = LANGUAGE_RANGE.exec(part.trim());
+      if (!match) return [];
+
+      const [, tag, weight = "1"] = match;
+      const locale = tag.toLowerCase().split("-")[0];
+      const quality = Number(weight);
+      return isAppLocale(locale) && quality > 0 ? [{ locale, quality }] : [];
     })
-    .filter((entry) => entry.tag.length > 0)
     .sort((a, b) => b.quality - a.quality);
 
-  for (const { tag } of ranked) {
-    const base = tag.split("-")[0];
-    if (isAppLocale(base)) {
-      return base;
-    }
-  }
-
-  return DEFAULT_LOCALE;
+  return ranked[0]?.locale ?? DEFAULT_LOCALE;
 }

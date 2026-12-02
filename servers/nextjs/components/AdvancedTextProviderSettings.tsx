@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   Check,
   ChevronDown,
@@ -33,7 +34,8 @@ import {
 import { notify } from "@/components/ui/sonner";
 import { LLMConfig } from "@/types/llm_config";
 import { getApiErrorMessage, getApiUrl } from "@/utils/api";
-import { useTranslations } from "next-intl";
+import { useCodexModels } from "@/components/CodexModelCatalog";
+import { getCodexReasoningEfforts, isCodexProvider } from "@/utils/codexModels";
 
 type ConfigValue = string | boolean | number | string[];
 
@@ -52,10 +54,10 @@ interface Props {
 
 interface SelectOption {
   value: string;
-  labelKey: string;
+  label: string;
 }
 
-const REASONING_EFFORT_OPTIONS: SelectOption[] = [
+const REASONING_EFFORT_OPTIONS = [
   { value: "model_default", labelKey: "reasoningEffortOptions.modelDefault" },
   { value: "minimal", labelKey: "reasoningEffortOptions.minimal" },
   { value: "low", labelKey: "reasoningEffortOptions.low" },
@@ -65,7 +67,7 @@ const REASONING_EFFORT_OPTIONS: SelectOption[] = [
   { value: "max", labelKey: "reasoningEffortOptions.max" },
 ];
 
-const REASONING_MODE_OPTIONS: SelectOption[] = [
+const REASONING_MODE_OPTIONS = [
   { value: "model_default", labelKey: "reasoningModeOptions.modelDefault" },
   { value: "enabled", labelKey: "reasoningModeOptions.on" },
   { value: "disabled", labelKey: "reasoningModeOptions.off" },
@@ -80,6 +82,7 @@ const MODEL_FIELDS: Partial<Record<string, keyof LLMConfig>> = {
   bedrock: "BEDROCK_MODEL",
   cerebras: "CEREBRAS_MODEL",
   codex: "CODEX_MODEL",
+  chatgpt: "CODEX_MODEL",
   custom: "CUSTOM_MODEL",
   deepseek: "DEEPSEEK_MODEL",
   fireworks: "FIREWORKS_MODEL",
@@ -114,7 +117,6 @@ function SettingSelect({
   disabled?: boolean;
   onValueChange: (value: string) => void;
 }) {
-  const t = useTranslations("settings.providers.advanced");
   return (
     <div className="min-w-0">
       <label className="mb-2 block text-sm font-medium text-[#303036]">
@@ -131,7 +133,7 @@ function SettingSelect({
         <SelectContent className="z-[80] rounded-lg border-[#EDEEEF] bg-white">
           {options.map((option) => (
             <SelectItem key={option.value} value={option.value}>
-              {t(option.labelKey)}
+              {option.label}
             </SelectItem>
           ))}
         </SelectContent>
@@ -169,6 +171,40 @@ const deduplicateProviders = (providers: ProviderOption[]) => {
 
 export default function AdvancedTextProviderSettings({ config, onChange }: Props) {
   const t = useTranslations("settings.providers.advanced");
+  const catalog = useCodexModels();
+  const codex = isCodexProvider(config.LLM);
+  const codexModel =
+    codex && catalog.status === "ready"
+      ? catalog.models.find((model) => model.id === config.CODEX_MODEL)
+      : undefined;
+  const codexEfforts = getCodexReasoningEfforts(codexModel);
+  const reasoningModeOptions = REASONING_MODE_OPTIONS.map(({ value, labelKey }) => ({
+    value,
+    label: t(labelKey),
+  }));
+  const standardEffortOptions = REASONING_EFFORT_OPTIONS.map(({ value, labelKey }) => ({
+    value,
+    label: t(labelKey),
+  }));
+  const effortOptions = codex
+    ? [
+        { value: "model_default", label: t("reasoningEffortOptions.modelDefault") },
+        ...codexEfforts.map((effort) => ({
+          value: effort,
+          label: effort === "none"
+            ? t("reasoningEffortOptions.none")
+            : standardEffortOptions.find((option) => option.value === effort)?.label ?? effort,
+        })),
+      ]
+    : standardEffortOptions;
+  const savedEffort = config.LLM_REASONING_EFFORT;
+  const unavailableEffort = codex && !!savedEffort && savedEffort !== "default" && !codexEfforts.includes(savedEffort);
+  if (unavailableEffort) {
+    effortOptions.push({
+      value: savedEffort,
+      label: t("savedEffortUnavailable", { effort: savedEffort }),
+    });
+  }
   const providerListId = useId();
   const modelMaximumId = useId();
   const [providers, setProviders] = useState<ProviderOption[]>([]);
@@ -190,10 +226,12 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
     config.LLM_REASONING_MODE === "disabled"
       ? config.LLM_REASONING_MODE
       : "model_default";
-  const reasoningAvailable = reasoningMode !== "disabled";
+  const reasoningAvailable = codex || reasoningMode !== "disabled";
   const modelField = config.LLM ? MODEL_FIELDS[config.LLM] : undefined;
   const selectedModel = modelField ? String(config[modelField] || "") : "";
-  const displayedMaxOutputTokens = useModelMaximum
+  const displayedMaxOutputTokens = codex
+    ? hasManualMaxOutputTokens ? config.LLM_MAX_OUTPUT_TOKENS : ""
+    : useModelMaximum
     ? tokenDefaults.modelMaxOutputTokens
     : config.LLM_MAX_OUTPUT_TOKENS ?? tokenDefaults.defaultMaxOutputTokens;
   const order = useMemo(
@@ -211,7 +249,7 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
   );
 
   useEffect(() => {
-    if (!config.LLM || config.LLM === "presenton") return;
+    if (!config.LLM || config.LLM === "presenton" || codex) return;
 
     const controller = new AbortController();
     fetch(getApiUrl("/api/v1/ppt/generation/defaults"), {
@@ -237,14 +275,14 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
       });
 
     return () => controller.abort();
-  }, [config.LLM, selectedModel]);
+  }, [config.LLM, selectedModel, codex]);
 
   const setReasoningMode = (value: string) => {
     onChange(value === "model_default" ? "" : value, "LLM_REASONING_MODE");
     if (value === "disabled") {
       onChange("", "LLM_REASONING_EFFORT");
       onChange("", "LLM_REASONING_BUDGET_TOKENS");
-    } else if (config.LLM_REASONING_EFFORT === "none") {
+    } else if (config.LLM_REASONING_EFFORT === "none" && !codex) {
       onChange("", "LLM_REASONING_EFFORT");
     }
   };
@@ -315,7 +353,7 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
   const resetToDefaults = () => {
     onChange("", "LLM_GENERATION_PROFILE");
     onChange(
-      tokenDefaults.defaultMaxOutputTokens,
+      codex ? "" : tokenDefaults.defaultMaxOutputTokens,
       "LLM_MAX_OUTPUT_TOKENS"
     );
     onChange("", "LLM_REASONING_MODE");
@@ -384,7 +422,7 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
                 type="number"
                 min={1}
                 step={1}
-                disabled={useModelMaximum}
+                disabled={useModelMaximum && !codex}
                 value={displayedMaxOutputTokens}
                 onChange={(event) => {
                   onChange("", "LLM_GENERATION_PROFILE");
@@ -396,11 +434,11 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
                   );
                 }}
                 placeholder={
-                  useModelMaximum ? t("modelMaximum") : t("tokenLimitPlaceholder")
+                  codex ? t("providerDefault") : useModelMaximum ? t("modelMaximum") : t("tokenLimitPlaceholder")
                 }
                 className={numberInputClass}
               />
-              <label
+              {!codex && <><label
                 htmlFor={modelMaximumId}
                 className="mt-3 flex w-fit cursor-pointer items-center gap-2 text-sm font-medium text-[#303036]"
               >
@@ -426,17 +464,21 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
                 {!hasManualMaxOutputTokens && !useModelMaximum && (
                   <> {t("effectiveDefault")}</>
                 )}
-              </p>
+              </p></>}
+              {codex && <p className="mt-1.5 text-xs leading-5 text-[#6B6C70]">
+                {t("codexOutputLimitHint")}
+                {useModelMaximum && <> {t("codexSavedOutputLimit")}</>}
+              </p>}
             </div>
 
             <div className="grid gap-5 md:grid-cols-2">
-              <SettingSelect
+              {!codex && <SettingSelect
                 label={t("reasoningMode")}
                 description={t("modeHint")}
                 value={reasoningMode}
-                options={REASONING_MODE_OPTIONS}
+                options={reasoningModeOptions}
                 onValueChange={setReasoningMode}
-              />
+              />}
 
               {reasoningAvailable && (
                 <SettingSelect
@@ -444,15 +486,22 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
                   description={t("effortHint")}
                   value={
                     config.LLM_REASONING_EFFORT === "default" ||
-                    config.LLM_REASONING_EFFORT === "none"
+                    (config.LLM_REASONING_EFFORT === "none" && !codex)
                       ? "model_default"
                       : config.LLM_REASONING_EFFORT || "model_default"
                   }
-                  options={REASONING_EFFORT_OPTIONS}
+                  options={effortOptions}
+                  disabled={codex && !codexModel}
                   onValueChange={setReasoningEffort}
                 />
               )}
             </div>
+            {codex && unavailableEffort && <p role="alert" className="text-sm text-amber-800">
+              {t("codexReasoningEffortWarning")}
+            </p>}
+            {codex && config.LLM_REASONING_MODE && <p role="alert" className="text-sm text-amber-800">
+              {t("codexReasoningModeWarning")}
+            </p>}
           </div>
         </section>
 

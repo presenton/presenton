@@ -488,7 +488,251 @@
   "loading": {
     "workspace": "Preparing your workspace...",
     "app": "Loading Presenton...",
-    "aria": "Loading"
+    "aria": "Loading",
+    "generic": "Loading...",
+    "presentation": "Loading presentation",
+    "creatingPresentation": "Creating your presentation",
+    "creatingPresentationHint": "This can take a few minutes depending on slide count.",
+    "layouts": "Loading layouts",
+    "template": "Loading template...",
+    "slide": "Loading slide…",
+    "outline": "Generating presentation outline...",
+    "presentationData": "Generating presentation data...",
+    "outlineContinue": "Continue",
+    "outlineSelectTemplate": "Select a Template"
+  },
+  "editor": {
+    "tools": {
+      "label": "Editor tools",
+      "ai": "AI",
+      "blocks": "Blocks",
+      "texts": "Texts",
+      "charts": "Charts",
+      "infograph": "Infograph",
+      "tables": "Tables",
+      "images": "Images",
+      "shapes": "Shapes"
+    },
+    "header": {
+      "export": "Export",
+      "exportAs": "Export as",
+      "exporting": "Exporting {format}",
+      "exportHint": "Your presentation is being exported. This may take a moment.",
+      "exportComplete": "Export complete",
+      "exportDownloaded": "Your {format} file has been downloaded.",
+      "exportFailed": "Export failed",
+      "exportRetry": "We are having trouble exporting your presentation. Please try again.",
+      "title": "Presentation title",
+      "presentation": "Presentation",
+      "rename": "Rename presentation",
+      "saveTitle": "Save title",
+      "cancelTitle": "Cancel editing title",
+      "saveHint": "Save · Enter",
+      "cancelHint": "Cancel · Esc",
+      "selectionOn": "Element selection is on",
+      "selectionHint": "Click a slide element to add it to AI chat",
+      "selectToEdit": "Select to edit",
+      "regenerate": "Regenerate",
+      "regeneratePresentation": "Regenerate presentation",
+      "regenerateTooltip": "Regenerate Presentation",
+      "waitForGeneration": "Wait until generation finishes",
+      "onlyAiRegenerate": "Only AI-generated presentations can be regenerated",
+      "undo": "Undo",
+      "redo": "Redo",
+      "present": "Present",
+      "cancel": "Cancel",
+      "confirmRegenerate": "Regenerate Presentation?",
+      "regenerateWarning": "This will replace the current slides with a newly generated version and clear undo history. Your current edits may be lost.",
+      "regenerateFailed": "Regeneration failed",
+      "tryAgain": "Please try again."
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "tooltip": "Keyboard shortcuts (?)",
+      "description": "Work faster while the slide canvas is active. Shortcuts pause while you are typing in a text field.",
+      "platform": "Shortcut platform",
+      "showing": "Showing shortcuts for {platform}.",
+      "windowsAndLinux": "Windows and Linux",
+      "keys": "{label} shortcut",
+      "or": "or",
+      "sections": {
+        "selection": {
+          "title": "Selection",
+          "description": "Select and organize objects on the active slide."
+        },
+        "editing": {
+          "title": "Editing",
+          "description": "Common editing commands for slide objects."
+        },
+        "arrange": {
+          "title": "Arrange",
+          "description": "Change the selected object’s layer position."
+        },
+        "navigation": {
+          "title": "Slide navigation",
+          "description": "Move between slides without leaving the canvas."
+        },
+        "help": {
+          "title": "Help",
+          "description": "Quickly return to this reference."
+        }
+      },
+      "items": {
+        "multi-select": {
+          "label": "Add to selection",
+          "description": "Hold Shift while clicking to add or remove an object."
+        },
+        "group": {
+          "label": "Group objects",
+          "description": "Combine two or more selected objects into one group."
+        },
+        "delete": {
+          "label": "Delete selection",
+          "description": "Remove the selected object or objects from the slide."
+        },
+        "undo": {
+          "label": "Undo",
+          "description": "Undo the last change made on the active slide."
+        },
+        "redo": {
+          "label": "Redo",
+          "description": "Restore the most recently undone slide change."
+        },
+        "copy": {
+          "label": "Copy selection",
+          "description": "Copy the selected object or objects."
+        },
+        "paste": {
+          "label": "Paste",
+          "description": "Paste copied objects with a small position offset."
+        },
+        "bring-forward": {
+          "label": "Bring forward",
+          "description": "Move the selected object forward by one layer."
+        },
+        "bring-to-front": {
+          "label": "Bring to front",
+          "description": "Move the selected object above every other object."
+        },
+        "send-backward": {
+          "label": "Send backward",
+          "description": "Move the selected object backward by one layer."
+        },
+        "send-to-back": {
+          "label": "Send to back",
+          "description": "Move the selected object behind every other object."
+        },
+        "previous-slide": {
+          "label": "Previous slide",
+          "description": "Open the slide before the active slide."
+        },
+        "next-slide": {
+          "label": "Next slide",
+          "description": "Open the slide after the active slide."
+        },
+        "shortcut-help": {
+          "label": "Keyboard shortcuts",
+          "description": "Open this keyboard-shortcuts guide."
+        }
+      }
+    }
+  },
+  "chat": {
+    "history": {
+      "open": "Open saved chats",
+      "savedChats": "Saved chats",
+      "chats": "Chats",
+      "conversations": "Conversations",
+      "savedCount": "{count, number} saved",
+      "new": "New",
+      "empty": "No saved conversations yet.",
+      "emptyHint": "Start a new chat to create one.",
+      "untitled": "Untitled conversation",
+      "id": "ID <identifier>{id}…</identifier>",
+      "optionsFor": "Conversation options for {title}",
+      "options": "Conversation options",
+      "delete": "Delete",
+      "startNew": "Start a new chat",
+      "newChat": "New chat"
+    },
+    "loading": "Loading chat…",
+    "emptyOutline": "How can I improve\nyour outline today?",
+    "emptyDeck": "What can I do\nfor your deck today?",
+    "outlinePromptPlaceholder": "Ask about your outline.\nType / to get Quick prompts.",
+    "deckPromptPlaceholder": "Ask anything.\nType / to get Quick prompts.",
+    "regenerateOutlinePlaceholder": "Regenerate this outline",
+    "changeSlideTitlePlaceholder": "Change slide 2 title",
+    "improveSlideDesignPlaceholder": "Improve slide design",
+    "openQuickPrompts": "Open quick prompts",
+    "suggestedPrompts": "Suggested prompts",
+    "focusPromptInput": "Focus prompt input",
+    "attachFiles": "Attach files",
+    "attachmentsTemplateV2": "Attachments are available in Template V2 chat",
+    "stopResponse": "Stop chat response",
+    "sendPrompt": "Send prompt",
+    "prompt": "Prompt",
+    "stop": "Stop",
+    "assistant": "AI Assistant",
+    "live": "Live",
+    "quickPrompts": "QUICK PROMPTS",
+    "suggestions": "SUGGESTIONS",
+    "working": "Working on it...",
+    "thinking": "Thinking",
+    "enableFollow": "Enable follow AI mode",
+    "disableFollow": "Disable follow AI mode",
+    "followOn": "Follow AI is on: auto-jump to active slide",
+    "followOff": "Follow AI is off",
+    "removeLink": "Remove link",
+    "removeImage": "Remove pasted image",
+    "removeDocument": "Remove attached document",
+    "processing": "Processing",
+    "processingAttachment": "Processing attachment",
+    "understanding": "Understanding",
+    "presets": {
+      "fullPresentation": "Generate a full presentation from my topic",
+      "improveContent": "Improve this slide content",
+      "rewriteProfessionally": "Rewrite this content professionally",
+      "addSlideSpeakerNotes": "Add speaker notes to this slide",
+      "expandOutline": "Expand outline",
+      "shortenOutline": "Shorten outline",
+      "reorderSections": "Reorder sections",
+      "mergeSimilarSlides": "Merge similar slides",
+      "splitLargeSections": "Split large sections",
+      "improveConclusion": "Improve conclusion",
+      "improveIntroduction": "Improve introduction",
+      "executiveSummary": "Create an executive summary",
+      "strengthenStory": "Strengthen the story flow",
+      "dataAndCitations": "Add data and citations",
+      "speakerNotes": "Create speaker notes",
+      "improveThisLayout": "Improve this slide's layout",
+      "rewriteThisSlide": "Rewrite this slide for executives",
+      "supportingVisual": "Add a supporting visual",
+      "consistentVisuals": "Make the deck visually consistent",
+      "citeSources": "Add data and source citations",
+      "createSlideSpeakerNotes": "Create speaker notes for this slide",
+      "rewriteForExecutives": "Rewrite for executives",
+      "improveLayout": "Improve slide layout",
+      "dataAndCitationsShort": "Add data & citations",
+      "consistentDeck": "Make the deck consistent",
+      "conciseOutline": "Make the outline concise",
+      "reorderTheSections": "Reorder the sections",
+      "improveTheConclusion": "Improve the conclusion",
+      "shorter": "Make it shorter",
+      "smaller": "Make this smaller",
+      "replaceImage": "Generate a new image and replace this one",
+      "addChart": "Add a chart",
+      "addTable": "Add a table",
+      "shortenTheOutline": "Make the outline shorter",
+      "expandTheOutline": "Expand the outline",
+      "improveTheIntroduction": "Improve the introduction"
+    },
+    "promptGroups": {
+      "popular": "Popular",
+      "addData": "Add Data",
+      "addVisuals": "Add Visuals",
+      "structure": "Structure",
+      "refineContent": "Refine Content"
+    }
   },
   "templates": {
     "heading": "Templates",
@@ -765,7 +1009,7 @@
         "controlsDesc": "Set an output limit and control reasoning for supported models.",
         "maxTokens": "Max output tokens",
         "useModelMax": "Use the selected model's maximum output limit",
-        "hint": "Leave blank to use the default, enter a manual limit, or select model maximum to use the selected model's advertised limit. The selected limit applies to every generation attempt, including retries. The effective default is shown in the field.",
+        "hint": "Leave blank to use the default, enter a manual limit, or select model maximum to use the selected model's advertised limit. The selected limit applies to every generation attempt, including retries.",
         "reasoningMode": "Reasoning mode",
         "reasoningEffort": "Reasoning effort",
         "modelDefault": "Model default",
@@ -786,6 +1030,12 @@
         "modelMaximum": "Model maximum",
         "tokenLimitPlaceholder": "Enter a token limit",
         "effectiveDefault": "The effective default is shown in the field.",
+        "providerDefault": "Provider default",
+        "codexOutputLimitHint": "The model's maximum output limit is unavailable. Leave this field blank to use the provider default, or enter a manual limit.",
+        "codexSavedOutputLimit": "A model-maximum override is saved. Enter a manual limit or reset advanced settings to remove it.",
+        "savedEffortUnavailable": "{effort} (saved, unavailable)",
+        "codexReasoningEffortWarning": "The saved reasoning effort cannot be verified for this model. Choose a supported effort or reset advanced settings.",
+        "codexReasoningModeWarning": "A reasoning-mode override is saved. ChatGPT advertises reasoning effort levels. Reset advanced settings to use its default mode.",
         "reasoningModeOptions": {
           "modelDefault": "Model default",
           "on": "On",
@@ -793,6 +1043,7 @@
         },
         "reasoningEffortOptions": {
           "modelDefault": "Model default",
+          "none": "None",
           "minimal": "Minimal",
           "low": "Low",
           "medium": "Medium",

@@ -8,6 +8,7 @@ import React, {
 } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { v4 as uuidv4 } from "uuid";
+import { useTranslations } from "next-intl";
 import { RootState } from "@/store/store";
 import { cn } from "@/lib/utils";
 import "../../utils/prism-languages";
@@ -101,41 +102,9 @@ function collectTemplateV2Ids(value: unknown): string[] {
   return Array.from(ids);
 }
 
-interface LoadingState {
-  isLoading: boolean;
-  message: string;
-  showProgress: boolean;
-  duration: number;
-  extra_info?: string;
-}
-
 type SlideAddedOptions = {
   promptOverlaySlideId?: string;
   promptOverlayKind?: "blank" | "layout";
-};
-
-const DEFAULT_LOADING_STATE: LoadingState = {
-  isLoading: true,
-  message: "Loading presentation",
-  showProgress: false,
-  duration: 0,
-  extra_info: "",
-};
-
-const STREAM_LOADING_STATE: LoadingState = {
-  isLoading: true,
-  message: "Creating your presentation",
-  showProgress: true,
-  duration: 90,
-  extra_info: "This can take a few minutes depending on slide count.",
-};
-
-const IDLE_LOADING_STATE: LoadingState = {
-  isLoading: false,
-  message: "",
-  showProgress: false,
-  duration: 0,
-  extra_info: "",
 };
 
 const NAVIGATION_HINT_STORAGE_KEY = "presenton:editor-navigation-hint:v1";
@@ -144,13 +113,12 @@ const NAVIGATION_HINT_KEYS = ["←", "↑", "↓", "→"];
 const PresentationPage: React.FC<PresentationPageProps> = ({
   presentation_id,
 }) => {
+  const t = useTranslations("loading");
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const dispatch = useDispatch();
   // State management
   const [loading, setLoading] = useState(true);
-  const [loadingState, setLoadingState] =
-    useState<LoadingState>(DEFAULT_LOADING_STATE);
   const [selectedSlide, setSelectedSlide] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isChatSending, setIsChatSending] = useState(false);
@@ -346,15 +314,6 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
     slidesLength,
     stream,
   ]);
-
-  useEffect(() => {
-    if (!loading) {
-      setLoadingState(IDLE_LOADING_STATE);
-      return;
-    }
-
-    setLoadingState(stream ? STREAM_LOADING_STATE : DEFAULT_LOADING_STATE);
-  }, [loading, stream]);
 
   useEffect(() => {
     if (isStreaming && slidesLength > 0) {
@@ -850,11 +809,11 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
   return (
     <div className="h-dvh overflow-hidden font-syne">
       <OverlayLoader
-        show={loadingState.isLoading}
-        text={loadingState.message}
-        showProgress={loadingState.showProgress}
-        duration={loadingState.duration}
-        extra_info={loadingState.extra_info}
+        show={loading}
+        text={t(stream ? "creatingPresentation" : "presentation")}
+        showProgress={Boolean(stream)}
+        duration={stream ? 90 : 0}
+        extra_info={stream ? t("creatingPresentationHint") : undefined}
       />
       <div
         style={{

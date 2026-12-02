@@ -488,7 +488,251 @@
   "loading": {
     "workspace": "جارٍ تجهيز مساحة عملك...",
     "app": "جارٍ تحميل Presenton...",
-    "aria": "جارٍ التحميل"
+    "aria": "جارٍ التحميل",
+    "generic": "جارٍ التحميل...",
+    "presentation": "جارٍ تحميل العرض التقديمي",
+    "creatingPresentation": "جارٍ إنشاء عرضك التقديمي",
+    "creatingPresentationHint": "قد يستغرق هذا بضع دقائق حسب عدد الشرائح.",
+    "layouts": "جارٍ تحميل تخطيطات الشرائح",
+    "template": "جارٍ تحميل القالب...",
+    "slide": "جارٍ تحميل الشريحة…",
+    "outline": "جارٍ إنشاء مخطط العرض التقديمي...",
+    "presentationData": "جارٍ إنشاء بيانات العرض التقديمي...",
+    "outlineContinue": "متابعة",
+    "outlineSelectTemplate": "اختر قالبًا"
+  },
+  "editor": {
+    "tools": {
+      "label": "أدوات التحرير",
+      "ai": "المساعد",
+      "blocks": "كتل",
+      "texts": "نصوص",
+      "charts": "مخططات",
+      "infograph": "إنفوغرافيك",
+      "tables": "جداول",
+      "images": "صور",
+      "shapes": "أشكال"
+    },
+    "header": {
+      "export": "تصدير",
+      "exportAs": "تصدير بصيغة",
+      "exporting": "جارٍ التصدير بصيغة {format}",
+      "exportHint": "جارٍ تصدير عرضك التقديمي. قد يستغرق ذلك بعض الوقت.",
+      "exportComplete": "اكتمل التصدير",
+      "exportDownloaded": "تم تنزيل ملف {format}.",
+      "exportFailed": "تعذّر التصدير",
+      "exportRetry": "تعذّر تصدير عرضك التقديمي. يُرجى المحاولة مرة أخرى.",
+      "title": "عنوان العرض التقديمي",
+      "presentation": "عرض تقديمي",
+      "rename": "تغيير اسم العرض التقديمي",
+      "saveTitle": "حفظ العنوان",
+      "cancelTitle": "إلغاء تعديل العنوان",
+      "saveHint": "حفظ · Enter",
+      "cancelHint": "إلغاء · Esc",
+      "selectionOn": "تحديد العناصر مفعّل",
+      "selectionHint": "انقر على عنصر في الشريحة لإضافته إلى محادثة المساعد",
+      "selectToEdit": "حدّد عنصرًا لتحريره",
+      "regenerate": "إعادة الإنشاء",
+      "regeneratePresentation": "إعادة إنشاء العرض التقديمي",
+      "regenerateTooltip": "إعادة إنشاء العرض التقديمي",
+      "waitForGeneration": "انتظر حتى يكتمل الإنشاء",
+      "onlyAiRegenerate": "يمكن إعادة إنشاء العروض التي أنشأها الذكاء الاصطناعي فقط",
+      "undo": "تراجع",
+      "redo": "إعادة",
+      "present": "بدء العرض",
+      "cancel": "إلغاء",
+      "confirmRegenerate": "هل تريد إعادة إنشاء العرض التقديمي؟",
+      "regenerateWarning": "سيؤدي ذلك إلى استبدال الشرائح الحالية بنسخة جديدة ومسح سجل التراجع. قد تفقد تعديلاتك الحالية.",
+      "regenerateFailed": "تعذّرت إعادة الإنشاء",
+      "tryAgain": "يُرجى المحاولة مرة أخرى."
+    },
+    "shortcuts": {
+      "title": "اختصارات لوحة المفاتيح",
+      "tooltip": "اختصارات لوحة المفاتيح (?)",
+      "description": "استخدم الاختصارات عندما تكون مساحة تحرير الشريحة نشطة. تتوقف الاختصارات مؤقتًا أثناء الكتابة في حقل نصي.",
+      "platform": "نظام تشغيل الاختصارات",
+      "showing": "تُعرض اختصارات {platform}.",
+      "windowsAndLinux": "Windows وLinux",
+      "keys": "اختصار {label}",
+      "or": "أو",
+      "sections": {
+        "selection": {
+          "title": "التحديد",
+          "description": "حدّد العناصر في الشريحة النشطة ونظّمها."
+        },
+        "editing": {
+          "title": "التحرير",
+          "description": "أوامر التحرير الشائعة لعناصر الشرائح."
+        },
+        "arrange": {
+          "title": "الترتيب",
+          "description": "غيّر موضع طبقة العنصر المحدد."
+        },
+        "navigation": {
+          "title": "التنقل بين الشرائح",
+          "description": "تنقّل بين الشرائح دون مغادرة مساحة التحرير."
+        },
+        "help": {
+          "title": "المساعدة",
+          "description": "ارجع بسرعة إلى دليل الاختصارات."
+        }
+      },
+      "items": {
+        "multi-select": {
+          "label": "إضافة إلى التحديد",
+          "description": "اضغط باستمرار على Shift أثناء النقر لإضافة عنصر إلى التحديد أو إزالته منه."
+        },
+        "group": {
+          "label": "تجميع العناصر",
+          "description": "ادمج عنصرين محددين أو أكثر في مجموعة واحدة."
+        },
+        "delete": {
+          "label": "حذف العناصر المحددة",
+          "description": "أزل العناصر المحددة من الشريحة."
+        },
+        "undo": {
+          "label": "تراجع",
+          "description": "تراجع عن آخر تغيير في الشريحة النشطة."
+        },
+        "redo": {
+          "label": "إعادة",
+          "description": "أعد تطبيق آخر تغيير تراجعت عنه في الشريحة."
+        },
+        "copy": {
+          "label": "نسخ العناصر المحددة",
+          "description": "انسخ العناصر المحددة."
+        },
+        "paste": {
+          "label": "لصق",
+          "description": "الصق العناصر المنسوخة مع إزاحة بسيطة عن موضعها الأصلي."
+        },
+        "bring-forward": {
+          "label": "تقديم طبقة",
+          "description": "قدّم العنصر المحدد طبقة واحدة."
+        },
+        "bring-to-front": {
+          "label": "إحضار إلى المقدمة",
+          "description": "انقل العنصر المحدد فوق جميع العناصر الأخرى."
+        },
+        "send-backward": {
+          "label": "تأخير طبقة",
+          "description": "أخّر العنصر المحدد طبقة واحدة."
+        },
+        "send-to-back": {
+          "label": "إرسال إلى الخلف",
+          "description": "انقل العنصر المحدد خلف جميع العناصر الأخرى."
+        },
+        "previous-slide": {
+          "label": "الشريحة السابقة",
+          "description": "افتح الشريحة التي تسبق الشريحة النشطة."
+        },
+        "next-slide": {
+          "label": "الشريحة التالية",
+          "description": "افتح الشريحة التي تلي الشريحة النشطة."
+        },
+        "shortcut-help": {
+          "label": "اختصارات لوحة المفاتيح",
+          "description": "افتح دليل اختصارات لوحة المفاتيح."
+        }
+      }
+    }
+  },
+  "chat": {
+    "history": {
+      "open": "فتح المحادثات المحفوظة",
+      "savedChats": "المحادثات المحفوظة",
+      "chats": "المحادثات",
+      "conversations": "المحادثات",
+      "savedCount": "{count, number} محفوظة",
+      "new": "جديدة",
+      "empty": "لا توجد محادثات محفوظة بعد.",
+      "emptyHint": "ابدأ محادثة جديدة لإنشاء واحدة.",
+      "untitled": "محادثة بلا عنوان",
+      "id": "المعرّف <identifier>{id}…</identifier>",
+      "optionsFor": "خيارات المحادثة: {title}",
+      "options": "خيارات المحادثة",
+      "delete": "حذف",
+      "startNew": "ابدأ محادثة جديدة",
+      "newChat": "محادثة جديدة"
+    },
+    "loading": "جارٍ تحميل المحادثة…",
+    "emptyOutline": "كيف يمكنني مساعدتك في\nتحسين مخططك اليوم؟",
+    "emptyDeck": "كيف يمكنني مساعدتك في\nعرضك التقديمي اليوم؟",
+    "outlinePromptPlaceholder": "اسأل عن مخطط عرضك.\nاكتب / لعرض الطلبات السريعة.",
+    "deckPromptPlaceholder": "اسأل عمّا تريد.\nاكتب / لعرض الطلبات السريعة.",
+    "regenerateOutlinePlaceholder": "أعد إنشاء هذا المخطط",
+    "changeSlideTitlePlaceholder": "غيّر عنوان الشريحة ٢",
+    "improveSlideDesignPlaceholder": "حسّن تصميم الشريحة",
+    "openQuickPrompts": "فتح الطلبات السريعة",
+    "suggestedPrompts": "الطلبات المقترحة",
+    "focusPromptInput": "الانتقال إلى حقل الطلب",
+    "attachFiles": "إرفاق ملفات",
+    "attachmentsTemplateV2": "يمكن إرفاق الملفات في محادثة قوالب الإصدار الثاني",
+    "stopResponse": "إيقاف الرد",
+    "sendPrompt": "إرسال الطلب",
+    "prompt": "طلب",
+    "stop": "إيقاف",
+    "assistant": "مساعد الذكاء الاصطناعي",
+    "live": "مباشر",
+    "quickPrompts": "الطلبات السريعة",
+    "suggestions": "اقتراحات",
+    "working": "جارٍ العمل على طلبك…",
+    "thinking": "جارٍ التفكير",
+    "enableFollow": "تفعيل متابعة الذكاء الاصطناعي",
+    "disableFollow": "إيقاف متابعة الذكاء الاصطناعي",
+    "followOn": "المتابعة مفعّلة: الانتقال تلقائيًا إلى الشريحة النشطة",
+    "followOff": "المتابعة متوقفة",
+    "removeLink": "إزالة الرابط",
+    "removeImage": "إزالة الصورة الملصقة",
+    "removeDocument": "إزالة المستند المرفق",
+    "processing": "جارٍ المعالجة",
+    "processingAttachment": "جارٍ معالجة المرفق",
+    "understanding": "جارٍ فهم الطلب",
+    "presets": {
+      "fullPresentation": "أنشئ عرضًا تقديميًا كاملًا عن موضوعي",
+      "improveContent": "حسّن محتوى هذه الشريحة",
+      "rewriteProfessionally": "أعد صياغة هذا المحتوى بأسلوب احترافي",
+      "addSlideSpeakerNotes": "أضف ملاحظات للمقدّم إلى هذه الشريحة",
+      "expandOutline": "وسّع المخطط",
+      "shortenOutline": "اختصر المخطط",
+      "reorderSections": "أعد ترتيب الأقسام",
+      "mergeSimilarSlides": "ادمج الشرائح المتشابهة",
+      "splitLargeSections": "قسّم الأقسام الطويلة",
+      "improveConclusion": "حسّن الخاتمة",
+      "improveIntroduction": "حسّن المقدّمة",
+      "executiveSummary": "أنشئ ملخصًا تنفيذيًا",
+      "strengthenStory": "حسّن تسلسل العرض",
+      "dataAndCitations": "أضف بيانات واستشهادات",
+      "speakerNotes": "أنشئ ملاحظات للمقدّم",
+      "improveThisLayout": "حسّن تخطيط هذه الشريحة",
+      "rewriteThisSlide": "أعد صياغة هذه الشريحة للمديرين التنفيذيين",
+      "supportingVisual": "أضف عنصرًا بصريًا داعمًا",
+      "consistentVisuals": "وحّد الأسلوب البصري للعرض",
+      "citeSources": "أضف بيانات واستشهادات بالمصادر",
+      "createSlideSpeakerNotes": "أنشئ ملاحظات للمقدّم لهذه الشريحة",
+      "rewriteForExecutives": "أعد الصياغة للمديرين التنفيذيين",
+      "improveLayout": "حسّن تخطيط الشريحة",
+      "dataAndCitationsShort": "أضف بيانات واستشهادات",
+      "consistentDeck": "وحّد أسلوب العرض",
+      "conciseOutline": "اجعل المخطط موجزًا",
+      "reorderTheSections": "أعد ترتيب الأقسام",
+      "improveTheConclusion": "حسّن الخاتمة",
+      "shorter": "اختصره",
+      "smaller": "صغّر هذا العنصر",
+      "replaceImage": "أنشئ صورة جديدة واستبدل بها هذه الصورة",
+      "addChart": "أضف مخططًا بيانيًا",
+      "addTable": "أضف جدولًا",
+      "shortenTheOutline": "اختصر المخطط",
+      "expandTheOutline": "وسّع المخطط",
+      "improveTheIntroduction": "حسّن المقدّمة"
+    },
+    "promptGroups": {
+      "popular": "الأكثر استخدامًا",
+      "addData": "إضافة بيانات",
+      "addVisuals": "إضافة عناصر بصرية",
+      "structure": "البنية",
+      "refineContent": "تحسين المحتوى"
+    }
   },
   "templates": {
     "heading": "القوالب",
@@ -765,7 +1009,7 @@
         "controlsDesc": "حدّد حدًا للإخراج وتحكّم في الاستدلال للنماذج المدعومة.",
         "maxTokens": "الحد الأقصى لرموز الإخراج",
         "useModelMax": "استخدام الحد الأقصى لإخراج النموذج المحدد",
-        "hint": "اتركه فارغًا لاستخدام الافتراضي، أو أدخل حدًا يدويًا، أو اختر الحد الأقصى للنموذج لاستخدام الحد المعلن للنموذج المحدد. يُطبّق الحد المحدد على كل محاولة إنشاء، بما فيها إعادة المحاولات. يظهر الافتراضي الفعلي في الحقل.",
+        "hint": "اتركه فارغًا لاستخدام الافتراضي، أو أدخل حدًا يدويًا، أو اختر الحد الأقصى للنموذج لاستخدام الحد المعلن للنموذج المحدد. يُطبّق الحد المحدد على كل محاولة إنشاء، بما فيها إعادة المحاولات.",
         "reasoningMode": "وضع الاستدلال",
         "reasoningEffort": "جهد الاستدلال",
         "modelDefault": "افتراضي النموذج",
@@ -786,6 +1030,12 @@
         "modelMaximum": "الحد الأقصى للنموذج",
         "tokenLimitPlaceholder": "أدخل حد الرموز",
         "effectiveDefault": "يظهر الافتراضي الفعلي في الحقل.",
+        "providerDefault": "الإعداد الافتراضي للمزوّد",
+        "codexOutputLimitHint": "الحد الأقصى لإخراج النموذج غير متاح. اترك هذا الحقل فارغًا لاستخدام الإعداد الافتراضي للمزوّد، أو أدخل حدًا يدويًا.",
+        "codexSavedOutputLimit": "هناك إعداد محفوظ لاستخدام الحد الأقصى للنموذج. أدخل حدًا يدويًا أو أعد ضبط الإعدادات المتقدمة لإزالته.",
+        "savedEffortUnavailable": "{effort} (محفوظ، غير متاح)",
+        "codexReasoningEffortWarning": "تعذّر التحقق من جهد الاستدلال المحفوظ لهذا النموذج. اختر مستوى مدعومًا أو أعد ضبط الإعدادات المتقدمة.",
+        "codexReasoningModeWarning": "هناك إعداد محفوظ لتغيير وضع الاستدلال. يعرض ChatGPT مستويات جهد الاستدلال المتاحة. أعد ضبط الإعدادات المتقدمة لاستخدام الوضع الافتراضي.",
         "reasoningModeOptions": {
           "modelDefault": "افتراضي النموذج",
           "on": "مفعّل",
@@ -793,6 +1043,7 @@
         },
         "reasoningEffortOptions": {
           "modelDefault": "افتراضي النموذج",
+          "none": "بدون استدلال",
           "minimal": "أدنى",
           "low": "منخفض",
           "medium": "متوسط",

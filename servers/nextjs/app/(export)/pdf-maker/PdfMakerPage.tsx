@@ -46,7 +46,8 @@ const PDF_PRINT_STYLE = `
     /*
      * export-core measures PPTX elements in a 3000px-wide viewport. Keep the
      * 1280px slide canvas at x=0 so its clipping rectangle and child element
-     * coordinates share the same origin.
+     * coordinates share the same origin. The wrapper's direction keeps
+     * flex-start on the left for every interface locale.
      */
     align-items: flex-start !important;
     gap: 0 !important;
@@ -256,6 +257,7 @@ const PresentationPage = ({ presentation_id, exportCookie }: PresentationPagePro
           <style jsx global>{PDF_PRINT_STYLE}</style>
           <div
             id="presentation-slides-wrapper"
+            dir="ltr"
             className="relative m-0 flex w-full flex-col items-start overflow-visible p-0"
           >
             {isLoading ? (

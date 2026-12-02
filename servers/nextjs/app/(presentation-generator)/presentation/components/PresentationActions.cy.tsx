@@ -1,9 +1,16 @@
 import React, { StrictMode, useState } from "react";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
+import { NextIntlClientProvider } from "next-intl";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 
 import "@/app/globals.css";
+import { AppDirectionProvider } from "@/components/AppDirectionProvider";
+import arabicMessages from "@/messages/ar.json";
+import englishMessages from "@/messages/en.json";
+import { store } from "@/store/store";
 import PresentationActions from "./PresentationActions";
+import PresentationHeader from "./PresentationHeader";
 import type { ChatApiAdapter } from "./chat/chat-types";
 import type { ChatConversationSummary } from "../../services/api/chat";
 import { PRESENTON_BLANK_SLIDE_PROMPT_EVENT } from "../../_shared/blank-slide-prompt-event";
@@ -97,4 +104,78 @@ describe("Blank slide prompt handoff", () => {
       .should("have.attr", "aria-pressed", "true");
     cy.get("@sendPrompt").should("have.been.calledOnce");
   });
+});
+
+describe("Editor controls localization", () => {
+  afterEach(() => {
+    cy.document().then((document) => document.documentElement.removeAttribute("dir"));
+  });
+
+  it("renders all eight toolbar items in Arabic", () => {
+    const adapter: ChatApiAdapter = {
+      listConversations: async () => [],
+      getHistory: async () => ({ messages: [] }),
+      deleteConversation: async () => {},
+      streamMessage: async () => ({ response: "", tool_calls: [] }),
+    };
+    cy.document().then((document) => {
+      document.documentElement.dir = "rtl";
+    });
+    cy.mount(
+      <NextIntlClientProvider locale="ar" messages={arabicMessages}>
+        <AppDirectionProvider dir="rtl">
+          <Harness adapter={adapter} />
+        </AppDirectionProvider>
+      </NextIntlClientProvider>,
+    );
+
+    const labels = arabicMessages.editor.tools;
+    cy.get(`aside[aria-label="${labels.label}"]`).find("button").should(($buttons) => {
+      expect([...$buttons].map((button) => button.textContent?.trim())).to.deep.equal([
+        labels.ai, labels.blocks, labels.texts, labels.charts,
+        labels.infograph, labels.tables, labels.images, labels.shapes,
+      ]);
+    });
+  });
+
+  for (const { locale, dir, messages } of [
+    { locale: "en", dir: "ltr", messages: englishMessages },
+    { locale: "ar", dir: "rtl", messages: arabicMessages },
+  ] as const) {
+    it(`renders export and keyboard shortcuts in ${locale}`, () => {
+      cy.document().then((document) => {
+        document.documentElement.dir = dir;
+      });
+      cy.mount(
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <AppDirectionProvider dir={dir}>
+            <AppRouterContext.Provider value={{
+              push: () => {}, replace: () => {}, refresh: () => {},
+              back: () => {}, forward: () => {}, prefetch: async () => {},
+            }}>
+              <Provider store={store}>
+                <PresentationHeader presentation_id="editor-fixture" isPresentationSaving={false} />
+              </Provider>
+            </AppRouterContext.Provider>
+          </AppDirectionProvider>
+        </NextIntlClientProvider>,
+      );
+
+      const { header, shortcuts } = messages.editor;
+      cy.contains("button", header.export).click();
+      cy.contains("p", header.exportAs).should("be.visible");
+      cy.contains("button", "PDF").should("be.visible");
+      cy.contains("button", "PPTX").should("be.visible");
+      cy.get("body").type("{esc}");
+      cy.get('[data-testid="keyboard-shortcuts-btn"]')
+        .should("have.attr", "aria-label", shortcuts.title)
+        .click();
+      cy.get('[role="dialog"]').within(() => {
+        cy.contains("h2", shortcuts.title).should("be.visible");
+        cy.contains("h3", shortcuts.sections.selection.title).should("be.visible");
+        cy.contains(shortcuts.items["multi-select"].label).should("be.visible");
+        cy.get('span[dir="ltr"] kbd').should("exist");
+      });
+    });
+  }
 });
