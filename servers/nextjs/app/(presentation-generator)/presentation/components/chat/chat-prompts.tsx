@@ -4,7 +4,7 @@ import type { LLMConfig } from "@/types/llm_config";
 export const suggestions: {
   id: string;
   icon: ReactNode;
-  suggestion: string;
+  messageKey: string;
 }[] = [
   {
     id: "generate",
@@ -39,7 +39,7 @@ export const suggestions: {
         </defs>
       </svg>
     ),
-    suggestion: "Generate a full presentation from my topic",
+    messageKey: "fullPresentation",
   },
   {
     id: "improve",
@@ -71,7 +71,7 @@ export const suggestions: {
         </defs>
       </svg>
     ),
-    suggestion: "Improve this slide content",
+    messageKey: "improveContent",
   },
   {
     id: "rewrite",
@@ -86,7 +86,7 @@ export const suggestions: {
         />
       </svg>
     ),
-    suggestion: "Rewrite this content professionally",
+    messageKey: "rewriteProfessionally",
   },
   {
     id: "notes",
@@ -98,98 +98,98 @@ export const suggestions: {
         <path d="M4 8.5V7" stroke="#E17100" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
-    suggestion: "Add speaker notes to this slide",
+    messageKey: "addSlideSpeakerNotes",
   },
 ];
 
 export const outlineQuickPrompts = [
-  "Expand outline",
-  "Shorten outline",
-  "Reorder sections",
-  "Merge similar slides",
-  "Split large sections",
-  "Improve conclusion",
-  "Improve introduction",
+  "expandOutline",
+  "shortenOutline",
+  "reorderSections",
+  "mergeSimilarSlides",
+  "splitLargeSections",
+  "improveConclusion",
+  "improveIntroduction",
 ];
 
 export const presentationQuickPrompts = [
-  "Create an executive summary",
-  "Strengthen the story flow",
-  "Add data and citations",
-  "Create speaker notes",
+  "executiveSummary",
+  "strengthenStory",
+  "dataAndCitations",
+  "speakerNotes",
 ];
 
 export const templateV2QuickPrompts = [
-  "Improve this slide's layout",
-  "Rewrite this slide for executives",
-  "Add a supporting visual",
-  "Make the deck visually consistent",
-  "Add data and source citations",
-  "Create speaker notes for this slide",
+  "improveThisLayout",
+  "rewriteThisSlide",
+  "supportingVisual",
+  "consistentVisuals",
+  "citeSources",
+  "createSlideSpeakerNotes",
 ];
 
 export const editorQuickPrompts = [
-  "Rewrite for executives",
-  "Improve slide layout",
-  "Add data & citations",
-  "Create speaker notes",
-  "Make the deck consistent",
+  "rewriteForExecutives",
+  "improveLayout",
+  "dataAndCitationsShort",
+  "speakerNotes",
+  "consistentDeck",
 ];
 
 export const outlineEditorQuickPrompts = [
-  "Strengthen the story flow",
-  "Make the outline concise",
-  "Reorder the sections",
-  "Merge similar slides",
-  "Improve the conclusion",
+  "strengthenStory",
+  "conciseOutline",
+  "reorderTheSections",
+  "mergeSimilarSlides",
+  "improveTheConclusion",
 ];
 
 export const quickPromptGroups = [
   {
-    label: "Popular",
+    label: "popular",
     prompts: [
-      "Make it shorter",
-      "Make this smaller",
-      "Generate a new image and replace this one",
+      "shorter",
+      "smaller",
+      "replaceImage",
     ],
   },
   {
-    label: "Add Data",
-    prompts: ["Add data and citations", "Add a chart", "Add a table"],
+    label: "addData",
+    prompts: ["dataAndCitations", "addChart", "addTable"],
   },
   {
-    label: "Add Visuals",
+    label: "addVisuals",
     prompts: [
-      "Generate a new image and replace this one",
-      "Add a chart",
-      "Add a table",
+      "replaceImage",
+      "addChart",
+      "addTable",
     ],
   },
 ];
 
 export const outlineQuickPromptGroups = [
   {
-    label: "Popular",
+    label: "popular",
     prompts: [
-      "Make the outline shorter",
-      "Expand the outline",
-      "Strengthen the story flow",
+      "shortenTheOutline",
+      "expandTheOutline",
+      "strengthenStory",
     ],
   },
   {
-    label: "Structure",
+    label: "structure",
     prompts: [
-      "Reorder the sections",
-      "Merge similar slides",
-      "Split large sections",
+      "reorderTheSections",
+      "mergeSimilarSlides",
+      "splitLargeSections",
     ],
   },
   {
-    label: "Refine Content",
+    label: "refineContent",
     prompts: [
-      "Rewrite for executives",
-      "Improve the introduction",
-      "Improve the conclusion",
+      "rewriteForExecutives",
+      "improveTheIntroduction",
+      "improveTheConclusion",
     ],
   },
 ];

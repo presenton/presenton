@@ -323,7 +323,7 @@ export default function CodexConfig({
                     <span className="text-sm text-gray-600">Waiting for sign-in…</span>
                     <button
                         onClick={handleCancelPolling}
-                        className="text-xs text-gray-400 hover:text-gray-600 underline underline-offset-2 ml-auto"
+                        className="text-xs text-gray-400 hover:text-gray-600 underline underline-offset-2 ms-auto"
                     >
                         Cancel
                     </button>

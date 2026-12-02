@@ -29,6 +29,7 @@ import ToolTip from "@/components/ToolTip";
 import Header from "@/app/(presentation-generator)/(dashboard)/dashboard/components/Header";
 import { trackEvent, MixpanelEvent } from "@/utils/mixpanel";
 import { parseLimitedSlideCount } from "@/utils/presentationLimits";
+import { useTranslations } from "next-intl";
 
 // Types
 interface LoadingState {
@@ -48,6 +49,7 @@ interface FileItem {
 }
 
 const DocumentsPreviewPage: React.FC = () => {
+  const t = useTranslations("loading");
   // Hooks
   const dispatch = useDispatch();
   const router = useRouter();
@@ -141,7 +143,7 @@ const DocumentsPreviewPage: React.FC = () => {
   const handleCreatePresentation = async () => {
     try {
       setShowLoading({
-        message: "Generating presentation outline...",
+        message: t("outline"),
         show: true,
         duration: 40,
         progress: true,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   Check,
   ChevronDown,
@@ -56,20 +57,20 @@ interface SelectOption {
   label: string;
 }
 
-const REASONING_EFFORT_OPTIONS: SelectOption[] = [
-  { value: "model_default", label: "Model default" },
-  { value: "minimal", label: "Minimal" },
-  { value: "low", label: "Low" },
-  { value: "medium", label: "Medium" },
-  { value: "high", label: "High" },
-  { value: "xhigh", label: "Extra high" },
-  { value: "max", label: "Maximum" },
+const REASONING_EFFORT_OPTIONS = [
+  { value: "model_default", labelKey: "reasoningEffortOptions.modelDefault" },
+  { value: "minimal", labelKey: "reasoningEffortOptions.minimal" },
+  { value: "low", labelKey: "reasoningEffortOptions.low" },
+  { value: "medium", labelKey: "reasoningEffortOptions.medium" },
+  { value: "high", labelKey: "reasoningEffortOptions.high" },
+  { value: "xhigh", labelKey: "reasoningEffortOptions.xhigh" },
+  { value: "max", labelKey: "reasoningEffortOptions.max" },
 ];
 
-const REASONING_MODE_OPTIONS: SelectOption[] = [
-  { value: "model_default", label: "Model default" },
-  { value: "enabled", label: "On" },
-  { value: "disabled", label: "Off" },
+const REASONING_MODE_OPTIONS = [
+  { value: "model_default", labelKey: "reasoningModeOptions.modelDefault" },
+  { value: "enabled", labelKey: "reasoningModeOptions.on" },
+  { value: "disabled", labelKey: "reasoningModeOptions.off" },
 ];
 
 const FALLBACK_DEFAULT_MAX_OUTPUT_TOKENS = 8_192;
@@ -96,7 +97,7 @@ const MODEL_FIELDS: Partial<Record<string, keyof LLMConfig>> = {
 };
 
 const inputClass =
-  "flex h-12 w-full items-center justify-between gap-3 rounded-lg border border-[#D9DCE3] bg-white px-4 text-left text-sm text-[#191919] outline-none transition-colors hover:border-[#C8CBD3] focus:border-[#7A5AF8] focus:ring-2 focus:ring-[#7A5AF8]/15";
+  "flex h-12 w-full items-center justify-between gap-3 rounded-lg border border-[#D9DCE3] bg-white px-4 text-start text-sm text-[#191919] outline-none transition-colors hover:border-[#C8CBD3] focus:border-[#7A5AF8] focus:ring-2 focus:ring-[#7A5AF8]/15";
 
 const numberInputClass =
   "h-12 w-full rounded-lg border border-[#D9DCE3] bg-white px-4 text-sm text-[#191919] outline-none transition-colors placeholder:text-[#A4A7AE] focus:border-[#7A5AF8] focus:ring-2 focus:ring-[#7A5AF8]/15 disabled:cursor-not-allowed disabled:bg-[#F7F7F8] disabled:text-[#A4A7AE]";
@@ -169,6 +170,7 @@ const deduplicateProviders = (providers: ProviderOption[]) => {
 };
 
 export default function AdvancedTextProviderSettings({ config, onChange }: Props) {
+  const t = useTranslations("settings.providers.advanced");
   const catalog = useCodexModels();
   const codex = isCodexProvider(config.LLM);
   const codexModel =
@@ -176,20 +178,32 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
       ? catalog.models.find((model) => model.id === config.CODEX_MODEL)
       : undefined;
   const codexEfforts = getCodexReasoningEfforts(codexModel);
+  const reasoningModeOptions = REASONING_MODE_OPTIONS.map(({ value, labelKey }) => ({
+    value,
+    label: t(labelKey),
+  }));
+  const standardEffortOptions = REASONING_EFFORT_OPTIONS.map(({ value, labelKey }) => ({
+    value,
+    label: t(labelKey),
+  }));
   const effortOptions = codex
     ? [
-        { value: "model_default", label: "Model default" },
+        { value: "model_default", label: t("reasoningEffortOptions.modelDefault") },
         ...codexEfforts.map((effort) => ({
           value: effort,
-          label: effort === "none" ? "None" :
-            REASONING_EFFORT_OPTIONS.find((option) => option.value === effort)?.label || effort,
+          label: effort === "none"
+            ? t("reasoningEffortOptions.none")
+            : standardEffortOptions.find((option) => option.value === effort)?.label ?? effort,
         })),
       ]
-    : REASONING_EFFORT_OPTIONS;
+    : standardEffortOptions;
   const savedEffort = config.LLM_REASONING_EFFORT;
   const unavailableEffort = codex && !!savedEffort && savedEffort !== "default" && !codexEfforts.includes(savedEffort);
   if (unavailableEffort) {
-    effortOptions.push({ value: savedEffort, label: `${savedEffort} (saved; unavailable)` });
+    effortOptions.push({
+      value: savedEffort,
+      label: t("savedEffortUnavailable", { effort: savedEffort }),
+    });
   }
   const providerListId = useId();
   const modelMaximumId = useId();
@@ -365,11 +379,11 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-[12px] border border-[#EDEEEF] bg-white px-6 py-5 select-none [&::-webkit-details-marker]:hidden">
         <span>
           <span className="block text-sm font-semibold text-[#191919]">
-            Advanced text-provider settings
-            <span className="ml-1 font-normal text-[#777A82]">(optional)</span>
+            {t("title")}
+            <span className="ms-1 font-normal text-[#777A82]">{t("optional")}</span>
           </span>
           <span className="mt-1 block text-xs font-normal text-[#6B6C70]">
-            Configure output limits and reasoning behavior when needed.
+            {t("desc")}
           </span>
         </span>
         <ChevronDown
@@ -386,23 +400,23 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
             className="inline-flex items-center gap-2 rounded-[48px] border border-[#EDEEEF] bg-white px-4 py-2.5 text-xs font-semibold text-[#5146E5] transition hover:bg-[#F4F3FF]"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            Reset to defaults
+            {t("reset")}
           </button>
         </div>
         <section className="space-y-6 rounded-[12px] border border-[#EDEEEF] bg-white p-6">
           <div>
             <h4 className="text-sm font-semibold text-[#191919]">
-              Generation controls
+              {t("controls")}
             </h4>
             <p className="mt-1 text-xs leading-5 text-[#6B6C70]">
-              Set an output limit and control reasoning for supported models.
+              {t("controlsDesc")}
             </p>
           </div>
 
           <div className="space-y-5">
             <div className="min-w-0">
               <label className="mb-2 block text-sm font-medium text-[#303036]">
-                Max output tokens
+                {t("maxTokens")}
               </label>
               <input
                 type="number"
@@ -420,7 +434,7 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
                   );
                 }}
                 placeholder={
-                  codex ? "Provider default" : useModelMaximum ? "Model maximum" : "Enter a token limit"
+                  codex ? t("providerDefault") : useModelMaximum ? t("modelMaximum") : t("tokenLimitPlaceholder")
                 }
                 className={numberInputClass}
               />
@@ -443,36 +457,33 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
                   }}
                   className="h-4 w-4 rounded border-[#C8CBD3] accent-[#7A5AF8]"
                 />
-                Use the selected model&apos;s maximum output limit
+                {t("useModelMax")}
               </label>
               <p className="mt-1.5 text-xs leading-5 text-[#6B6C70]">
-                Leave blank to use the default, enter a manual limit, or select
-                model maximum to use the selected model&apos;s advertised limit.
-                The selected limit applies to every generation attempt,
-                including retries.
+                {t("hint")}
                 {!hasManualMaxOutputTokens && !useModelMaximum && (
-                  <> The effective default is shown in the field.</>
+                  <> {t("effectiveDefault")}</>
                 )}
               </p></>}
               {codex && <p className="mt-1.5 text-xs leading-5 text-[#6B6C70]">
-                Maximum output limit is unavailable. Leave blank for the provider default, or enter a manual limit.
-                {useModelMaximum && <> A model-maximum override is saved. Enter a manual limit or reset advanced settings to remove it.</>}
+                {t("codexOutputLimitHint")}
+                {useModelMaximum && <> {t("codexSavedOutputLimit")}</>}
               </p>}
             </div>
 
             <div className="grid gap-5 md:grid-cols-2">
               {!codex && <SettingSelect
-                label="Reasoning mode"
-                description="Use the backend model default, force reasoning on, or turn it off for faster responses."
+                label={t("reasoningMode")}
+                description={t("modeHint")}
                 value={reasoningMode}
-                options={REASONING_MODE_OPTIONS}
+                options={reasoningModeOptions}
                 onValueChange={setReasoningMode}
               />}
 
               {reasoningAvailable && (
                 <SettingSelect
-                  label="Reasoning effort"
-                  description="Higher effort may improve difficult generations, but can increase latency and token usage."
+                  label={t("reasoningEffort")}
+                  description={t("effortHint")}
                   value={
                     config.LLM_REASONING_EFFORT === "default" ||
                     (config.LLM_REASONING_EFFORT === "none" && !codex)
@@ -486,10 +497,10 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
               )}
             </div>
             {codex && unavailableEffort && <p role="alert" className="text-sm text-amber-800">
-              The saved reasoning effort cannot be verified for this model. Choose a supported effort or reset advanced settings.
+              {t("codexReasoningEffortWarning")}
             </p>}
             {codex && config.LLM_REASONING_MODE && <p role="alert" className="text-sm text-amber-800">
-              A reasoning-mode override is saved. ChatGPT advertises reasoning effort levels; reset advanced settings to use its default mode.
+              {t("codexReasoningModeWarning")}
             </p>}
           </div>
         </section>
@@ -499,10 +510,10 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h4 className="text-sm font-semibold text-[#191919]">
-                  OpenRouter routing
+                  {t("routing")}
                 </h4>
                 <p className="mt-1 text-xs leading-5 text-[#6B6C70]">
-                  Leave the order empty to let OpenRouter route automatically.
+                  {t("routingHint")}
                 </p>
               </div>
               <button
@@ -514,7 +525,7 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
                 {providersLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  "Load providers"
+                  t("loadProviders")
                 )}
               </button>
             </div>
@@ -535,7 +546,7 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
                     <span className="min-w-0 flex-1 truncate">
                       {providerToAdd
                         ? providerMap.get(providerToAdd)?.label || providerToAdd
-                        : "Default"}
+                        : t("default")}
                     </span>
                     <ChevronDown
                       className={`h-4 w-4 shrink-0 text-[#667085] transition-transform ${
@@ -552,9 +563,9 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
                   className="z-[70] overflow-hidden rounded-lg border border-[#EDEEEF] bg-white p-0 shadow-[0_10px_30px_rgba(16,24,40,0.12)]"
                 >
                   <Command>
-                    <CommandInput placeholder="Search providers..." />
+                    <CommandInput placeholder={t("searchProviders")} />
                     <CommandList id={providerListId} className="max-h-60 p-1">
-                      <CommandEmpty>No providers found.</CommandEmpty>
+                      <CommandEmpty>{t("noProvidersFound")}</CommandEmpty>
                       <CommandGroup>
                         {availableProviders.map((provider) => (
                           <CommandItem
@@ -564,19 +575,19 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
                               setProviderToAdd(provider.value);
                               setProviderPickerOpen(false);
                             }}
-                            className="relative cursor-pointer rounded-md px-3 py-2.5 pr-9 text-sm text-[#191919]"
+                            className="relative cursor-pointer rounded-md px-3 py-2.5 pe-9 text-sm text-[#191919]"
                           >
                             <span className="min-w-0 flex-1 truncate">
                               {provider.label}
                             </span>
                             {!provider.available && (
                               <span className="shrink-0 text-xs text-[#8A8B91]">
-                                Unavailable
+                                {t("unavailable")}
                               </span>
                             )}
                             {providerToAdd === provider.value && (
                               <Check
-                                className="absolute right-3 h-4 w-4 text-[#7A5AF8]"
+                                className="absolute end-3 h-4 w-4 text-[#7A5AF8]"
                                 aria-hidden="true"
                               />
                             )}
@@ -601,7 +612,7 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
                   setProviderToAdd("");
                 }}
               >
-                Add
+                {t("add")}
               </button>
             </div>
 
@@ -616,11 +627,11 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
                     >
                       <span className="min-w-0 flex-1 truncate">
                         {provider?.label || value}
-                        {provider ? "" : " (unverified)"}
+                        {provider ? "" : t("unverified")}
                       </span>
                       <button
                         type="button"
-                        aria-label="Move provider up"
+                        aria-label={t("moveUp")}
                         disabled={index === 0}
                         onClick={() => move(index, -1)}
                         className="rounded p-1 text-[#667085] hover:bg-white disabled:opacity-30"
@@ -629,7 +640,7 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
                       </button>
                       <button
                         type="button"
-                        aria-label="Move provider down"
+                        aria-label={t("moveDown")}
                         disabled={index === order.length - 1}
                         onClick={() => move(index, 1)}
                         className="rounded p-1 text-[#667085] hover:bg-white disabled:opacity-30"
@@ -638,7 +649,7 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
                       </button>
                       <button
                         type="button"
-                        aria-label="Remove provider"
+                        aria-label={t("remove")}
                         onClick={() =>
                           onChange(
                             order.filter((item) => item !== value),

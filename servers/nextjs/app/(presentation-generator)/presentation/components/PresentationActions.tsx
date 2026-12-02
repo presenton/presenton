@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   AlignCenter,
   AreaChart,
@@ -120,11 +121,6 @@ type ActionId =
   | "images"
   | "shapes";
 
-type ActionItem = {
-  id: ActionId;
-  label: string;
-};
-
 export type PaletteItem = {
   id?: string;
   label: string;
@@ -209,15 +205,8 @@ function presentationActionsUiReducer(
   }
 }
 
-const insertActions: ActionItem[] = [
-  { id: "ai", label: "AI", },
-  { id: "blocks", label: "Blocks", },
-  { id: "texts", label: "Texts", },
-  { id: "charts", label: "Charts", },
-  { id: "infograph", label: "Infograph",  },
-  { id: "tables", label: "Tables",  },
-  { id: "images", label: "Images", },
-  { id: "shapes", label: "Shapes", },
+const insertActions: ActionId[] = [
+  "ai", "blocks", "texts", "charts", "infograph", "tables", "images", "shapes",
 ];
 
 const actionIconSrc: Record<ActionId, string> = {
@@ -438,12 +427,14 @@ const templateBlocksCache = new Map<string, TemplateBlockGroup[]>();
 const BLOCK_PREVIEW_PADDING = { x: 0.04, y: 0.04 };
 
 const NavButton = ({
-  item,
+  id,
+  label,
   active,
   disabled = false,
   onClick,
 }: {
-  item: ActionItem;
+  id: ActionId;
+  label: string;
   active: boolean;
   disabled?: boolean;
   onClick: () => void;
@@ -455,7 +446,7 @@ const NavButton = ({
       onClick={onClick}
       className={cn(
         "group flex w-full flex-col items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7A5AF8]/40 text-[12px] font-normal leading-normal transition-colors",
-        item.id === "images" ? "h-[52px] gap-2" : "h-12 gap-1",
+        id === "images" ? "h-[52px] gap-2" : "h-12 gap-1",
         active ? "text-[#7A5AF8]" : "text-black",
         disabled && "cursor-not-allowed opacity-40",
       )}
@@ -474,10 +465,10 @@ const NavButton = ({
           alt=""
           aria-hidden="true"
           className="h-[14px] w-[14px]"
-          src={actionIconSrc[item.id]}
+          src={actionIconSrc[id]}
         />
       </span>
-      <span>{item.label}</span>
+      <span>{label}</span>
     </button>
   );
 };
@@ -1912,7 +1903,7 @@ function PrimaryActionButton({
         <img
           alt=""
           aria-hidden="true"
-          className={label === "AI" ? "h-[18px] w-[18.643px]" : "h-[14px] w-[14px]"}
+          className="h-[18px] w-[18.643px]"
           src={iconSrc}
         />
       </span>
@@ -1934,16 +1925,17 @@ function ActionsSidebar({
   blocksUnavailable?: boolean;
   onActionSelect: (action: ActionId) => void;
 }) {
+  const t = useTranslations("editor.tools");
   return (
     <aside
-      aria-label="Editor tools"
-      className="ml-auto flex h-full w-[70px] shrink-0 flex-col items-center gap-5 overflow-y-auto bg-white py-3.5 hide-scrollbar"
+      aria-label={t("label")}
+      className="ms-auto flex h-full w-[70px] shrink-0 flex-col items-center gap-5 overflow-y-auto bg-white py-3.5 hide-scrollbar"
     >
       {aiOnly && (
         <PrimaryActionButton
           active={activeAction === "ai"}
           iconSrc={actionIconSrc.ai}
-          label="AI"
+          label={t("ai")}
           onClick={() => onActionSelect("ai")}
         />
       )}
@@ -1951,15 +1943,16 @@ function ActionsSidebar({
       {!aiOnly && (
         <>
           <nav className="flex w-full flex-col items-center gap-6">
-            {insertActions.map((item) => (
-              <React.Fragment key={item.id}>
+            {insertActions.map((id) => (
+              <React.Fragment key={id}>
                 <NavButton
-                  item={item}
-                  active={activeAction === item.id}
-                  disabled={item.id === "blocks" && blocksUnavailable}
-                  onClick={() => onActionSelect(item.id)}
+                  id={id}
+                  label={t(id)}
+                  active={activeAction === id}
+                  disabled={id === "blocks" && blocksUnavailable}
+                  onClick={() => onActionSelect(id)}
                 />
-                {item.id === "blocks" && (
+                {id === "blocks" && (
                   <div className="h-0 w-[30px] shrink-0 border-t border-[#EDEEEF]" />
                 )}
               </React.Fragment>

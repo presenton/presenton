@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "../types/index";
 import { ChevronRight } from "lucide-react";
@@ -16,6 +17,7 @@ const GenerateButton: React.FC<GenerateButtonProps> = ({
   selectedTemplateId,
   onSubmit,
 }) => {
+  const t = useTranslations("loading");
   const isDisabled =
     loadingState.isLoading ||
     streamState.isLoading ||
@@ -24,9 +26,9 @@ const GenerateButton: React.FC<GenerateButtonProps> = ({
 
   const getButtonText = () => {
     if (loadingState.isLoading) return loadingState.message;
-    if (streamState.isLoading || streamState.isStreaming) return "Loading...";
-    if (!selectedTemplateId) return "Select a Template";
-    return "Continue";
+    if (streamState.isLoading || streamState.isStreaming) return t("generic");
+    if (!selectedTemplateId) return t("outlineSelectTemplate");
+    return t("outlineContinue");
   };
 
   return (
@@ -44,7 +46,7 @@ const GenerateButton: React.FC<GenerateButtonProps> = ({
       <ChevronRight
         aria-hidden="true"
         strokeWidth={1.7}
-        className="motion-arrow h-[18px] w-[18px]"
+        className="motion-arrow h-[18px] w-[18px] rtl:rotate-180"
       />
     </Button>
   );
