@@ -25,11 +25,11 @@ onMounted(() => heading.value?.focus({ preventScroll: true }))
 
 const ready = computed(() => props.start.phase.value === 'ready' && props.start.preview.value !== null)
 const MODES = [
-  { key: 'both', icon: FileStack },
   { key: 'content', icon: FileText },
   { key: 'template', icon: LayoutTemplate },
+  { key: 'both', icon: FileStack },
 ] as const
-const picked = ref<Mode>(props.initial ?? 'both')
+const picked = ref<Mode>(props.initial ?? 'content')
 const pickedIndex = computed(() => MODES.findIndex((m) => m.key === picked.value))
 </script>
 
