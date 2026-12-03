@@ -86,6 +86,15 @@ export const WEB_SEARCH_PROVIDERS: Record<string, WebSearchProviderOption> = {
     apiKeyField: "FIRECRAWL_API_KEY",
     apiKeyLabel: "Firecrawl API key",
   },
+  keenable: {
+    value: "keenable",
+    label: "Keenable",
+    description:
+      "Independent web index built for AI agents. Works without a key; add one for higher limits.",
+    icon: "/providers/keenable.svg",
+    apiKeyField: "KEENABLE_API_KEY",
+    apiKeyLabel: "Keenable API key (optional)",
+  },
   // serper: {
   //   value: "serper",
   //   label: "Serper",
