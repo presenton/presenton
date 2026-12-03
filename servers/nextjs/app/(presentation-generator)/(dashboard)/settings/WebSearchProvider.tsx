@@ -24,6 +24,7 @@ const EXTERNAL_WEB_SEARCH_OPTIONS = [
   "tavily",
   "brave",
   "firecrawl",
+  "keenable",
   // "serper",
   "searxng",
 ] as const;

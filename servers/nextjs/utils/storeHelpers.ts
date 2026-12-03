@@ -348,6 +348,9 @@ export const getLLMConfigValidationError = (
           return "Firecrawl API key is required.";
         }
         break;
+      case "keenable":
+        // API key is optional: Keenable has a keyless public endpoint.
+        break;
       case "auto":
         break;
       default:
