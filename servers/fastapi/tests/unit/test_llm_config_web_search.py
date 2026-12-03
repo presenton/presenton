@@ -151,3 +151,16 @@ def test_openrouter_routing_merges_optional_controls(monkeypatch):
             "zdr": True,
         }
     }
+
+
+def test_ollama_base_url_is_normalized(monkeypatch):
+    monkeypatch.setenv("LLM", "ollama")
+
+    monkeypatch.setenv("OLLAMA_URL", "http://host.docker.internal:11434/")
+    assert get_llm_config().base_url == "http://host.docker.internal:11434/v1"
+
+    monkeypatch.setenv("OLLAMA_URL", "127.0.0.1:11434")
+    assert get_llm_config().base_url == "http://127.0.0.1:11434/v1"
+
+    monkeypatch.delenv("OLLAMA_URL")
+    assert get_llm_config().base_url == "http://localhost:11434/v1"
