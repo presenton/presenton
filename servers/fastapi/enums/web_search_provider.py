@@ -10,3 +10,4 @@ class WebSearchProvider(Enum):
     BRAVE = "brave"
     KEENABLE = "keenable"
     SERPER = "serper"
+    FIRECRAWL = "firecrawl"

@@ -166,6 +166,7 @@ export const updateLLMConfig = (
     brave_search_api_key: "BRAVE_SEARCH_API_KEY",
     keenable_api_key: "KEENABLE_API_KEY",
     serper_api_key: "SERPER_API_KEY",
+    firecrawl_api_key: "FIRECRAWL_API_KEY",
     comfyui_url: "COMFYUI_URL",
     comfyui_workflow: "COMFYUI_WORKFLOW",
     gpt_image_2_quality: "GPT_IMAGE_2_QUALITY",
