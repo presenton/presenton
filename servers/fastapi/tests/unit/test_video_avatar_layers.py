@@ -37,6 +37,7 @@ def test_an_animated_layer_reads_its_slot_of_the_clip():
 
     assert (layer.clip_start_frame, layer.clip_frames) == (24, 30)
     assert over_avatar_input_args([layer], 30) == [
+        "-threads", "1",
         "-ss", f"{23.5 / 30:.6f}", "-t", f"{31 / 30:.6f}", "-i", "/tmp/over.mov",
     ]
 

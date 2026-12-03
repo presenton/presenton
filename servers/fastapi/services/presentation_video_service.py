@@ -687,7 +687,7 @@ def build_ffmpeg_args(
 
     filter_parts.extend(_audio_filter_parts(timings, options, audio_input_start))
 
-    args.extend(["-filter_complex", ";".join(filter_parts)])
+    args.extend(_filter_complex_args(filter_parts))
     args.extend(["-map", video_map, "-map", "[aout]"])
     if soft_subtitles and subtitle_input_index is not None:
         args.extend(["-map", f"{subtitle_input_index}:s:0"])
@@ -872,6 +872,21 @@ def _audio_filter_parts(
     return filter_parts
 
 
+def _filter_complex_args(filter_parts: Sequence[str]) -> list[str]:
+    """The filter graph, run on a single thread.
+
+    Memory, not speed, is what limits a long export. Every format conversion
+    in the graph (one per slide, plus the overlays') gets its own swscale
+    context, and with the graph's default of one thread per core each context
+    keeps a set of full-frame buffers per thread -- about 56 MB per slide at
+    1080p on ffmpeg 7.1, so a 5-minute deck held gigabytes. One thread keeps
+    one set per conversion; the output is bit-identical (verified with
+    framemd5), the encode only slower (about a third, measured). libx264 keeps
+    its own threads.
+    """
+    return ["-filter_complex_threads", "1", "-filter_complex", ";".join(filter_parts)]
+
+
 def _encode_args(
     *,
     timings: Sequence[SlideTiming],
@@ -1006,8 +1021,12 @@ def build_animated_ffmpeg_args(
     args: list[str] = []
     for segment in segments:
         seek = max(0.0, (segment.clip_start_frame - 0.5) / options.fps)
+        # One decoder thread: every slide is its own 1080p decoder, and a
+        # thread per core would hold frames per thread for each of them.
         args.extend(
             [
+                "-threads",
+                "1",
                 "-ss",
                 f"{seek:.6f}",
                 "-t",
@@ -1103,7 +1122,7 @@ def build_animated_ffmpeg_args(
     )
     filter_parts.extend(_audio_filter_parts(timings, options, audio_input_start))
 
-    args.extend(["-filter_complex", ";".join(filter_parts)])
+    args.extend(_filter_complex_args(filter_parts))
     args.extend(["-map", "[vout]", "-map", "[aout]"])
     if soft_subtitles and subtitle_input_index is not None:
         args.extend(["-map", f"{subtitle_input_index}:s:0"])

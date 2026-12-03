@@ -262,8 +262,42 @@ def actor_input_args(
                 ]
             )
         else:
-            args.extend(["-an", "-i", str(segment.avatar_path)])
+            # A morphing avatar is read once per piece (see
+            # `actor_input_count`). One decoder thread each: a thread per core
+            # holds a frame per thread for every avatar input, and decoding
+            # the clip is far faster than the encode anyway.
+            for _ in range(actor_input_count(segment)):
+                args.extend(["-threads", "1", "-an", "-i", str(segment.avatar_path)])
     return args
+
+
+def _avatar_pieces(segment: ActorSegment) -> list[tuple[str, int]]:
+    """A morphing avatar's pieces: (kind, morph frames) in playback order.
+
+    Empty when the avatar does not morph, so it plays as a single stream.
+    """
+    morph_in = segment.morph_in_frames if segment.collapse_to else 0
+    morph_out = segment.morph_out_frames if segment.collapse_to else 0
+    if not (morph_in or morph_out):
+        return []
+    pieces = [("in", morph_in), ("mid", 0), ("out", morph_out)]
+    return [(kind, size) for kind, size in pieces if kind == "mid" or size]
+
+
+def actor_input_count(segment: ActorSegment) -> int:
+    """How many ffmpeg inputs a segment reads: one per piece of a morphing
+    avatar, otherwise one.
+
+    The pieces are not `split` from a single input, because they are used
+    far apart in time: the morph-out's overlay asks for its first frame at
+    once, and a `split` then queues every frame of the plain playback until
+    the video reaches it -- hundreds of decoded avatar frames per avatar,
+    gigabytes on a long deck. Separate inputs are only decoded as they are
+    used.
+    """
+    if segment.kind == "avatar":
+        return max(1, len(_avatar_pieces(segment)))
+    return 1
 
 
 def _fades(segment: ActorSegment, *, frames: Optional[int] = None) -> str:
@@ -379,8 +413,9 @@ def actor_overlay_filters(
     Each overlay stream is cut to its segment and shifted to its start on the
     deck's timeline; `overlay` passes the picture through untouched before a
     stream starts and after it ends (`eof_action=pass`). An avatar that
-    morphs is split into up to three streams: the morph into the segment's
-    start, the plain playback, and the morph out of its end.
+    morphs plays as up to three streams, each from its own input (see
+    `actor_input_count`): the morph into the segment's start, the plain
+    playback, and the morph out of its end.
     """
     parts: list[str] = []
     current = video_label
@@ -395,8 +430,10 @@ def actor_overlay_filters(
         current = f"ov{overlay_count}"
         overlay_count += 1
 
+    input_index = first_input_index
     for number, segment in enumerate(segments):
-        input_index = first_input_index + number
+        segment_input = input_index
+        input_index += actor_input_count(segment)
         # Whole frames in a 1/fps time base: a start written as rounded
         # seconds can land a frame early (frame 61 at 30 fps is 2.0333…).
         shift = f"settb=1/{fps},setpts=N+{segment.start_frame}"
@@ -404,41 +441,43 @@ def actor_overlay_filters(
             if indicator is None:
                 raise ValueError("A bubble overlay needs the bubble's frames")
             parts.append(
-                f"[{input_index}:v]format=rgba,trim=end_frame={segment.frames},"
+                f"[{segment_input}:v]format=rgba,trim=end_frame={segment.frames},"
                 f"{shift}{_fades(segment)}[actor{number}]"
             )
             overlay(f"actor{number}", str(indicator.x), str(indicator.y))
             continue
 
         x, y, width, height = segment.box or (0, 0, 2, 2)
-        prepared = (
-            f"[{input_index}:v]setpts=PTS-STARTPTS,fps={fps},"
+        fitted = (
+            f"setpts=PTS-STARTPTS,fps={fps},"
             f"{fit_filter(segment.fit, width, height)},"
             f"tpad=start={segment.play_from_frame}:start_mode=clone:"
             f"stop=-1:stop_mode=clone,trim=end_frame={segment.frames}"
-            f"{_rounded_mask(width, height, segment.radius)}"
         )
-        morph_in = segment.morph_in_frames if segment.collapse_to else 0
-        morph_out = segment.morph_out_frames if segment.collapse_to else 0
-        if not (morph_in or morph_out):
-            parts.append(f"{prepared},{shift}{_fades(segment)}[actor{number}]")
+        rounded = _rounded_mask(width, height, segment.radius)
+        pieces = _avatar_pieces(segment)
+        if not pieces:
+            parts.append(
+                f"[{segment_input}:v]{fitted}{rounded},{shift}{_fades(segment)}"
+                f"[actor{number}]"
+            )
             overlay(f"actor{number}", str(x), str(y))
             continue
 
-        # The middle is the plain playback between the morphs, with the
-        # fades of any edge that does not morph.
-        middle_start = morph_in
-        middle_end = segment.frames - morph_out
-        pieces = [("in", morph_in), ("mid", 0), ("out", morph_out)]
-        used = [(kind, size) for kind, size in pieces if kind == "mid" or size]
-        labels = [f"av{number}{kind}" for kind, _ in used]
-        parts.append(f"{prepared}[prep{number}]")
-        parts.append(f"[prep{number}]split={len(used)}" + "".join(f"[{l}]" for l in labels))
-        for (kind, size), label in zip(used, labels):
+        # Each piece reads its own input and is cut to its window before the
+        # rounded-corner mask, which depends on the pixel position alone, so
+        # no frame outside the window is masked. The middle is the plain
+        # playback between the morphs, with the fades of any edge that does
+        # not morph.
+        middle_start = dict(pieces).get("in", 0)
+        middle_end = segment.frames - dict(pieces).get("out", 0)
+        for piece_number, (kind, size) in enumerate(pieces):
+            source = f"[{segment_input + piece_number}:v]{fitted}"
             if kind == "mid":
                 parts.append(
-                    f"[{label}]trim=start_frame={middle_start}:end_frame={middle_end},"
-                    f"settb=1/{fps},setpts=N+{segment.start_frame + middle_start}"
+                    f"{source},trim=start_frame={middle_start}:end_frame={middle_end}"
+                    f"{rounded},settb=1/{fps},"
+                    f"setpts=N+{segment.start_frame + middle_start}"
                     f"{_fades(segment, frames=middle_end - middle_start)}"
                     f"[piece{number}{kind}]"
                 )
@@ -458,7 +497,7 @@ def actor_overlay_filters(
                 else f"trim=start_frame={first}"
             )
             parts.append(
-                f"[{label}]{window},settb=1/{fps},"
+                f"{source},{window}{rounded},settb=1/{fps},"
                 f"setpts=N+{segment.start_frame + first},format=yuva420p,"
                 f"{_circle_mask(width, height, size, expanding=expanding, radius=segment.radius)},{fade},"
                 f"{_morph_scale(segment, size, expanding=expanding)}[piece{number}{kind}]"
