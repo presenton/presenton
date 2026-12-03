@@ -91,8 +91,12 @@ def over_avatar_input_args(layers: Sequence[OverAvatarLayer], fps: int) -> list[
             args.extend(["-framerate", str(fps), "-i", layer.path])
             continue
         seek = max(0.0, (layer.clip_start_frame - 0.5) / fps)
+        # One decoder thread, like the slides' clip inputs: memory per input
+        # grows with the decoder's thread count.
         args.extend(
             [
+                "-threads",
+                "1",
                 "-ss",
                 f"{seek:.6f}",
                 "-t",

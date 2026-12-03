@@ -2,6 +2,7 @@ from utils.speaker_indicator import SpeakerIndicatorFrames
 from utils.video_actors import (
     ActorSpan,
     actor_input_args,
+    actor_input_count,
     actor_overlay_filters,
     fit_filter,
     plan_actor_segments,
@@ -100,7 +101,17 @@ def test_fit_filters():
 def test_avatar_audio_is_never_read():
     _, avatar = plan_actor_segments(SPANS, [8, 8, 8])
 
-    assert actor_input_args([avatar], None, 30) == ["-an", "-i", "/a.mp4"]
+    assert actor_input_args([avatar], None, 30) == ["-threads", "1", "-an", "-i", "/a.mp4"]
+
+
+def test_a_morphing_avatar_reads_one_input_per_piece():
+    segments = plan_actor_segments(VOICE_AVATAR_VOICE, [8, 8], INDICATOR, [12, 12])
+    avatar = segments[1]
+
+    assert actor_input_count(avatar) == 3
+    args = actor_input_args(segments, INDICATOR, 30)
+    assert args.count("-i") == sum(actor_input_count(s) for s in segments) == 5
+    assert args.count("/a.mp4") == 3
 
 
 def test_bubble_input_is_cut_to_its_segment():
@@ -218,11 +229,16 @@ def _graph(spans, half_fades, morph_halves):
 def test_avatar_is_split_into_morph_in_plain_playback_and_morph_out():
     graph = _graph(VOICE_AVATAR_VOICE, [8, 8], [12, 12])
 
-    assert "[prep1]split=3[av1in][av1mid][av1out]" in graph
+    # Each piece reads its own input (bubble at 1, avatar at 2-4, bubble at
+    # 5): a `split` would queue the whole playback in memory until used.
+    assert "split=" not in graph
+    held = "tpad=start=24:start_mode=clone:stop=-1:stop_mode=clone,trim=end_frame=144,"
     # Plain playback between the two 24-frame morphs, placed by the frame.
-    assert "[av1mid]trim=start_frame=24:end_frame=120,settb=1/30,setpts=N+102" in graph
-    assert "[av1in]trim=end_frame=24,settb=1/30,setpts=N+78,format=yuva420p,geq=" in graph
-    assert "[av1out]trim=start_frame=120,settb=1/30,setpts=N+198,format=yuva420p,geq=" in graph
+    assert f"[3:v]setpts=PTS-STARTPTS" in graph
+    assert f"{held}trim=start_frame=24:end_frame=120,settb=1/30,setpts=N+102[piece1mid]" in graph
+    assert f"{held}trim=end_frame=24,settb=1/30,setpts=N+78,format=yuva420p,geq=" in graph
+    assert f"{held}trim=start_frame=120,settb=1/30,setpts=N+198,format=yuva420p,geq=" in graph
+    assert "[5:v]format=rgba" in graph
     # Sharp: only a short dissolve at the bubble's end of each morph.
     assert "fade=t=in:s=0:n=4:alpha=1,scale=w='" in graph
     assert "fade=t=out:s=20:n=4:alpha=1,scale=w='" in graph
@@ -273,7 +289,9 @@ def test_avatar_that_morphs_on_one_side_fades_on_the_other():
         [8, 8],
         [12, 12],
     )
-    assert "[prep0]split=2[av0mid][av0out]" in graph
+    assert "split=" not in graph
+    assert "[1:v]setpts=PTS-STARTPTS" in graph and "[2:v]setpts=PTS-STARTPTS" in graph
+    assert "[3:v]format=rgba" in graph
     assert "fade=t=in:s=0:n=16:alpha=1" in graph
 
 

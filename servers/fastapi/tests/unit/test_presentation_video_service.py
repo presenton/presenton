@@ -329,6 +329,37 @@ def test_build_ffmpeg_args_burned_subtitles_uses_video_filter_not_input():
     assert "/tmp/subs.vtt" not in [a for a in args if a not in filter_complex]
 
 
+def test_filter_graph_runs_on_one_thread_for_memory():
+    """Guards a memory blow-up: each conversion's swscale context keeps
+    full-frame buffers per graph thread (about 56 MB per slide at 1080p on
+    ffmpeg 7.1), which held gigabytes on a five-minute deck."""
+    timings = [
+        _timing(slide_index=0, audio_path="/tmp/a0.mp3", start_seconds=0.0, duration_seconds=3.0),
+        _timing(slide_index=1, audio_path=None, start_seconds=3.0, duration_seconds=2.0),
+    ]
+    still = build_ffmpeg_args(
+        concat_path="/tmp/concat.txt",
+        image_paths=["/tmp/s0.png", "/tmp/s1.png"],
+        timings=timings,
+        vtt_path=None,
+        options=VideoRenderOptions(subtitles_mode="none"),
+        language_code="en",
+        output_path="/tmp/out.mp4",
+    )
+    animated = build_animated_ffmpeg_args(
+        clip_path="/tmp/clip.mp4",
+        segments=plan_animated_segments(timings, [1.0, None], 30),
+        timings=timings,
+        vtt_path=None,
+        options=VideoRenderOptions(subtitles_mode="none", animate=True),
+        language_code="en",
+        output_path="/tmp/out.mp4",
+    )
+    for args in (still, animated):
+        index = args.index("-filter_complex")
+        assert args[index - 2 : index] == ["-filter_complex_threads", "1"]
+
+
 def test_build_ffmpeg_args_converts_pixel_format_before_duplicating_frames():
     """Guards a memory blow-up, not a style preference.
 
@@ -894,8 +925,13 @@ def test_build_animated_ffmpeg_args_reads_each_slide_and_holds_its_last_frame():
     )
 
     # One seeked clip input per slide, half a frame before its first frame.
-    assert args[:6] == ["-ss", "0.000000", "-t", f"{40 / 30:.6f}", "-i", "/tmp/clip.mp4"]
-    assert args[6:12] == ["-ss", f"{38.5 / 30:.6f}", "-t", f"{2 / 30:.6f}", "-i", "/tmp/clip.mp4"]
+    # Each on one decoder thread, to bound memory per input.
+    assert args[:8] == [
+        "-threads", "1", "-ss", "0.000000", "-t", f"{40 / 30:.6f}", "-i", "/tmp/clip.mp4"
+    ]
+    assert args[8:16] == [
+        "-threads", "1", "-ss", f"{38.5 / 30:.6f}", "-t", f"{2 / 30:.6f}", "-i", "/tmp/clip.mp4"
+    ]
     assert args.count("-i") == 2 + 2
     graph = args[args.index("-filter_complex") + 1].split(";")
     # Slide 0: 39 clip frames, held for the other 51; slide 1: 1 frame + 59.
