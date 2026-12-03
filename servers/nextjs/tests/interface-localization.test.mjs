@@ -1,6 +1,6 @@
-// Verifies browser language negotiation and the shipped English and Arabic
-// message catalogs used by the interface.
+// Verifies browser language negotiation and the shipped interface message catalogs.
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -23,6 +23,8 @@ const { getLocaleDir, getMessages, resolveLocale } = await import(
 test("a supported explicit locale overrides the browser locale", () => {
   assert.equal(resolveLocale("en", "ar-EG"), "en");
   assert.equal(resolveLocale("ar", "en-US"), "ar");
+  assert.equal(resolveLocale("de", "ar-EG"), "de");
+  assert.equal(resolveLocale("ar", "de-DE"), "ar");
   assert.equal(resolveLocale("unsupported", "ar-EG"), "ar");
 });
 
@@ -31,6 +33,14 @@ test("browser negotiation accepts regional tags and honors quality and header or
   assert.equal(resolveLocale(null, "AR-EG; Q=0.9, en"), "en");
   assert.equal(resolveLocale(null, "ar;q=0.5, en;q=0.5"), "ar");
   assert.equal(resolveLocale(null, "en;q=0.5, ar;q=0.5"), "en");
+});
+
+test("German browser variants resolve to the left-to-right German interface", () => {
+  for (const variant of ["de", "de-DE", "de-AT", "de-CH"]) {
+    assert.equal(resolveLocale(null, `${variant};q=0.9, en;q=0.5`), "de");
+  }
+  assert.equal(resolveLocale(null, "de-DE;q=0, en;q=0.5"), "en");
+  assert.equal(getLocaleDir("de"), "ltr");
 });
 
 test("browser negotiation skips refused and malformed weights", () => {
@@ -64,4 +74,29 @@ test("the Arabic settings catalog formats the saved reasoning effort", () => {
 
   assert.equal(translate("en")("savedEffortUnavailable", { effort }), "high (saved, unavailable)");
   assert.equal(translate("ar")("savedEffortUnavailable", { effort }), "high (محفوظ، غير متاح)");
+});
+
+test("the German catalog covers the English messages and formats German copy", async () => {
+  const readCatalog = async (locale) =>
+    JSON.parse(await readFile(new URL(`../messages/${locale}.json`, import.meta.url), "utf8"));
+  const messagePaths = (catalog, prefix = "") => Object.entries(catalog).flatMap(
+    ([key, value]) => {
+      const path = prefix ? `${prefix}.${key}` : key;
+      return typeof value === "string" && value.trim() ? [path] : messagePaths(value, path);
+    },
+  );
+  const [english, german] = await Promise.all([readCatalog("en"), readCatalog("de")]);
+  assert.deepEqual(messagePaths(german).sort(), messagePaths(english).sort());
+
+  const translate = createTranslator({
+    locale: "de",
+    messages: getMessages("de"),
+    onError(error) {
+      throw error;
+    },
+  });
+  assert.equal(translate("auth.signIn"), "Anmelden");
+  assert.equal(translate("upload.attachments.selectedBody", { count: 1 }), "1 Datei wurde hinzugefügt.");
+  assert.equal(translate("upload.attachments.selectedBody", { count: 2 }), "2 Dateien wurden hinzugefügt.");
+  assert.equal(translate("editor.header.exporting", { format: "PDF" }), "Export als PDF läuft");
 });

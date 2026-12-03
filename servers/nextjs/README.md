@@ -20,11 +20,7 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 ## Interface languages
 
-Choose English or Arabic under **Settings → Preferences → Language**. The sign-in and initial setup screens also have a language menu. The browser language sets the initial preference, and an explicit selection is saved for later visits.
-
-Arabic localization covers sign-in and setup, the dashboard, upload, templates, community, shared settings, chat controls and empty states, and loading messages during presentation generation. The editor toolbar, export menu, and keyboard shortcut guide also use the interface language. The editor palettes, onboarding, custom-template workflow, and export pages have separate translation work. Choose the language of generated slides in the presentation settings.
-
-Run `node --test tests/interface-localization.test.mjs` from this directory to check locale negotiation.
+Presenton supports multiple interface languages that you can change under **Settings → Preferences → Language**.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
