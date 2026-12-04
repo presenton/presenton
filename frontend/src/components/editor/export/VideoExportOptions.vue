@@ -27,15 +27,6 @@ function num(v: string | number): number | null {
 <template>
   <div class="flex flex-col gap-3">
     <div class="flex flex-col gap-1.5">
-      <Label for="mp4-language">{{ t('editor.export.options.language') }}</Label>
-      <Select v-model="form.language" :disabled="disabled">
-        <SelectTrigger id="mp4-language" data-testid="mp4-language"><SelectValue :placeholder="t('editor.export.options.chooseLanguage')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem v-for="l in languages" :key="l.code" :value="l.code">{{ l.name }}</SelectItem>
-        </SelectContent>
-      </Select>
-    </div>
-    <div class="flex flex-col gap-1.5">
       <Label for="mp4-resolution">{{ t('editor.export.options.resolution') }}</Label>
       <Select v-model="form.resolution as string" :disabled="disabled">
         <SelectTrigger id="mp4-resolution" data-testid="mp4-resolution"><SelectValue /></SelectTrigger>
@@ -43,23 +34,6 @@ function num(v: string | number): number | null {
           <SelectItem v-for="r in RESOLUTIONS" :key="r" :value="r">{{ r }}</SelectItem>
         </SelectContent>
       </Select>
-    </div>
-    <div class="flex flex-col gap-1.5">
-      <Label for="mp4-subtitles">{{ t('editor.export.options.subtitles') }}</Label>
-      <Select v-model="form.subtitles as string" :disabled="disabled">
-        <SelectTrigger id="mp4-subtitles" data-testid="mp4-subtitles"><SelectValue /></SelectTrigger>
-        <SelectContent>
-          <SelectItem v-for="s in SUBTITLES" :key="s" :value="s">{{ t(`editor.export.options.subtitleOptions.${s}`) }}</SelectItem>
-        </SelectContent>
-      </Select>
-    </div>
-    <div class="flex items-center justify-between">
-      <Label for="mp4-avatars">{{ t('editor.export.options.avatars') }}</Label>
-      <Switch id="mp4-avatars" v-model="form.avatars" :disabled="disabled" data-testid="mp4-avatars" />
-    </div>
-    <div class="flex items-center justify-between">
-      <Label for="mp4-animate">{{ t('editor.export.options.animate') }}</Label>
-      <Switch id="mp4-animate" v-model="form.animate" :disabled="disabled" data-testid="mp4-animate" />
     </div>
 
     <button
@@ -74,6 +48,33 @@ function num(v: string | number): number | null {
     </button>
 
     <div v-if="advanced" class="flex flex-col gap-3" data-testid="mp4-advanced">
+      <div class="flex flex-col gap-1.5">
+        <Label for="mp4-language">{{ t('editor.export.options.language') }}</Label>
+        <Select v-model="form.language" :disabled="disabled">
+          <SelectTrigger id="mp4-language" data-testid="mp4-language"><SelectValue :placeholder="t('editor.export.options.chooseLanguage')" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="l in languages" :key="l.code" :value="l.code">{{ l.name }}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <Label for="mp4-subtitles">{{ t('editor.export.options.subtitles') }}</Label>
+        <Select v-model="form.subtitles as string" :disabled="disabled">
+          <SelectTrigger id="mp4-subtitles" data-testid="mp4-subtitles"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="s in SUBTITLES" :key="s" :value="s">{{ t(`editor.export.options.subtitleOptions.${s}`) }}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      <div class="flex items-center justify-between">
+        <Label for="mp4-avatars">{{ t('editor.export.options.avatars') }}</Label>
+        <Switch id="mp4-avatars" v-model="form.avatars" :disabled="disabled" data-testid="mp4-avatars" />
+      </div>
+      <div class="flex items-center justify-between">
+        <Label for="mp4-animate">{{ t('editor.export.options.animate') }}</Label>
+        <Switch id="mp4-animate" v-model="form.animate" :disabled="disabled" data-testid="mp4-animate" />
+      </div>
+
       <div class="flex flex-col gap-1.5">
         <Label for="mp4-voice">{{ t('editor.export.options.voice') }}</Label>
         <Input id="mp4-voice" v-model="form.voice as string" :placeholder="t('editor.export.options.providerDefault')" :disabled="disabled" />

@@ -162,8 +162,7 @@
     "video": {
       "couldNotStart": "Impossibile avviare l'esportazione del video",
       "couldNotDelete": "Impossibile eliminare il video",
-      "animations": "Animazioni: {animated} diapositive su {total}",
-      "editInMotion": "Modifica nella scheda Animazioni",
+      "animationsMissing": "Mancano le animazioni in {missing} diapositive su {total}.",
       "renderAgain": "Genera di nuovo",
       "renderMp4": "Genera MP4",
       "queued": "In coda...",

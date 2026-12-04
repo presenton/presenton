@@ -7475,7 +7475,7 @@
       "variants": [
         {
           "id": "metadata_footer",
-          "description": "Bottom-aligned horizontal collection of label and value pairs for presenter, instructor, department, and course metadata.",
+          "description": "Bottom-aligned horizontal collection of label and value pairs for department and course metadata.",
           "position": {
             "x": 56.67,
             "y": 628.63
@@ -7488,7 +7488,7 @@
                 "y": 0
               },
               "size": {
-                "width": 1124.58,
+                "width": 653.17,
                 "height": 36.04
               },
               "children": [
@@ -7496,234 +7496,6 @@
                   "type": "flex",
                   "position": {
                     "x": 0,
-                    "y": 0
-                  },
-                  "size": {
-                    "width": 211.01999999999998,
-                    "height": 36.04
-                  },
-                  "direction": "column",
-                  "align_items": "flex-start",
-                  "gap": 2.44,
-                  "children": [
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 206.91,
-                        "height": 15.88
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 12.44,
-                        "family": "Inter 1 Semi-Bold",
-                        "color": "#18324A",
-                        "bold": false,
-                        "line_height": 1.29,
-                        "letter_spacing": -0.13
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "PRESENT",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#18324A",
-                            "bold": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        },
-                        {
-                          "text": "ED BY:",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#18324A",
-                            "bold": false,
-                            "underline": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_label",
-                      "max_length": 23,
-                      "min_length": 12
-                    },
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 211.02,
-                        "height": 17.72
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 14.21,
-                        "family": "Inter 1",
-                        "color": "#18324A",
-                        "line_height": 1.29,
-                        "letter_spacing": -0.13
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "AARAV ",
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#18324A",
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        },
-                        {
-                          "text": "SHARMA",
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#18324A",
-                            "underline": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_value",
-                      "max_length": 21,
-                      "min_length": 11
-                    }
-                  ],
-                  "name": "presenter_metadata",
-                  "max_children": 2,
-                  "min_children": 2
-                },
-                {
-                  "type": "flex",
-                  "position": {
-                    "x": 235.7,
-                    "y": 0
-                  },
-                  "size": {
-                    "width": 211.01999999999998,
-                    "height": 36.04
-                  },
-                  "direction": "column",
-                  "align_items": "flex-start",
-                  "gap": 2.44,
-                  "children": [
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 206.91,
-                        "height": 15.88
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 12.44,
-                        "family": "Inter 1 Semi-Bold",
-                        "color": "#18324A",
-                        "bold": false,
-                        "line_height": 1.29,
-                        "letter_spacing": -0.13
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "INSTRUCTOR",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#18324A",
-                            "bold": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        },
-                        {
-                          "text": ":",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#18324A",
-                            "bold": false,
-                            "underline": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_label",
-                      "max_length": 23,
-                      "min_length": 12
-                    },
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 211.02,
-                        "height": 17.72
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 14.21,
-                        "family": "Inter 1",
-                        "color": "#18324A",
-                        "line_height": 1.29,
-                        "letter_spacing": -0.13
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "DR. ANIL T",
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#18324A",
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        },
-                        {
-                          "text": "HAPA",
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#18324A",
-                            "underline": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_value",
-                      "max_length": 21,
-                      "min_length": 11
-                    }
-                  ],
-                  "name": "instructor_metadata",
-                  "max_children": 2,
-                  "min_children": 2
-                },
-                {
-                  "type": "flex",
-                  "position": {
-                    "x": 471.41,
                     "y": 0
                   },
                   "size": {
@@ -7837,7 +7609,7 @@
                 {
                   "type": "flex",
                   "position": {
-                    "x": 807.26,
+                    "x": 335.85,
                     "y": 0
                   },
                   "size": {
@@ -7955,7 +7727,7 @@
         },
         {
           "id": "image_metadata_band",
-          "description": "Dark translucent image overlay supporting a horizontal collection of aligned metadata label and value pairs near the bottom.",
+          "description": "Dark translucent image overlay supporting an aligned metadata label and value pair near the bottom.",
           "position": {
             "x": 72,
             "y": 373.33
@@ -7999,7 +7771,7 @@
                     "y": 238.3
                   },
                   "size": {
-                    "width": 1055.01,
+                    "width": 317.32,
                     "height": 36.37
                   },
                   "children": [
@@ -8007,120 +7779,6 @@
                       "type": "flex",
                       "position": {
                         "x": 0,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 211.01999999999998,
-                        "height": 36.37
-                      },
-                      "direction": "column",
-                      "align_items": "flex-start",
-                      "gap": 2.11,
-                      "children": [
-                        {
-                          "type": "text",
-                          "size": {
-                            "width": 206.91,
-                            "height": 16.21
-                          },
-                          "rotation": 0,
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#FFFFFF",
-                            "bold": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          },
-                          "alignment": {
-                            "horizontal": "left",
-                            "vertical": "top"
-                          },
-                          "runs": [
-                            {
-                              "text": "PRESENT",
-                              "font": {
-                                "size": 12.44,
-                                "family": "Inter 1 Semi-Bold",
-                                "color": "#FFFFFF",
-                                "bold": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            },
-                            {
-                              "text": "ED BY:",
-                              "font": {
-                                "size": 12.44,
-                                "family": "Inter 1 Semi-Bold",
-                                "color": "#FFFFFF",
-                                "bold": false,
-                                "underline": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            }
-                          ],
-                          "decorative": false,
-                          "name": "metadata_label",
-                          "max_length": 23,
-                          "min_length": 12
-                        },
-                        {
-                          "type": "text",
-                          "size": {
-                            "width": 211.02,
-                            "height": 18.05
-                          },
-                          "rotation": 0,
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          },
-                          "alignment": {
-                            "horizontal": "left",
-                            "vertical": "top"
-                          },
-                          "runs": [
-                            {
-                              "text": "AARAV ",
-                              "font": {
-                                "size": 14.21,
-                                "family": "Inter 1",
-                                "color": "#FFFFFF",
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            },
-                            {
-                              "text": "SHARMA",
-                              "font": {
-                                "size": 14.21,
-                                "family": "Inter 1",
-                                "color": "#FFFFFF",
-                                "underline": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            }
-                          ],
-                          "decorative": false,
-                          "name": "metadata_value",
-                          "max_length": 21,
-                          "min_length": 11
-                        }
-                      ],
-                      "name": "metadata_item_1",
-                      "max_children": 2,
-                      "min_children": 2
-                    },
-                    {
-                      "type": "flex",
-                      "position": {
-                        "x": 371.91999999999996,
                         "y": 0
                       },
                       "size": {
@@ -8228,120 +7886,6 @@
                         }
                       ],
                       "name": "metadata_item_2",
-                      "max_children": 2,
-                      "min_children": 2
-                    },
-                    {
-                      "type": "flex",
-                      "position": {
-                        "x": 843.99,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 211.0200000000001,
-                        "height": 36.37
-                      },
-                      "direction": "column",
-                      "align_items": "flex-start",
-                      "gap": 2.11,
-                      "children": [
-                        {
-                          "type": "text",
-                          "size": {
-                            "width": 206.91,
-                            "height": 16.21
-                          },
-                          "rotation": 0,
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#FFFFFF",
-                            "bold": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          },
-                          "alignment": {
-                            "horizontal": "left",
-                            "vertical": "top"
-                          },
-                          "runs": [
-                            {
-                              "text": "INSTRUCTOR",
-                              "font": {
-                                "size": 12.44,
-                                "family": "Inter 1 Semi-Bold",
-                                "color": "#FFFFFF",
-                                "bold": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            },
-                            {
-                              "text": ":",
-                              "font": {
-                                "size": 12.44,
-                                "family": "Inter 1 Semi-Bold",
-                                "color": "#FFFFFF",
-                                "bold": false,
-                                "underline": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            }
-                          ],
-                          "decorative": false,
-                          "name": "metadata_label",
-                          "max_length": 23,
-                          "min_length": 12
-                        },
-                        {
-                          "type": "text",
-                          "size": {
-                            "width": 211.02,
-                            "height": 18.05
-                          },
-                          "rotation": 0,
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          },
-                          "alignment": {
-                            "horizontal": "left",
-                            "vertical": "top"
-                          },
-                          "runs": [
-                            {
-                              "text": "DR. ANIL T",
-                              "font": {
-                                "size": 14.21,
-                                "family": "Inter 1",
-                                "color": "#FFFFFF",
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            },
-                            {
-                              "text": "HAPA",
-                              "font": {
-                                "size": 14.21,
-                                "family": "Inter 1",
-                                "color": "#FFFFFF",
-                                "underline": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            }
-                          ],
-                          "decorative": false,
-                          "name": "metadata_value",
-                          "max_length": 21,
-                          "min_length": 11
-                        }
-                      ],
-                      "name": "metadata_item_3",
                       "max_children": 2,
                       "min_children": 2
                     }
@@ -34026,7 +33570,7 @@
         },
         {
           "id": "metadata_footer",
-          "description": "Bottom-aligned horizontal collection of label and value pairs for presenter, instructor, department, and course metadata.",
+          "description": "Bottom-aligned horizontal collection of label and value pairs for department and course metadata.",
           "position": {
             "x": 56.67,
             "y": 628.63
@@ -34039,7 +33583,7 @@
                 "y": 0
               },
               "size": {
-                "width": 1124.58,
+                "width": 653.17,
                 "height": 36.04
               },
               "children": [
@@ -34047,234 +33591,6 @@
                   "type": "flex",
                   "position": {
                     "x": 0,
-                    "y": 0
-                  },
-                  "size": {
-                    "width": 211.01999999999998,
-                    "height": 36.04
-                  },
-                  "direction": "column",
-                  "align_items": "flex-start",
-                  "gap": 2.44,
-                  "children": [
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 206.91,
-                        "height": 15.88
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 12.44,
-                        "family": "Inter 1 Semi-Bold",
-                        "color": "#18324A",
-                        "bold": false,
-                        "line_height": 1.29,
-                        "letter_spacing": -0.13
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "PRESENT",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#18324A",
-                            "bold": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        },
-                        {
-                          "text": "ED BY:",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#18324A",
-                            "bold": false,
-                            "underline": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_label",
-                      "max_length": 23,
-                      "min_length": 12
-                    },
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 211.02,
-                        "height": 17.72
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 14.21,
-                        "family": "Inter 1",
-                        "color": "#18324A",
-                        "line_height": 1.29,
-                        "letter_spacing": -0.13
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "AARAV ",
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#18324A",
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        },
-                        {
-                          "text": "SHARMA",
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#18324A",
-                            "underline": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_value",
-                      "max_length": 21,
-                      "min_length": 11
-                    }
-                  ],
-                  "name": "presenter_metadata",
-                  "max_children": 2,
-                  "min_children": 2
-                },
-                {
-                  "type": "flex",
-                  "position": {
-                    "x": 235.7,
-                    "y": 0
-                  },
-                  "size": {
-                    "width": 211.01999999999998,
-                    "height": 36.04
-                  },
-                  "direction": "column",
-                  "align_items": "flex-start",
-                  "gap": 2.44,
-                  "children": [
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 206.91,
-                        "height": 15.88
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 12.44,
-                        "family": "Inter 1 Semi-Bold",
-                        "color": "#18324A",
-                        "bold": false,
-                        "line_height": 1.29,
-                        "letter_spacing": -0.13
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "INSTRUCTOR",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#18324A",
-                            "bold": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        },
-                        {
-                          "text": ":",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#18324A",
-                            "bold": false,
-                            "underline": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_label",
-                      "max_length": 23,
-                      "min_length": 12
-                    },
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 211.02,
-                        "height": 17.72
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 14.21,
-                        "family": "Inter 1",
-                        "color": "#18324A",
-                        "line_height": 1.29,
-                        "letter_spacing": -0.13
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "DR. ANIL T",
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#18324A",
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        },
-                        {
-                          "text": "HAPA",
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#18324A",
-                            "underline": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_value",
-                      "max_length": 21,
-                      "min_length": 11
-                    }
-                  ],
-                  "name": "instructor_metadata",
-                  "max_children": 2,
-                  "min_children": 2
-                },
-                {
-                  "type": "flex",
-                  "position": {
-                    "x": 471.41,
                     "y": 0
                   },
                   "size": {
@@ -34388,7 +33704,7 @@
                 {
                   "type": "flex",
                   "position": {
-                    "x": 807.26,
+                    "x": 335.85,
                     "y": 0
                   },
                   "size": {
@@ -34896,7 +34212,7 @@
     },
     {
       "id": "centered_title_photo_panel_with_side_rail_8960",
-      "description": "Centered title and subtitle above a wide photographic panel, with brand lockup, vertical side rail, and overlaid metadata pairs.",
+      "description": "Centered title and subtitle above a wide photographic panel, with brand lockup, vertical side rail, and an overlaid metadata pair.",
       "components": [
         {
           "id": "abstract_background",
@@ -35248,7 +34564,7 @@
         },
         {
           "id": "image_metadata_band",
-          "description": "Dark translucent image overlay supporting a horizontal collection of aligned metadata label and value pairs near the bottom.",
+          "description": "Dark translucent image overlay supporting an aligned metadata label and value pair near the bottom.",
           "position": {
             "x": 72,
             "y": 373.33
@@ -35292,7 +34608,7 @@
                     "y": 238.3
                   },
                   "size": {
-                    "width": 1055.01,
+                    "width": 317.32,
                     "height": 36.37
                   },
                   "children": [
@@ -35300,120 +34616,6 @@
                       "type": "flex",
                       "position": {
                         "x": 0,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 211.01999999999998,
-                        "height": 36.37
-                      },
-                      "direction": "column",
-                      "align_items": "flex-start",
-                      "gap": 2.11,
-                      "children": [
-                        {
-                          "type": "text",
-                          "size": {
-                            "width": 206.91,
-                            "height": 16.21
-                          },
-                          "rotation": 0,
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#FFFFFF",
-                            "bold": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          },
-                          "alignment": {
-                            "horizontal": "left",
-                            "vertical": "top"
-                          },
-                          "runs": [
-                            {
-                              "text": "PRESENT",
-                              "font": {
-                                "size": 12.44,
-                                "family": "Inter 1 Semi-Bold",
-                                "color": "#FFFFFF",
-                                "bold": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            },
-                            {
-                              "text": "ED BY:",
-                              "font": {
-                                "size": 12.44,
-                                "family": "Inter 1 Semi-Bold",
-                                "color": "#FFFFFF",
-                                "bold": false,
-                                "underline": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            }
-                          ],
-                          "decorative": false,
-                          "name": "metadata_label",
-                          "max_length": 23,
-                          "min_length": 12
-                        },
-                        {
-                          "type": "text",
-                          "size": {
-                            "width": 211.02,
-                            "height": 18.05
-                          },
-                          "rotation": 0,
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          },
-                          "alignment": {
-                            "horizontal": "left",
-                            "vertical": "top"
-                          },
-                          "runs": [
-                            {
-                              "text": "AARAV ",
-                              "font": {
-                                "size": 14.21,
-                                "family": "Inter 1",
-                                "color": "#FFFFFF",
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            },
-                            {
-                              "text": "SHARMA",
-                              "font": {
-                                "size": 14.21,
-                                "family": "Inter 1",
-                                "color": "#FFFFFF",
-                                "underline": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            }
-                          ],
-                          "decorative": false,
-                          "name": "metadata_value",
-                          "max_length": 21,
-                          "min_length": 11
-                        }
-                      ],
-                      "name": "metadata_item_1",
-                      "max_children": 2,
-                      "min_children": 2
-                    },
-                    {
-                      "type": "flex",
-                      "position": {
-                        "x": 371.91999999999996,
                         "y": 0
                       },
                       "size": {
@@ -35521,120 +34723,6 @@
                         }
                       ],
                       "name": "metadata_item_2",
-                      "max_children": 2,
-                      "min_children": 2
-                    },
-                    {
-                      "type": "flex",
-                      "position": {
-                        "x": 843.99,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 211.0200000000001,
-                        "height": 36.37
-                      },
-                      "direction": "column",
-                      "align_items": "flex-start",
-                      "gap": 2.11,
-                      "children": [
-                        {
-                          "type": "text",
-                          "size": {
-                            "width": 206.91,
-                            "height": 16.21
-                          },
-                          "rotation": 0,
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#FFFFFF",
-                            "bold": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          },
-                          "alignment": {
-                            "horizontal": "left",
-                            "vertical": "top"
-                          },
-                          "runs": [
-                            {
-                              "text": "INSTRUCTOR",
-                              "font": {
-                                "size": 12.44,
-                                "family": "Inter 1 Semi-Bold",
-                                "color": "#FFFFFF",
-                                "bold": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            },
-                            {
-                              "text": ":",
-                              "font": {
-                                "size": 12.44,
-                                "family": "Inter 1 Semi-Bold",
-                                "color": "#FFFFFF",
-                                "bold": false,
-                                "underline": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            }
-                          ],
-                          "decorative": false,
-                          "name": "metadata_label",
-                          "max_length": 23,
-                          "min_length": 12
-                        },
-                        {
-                          "type": "text",
-                          "size": {
-                            "width": 211.02,
-                            "height": 18.05
-                          },
-                          "rotation": 0,
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          },
-                          "alignment": {
-                            "horizontal": "left",
-                            "vertical": "top"
-                          },
-                          "runs": [
-                            {
-                              "text": "DR. ANIL T",
-                              "font": {
-                                "size": 14.21,
-                                "family": "Inter 1",
-                                "color": "#FFFFFF",
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            },
-                            {
-                              "text": "HAPA",
-                              "font": {
-                                "size": 14.21,
-                                "family": "Inter 1",
-                                "color": "#FFFFFF",
-                                "underline": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            }
-                          ],
-                          "decorative": false,
-                          "name": "metadata_value",
-                          "max_length": 21,
-                          "min_length": 11
-                        }
-                      ],
-                      "name": "metadata_item_3",
                       "max_children": 2,
                       "min_children": 2
                     }

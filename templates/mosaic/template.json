@@ -401,53 +401,6 @@
               "min_length": 14
             }
           ]
-        },
-        {
-          "id": "lower_right_vertical_label",
-          "description": "Independent two-line metadata label rotated vertically near the lower-right edge, functioning as a compact attribution field.",
-          "position": {
-            "x": 1138.1,
-            "y": 554.77
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 158.94,
-                "height": 31.52
-              },
-              "rotation": -90,
-              "font": {
-                "size": 16,
-                "family": "Montserrat",
-                "color": "#FFFFFF",
-                "line_height": 0.98
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "PREPARED BY\nMARKETING TEAM",
-                  "font": {
-                    "size": 16,
-                    "family": "Montserrat",
-                    "color": "#FFFFFF",
-                    "line_height": 0.98
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "lower_right_vertical_label",
-              "max_length": 28,
-              "min_length": 14
-            }
-          ]
         }
       ]
     },
@@ -29231,7 +29184,7 @@
   "layouts": [
     {
       "id": "asymmetric_image_cover_with_vertical_metadata_5172",
-      "description": "Cover layout with a clipped upper image, oversized lower title, right-aligned summary, and separated vertical metadata along the outer edge.",
+      "description": "Cover layout with a clipped upper image, oversized lower title, right-aligned summary, and a vertical metadata label along the outer edge.",
       "components": [
         {
           "id": "background_surface",
@@ -29426,53 +29379,6 @@
               "decorative": false,
               "name": "upper_right_vertical_label",
               "max_length": 27,
-              "min_length": 14
-            }
-          ]
-        },
-        {
-          "id": "lower_right_vertical_label",
-          "description": "Independent two-line metadata label rotated vertically near the lower-right edge, functioning as a compact attribution field.",
-          "position": {
-            "x": 1138.1,
-            "y": 554.77
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 158.94,
-                "height": 31.52
-              },
-              "rotation": -90,
-              "font": {
-                "size": 16,
-                "family": "Montserrat",
-                "color": "#FFFFFF",
-                "line_height": 0.98
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "PREPARED BY\nMARKETING TEAM",
-                  "font": {
-                    "size": 16,
-                    "family": "Montserrat",
-                    "color": "#FFFFFF",
-                    "line_height": 0.98
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "lower_right_vertical_label",
-              "max_length": 28,
               "min_length": 14
             }
           ]

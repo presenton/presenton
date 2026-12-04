@@ -1,0 +1,21 @@
+{
+  "template": "/var/www/presenton/templates/horizon/template.json",
+  "base": "http://localhost:5001",
+  "results": [
+    {
+      "layout": "cover_with_offset_photos_and_metadata_9496",
+      "variant": "sample",
+      "png": "/var/www/presenton/.scratch-rm/render/horizon/cover_with_offset_photos_and_metadata_9496__sample.png",
+      "issues": []
+    },
+    {
+      "layout": "cover_with_offset_photos_and_metadata_9496",
+      "variant": "max",
+      "png": "/var/www/presenton/.scratch-rm/render/horizon/cover_with_offset_photos_and_metadata_9496__max.png",
+      "issues": [
+        "overflow: text \"Implementation or\" @(47,634) needs 35px, box is 17px",
+        "overflow: text \"Implementation or\" @(47,654) needs 35px, box is 17px"
+      ]
+    }
+  ]
+}

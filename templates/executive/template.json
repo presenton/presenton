@@ -2203,98 +2203,9 @@
       ]
     },
     {
-      "id": "bottom_presenter_block",
-      "description": "Small presenter label and emphasized name aligned near the lower left margin.",
+      "id": "bottom_date_block",
+      "description": "Compact date label and emphasized value aligned near the lower right margin.",
       "variants": [
-        {
-          "id": "bottom_presenter_block",
-          "description": "Small presenter label and emphasized name aligned near the lower left margin.",
-          "position": {
-            "x": 59.79,
-            "y": 629.51
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 227.68,
-                "height": 18.49
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14.22,
-                "family": "Montserrat",
-                "color": "#000000",
-                "line_height": 1.4,
-                "letter_spacing": 0.36
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Presented by",
-                  "font": {
-                    "size": 14.22,
-                    "family": "Montserrat",
-                    "color": "#000000",
-                    "line_height": 1.4,
-                    "letter_spacing": 0.36
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "presenter_label",
-              "max_length": 22,
-              "min_length": 6
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 20.7
-              },
-              "size": {
-                "width": 300,
-                "height": 23.78
-              },
-              "font": {
-                "size": 17.78,
-                "family": "Montserrat Bold",
-                "color": "#000000",
-                "bold": true,
-                "line_height": 1.4,
-                "letter_spacing": 0.11
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Your Name",
-                  "font": {
-                    "size": 17.78,
-                    "family": "Montserrat Bold",
-                    "color": "#000000",
-                    "bold": true,
-                    "line_height": 1.4,
-                    "letter_spacing": 0.11
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "presenter_name",
-              "max_length": 24,
-              "min_length": 5
-            }
-          ]
-        },
         {
           "id": "bottom_date_block",
           "description": "Compact date label and emphasized value aligned near the lower right margin.",
@@ -17012,7 +16923,7 @@
   "layouts": [
     {
       "id": "centered_title_metadata_6418",
-      "description": "A centered title and subtitle layout with soft corner accents and small metadata blocks anchored along the bottom edge.",
+      "description": "A centered title and subtitle layout with soft corner accents and a small date block anchored near the lower right edge.",
       "components": [
         {
           "id": "background_accents",
@@ -17178,95 +17089,6 @@
               "name": "supporting_tagline",
               "max_length": 80,
               "min_length": 26
-            }
-          ]
-        },
-        {
-          "id": "bottom_presenter_block",
-          "description": "Small presenter label and emphasized name aligned near the lower left margin.",
-          "position": {
-            "x": 59.79,
-            "y": 629.51
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 227.68,
-                "height": 18.49
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14.22,
-                "family": "Montserrat",
-                "color": "#000000",
-                "line_height": 1.4,
-                "letter_spacing": 0.36
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Presented by",
-                  "font": {
-                    "size": 14.22,
-                    "family": "Montserrat",
-                    "color": "#000000",
-                    "line_height": 1.4,
-                    "letter_spacing": 0.36
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "presenter_label",
-              "max_length": 22,
-              "min_length": 6
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 20.7
-              },
-              "size": {
-                "width": 300,
-                "height": 23.78
-              },
-              "font": {
-                "size": 17.78,
-                "family": "Montserrat Bold",
-                "color": "#000000",
-                "bold": true,
-                "line_height": 1.4,
-                "letter_spacing": 0.11
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Your Name",
-                  "font": {
-                    "size": 17.78,
-                    "family": "Montserrat Bold",
-                    "color": "#000000",
-                    "bold": true,
-                    "line_height": 1.4,
-                    "letter_spacing": 0.11
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "presenter_name",
-              "max_length": 24,
-              "min_length": 5
             }
           ]
         },

@@ -2694,7 +2694,7 @@
               },
               "size": {
                 "width": 530.01,
-                "height": 58.38
+                "height": 37.86
               },
               "direction": "column",
               "justify_content": "center",
@@ -2785,92 +2785,6 @@
                     }
                   ],
                   "name": "metadata_row_1"
-                },
-                {
-                  "type": "group",
-                  "size": {
-                    "width": 530.01,
-                    "height": 17.34
-                  },
-                  "children": [
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 116,
-                        "height": 17.34
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 12.44,
-                        "family": "Poppins Bold",
-                        "color": "#321A00",
-                        "bold": false,
-                        "line_height": 1.4
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Prepared By:",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Poppins Bold",
-                            "color": "#321A00",
-                            "bold": false,
-                            "line_height": 1.4
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "metadata_label",
-                      "max_length": 12,
-                      "min_length": 6
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 120,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 410,
-                        "height": 17.34
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 12.44,
-                        "family": "Poppins",
-                        "color": "#321A00",
-                        "line_height": 1.4
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Ananta Real Estate Advisors",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Poppins",
-                            "color": "#321A00",
-                            "line_height": 1.4
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "metadata_value",
-                      "max_length": 41,
-                      "min_length": 3
-                    }
-                  ],
-                  "name": "metadata_row_2"
                 },
                 {
                   "type": "group",
@@ -31402,7 +31316,7 @@
               },
               "size": {
                 "width": 530.01,
-                "height": 58.38
+                "height": 37.86
               },
               "direction": "column",
               "justify_content": "center",
@@ -31493,92 +31407,6 @@
                     }
                   ],
                   "name": "metadata_row_1"
-                },
-                {
-                  "type": "group",
-                  "size": {
-                    "width": 530.01,
-                    "height": 17.34
-                  },
-                  "children": [
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 116,
-                        "height": 17.34
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 12.44,
-                        "family": "Poppins Bold",
-                        "color": "#321A00",
-                        "bold": false,
-                        "line_height": 1.4
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Prepared By:",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Poppins Bold",
-                            "color": "#321A00",
-                            "bold": false,
-                            "line_height": 1.4
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "metadata_label",
-                      "max_length": 12,
-                      "min_length": 6
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 120,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 410,
-                        "height": 17.34
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 12.44,
-                        "family": "Poppins",
-                        "color": "#321A00",
-                        "line_height": 1.4
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Ananta Real Estate Advisors",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Poppins",
-                            "color": "#321A00",
-                            "line_height": 1.4
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "metadata_value",
-                      "max_length": 41,
-                      "min_length": 3
-                    }
-                  ],
-                  "name": "metadata_row_2"
                 },
                 {
                   "type": "group",

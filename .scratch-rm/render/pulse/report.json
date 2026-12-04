@@ -1,0 +1,30 @@
+{
+  "template": "/var/www/presenton/templates/pulse/template.json",
+  "base": "http://localhost:5001",
+  "results": [
+    {
+      "layout": "cover_title_with_vertical_sidebar_and_metadata_footer_6779",
+      "variant": "sample",
+      "png": "/var/www/presenton/.scratch-rm/render/pulse/cover_title_with_vertical_sidebar_and_metadata_footer_6779__sample.png",
+      "issues": []
+    },
+    {
+      "layout": "cover_title_with_vertical_sidebar_and_metadata_footer_6779",
+      "variant": "max",
+      "png": "/var/www/presenton/.scratch-rm/render/pulse/cover_title_with_vertical_sidebar_and_metadata_footer_6779__max.png",
+      "issues": []
+    },
+    {
+      "layout": "centered_title_photo_panel_with_side_rail_8960",
+      "variant": "sample",
+      "png": "/var/www/presenton/.scratch-rm/render/pulse/centered_title_photo_panel_with_side_rail_8960__sample.png",
+      "issues": []
+    },
+    {
+      "layout": "centered_title_photo_panel_with_side_rail_8960",
+      "variant": "max",
+      "png": "/var/www/presenton/.scratch-rm/render/pulse/centered_title_photo_panel_with_side_rail_8960__max.png",
+      "issues": []
+    }
+  ]
+}

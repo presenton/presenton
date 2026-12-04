@@ -1351,7 +1351,7 @@
       "variants": [
         {
           "id": "footer_metadata",
-          "description": "Bottom metadata row with presenter information aligned left and date information aligned near the center-right.",
+          "description": "Bottom metadata row with date information aligned left.",
           "position": {
             "x": 56.67,
             "y": 646.5
@@ -1361,55 +1361,6 @@
               "type": "text",
               "position": {
                 "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 260,
-                "height": 22
-              },
-              "font": {
-                "size": 16,
-                "family": "Lato",
-                "color": "#000000",
-                "line_height": 1.29,
-                "letter_spacing": 0.19
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Presenter:",
-                  "font": {
-                    "size": 16,
-                    "family": "Lato Heavy",
-                    "color": "#000000",
-                    "bold": true,
-                    "line_height": 1.29,
-                    "letter_spacing": 0.19
-                  }
-                },
-                {
-                  "text": "Lorem doe, CEO",
-                  "font": {
-                    "size": 16,
-                    "family": "Lato",
-                    "color": "#000000",
-                    "line_height": 1.29,
-                    "letter_spacing": 0.19
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "presenter_metadata",
-              "max_length": 28,
-              "min_length": 12
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 669.7,
                 "y": 0
               },
               "size": {
@@ -18771,7 +18722,7 @@
   "layouts": [
     {
       "id": "title_with_accent_footer_6891",
-      "description": "Opening cover for executive briefings, strategy decks, and business proposals, with a bold left-aligned title, presenter metadata, compact branding, and an energetic side accent.",
+      "description": "Opening cover for executive briefings, strategy decks, and business proposals, with a bold left-aligned title, date metadata, compact branding, and an energetic side accent.",
       "components": [
         {
           "id": "main_title_area",
@@ -18865,7 +18816,7 @@
         },
         {
           "id": "footer_metadata",
-          "description": "Bottom metadata row with presenter information aligned left and date information aligned near the center-right.",
+          "description": "Bottom metadata row with date information aligned left.",
           "position": {
             "x": 56.67,
             "y": 646.5
@@ -18875,55 +18826,6 @@
               "type": "text",
               "position": {
                 "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 260,
-                "height": 22
-              },
-              "font": {
-                "size": 16,
-                "family": "Lato",
-                "color": "#000000",
-                "line_height": 1.29,
-                "letter_spacing": 0.19
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Presenter:",
-                  "font": {
-                    "size": 16,
-                    "family": "Lato Heavy",
-                    "color": "#000000",
-                    "bold": true,
-                    "line_height": 1.29,
-                    "letter_spacing": 0.19
-                  }
-                },
-                {
-                  "text": "Lorem doe, CEO",
-                  "font": {
-                    "size": 16,
-                    "family": "Lato",
-                    "color": "#000000",
-                    "line_height": 1.29,
-                    "letter_spacing": 0.19
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "presenter_metadata",
-              "max_length": 28,
-              "min_length": 12
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 669.7,
                 "y": 0
               },
               "size": {

@@ -4,7 +4,6 @@ import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { createPinia, setActivePinia } from 'pinia'
 import { ApiError } from '@/api/errors'
 import type { Presentation, SlideAnimation } from '@/api/types'
-import { useEditorStore } from '@/stores/editor'
 import ExportOptions from '@/components/editor/export/ExportOptions.vue'
 
 const m = vi.hoisted(() => ({
@@ -78,18 +77,16 @@ describe('ExportOptions files', () => {
 })
 
 describe('ExportOptions video', () => {
-  it('shows basic options, hides advanced ones until expanded', async () => {
+  it('shows only resolution, hides the other options until advanced is expanded', async () => {
     localStorage.setItem('slideshows.tts.lang', 'it')
     const w = mountTab()
     await flushPromises()
-    expect(w.text()).toContain('Language')
     expect(w.text()).toContain('Resolution')
-    expect(w.text()).toContain('Subtitles')
-    expect(w.text()).toContain('Avatars')
+    expect(w.text()).not.toContain('Subtitles')
     expect(w.find('[data-testid="mp4-advanced"]').exists()).toBe(false)
     await w.get('[data-testid="mp4-advanced-toggle"]').trigger('click')
     const adv = w.get('[data-testid="mp4-advanced"]').text()
-    for (const label of ['Voice', 'Frames per second', 'Minimum seconds per slide', 'Padding seconds', 'Crossfade seconds', 'Generate missing audio', 'Speaker indicator', 'Animate', 'Regenerate']) {
+    for (const label of ['Language', 'Subtitles', 'Avatars', 'Voice', 'Frames per second', 'Minimum seconds per slide', 'Padding seconds', 'Crossfade seconds', 'Generate missing audio', 'Speaker indicator', 'Animate', 'Regenerate']) {
       expect(adv).toContain(label)
     }
   })
@@ -205,7 +202,7 @@ describe('ExportOptions animation summary', () => {
     ...over,
   })
 
-  it('counts animated slides out of the animatable ones, leaving smart and empty slides out', async () => {
+  it('warns about animatable slides without animation, leaving smart and empty slides out', async () => {
     m.getAnimations.mockResolvedValue({
       slides: [
         anim(0),
@@ -218,23 +215,17 @@ describe('ExportOptions animation summary', () => {
     })
     const w = mountTab()
     await flushPromises()
-    expect(w.get('[data-testid="mp4-animations"]').text()).toContain('Animations: 2 of 4 slides')
+    expect(w.get('[data-testid="mp4-animations"]').text()).toContain('Animations are missing on 2 of 4 slides.')
   })
 
-  it('"Edit in Motion tab" closes the dialog and opens the Motion tab', async () => {
-    m.getAnimations.mockResolvedValue({ slides: [anim(0)] })
-    const editor = useEditorStore()
-    editor.exportOpen = true
-    editor.inspectorOpen = false
+  it('shows no warning when every animatable slide is animated', async () => {
+    m.getAnimations.mockResolvedValue({ slides: [anim(0), anim(1)] })
     const w = mountTab()
     await flushPromises()
-    await w.get('[data-testid="mp4-animations-edit"]').trigger('click')
-    expect(editor.exportOpen).toBe(false)
-    expect(editor.inspectorTab).toBe('motion')
-    expect(editor.inspectorOpen).toBe(true)
+    expect(w.find('[data-testid="mp4-animations"]').exists()).toBe(false)
   })
 
-  it('shows no summary while loading or when the plans cannot be read', async () => {
+  it('shows no warning while loading or when the plans cannot be read', async () => {
     m.getAnimations.mockReturnValue(new Promise(() => {}))
     const loading = mountTab()
     await flushPromises()

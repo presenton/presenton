@@ -1,0 +1,18 @@
+{
+  "template": "/var/www/presenton/templates/mosaic/template.json",
+  "base": "http://localhost:5001",
+  "results": [
+    {
+      "layout": "asymmetric_image_cover_with_vertical_metadata_5172",
+      "variant": "sample",
+      "png": "/var/www/presenton/.scratch-rm/render/mosaic/asymmetric_image_cover_with_vertical_metadata_5172__sample.png",
+      "issues": []
+    },
+    {
+      "layout": "asymmetric_image_cover_with_vertical_metadata_5172",
+      "variant": "max",
+      "png": "/var/www/presenton/.scratch-rm/render/mosaic/asymmetric_image_cover_with_vertical_metadata_5172__max.png",
+      "issues": []
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "template": "/var/www/presenton/templates/momentum/template.json",
+  "base": "http://localhost:5001",
+  "results": [
+    {
+      "layout": "title_with_accent_footer_6891",
+      "variant": "sample",
+      "png": "/var/www/presenton/.scratch-rm/render/momentum/title_with_accent_footer_6891__sample.png",
+      "issues": []
+    },
+    {
+      "layout": "title_with_accent_footer_6891",
+      "variant": "max",
+      "png": "/var/www/presenton/.scratch-rm/render/momentum/title_with_accent_footer_6891__max.png",
+      "issues": []
+    }
+  ]
+}

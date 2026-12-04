@@ -2362,7 +2362,7 @@
       "variants": [
         {
           "id": "metadata_footer",
-          "description": "Bottom-aligned collection of evenly spaced metadata pairs, each combining a bold editable label with a smaller editable value.",
+          "description": "Bottom-aligned collection of evenly spaced metadata pairs for department and institution, each combining a bold editable label with a smaller editable value.",
           "position": {
             "x": 43.33,
             "y": 639.16
@@ -2375,7 +2375,7 @@
                 "y": 0
               },
               "size": {
-                "width": 1100.0300000000002,
+                "width": 758.81,
                 "height": 37.51
               },
               "children": [
@@ -2383,93 +2383,6 @@
                   "type": "flex",
                   "position": {
                     "x": 0,
-                    "y": 0
-                  },
-                  "size": {
-                    "width": 301.35,
-                    "height": 37.51
-                  },
-                  "direction": "column",
-                  "align_items": "flex-start",
-                  "gap": 9.51,
-                  "children": [
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 301.35,
-                        "height": 14.84
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 14.22,
-                        "family": "Montserrat Bold",
-                        "color": "#000000",
-                        "bold": false,
-                        "line_height": 1
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Presented By:",
-                          "font": {
-                            "size": 14.22,
-                            "family": "Montserrat Bold",
-                            "color": "#000000",
-                            "bold": false,
-                            "line_height": 1
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "metadata_label",
-                      "max_length": 30,
-                      "min_length": 6
-                    },
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 282.76,
-                        "height": 13.16
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 12.44,
-                        "family": "Montserrat",
-                        "color": "#000000",
-                        "line_height": 1
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Aarav Sharma",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Montserrat",
-                            "color": "#000000",
-                            "line_height": 1
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "metadata_value",
-                      "max_length": 33,
-                      "min_length": 6
-                    }
-                  ],
-                  "name": "metadata_item_1",
-                  "max_children": 2,
-                  "min_children": 2
-                },
-                {
-                  "type": "flex",
-                  "position": {
-                    "x": 341.22,
                     "y": 0
                   },
                   "size": {
@@ -2556,7 +2469,7 @@
                 {
                   "type": "flex",
                   "position": {
-                    "x": 786.67,
+                    "x": 445.44999999999993,
                     "y": 0
                   },
                   "size": {
@@ -28011,7 +27924,7 @@
         },
         {
           "id": "metadata_footer",
-          "description": "Bottom-aligned collection of evenly spaced metadata pairs, each combining a bold editable label with a smaller editable value.",
+          "description": "Bottom-aligned collection of evenly spaced metadata pairs for department and institution, each combining a bold editable label with a smaller editable value.",
           "position": {
             "x": 43.33,
             "y": 639.16
@@ -28024,7 +27937,7 @@
                 "y": 0
               },
               "size": {
-                "width": 1100.0300000000002,
+                "width": 758.81,
                 "height": 37.51
               },
               "children": [
@@ -28032,93 +27945,6 @@
                   "type": "flex",
                   "position": {
                     "x": 0,
-                    "y": 0
-                  },
-                  "size": {
-                    "width": 301.35,
-                    "height": 37.51
-                  },
-                  "direction": "column",
-                  "align_items": "flex-start",
-                  "gap": 9.51,
-                  "children": [
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 301.35,
-                        "height": 14.84
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 14.22,
-                        "family": "Montserrat Bold",
-                        "color": "#000000",
-                        "bold": false,
-                        "line_height": 1
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Presented By:",
-                          "font": {
-                            "size": 14.22,
-                            "family": "Montserrat Bold",
-                            "color": "#000000",
-                            "bold": false,
-                            "line_height": 1
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "metadata_label",
-                      "max_length": 30,
-                      "min_length": 6
-                    },
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 282.76,
-                        "height": 13.16
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 12.44,
-                        "family": "Montserrat",
-                        "color": "#000000",
-                        "line_height": 1
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Aarav Sharma",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Montserrat",
-                            "color": "#000000",
-                            "line_height": 1
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "metadata_value",
-                      "max_length": 33,
-                      "min_length": 6
-                    }
-                  ],
-                  "name": "metadata_item_1",
-                  "max_children": 2,
-                  "min_children": 2
-                },
-                {
-                  "type": "flex",
-                  "position": {
-                    "x": 341.22,
                     "y": 0
                   },
                   "size": {
@@ -28205,7 +28031,7 @@
                 {
                   "type": "flex",
                   "position": {
-                    "x": 786.67,
+                    "x": 445.44999999999993,
                     "y": 0
                   },
                   "size": {

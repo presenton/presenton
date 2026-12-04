@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed, onMounted, reactive, ref, toRef, watch } from 'vue'
-import { Captions, CaptionsOff, Download, Film, Loader2, Trash2 } from 'lucide-vue-next'
+import { Captions, CaptionsOff, Download, Film, Loader2, Trash2, TriangleAlert } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import { extractApiErrorMessage } from '@/api/errors'
 import { deleteVideoExport, getVideoExport, startVideoExport, toDownloadUrl, type VideoExport, type VideoRequest } from '@/api/exports'
@@ -20,7 +20,6 @@ import type { Presentation } from '@/api/types'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useTtsLanguage } from '@/composables/useTtsLanguage'
 import { useAnimations } from '@/composables/useSlideAnimation'
-import { useEditorStore } from '@/stores/editor'
 import VideoExportOptions from './VideoExportOptions.vue'
 
 const props = defineProps<{ presentationId: string; presentation: Presentation }>()
@@ -30,9 +29,8 @@ const { language: ttsLanguage } = useTtsLanguage(
   toRef(() => props.presentation),
 )
 
-// Motion summary. Animatable: a template slide with elements to animate (smart slides are "unsupported").
+// Missing-animation warning. Animatable: a template slide with elements to animate (smart slides are "unsupported").
 // Animated: one of those with a stored plan that moves something.
-const editor = useEditorStore()
 const { t } = useI18n()
 const animations = useAnimations(toRef(() => props.presentationId))
 const motion = computed(() => {
@@ -40,12 +38,8 @@ const motion = computed(() => {
   if (!list) return null
   const animatable = list.filter((a) => a.status !== 'unsupported' && a.targets.length > 0)
   const animated = animatable.filter((a) => a.status !== 'missing' && a.tweens.length > 0)
-  return animatable.length ? { animated: animated.length, total: animatable.length } : null
+  return animated.length < animatable.length ? { missing: animatable.length - animated.length, total: animatable.length } : null
 })
-function editMotion() {
-  editor.exportOpen = false
-  editor.openMotion()
-}
 
 const form = reactive<VideoRequest>({
   language: ttsLanguage.value || 'en',
@@ -155,16 +149,9 @@ onMounted(async () => {
   <div class="flex flex-col gap-3" data-testid="export-mp4">
     <VideoExportOptions :model-value="form" :languages="languages" :disabled="status === 'pending' || starting" />
 
-    <p v-if="motion" class="flex flex-wrap items-center gap-x-2 text-[11px] text-muted" data-testid="mp4-animations">
-      <span>{{ t('editor.export.video.animations', { animated: motion.animated, total: motion.total }) }}</span>
-      <button
-        type="button"
-        class="text-accent underline-offset-2 hover:underline"
-        data-testid="mp4-animations-edit"
-        @click="editMotion"
-      >
-        {{ t('editor.export.video.editInMotion') }}
-      </button>
+    <p v-if="motion" class="flex items-start gap-1.5 text-[11px] text-danger-text" data-testid="mp4-animations">
+      <TriangleAlert :size="13" class="mt-px shrink-0" />
+      <span>{{ t('editor.export.video.animationsMissing', { missing: motion.missing, total: motion.total }) }}</span>
     </p>
 
     <Button :disabled="status === 'pending' || starting" data-testid="mp4-start" @click="run">

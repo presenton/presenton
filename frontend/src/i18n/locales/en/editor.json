@@ -162,8 +162,7 @@
     "video": {
       "couldNotStart": "Could not start the video export",
       "couldNotDelete": "Could not delete the video",
-      "animations": "Animations: {animated} of {total} slides",
-      "editInMotion": "Edit in Animations tab",
+      "animationsMissing": "Animations are missing on {missing} of {total} slides.",
       "renderAgain": "Render again",
       "renderMp4": "Render MP4",
       "queued": "Queued...",

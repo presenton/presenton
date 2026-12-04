@@ -1,0 +1,30 @@
+{
+  "template": "/var/www/presenton/templates/studio/template.json",
+  "base": "http://localhost:5001",
+  "results": [
+    {
+      "layout": "cover_title_image",
+      "variant": "sample",
+      "png": "/var/www/presenton/.scratch-rm/render/studio/cover_title_image__sample.png",
+      "issues": []
+    },
+    {
+      "layout": "cover_title_image",
+      "variant": "max",
+      "png": "/var/www/presenton/.scratch-rm/render/studio/cover_title_image__max.png",
+      "issues": []
+    },
+    {
+      "layout": "presenter_cover_pv01",
+      "variant": "sample",
+      "png": "/var/www/presenton/.scratch-rm/render/studio/presenter_cover_pv01__sample.png",
+      "issues": []
+    },
+    {
+      "layout": "presenter_cover_pv01",
+      "variant": "max",
+      "png": "/var/www/presenton/.scratch-rm/render/studio/presenter_cover_pv01__max.png",
+      "issues": []
+    }
+  ]
+}

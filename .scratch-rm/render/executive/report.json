@@ -1,0 +1,18 @@
+{
+  "template": "/var/www/presenton/templates/executive/template.json",
+  "base": "http://localhost:5001",
+  "results": [
+    {
+      "layout": "centered_title_metadata_6418",
+      "variant": "sample",
+      "png": "/var/www/presenton/.scratch-rm/render/executive/centered_title_metadata_6418__sample.png",
+      "issues": []
+    },
+    {
+      "layout": "centered_title_metadata_6418",
+      "variant": "max",
+      "png": "/var/www/presenton/.scratch-rm/render/executive/centered_title_metadata_6418__max.png",
+      "issues": []
+    }
+  ]
+}

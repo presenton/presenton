@@ -1278,7 +1278,7 @@
       "variants": [
         {
           "id": "footer_metadata_row",
-          "description": "A bottom-aligned metadata row containing two separated label-and-value pairs, with regular labels followed by bold editable values.",
+          "description": "A bottom-aligned metadata row containing a label-and-value pair, with a regular label followed by a bold editable value.",
           "position": {
             "x": 43.33,
             "y": 655.88
@@ -1298,87 +1298,6 @@
               "align_items": "flex-start",
               "gap": 342.38,
               "children": [
-                {
-                  "type": "flex",
-                  "size": {
-                    "width": 241.62,
-                    "height": 20.78
-                  },
-                  "direction": "row",
-                  "align_items": "flex-start",
-                  "gap": 2.87,
-                  "children": [
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 75.71,
-                        "height": 20.78
-                      },
-                      "font": {
-                        "size": 14.22,
-                        "family": "DM Sans",
-                        "color": "#000000",
-                        "line_height": 1.52
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Director",
-                          "font": {
-                            "size": 14.22,
-                            "family": "DM Sans",
-                            "color": "#000000",
-                            "line_height": 1.52
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_left_label",
-                      "max_length": 8,
-                      "min_length": 4
-                    },
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 163.04,
-                        "height": 20.78
-                      },
-                      "font": {
-                        "size": 14.22,
-                        "family": "DM Sans Bold",
-                        "color": "#000000",
-                        "bold": true,
-                        "line_height": 1.52
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Jonathan Patterson",
-                          "font": {
-                            "size": 14.22,
-                            "family": "DM Sans Bold",
-                            "color": "#000000",
-                            "bold": true,
-                            "line_height": 1.52
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_left_value",
-                      "max_length": 18,
-                      "min_length": 9
-                    }
-                  ],
-                  "name": "footer_label_value_pair_1",
-                  "max_children": 2,
-                  "min_children": 2
-                },
                 {
                   "type": "flex",
                   "direction": "row",
@@ -24358,7 +24277,7 @@
   "layouts": [
     {
       "id": "corner_ribbons_with_centered_title_and_footer_metadata_3547",
-      "description": "Minimal cover layout with opposing corner ribbons, centered title and subtitle, a top marker, and paired footer metadata fields.",
+      "description": "Minimal cover layout with opposing corner ribbons, centered title and subtitle, a top marker, and a footer metadata field.",
       "components": [
         {
           "id": "background_surface",
@@ -24552,7 +24471,7 @@
         },
         {
           "id": "footer_metadata_row",
-          "description": "A bottom-aligned metadata row containing two separated label-and-value pairs, with regular labels followed by bold editable values.",
+          "description": "A bottom-aligned metadata row containing a label-and-value pair, with a regular label followed by a bold editable value.",
           "position": {
             "x": 43.33,
             "y": 655.88
@@ -24572,87 +24491,6 @@
               "align_items": "flex-start",
               "gap": 342.38,
               "children": [
-                {
-                  "type": "flex",
-                  "size": {
-                    "width": 241.62,
-                    "height": 20.78
-                  },
-                  "direction": "row",
-                  "align_items": "flex-start",
-                  "gap": 2.87,
-                  "children": [
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 75.71,
-                        "height": 20.78
-                      },
-                      "font": {
-                        "size": 14.22,
-                        "family": "DM Sans",
-                        "color": "#000000",
-                        "line_height": 1.52
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Director",
-                          "font": {
-                            "size": 14.22,
-                            "family": "DM Sans",
-                            "color": "#000000",
-                            "line_height": 1.52
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_left_label",
-                      "max_length": 8,
-                      "min_length": 4
-                    },
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 163.04,
-                        "height": 20.78
-                      },
-                      "font": {
-                        "size": 14.22,
-                        "family": "DM Sans Bold",
-                        "color": "#000000",
-                        "bold": true,
-                        "line_height": 1.52
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Jonathan Patterson",
-                          "font": {
-                            "size": 14.22,
-                            "family": "DM Sans Bold",
-                            "color": "#000000",
-                            "bold": true,
-                            "line_height": 1.52
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_left_value",
-                      "max_length": 18,
-                      "min_length": 9
-                    }
-                  ],
-                  "name": "footer_label_value_pair_1",
-                  "max_children": 2,
-                  "min_children": 2
-                },
                 {
                   "type": "flex",
                   "direction": "row",
