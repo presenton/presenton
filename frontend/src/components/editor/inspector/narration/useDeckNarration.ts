@@ -21,7 +21,7 @@ export function useDeckNarration(presentationId: Ref<string>, presentation: Ref<
   const qc = useQueryClient()
 
   const { data: languages } = useQuery({ queryKey: ['tts-languages'], queryFn: listTtsLanguages, staleTime: Infinity })
-  const { language, setLanguage } = useTtsLanguage(presentationId, presentation)
+  const { language, setLanguage, unsupported: languageUnsupported } = useTtsLanguage(presentationId, presentation)
   const languageName = computed(() => languages.value?.find((l) => l.code === language.value)?.name ?? language.value)
 
   const { data: tts } = useTts(presentationId, language)
@@ -95,6 +95,8 @@ export function useDeckNarration(presentationId: Ref<string>, presentation: Ref<
     languages,
     language,
     languageName,
+    /** The deck's own language can't be narrated (the voice doesn't speak it). */
+    languageUnsupported,
     setLanguage,
     tts,
     audioOf,

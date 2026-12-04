@@ -135,6 +135,10 @@ async function mountView(path: string) {
 
 enableAutoUnmount(afterEach)
 
+/** The Narration step's button back to the Presenter step. */
+const editPresenter = (w: { get: (s: string) => { findAll: (s: string) => { text: () => string; trigger: (e: string) => Promise<void> }[] } }) =>
+  w.get('[data-testid="step-body-avatar"]').findAll('button').find((b) => b.text().trim() === 'Presenter')!
+
 beforeEach(() => {
   localStorage.clear()
   setActivePinia(createPinia())
@@ -415,13 +419,14 @@ describe('CreateDeckView', () => {
     expect(wrapper.find(panel('preview')).exists()).toBe(true)
   })
 
-  it('Presenter summary: narration language and presenter photo stay editable', async () => {
+  it('Presenter summary: the presenter photo stays editable, the deck language (chosen on step 1) is read only', async () => {
     m.getPresentation.mockResolvedValue(deck(true))
     const { wrapper, router } = await mountView('/p/p1/create/avatar')
     await wrapper.get('[data-testid="step-presenter"]').trigger('click')
     await flushPromises()
-    expect(wrapper.get('h2').text()).toBe('Presenter and language')
-    expect(wrapper.find('[data-testid="setup-language"]').exists()).toBe(true)
+    expect(wrapper.get('h2').text()).toBe('Presenter')
+    expect(wrapper.get('[data-testid="setup-language-value"]').text()).toContain('English')
+    expect(wrapper.get('[data-testid="setup-language"]').find('select, [role="combobox"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="setup-portrait"]').exists()).toBe(true)
     expect(shown(wrapper.get(panel('avatar')))).toBe(false)
     expect(router.currentRoute.value.fullPath).toBe('/p/p1/create/presenter')
@@ -429,13 +434,13 @@ describe('CreateDeckView', () => {
 
   it('Presenter summary: a deck without presenter slides says it is voice only', async () => {
     const { wrapper } = await mountView('/p/p1/create/avatar')
-    await wrapper.findAll('button').find((b) => /Presenter and language/.test(b.text()))!.trigger('click')
+    await editPresenter(wrapper).trigger('click')
     await flushPromises()
     expect(wrapper.find('[data-testid="setup-portrait"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="setup-voice-only"]').text()).toContain('narrated with a voice only')
   })
 
-  it.each([['presenter', 'Presenter and language'], ['topic', 'Topic and look']])('/create/%s is its own step, with the resume step mounted behind it', async (key, heading) => {
+  it.each([['presenter', 'Presenter'], ['topic', 'Topic and look']])('/create/%s is its own step, with the resume step mounted behind it', async (key, heading) => {
     const { wrapper, router } = await mountView(`/p/p1/create/${key}`)
     expect(router.currentRoute.value.fullPath).toBe(`/p/p1/create/${key}`)
     expect(wrapper.get('h2').text()).toBe(heading)
@@ -465,9 +470,9 @@ describe('CreateDeckView', () => {
     expect(router.currentRoute.value.fullPath).toBe('/p/p1/create/presenter')
   })
 
-  it('the Narration step reaches the Presenter step through Presenter and language', async () => {
+  it('the Narration step reaches the Presenter step through its Presenter button', async () => {
     const { wrapper } = await mountView('/p/p1/create/avatar')
-    await wrapper.findAll('button').find((b) => /Presenter and language/.test(b.text()))!.trigger('click')
+    await editPresenter(wrapper).trigger('click')
     await flushPromises()
     expect(wrapper.find('[data-testid="setup-language"]').exists()).toBe(true)
   })

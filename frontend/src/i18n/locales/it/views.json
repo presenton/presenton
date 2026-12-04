@@ -26,11 +26,8 @@
     "lookPlaceholder": "Scegli un modello per le tue diapositive.",
     "filesLost": "Aggiungi di nuovo i documenti; i file non vengono conservati dopo un ricaricamento.",
     "pptxLost": "Carica di nuovo il PowerPoint; i file non vengono conservati dopo un ricaricamento.",
-    "languageNeeded": "I documenti richiedono una lingua.",
-    "chooseLanguage": "Scegline una",
     "templatesFailed": "Impossibile caricare i modelli. Ricarica la pagina per riprovare.",
     "noTemplates": "Non ci sono ancora modelli. Aggiungine uno in Modelli, poi torna a creare la scaletta.",
-    "languageError": "I documenti richiedono una lingua. Sceglila in Lingua, poi crea la scaletta.",
     "stage": {
       "documents": "Elaborazione dei documenti…",
       "outline": "Preparazione della scaletta…",
@@ -44,7 +41,6 @@
       "topic": "Aggiungi un argomento o un documento",
       "look": "Scegli un modello",
       "deck": "Carica un PowerPoint",
-      "language": "Scegli la lingua della narrazione",
       "files": "Rimuovi un documento: anche il PowerPoint conta",
       "duration": "Inserisci la durata in minuti"
     },
@@ -66,7 +62,7 @@
     "working": "Elaborazione…",
     "startFailed": "Impossibile avviare la presentazione",
     "startRetry": "Riprova con Crea scaletta; argomento e impostazioni sono conservati.",
-    "photoUploadFailed": "La foto del relatore non è stata caricata, quindi per ora la presentazione è solo voce. Aggiungila di nuovo in Relatore e lingua nel passaggio Narrazione.",
+    "photoUploadFailed": "La foto del relatore non è stata caricata, quindi per ora la presentazione è solo voce. Aggiungila di nuovo nel passaggio Relatore.",
     "pptxSummary": "{name} · {count} diapositiva | {name} · {count} diapositive",
     "pptxHint": "Vuoi mantenerne il design?",
     "pptxHintSwitch": "Parti dal PowerPoint",

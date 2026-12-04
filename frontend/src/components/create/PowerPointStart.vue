@@ -9,6 +9,7 @@ import AiProgress from '@/components/shell/AiProgress.vue'
 import FontReplacementList from '@/components/templates/import/FontReplacementList.vue'
 import ImportDropzone from '@/components/templates/import/ImportDropzone.vue'
 import LanguagePicker from './LanguagePicker.vue'
+import type { NarrationLanguage } from '@/lib/languages'
 
 /**
  * Step 1 in "From PowerPoint" mode: one .pptx, read into a slide preview (its design is kept), the fonts the server
@@ -19,7 +20,9 @@ import LanguagePicker from './LanguagePicker.vue'
  * `import` (default) keeps the design: fonts, 16:9 fit and the narration language. `content` only shows the deck (its
  * words are reused, not its look). `template` keeps its look but not its words. `start` is the start page's version of the same card, with the fonts note.
  */
-const props = withDefaults(defineProps<{ start: Start; disabled?: boolean; languageError?: boolean; variant?: 'import' | 'content' | 'template' | 'start' }>(), { variant: 'import' })
+const props = withDefaults(defineProps<{ start: Start; disabled?: boolean; voices?: readonly NarrationLanguage[] | null; variant?: 'import' | 'content' | 'template' | 'start' }>(), {
+  variant: 'import',
+})
 const language = defineModel<string>('language', { default: '' })
 const keepsDesign = computed(() => props.variant !== 'content')
 const { t } = useI18n()
@@ -78,13 +81,10 @@ function applyFonts() {
   void props.start.applyFonts()
 }
 
-function focusLanguage() {
-  document.getElementById('opt-language')?.focus()
-}
 function focusDeck() {
   root.value?.querySelector<HTMLElement>('[data-testid="import-file-input"], [data-testid="pptx-replace-input"]')?.focus()
 }
-defineExpose({ focusLanguage, focusDeck })
+defineExpose({ focusDeck })
 </script>
 
 <template>
@@ -167,10 +167,7 @@ defineExpose({ focusLanguage, focusDeck })
 
     <ImportDropzone v-else :disabled="disabled" :error="start.error.value" @select="(f) => start.selectFile(f)" />
 
-    <div v-if="variant === 'import'" :class="languageError && 'rounded-card ring-2 ring-danger-text/70'">
-      <LanguagePicker v-model="language" :disabled="disabled" />
-    </div>
-    <p v-if="variant === 'import' && languageError" role="alert" data-testid="pptx-language-error" class="-mt-3 text-[12px] text-danger-text">{{ t('create.start.languageError') }}</p>
+    <LanguagePicker v-if="variant === 'import'" v-model="language" :disabled="disabled" :voices="voices" :hint="t('create.chips.languageHintImport')" />
 
     <Dialog v-model:open="fontsOpen">
       <DialogContent class="w-[min(560px,calc(100vw-32px))]">

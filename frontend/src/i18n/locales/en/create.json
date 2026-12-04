@@ -23,7 +23,10 @@
   "chips": {
     "deckSettings": "Deck settings",
     "language": "Language",
-    "languageHint": "What language the slides are written in"
+    "languageHint": "Slides, speaker notes and voice all use this language",
+    "languageHintImport": "The speaker notes and the voice use this language",
+    "slidesOnly": "slides only, no voice",
+    "noVoice": "The voice doesn’t speak {language}: the slides and speaker notes will be in {language}, but the deck can’t be narrated."
   },
   "summary": {
     "autoLength": "Auto length",
@@ -129,10 +132,11 @@
     "pickerAdd": "Add a photo to continue with a presenter, or choose voice only."
   },
   "presenterStep": {
-    "languageHint": "The voice speaks in this language",
+    "languageHint": "Chosen on the Topic step: the slides, notes and voice all use it",
     "yourPresenter": "Your presenter for this deck",
     "addPhoto": "Add a photo of your presenter",
-    "voiceOnlyReason": "This deck has no presenter slides, so it is narrated with a voice only. Presenter videos are rendered at the Narration step, for the slides that have one."
+    "voiceOnlyReason": "This deck has no presenter slides, so it is narrated with a voice only. Presenter videos are rendered at the Narration step, for the slides that have one.",
+    "languageUnsupported": "The voice doesn’t speak {language}, so this deck can’t be narrated. The slides and notes stay in {language}."
   },
   "templates": {
     "aria": "Template",
@@ -150,8 +154,8 @@
         "lede": "What this deck is about, the template it’s built from and its settings. These were fixed when the deck was created."
       },
       "presenter": {
-        "heading": "Presenter and language",
-        "lede": "Your digital presenter and the narration language. The Narration step uses what you set here."
+        "heading": "Presenter",
+        "lede": "Your digital presenter. The narration speaks the language you chose on the Topic step."
       },
       "outline": {
         "heading": "Shape the story",
@@ -323,7 +327,7 @@
     "savedAria": "{percent}% saved",
     "failedAria": "Failed",
     "presenterSet": "Presenter set",
-    "presenterAndLanguage": "Presenter and language",
+    "editPresenter": "Presenter",
     "scopeNotes": "writes speaker notes for {count} slide | writes speaker notes for {count} slides",
     "scopeVoice": "records {count} voice clip in {language} | records {count} voice clips in {language}",
     "scopeVideos": "renders {count} presenter video | renders {count} presenter videos",
@@ -340,7 +344,7 @@
     "renderVideosShort": "Render {count} video | Render {count} videos",
     "narrateDeck": "Narrate deck",
     "fineTune": "Fine-tune in the editor",
-    "setupPresenter": "Set up presenter and language",
+    "setupPresenter": "Set up the presenter",
     "retryPhase": "Retry {phase}",
     "continueToExport": "Continue to Export"
   },
@@ -410,8 +414,7 @@
     "fontsReplaced": "Fonts replaced.",
     "changeFonts": "Change",
     "fix": "Fix",
-    "apply": "Apply",
-    "languageError": "Choose the language the narration will speak."
+    "apply": "Apply"
   },
   "duration": {
     "label": "Duration",

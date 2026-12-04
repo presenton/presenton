@@ -71,7 +71,7 @@ function fakes(opts: { counts?: Partial<Record<'missing' | 'ready' | 'stale' | '
     running: computed(() => running.value),
     plan: computed(() => plan.value),
     blocker: computed(() => blocker.value),
-    languageOk: computed(() => blocker.value !== 'Choose a narration language first.'),
+    languageOk: computed(() => blocker.value !== 'The narration language isn’t ready yet.'),
     start: vi.fn(() => {
       running.value = true
       phase.value = 'voice'
@@ -119,14 +119,14 @@ const heading = (w: VueWrapper) => w.get('[data-testid="avatar-progress"] h3').t
 describe('AvatarStep is generation only', () => {
   it('has no language or portrait controls, and sends the user to the Topic step chips when something is missing', async () => {
     const f = fakes()
-    f.blocker.value = 'Add a presenter photo first, under Presenter and language.'
+    f.blocker.value = 'Add a presenter photo first, on the Presenter step.'
     const { wrapper } = await mountStep(f)
     expect(wrapper.find('[data-testid="setup-language"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="setup-portrait"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="avatar-progress"]').exists()).toBe(true)
     expect(button(wrapper, /^Narrate/)!.attributes('disabled')).toBeDefined()
-    expect(status(wrapper)).toContain('Add a presenter photo first, under Presenter and language.')
-    await button(wrapper, /Set up presenter and language/)!.trigger('click')
+    expect(status(wrapper)).toContain('Add a presenter photo first, on the Presenter step.')
+    await button(wrapper, /Set up the presenter/)!.trigger('click')
     expect(editSetup).toHaveBeenCalledTimes(1)
   })
 })
@@ -275,10 +275,10 @@ describe('AvatarStep running and failing', () => {
     f.phase.value = 'error'
     f.failedPhase.value = 'voice'
     f.error.value = 'Interrupted, retry to continue'
-    f.blocker.value = 'Choose a narration language first.'
+    f.blocker.value = 'The narration language isn’t ready yet.'
     const { wrapper } = await mountStep(f)
     expect(button(wrapper, /^Retry Voice$/)!.attributes('disabled')).toBeDefined()
-    expect(status(wrapper)).toContain('Choose a narration language first.')
+    expect(status(wrapper)).toContain('The narration language isn’t ready yet.')
   })
 
   it('an error wins over a complete deck: Retry from the phase, not Continue', async () => {

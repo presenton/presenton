@@ -1,26 +1,28 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
-import { Check, Languages, UserRound } from 'lucide-vue-next'
-import TtsLanguageSelect from '@/components/editor/inspector/narration/TtsLanguageSelect.vue'
+import { Check, Languages, TriangleAlert, UserRound } from 'lucide-vue-next'
 import { injectDeckNarration } from '@/components/editor/inspector/narration/useDeckNarration'
 import PortraitHero from '@/components/editor/inspector/video/PortraitHero.vue'
 import { injectDeckAvatars } from '@/components/editor/inspector/video/useDeckAvatars'
 const { t } = useI18n()
 
 /**
- * Step 2 (Presenter) of a created deck: the presenter photo and the narration language, editable. Generation
+ * Step 2 (Presenter) of a created deck: the presenter photo, editable, and the deck's language, read only. The language
+ * was chosen once on the Topic step and the slides, notes and voice all use it, so it is not chosen again here. Generation
  * (Narration step, step 5) only reads them. Without presenter slides the deck is narrated by voice only, and says so. Locked while a narration run is going, because it uses both.
  */
-const props = defineProps<{ running: boolean; languageOk: boolean; avatarWork: boolean }>()
+const props = defineProps<{ running: boolean; languageOk: boolean; avatarWork: boolean; deckLanguage?: string | null }>()
 
 const narration = injectDeckNarration()
 const avatars = injectDeckAvatars()
-const { languages, language, setLanguage } = narration
+const { languageName, languageUnsupported } = narration
 const { videos, portraitMut } = avatars
 const portraitOk = computed(() => Boolean(videos.value?.portrait))
 const running = computed(() => props.running)
 const languageOk = computed(() => props.languageOk)
+/** The deck's language as chosen on step 1; the narration language's name for older decks without one. */
+const shownLanguage = computed(() => props.deckLanguage?.trim() || languageName.value)
 const avatarWork = computed(() => props.avatarWork)
 </script>
 
@@ -39,13 +41,19 @@ const avatarWork = computed(() => props.avatarWork)
             <span class="text-[12px] text-muted">{{ t('create.presenterStep.languageHint') }}</span>
           </div>
         </div>
-        <div class="flex w-[260px] flex-none items-center gap-2 max-[560px]:w-full">
-          <div class="min-w-0 flex-1">
-            <TtsLanguageSelect :languages="languages ?? []" :model-value="language" :disabled="running" @update:model-value="setLanguage" />
-          </div>
+        <div class="flex min-w-0 flex-none items-center gap-2 max-[560px]:w-full" data-testid="setup-language-value">
+          <span class="truncate text-[13px] font-medium text-tx-f6f8f9">{{ shownLanguage }}</span>
           <Check v-if="languageOk" class="size-4 flex-none text-accent" role="img" :aria-label="t('create.done')" />
         </div>
       </section>
+      <p
+        v-if="languageUnsupported"
+        role="note"
+        class="-mt-1 flex items-start gap-2 px-1 text-[12px] text-tx-a9c4d2"
+        data-testid="setup-language-unsupported"
+      >
+        <TriangleAlert class="mt-px size-3.5 flex-none" aria-hidden="true" />{{ t('create.presenterStep.languageUnsupported', { language: shownLanguage }) }}
+      </p>
 
       <p v-if="!avatarWork" class="rounded-card border border-ov/[0.06] bg-ov/[0.015] px-4 py-3 text-[12px] text-muted" data-testid="setup-voice-only">
         {{ t('create.presenterStep.voiceOnlyReason') }}

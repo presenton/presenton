@@ -40,11 +40,12 @@ import { presenterSummary } from '@/components/create/setupSummary'
 import { describeError } from '@/components/create/wizard/errorCopy'
 import { useNewDraft } from '@/components/create/wizard/useNewDraft'
 import { animateFlagKey, clampMediaCount, DEFAULT_VIDEOS, effectiveVideos, isVideoShare, mediaCountForRequest, rememberVideoShare, shareCount, type CreateOptions } from '@/components/create/options'
-import { AUTO_LANGUAGE } from '@/lib/languages'
+import { defaultLanguage, isAutoLanguage } from '@/lib/languages'
+import { listTtsLanguages } from '@/api/tts'
 import { baseName } from '@/lib/pptxUpload'
 import { useI18n } from 'vue-i18n'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const router = useRouter()
 const route = useRoute()
 
@@ -125,7 +126,7 @@ const options = ref<CreateOptions>({
   durationCustom: false,
   images: '',
   videos: DEFAULT_VIDEOS,
-  language: AUTO_LANGUAGE,
+  language: defaultLanguage(locale.value),
   tone: 'default',
   verbosity: 'standard',
   instructions: '',
@@ -138,6 +139,10 @@ const options = ref<CreateOptions>({
 const draft = useNewDraft(prompt, options)
 // A draft saved while presenter videos still had Auto ('') and None ('0') choices.
 if (!Number.parseInt(options.value.videos, 10)) options.value = { ...options.value, videos: DEFAULT_VIDEOS }
+// A draft saved while "Auto" was a language: the deck now always has a real one (slides, notes and voice share it).
+if (isAutoLanguage(options.value.language)) options.value = { ...options.value, language: defaultLanguage(locale.value) }
+/** The languages the voice speaks: the Language picker marks the others as slides only. */
+const voices = useQuery({ queryKey: ['tts-languages'], queryFn: listTtsLanguages, staleTime: Infinity })
 watch(
   () => files.value.length > 0,
   (has) => {
@@ -192,16 +197,6 @@ watch(
 )
 
 const pending = ref(false)
-// Set while the language error is showing, so changing the language clears it.
-const languageError = ref(false)
-watch(
-  () => options.value.language,
-  () => {
-    if (!languageError.value) return
-    languageError.value = false
-    error.value = ''
-  },
-)
 const stage = ref<'' | 'documents' | 'template' | 'presenterDesign' | 'presenterSlides' | 'outline' | 'photo' | 'import'>('')
 // The design takes minutes: a user who has left in the meantime must not get a deck, nor be pulled back to it.
 let left = false
@@ -210,23 +205,20 @@ onBeforeUnmount(() => (left = true))
 const designProgress = ref('')
 const error = ref('')
 // With an import or content only, the PowerPoint is the topic; on its template the user still says what it is about.
-// Only an import or content only reads documents up front, so only they need a language.
 const hasPrompt = computed(() => prompt.value.trim() !== '' || files.value.length > 0)
 const hasTopic = computed(() => (isTemplate.value ? hasDeck.value && hasPrompt.value : isPptx.value ? hasDeck.value : hasPrompt.value))
 const hasTemplate = computed(() => isImport.value || isTemplate.value || !!chosen.value)
-const hasLanguage = computed(() => !(isImport.value || isContent.value) || options.value.language !== AUTO_LANGUAGE)
 /** An import keeps the PowerPoint's slides, so it has no duration. */
 const hasDuration = computed(() => isImport.value || !options.value.durationCustom || options.value.duration !== '')
 /** How many slides the duration asks for; null leaves it to the outline. */
 const slideTarget = computed(() => slidesForDuration(options.value.duration, options.value.includeTableOfContents))
 /** Everything Next and Create outline / Import slides need. */
-const complete = computed(() => hasTopic.value && hasTemplate.value && hasLanguage.value && hasDuration.value && !tooManyFiles.value)
+const complete = computed(() => hasTopic.value && hasTemplate.value && hasDuration.value && !tooManyFiles.value)
 const canSubmit = computed(() => !pending.value && complete.value)
 
 // --- Two steps, free to visit in either order: Topic, then Presenter. Creating needs a topic and a template. ---
 type NewStepKey = Extract<WizardStepKey, 'topic' | 'presenter'>
 const step = ref<NewStepKey>('topic')
-const languageNeeded = computed(() => !isImport.value && !isContent.value && files.value.length > 0 && options.value.language === AUTO_LANGUAGE)
 
 function clip(text: string, max = 44) {
   const t = text.trim().replace(/\s+/g, ' ')
@@ -282,14 +274,12 @@ function onNavigate(dir: 'back' | 'next') {
 // What Create outline is missing, in the order the user can fix it. Each one can take you to the thing to fix.
 const composer = ref<InstanceType<typeof TopicComposer> | null>(null)
 const look = ref<HTMLElement | null>(null)
-const chips = ref<InstanceType<typeof NewSetupChips> | null>(null)
-type BlockerId = 'topic' | 'look' | 'deck' | 'language' | 'files' | 'duration'
+type BlockerId = 'topic' | 'look' | 'deck' | 'files' | 'duration'
 const blockers = computed(() => {
   const list: { id: BlockerId; text: string }[] = []
   if (isPptx.value) {
     // Only while nothing is being read: during a check or a re-render there is nothing to fix, just wait.
     if (pptx.phase.value === 'idle' && !pptx.preview.value) list.push({ id: 'deck', text: t('views.new.blockers.deck') })
-    if (!hasLanguage.value) list.push({ id: 'language', text: t('views.new.blockers.language') })
     if (tooManyFiles.value) list.push({ id: 'files', text: t('views.new.blockers.files') })
   }
   if ((!isPptx.value || isTemplate.value) && !hasPrompt.value) list.push({ id: 'topic', text: t('views.new.blockers.topic') })
@@ -330,13 +320,6 @@ async function fixMissing(id: BlockerId) {
     pptxStart.value?.focusDeck()
     return
   }
-  if (id === 'language') {
-    if (isImport.value) {
-      languageError.value = true
-      pptxStart.value?.focusLanguage()
-    } else await chips.value?.openLanguage()
-    return
-  }
   if (id === 'topic' || id === 'files') {
     composer.value?.focus()
     return
@@ -373,17 +356,7 @@ async function submit() {
   if (isImport.value) return submitImport()
   const o = options.value
   const sources = isContent.value && pptx.file.value ? [pptx.file.value, ...files.value] : files.value
-  if (sources.length > 0 && o.language === AUTO_LANGUAGE) {
-    languageError.value = true
-    error.value = t('views.new.languageError')
-    step.value = 'topic'
-    await nextTick()
-    await nextTick()
-    await chips.value?.openLanguage()
-    return
-  }
   pending.value = true
-  languageError.value = false
   error.value = ''
   try {
     let filePaths: string[] = []
@@ -489,7 +462,6 @@ async function submitImport() {
   const file = pptx.file.value
   if (!preview || !file) return
   pending.value = true
-  languageError.value = false
   error.value = ''
   try {
     // A share is counted from the PowerPoint's own slides, before the clamp would read '30%' as 30.
@@ -580,7 +552,7 @@ watch(mode, (now, before) => {
     <form id="new-form" class="flex flex-col gap-6" @submit.prevent="onCreate">
       <template v-if="step === 'topic'">
       <p v-if="pptxLost" role="note" data-testid="pptx-lost" class="text-[12px] text-tx-a9c4d2">{{ t('views.new.pptxLost') }}</p>
-      <PowerPointStart v-if="isPptx" ref="pptxStart" v-model:language="options.language" :start="pptx" :variant="isImport ? 'import' : isTemplate ? 'template' : 'content'" :disabled="pending" :language-error="languageError" />
+      <PowerPointStart v-if="isPptx" ref="pptxStart" v-model:language="options.language" :start="pptx" :variant="isImport ? 'import' : isTemplate ? 'template' : 'content'" :disabled="pending" :voices="voices.data.value" />
       <template v-if="!isImport">
       <section class="flex flex-col gap-3" aria-labelledby="new-topic-h">
         <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -591,13 +563,9 @@ watch(mode, (now, before) => {
           <span class="text-[12px] text-tx-8e9ca4">{{ t(isContent ? 'views.new.contentTopicHint' : 'views.new.topicHint') }}</span>
         </div>
         <TopicComposer ref="composer" v-model:prompt="prompt" v-model:files="files" :placeholder="isContent ? t('views.new.contentPlaceholder') : undefined" :disabled="pending" @submit="onCreate" />
-        <NewSetupChips ref="chips" v-model:options="options" :disabled="pending" />
+        <NewSetupChips v-model:options="options" :disabled="pending" :voices="voices.data.value" />
         <DurationPicker v-model="options" :disabled="pending" />
         <p v-if="filesLost" role="note" class="text-[12px] text-tx-a9c4d2">{{ t('views.new.filesLost') }}</p>
-        <p v-if="languageNeeded" role="note" class="text-[12px] text-tx-a9c4d2">
-          {{ t('views.new.languageNeeded') }}
-          <button type="button" class="underline decoration-tx-bee3f366 underline-offset-[3px] hover:text-accent max-[559px]:inline-flex max-[559px]:min-h-11 max-[559px]:items-center" @click="chips?.openLanguage()">{{ t('views.new.chooseLanguage') }}</button>
-        </p>
         <p v-if="pptxInTopic" role="note" data-testid="pptx-hint" class="text-[12px] text-tx-a9c4d2">
           {{ t('views.new.pptxHint') }}
           <button type="button" class="underline decoration-tx-bee3f366 underline-offset-[3px] hover:text-accent max-[559px]:inline-flex max-[559px]:min-h-11 max-[559px]:items-center" :disabled="pending" @click="moveToPowerPoint">{{ t('views.new.pptxHintSwitch') }}</button>

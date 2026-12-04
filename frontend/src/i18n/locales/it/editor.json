@@ -270,9 +270,10 @@
       "voice": "Impossibile registrare la narrazione",
       "avatars": "Impossibile generare i video del relatore"
     },
-    "chooseLanguage": "Scegli prima una lingua di narrazione, in Relatore e lingua.",
+    "chooseLanguage": "La lingua della narrazione non è ancora pronta. Ricarica la pagina se questo messaggio resta.",
+    "languageUnsupported": "La voce non parla {language}, la lingua in cui è stata creata questa presentazione, quindi non può essere narrata.",
     "checkingPresenter": "Controllo della configurazione del relatore…",
-    "addPortrait": "Aggiungi prima una foto del relatore, in Relatore e lingua.",
+    "addPortrait": "Aggiungi prima una foto del relatore, nel passaggio Relatore.",
     "needsNarration": "I video del relatore richiedono prima una narrazione aggiornata. Narra di nuovo le diapositive, poi riprova.",
     "presenterVideosFailed": "{count} video del relatore non è stato generato. Riprova per generarlo di nuovo. | {count} video del relatore non sono stati generati. Riprova per generarli di nuovo.",
     "interrupted": "Interrotto, riprova per continuare"

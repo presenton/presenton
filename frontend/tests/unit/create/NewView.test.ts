@@ -28,6 +28,7 @@ const m = vi.hoisted(() => ({
   deleteTemplate: vi.fn(),
   getTask: vi.fn(),
   generateSpeakerNotes: vi.fn(),
+  listTtsLanguages: vi.fn(),
 }))
 vi.mock('@/api/tasks', async (orig) => ({ ...(await orig<object>()), getTask: m.getTask }))
 vi.mock('@/api/speakerNotes', async (orig) => ({ ...(await orig<object>()), generateSpeakerNotes: m.generateSpeakerNotes }))
@@ -36,6 +37,7 @@ vi.mock('@/api/templateImport', async (orig) => ({ ...(await orig<object>()), ch
 vi.mock('@/api/presentationImport', () => ({ importPresentation: m.importPresentation, addPresenterSlides: m.addPresenterSlides }))
 vi.mock('@/api/templates', async (orig) => ({ ...(await orig<typeof import('@/api/templates')>()), listTemplates: m.listTemplates, getPresenterLayouts: m.getPresenterLayouts, deleteTemplate: m.deleteTemplate }))
 vi.mock('@/api/files', async (orig) => ({ ...(await orig<typeof import('@/api/files')>()), uploadFiles: m.uploadFiles, decomposeFiles: m.decomposeFiles }))
+vi.mock('@/api/tts', async (orig) => ({ ...(await orig<object>()), listTtsLanguages: m.listTtsLanguages }))
 vi.mock('@/api/generation', () => ({ createPresentation: m.createPresentation, getGenerationDefaults: vi.fn() }))
 
 const view = { template: '<div />' }
@@ -127,6 +129,7 @@ beforeEach(() => {
   localStorage.clear()
   Object.values(m).forEach((f) => f.mockReset())
   m.listTemplates.mockResolvedValue([{ id: 'c1', name: 'Pitch', kind: 'custom', layouts: [{}] }])
+  m.listTtsLanguages.mockResolvedValue([{ code: 'it', name: 'Italian' }, { code: 'en', name: 'English' }, { code: 'es', name: 'Spanish' }])
   m.checkFonts.mockResolvedValue([])
   document.body.innerHTML = ''
   sessionStorage.clear()
@@ -156,8 +159,38 @@ describe('NewView', () => {
       const chips = wrapper.get('[data-testid="setup-chips"]')
       const composer = wrapper.get('[data-testid="dropzone"]')
       expect(composer.element.compareDocumentPosition(chips.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-      expect(chipText(wrapper, 'language')).toBe('Auto (English)')
+      expect(chipText(wrapper, 'language')).toBe('English')
       expect(wrapper.find('[data-testid="chip-presenter"]').exists()).toBe(false)
+    })
+
+    it('has one language for slides, notes and voice: no Auto, starting from the locale, slides-only ones marked', async () => {
+      const { wrapper } = await mountView()
+      const panel = await openChip(wrapper, 'language')
+      const labels = panel.findAll('#opt-language option').map((o) => o.text())
+      expect(labels).not.toContain('Auto (English)')
+      expect(labels).toContain('Italian (Italiano)')
+      expect(labels).toContain('Quechua (Runasimi) — slides only, no voice')
+      expect(panel.text()).toContain('Slides, speaker notes and voice all use this language')
+      expect(panel.find('[data-testid="language-no-voice"]').exists()).toBe(false)
+      await panel.get('#opt-language').setValue('Quechua (Runasimi)')
+      await flushPromises()
+      expect(document.body.querySelector('[data-testid="language-no-voice"]')?.textContent).toContain('The voice doesn’t speak Quechua (Runasimi)')
+    })
+
+    it('starts from the browser language when the UI does not come in it', async () => {
+      const spy = vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['es-ES', 'en'])
+      try {
+        const { wrapper } = await mountView()
+        expect(chipText(wrapper, 'language')).toBe('Spanish (Español)')
+      } finally {
+        spy.mockRestore()
+      }
+    })
+
+    it('a draft saved with the old Auto language gets the locale language', async () => {
+      localStorage.setItem('slideshows.newDraft.v1', JSON.stringify({ prompt: 'Kept', options: { language: 'Auto (English)' }, savedAt: Date.now() }))
+      const { wrapper } = await mountView()
+      expect(chipText(wrapper, 'language')).toBe('English')
     })
 
     const pick = (w: W, key: string) => w.get(`[data-testid="duration-${key}"]`).trigger('click')
@@ -496,16 +529,16 @@ describe('NewView', () => {
     expect(m.createPresentation).toHaveBeenCalledWith(expect.objectContaining({ file_paths: ['/doc/1.txt'], language: 'English' }))
   })
 
-  it('asks for a language before processing documents, opening the Language chip', async () => {
+  it('processes documents in the deck language without asking for one again', async () => {
+    m.uploadFiles.mockResolvedValue(['up/1'])
+    m.decomposeFiles.mockResolvedValue(['/doc/1.txt'])
+    m.createPresentation.mockResolvedValue({ id: 'f1' })
     const { wrapper } = await mountView()
     await attach(wrapper)
-    expect(wrapper.text()).toContain('Documents need a language')
+    expect(wrapper.text()).not.toContain('Documents need a language')
     await submit(wrapper)
-    await flushPromises()
-    expect(wrapper.get('[role="alert"]').text()).toContain('language')
-    expect(document.body.querySelector('[data-testid="chip-language-panel"]')).not.toBeNull()
-    expect(document.activeElement?.id).toBe('opt-language')
-    expect(m.uploadFiles).not.toHaveBeenCalled()
+    expect(m.decomposeFiles).toHaveBeenCalledWith(['up/1'], 'English')
+    expect(m.createPresentation).toHaveBeenCalledWith(expect.objectContaining({ language: 'English' }))
   })
 
   it('stays pending until navigation settles, and recovers from failures with the server message', async () => {
@@ -1060,7 +1093,7 @@ describe('From PowerPoint', () => {
     expect(wrapper.findAll('[data-testid="pptx-thumbs"] img')).toHaveLength(12)
   })
 
-  it('Next needs a deck and a language', async () => {
+  it('Next needs a deck; the language is already set, from the locale', async () => {
     const { wrapper } = await mountView('both', {}, '/new?start=pptx&mode=both')
     expect(primary(wrapper).attributes('disabled')).toBeDefined()
     expect(wrapper.get('[data-testid="fix-deck"]').text()).toBe('Upload a PowerPoint')
@@ -1070,20 +1103,10 @@ describe('From PowerPoint', () => {
 
     await uploadDeck(wrapper)
     expect(wrapper.find('[data-testid="fix-deck"]').exists()).toBe(false)
-    expect(primary(wrapper).attributes('disabled')).toBeDefined()
-    expect(wrapper.get('[data-testid="fix-language"]').text()).toBe('Choose the narration language')
-    await wrapper.get('[data-testid="fix-language"]').trigger('click')
-    await flushPromises()
-    expect(document.activeElement?.id).toBe('opt-language')
-    // Enter goes to the language too; nothing is imported.
-    await wrapper.get('form').trigger('submit')
-    await flushPromises()
-    expect(wrapper.get('h2').text()).not.toBe('Who presents?')
-    expect(m.importPresentation).not.toHaveBeenCalled()
-
-    await chooseLanguage(wrapper)
-    expect(primary(wrapper).attributes('disabled')).toBeUndefined()
     expect(wrapper.find('[data-testid="fix-language"]').exists()).toBe(false)
+    expect((wrapper.get('#opt-language').element as HTMLSelectElement).value).toBe('English')
+    expect(wrapper.text()).toContain('The speaker notes and the voice use this language')
+    expect(primary(wrapper).attributes('disabled')).toBeUndefined()
   })
 
   it('no upload blocker while the first deck is being read', async () => {
@@ -1094,7 +1117,7 @@ describe('From PowerPoint', () => {
     await uploadDeck(wrapper)
     expect(wrapper.find('[data-testid="import-dropzone"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="fix-deck"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="fix-language"]').text()).toBe('Choose the narration language')
+    expect(wrapper.find('[data-testid="fix-language"]').exists()).toBe(false)
     finish(previewOf(12))
     await flushPromises()
     expect(wrapper.find('[data-testid="fix-deck"]').exists()).toBe(false)
@@ -1260,12 +1283,13 @@ describe('PowerPoint content only', () => {
     expect(wrapper.find('[data-testid="pptx-limit-note"]').exists()).toBe(false)
   })
 
-  it('blocks on the deck and the language', async () => {
+  it('blocks on the deck only: the language is already set', async () => {
     const { wrapper } = await mountView('both', {}, PATH)
     expect(wrapper.find('[data-testid="fix-deck"]').exists()).toBe(true)
-    await upload(wrapper)
-    expect(wrapper.find('[data-testid="fix-language"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="wizard-primary"]').attributes('disabled')).toBeDefined()
+    await upload(wrapper)
+    expect(wrapper.find('[data-testid="fix-deck"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="fix-language"]').exists()).toBe(false)
   })
 
   it('creates a standard deck from the PowerPoint as a source document and goes to the outline', async () => {

@@ -23,7 +23,10 @@
   "chips": {
     "deckSettings": "Impostazioni presentazione",
     "language": "Lingua",
-    "languageHint": "La lingua in cui sono scritte le diapositive"
+    "languageHint": "Diapositive, note del relatore e voce usano tutte questa lingua",
+    "languageHintImport": "Le note del relatore e la voce usano questa lingua",
+    "slidesOnly": "solo diapositive, senza voce",
+    "noVoice": "La voce non parla {language}: diapositive e note del relatore saranno in {language}, ma la presentazione non potrà essere narrata."
   },
   "summary": {
     "autoLength": "Durata auto",
@@ -129,10 +132,11 @@
     "pickerAdd": "Aggiungi una foto per continuare con un relatore, oppure scegli solo voce."
   },
   "presenterStep": {
-    "languageHint": "La voce parla in questa lingua",
+    "languageHint": "Scelta nel passaggio Argomento: diapositive, note e voce la usano tutte",
     "yourPresenter": "Il tuo relatore per questa presentazione",
     "addPhoto": "Aggiungi una foto del tuo relatore",
-    "voiceOnlyReason": "Questa presentazione non ha diapositive con il relatore, quindi è narrata solo con una voce. I video del relatore vengono generati nel passaggio Narrazione, per le diapositive che ne hanno uno."
+    "voiceOnlyReason": "Questa presentazione non ha diapositive con il relatore, quindi è narrata solo con una voce. I video del relatore vengono generati nel passaggio Narrazione, per le diapositive che ne hanno uno.",
+    "languageUnsupported": "La voce non parla {language}, quindi questa presentazione non può essere narrata. Diapositive e note restano in {language}."
   },
   "templates": {
     "aria": "Modello",
@@ -150,8 +154,8 @@
         "lede": "Di cosa parla la presentazione, il modello su cui è costruita e le sue impostazioni. Sono state fissate alla creazione."
       },
       "presenter": {
-        "heading": "Relatore e lingua",
-        "lede": "Il tuo relatore digitale e la lingua della narrazione. Il passaggio Narrazione usa quanto imposti qui."
+        "heading": "Relatore",
+        "lede": "Il tuo relatore digitale. La narrazione parla la lingua scelta nel passaggio Argomento."
       },
       "outline": {
         "heading": "Dai forma alla storia",
@@ -323,7 +327,7 @@
     "savedAria": "{percent}% salvato",
     "failedAria": "Non riuscito",
     "presenterSet": "Relatore impostato",
-    "presenterAndLanguage": "Relatore e lingua",
+    "editPresenter": "Relatore",
     "scopeNotes": "scrive le note del relatore per {count} diapositiva | scrive le note del relatore per {count} diapositive",
     "scopeVoice": "registra {count} clip vocale in {language} | registra {count} clip vocali in {language}",
     "scopeVideos": "genera {count} video del relatore | genera {count} video del relatore",
@@ -340,7 +344,7 @@
     "renderVideosShort": "Genera {count} video | Genera {count} video",
     "narrateDeck": "Narra la presentazione",
     "fineTune": "Rifinisci nell’editor",
-    "setupPresenter": "Imposta relatore e lingua",
+    "setupPresenter": "Imposta il relatore",
     "retryPhase": "Riprova: {phase}",
     "continueToExport": "Continua con l’esportazione"
   },
@@ -410,8 +414,7 @@
     "fontsReplaced": "Font sostituiti.",
     "changeFonts": "Modifica",
     "fix": "Correggi",
-    "apply": "Applica",
-    "languageError": "Scegli la lingua in cui parlerà la narrazione."
+    "apply": "Applica"
   },
   "duration": {
     "label": "Durata",

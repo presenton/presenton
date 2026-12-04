@@ -91,11 +91,10 @@ describe('PowerPointStart', () => {
     expect(square.wrapper.get('[data-testid="pptx-fit-note"]').text()).toContain('fitted to 16:9')
   })
 
-  it('the language error says why under the picker', async () => {
+  it('the import picker is the voice language: the slides are kept as they are', async () => {
     const { wrapper } = await mountReady()
-    expect(wrapper.find('[data-testid="pptx-language-error"]').exists()).toBe(false)
-    await wrapper.setProps({ languageError: true })
-    expect(wrapper.get('[data-testid="pptx-language-error"]').text()).toContain('language')
+    expect(wrapper.text()).toContain('The speaker notes and the voice use this language')
+    expect((wrapper.get('#opt-language').element as HTMLSelectElement).value).toBe('English')
   })
 
   describe('missing fonts', () => {

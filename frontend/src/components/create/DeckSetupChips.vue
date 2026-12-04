@@ -8,8 +8,8 @@ import { lengthSummary, styleSummary } from './setupSummary'
 const { t } = useI18n()
 
 /**
- * The settings chips of a created deck, read-only: they were fixed when the deck was created (the presenter and the
- * narration language can still change, on the Presenter step).
+ * The settings chips of a created deck, read-only: they were fixed when the deck was created. The language is the deck's
+ * one language (slides, notes and voice); only the presenter can still change, on the Presenter step.
  */
 const props = defineProps<{ presentation: Presentation }>()
 

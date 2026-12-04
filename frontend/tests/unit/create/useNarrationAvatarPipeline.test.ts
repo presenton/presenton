@@ -20,14 +20,14 @@ interface FakeSlide {
   placeholder?: boolean
 }
 
-function fakes(opts: { slides?: FakeSlide[]; generationAvailable?: boolean; portrait?: boolean; language?: string } = {}) {
+function fakes(opts: { slides?: FakeSlide[]; generationAvailable?: boolean; portrait?: boolean; language?: string; deckLanguage?: string; unsupported?: boolean } = {}) {
   const slides = ref<FakeSlide[]>(
     opts.slides ?? [
       { id: 's0', index: 0, speaker_note: '' },
       { id: 's1', index: 1, speaker_note: 'Hello', placeholder: true },
     ],
   )
-  const presentation = computed(() => ({ id: 'p1', slides: slides.value }))
+  const presentation = computed(() => ({ id: 'p1', slides: slides.value, language: opts.deckLanguage ?? 'English' }))
   /** Which slides have up-to-date audio. */
   const recorded = ref(new Set<string>())
   const narrationRunning = ref(false)
@@ -36,6 +36,7 @@ function fakes(opts: { slides?: FakeSlide[]; generationAvailable?: boolean; port
   const narration = {
     language: ref(opts.language ?? 'en-US'),
     languages: ref([{ code: 'en-US', name: 'English' }]),
+    languageUnsupported: ref(opts.unsupported ?? false),
     running: computed(() => narrationRunning.value),
     taskError: computed(() => narrationError.value),
     stateOf,
@@ -433,9 +434,15 @@ describe('useNarrationAvatarPipeline', () => {
     expect(t.avatars.generate.mutate).not.toHaveBeenCalled()
   })
 
+  it('blocker says the voice lacks the deck language, instead of asking for a picker that is gone', () => {
+    const t = setup(fakes({ language: '', deckLanguage: 'Quechua (Runasimi)', unsupported: true }))
+    expect(t.pipeline.languageOk.value).toBe(false)
+    expect(t.pipeline.blocker.value).toBe('The voice doesn’t speak Quechua (Runasimi), the language this deck was created in, so it can’t be narrated.')
+  })
+
   it('blocker asks for portrait only when avatars would run', async () => {
     const noPortrait = setup(fakes({ portrait: false }))
-    expect(noPortrait.pipeline.blocker.value).toBe('Add a presenter photo first, under Presenter and language.')
+    expect(noPortrait.pipeline.blocker.value).toBe('Add a presenter photo first, on the Presenter step.')
     noPortrait.pipeline.start()
     await flushPromises()
     expect(noPortrait.narration.generateNotes.mutate).not.toHaveBeenCalled()
@@ -447,7 +454,7 @@ describe('useNarrationAvatarPipeline', () => {
     expect(noHeygen.pipeline.blocker.value).toBeNull()
 
     const noLanguage = setup(fakes({ portrait: false, language: '' }))
-    expect(noLanguage.pipeline.blocker.value).toBe('Choose a narration language first, under Presenter and language.')
+    expect(noLanguage.pipeline.blocker.value).toBe('The narration language isn’t ready yet. Reload the page if this message stays.')
   })
 
   it('counts failed and missing avatar slides for retry', () => {

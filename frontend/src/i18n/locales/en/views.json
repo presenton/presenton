@@ -26,11 +26,8 @@
     "lookPlaceholder": "Choose a template for your slides.",
     "filesLost": "Re-add your documents; files aren't kept after a reload.",
     "pptxLost": "Upload your PowerPoint again; files can’t be kept across a reload.",
-    "languageNeeded": "Documents need a language.",
-    "chooseLanguage": "Choose one",
     "templatesFailed": "Templates couldn’t load. Reload the page to try again.",
     "noTemplates": "No templates are available yet. Add one in Templates, then come back to create your outline.",
-    "languageError": "Documents need a language. Pick one under Language, then create the outline.",
     "stage": {
       "documents": "Processing documents…",
       "outline": "Preparing outline…",
@@ -44,7 +41,6 @@
       "topic": "Add a topic or a document",
       "look": "Pick a template",
       "deck": "Upload a PowerPoint",
-      "language": "Choose the narration language",
       "files": "Remove one document: the PowerPoint counts as one",
       "duration": "Enter the duration in minutes"
     },
@@ -66,7 +62,7 @@
     "working": "Working…",
     "startFailed": "Couldn’t start your presentation",
     "startRetry": "Try Create outline again; your topic and settings are kept.",
-    "photoUploadFailed": "Your presenter photo didn’t upload, so the deck is voice only for now. Add it again under Presenter and language on the Narration step.",
+    "photoUploadFailed": "Your presenter photo didn’t upload, so the deck is voice only for now. Add it again on the Presenter step.",
     "pptxSummary": "{name} · {count} slide | {name} · {count} slides",
     "pptxHint": "Keep its design?",
     "pptxHintSwitch": "Start from the PowerPoint",

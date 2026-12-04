@@ -75,7 +75,7 @@ const stepParam = computed(() => {
   return String(Array.isArray(s) ? s[0] : (s ?? ''))
 })
 const requested = computed<DeckStepKey | null>(() => (isDeckStep(stepParam.value) ? stepParam.value : null))
-// Latched once the URL has been judged: a later refetch (e.g. a narration language change) must neither
+// Latched once the URL has been judged: a later refetch (e.g. narration recorded in the editor) must neither
 // swap the open step for a skeleton nor re-judge the step the user is already on.
 const judged = ref(false)
 /** The step the guard let in. It stays shown until the URL changes, whatever the progress says meanwhile. */
@@ -261,6 +261,7 @@ const thumbWidth = computed(() => Math.max(160, Math.floor(thumbBoxWidth.value |
       :running="pipelineRunning"
       :language-ok="pipeline.languageOk.value"
       :avatar-work="avatarWork"
+      :deck-language="presentation.language"
     />
 
     <!-- Step bodies: filled by the Outline, Preview, Narration and Export steps. They stay mounted (hidden) behind the

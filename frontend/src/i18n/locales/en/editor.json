@@ -270,9 +270,10 @@
       "voice": "Couldn’t record the narration",
       "avatars": "Couldn’t render the presenter videos"
     },
-    "chooseLanguage": "Choose a narration language first, under Presenter and language.",
+    "chooseLanguage": "The narration language isn’t ready yet. Reload the page if this message stays.",
+    "languageUnsupported": "The voice doesn’t speak {language}, the language this deck was created in, so it can’t be narrated.",
     "checkingPresenter": "Checking presenter setup…",
-    "addPortrait": "Add a presenter photo first, under Presenter and language.",
+    "addPortrait": "Add a presenter photo first, on the Presenter step.",
     "needsNarration": "Presenter videos need up-to-date narration first. Narrate the slides again, then retry.",
     "presenterVideosFailed": "{count} presenter video didn’t render. Retry to render it again. | {count} presenter videos didn’t render. Retry to render them again.",
     "interrupted": "Interrupted, retry to continue"

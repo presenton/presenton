@@ -284,7 +284,7 @@ function go(step: DeckStepKey) {
           </p>
         </div>
         <Button v-if="!running" type="button" size="sm" variant="ghost" class="max-[559px]:h-11" @click="emit('edit-setup')">
-          <Settings2 class="size-3.5" aria-hidden="true" />{{ t('create.narration.presenterAndLanguage') }}
+          <Settings2 class="size-3.5" aria-hidden="true" />{{ t('create.narration.editPresenter') }}
         </Button>
       </div>
 

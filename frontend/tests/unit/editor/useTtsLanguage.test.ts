@@ -72,13 +72,26 @@ describe('useTtsLanguage', () => {
     expect(api.language.value).toBe('fr-FR')
   })
 
-  it('falls back to the last language used anywhere, then to English', async () => {
+  it('never swaps a deck language the voice lacks for another one: no language, marked unsupported', async () => {
     localStorage.setItem('slideshows.tts.lang', 'fr-FR')
-    const a = useIn('deck-x2', 'Klingon')
+    const a = useIn('deck-x1', 'Klingon')
+    await flushPromises()
+    expect(a.api.language.value).toBe('')
+    expect(a.api.unsupported.value).toBe(true)
+    // A language picked for the deck in the editor's Voice tab still wins.
+    a.api.setLanguage('it-IT')
+    expect(a.api.language.value).toBe('it-IT')
+    expect(a.api.unsupported.value).toBe(false)
+  })
+
+  it('an older deck without a real language falls back to the last language used anywhere, then to English', async () => {
+    localStorage.setItem('slideshows.tts.lang', 'fr-FR')
+    const a = useIn('deck-x2', 'Auto (English)')
     await flushPromises()
     expect(a.api.language.value).toBe('fr-FR')
+    expect(a.api.unsupported.value).toBe(false)
     localStorage.clear()
-    const b = useIn('deck-x3', 'Klingon')
+    const b = useIn('deck-x3', '')
     await flushPromises()
     expect(b.api.language.value).toBe('en-US')
   })

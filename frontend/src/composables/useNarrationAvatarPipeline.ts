@@ -154,7 +154,10 @@ export function useNarrationAvatarPipeline(
     return Boolean(lang) && !(list?.length && !list.some((l) => l.code === lang))
   })
   const blocker = computed<string | null>(() => {
-    if (!languageOk.value) return i18n.global.t('editor.pipeline.chooseLanguage')
+    if (!languageOk.value)
+      return narration.languageUnsupported?.value
+        ? i18n.global.t('editor.pipeline.languageUnsupported', { language: presentation.value.language ?? '' })
+        : i18n.global.t('editor.pipeline.chooseLanguage')
     // Until the videos answer, neither the portrait nor whether HeyGen is configured is known.
     if (avatars.placeholderSlides.value.length && !avatars.videos.value) return i18n.global.t('editor.pipeline.checkingPresenter')
     if (plan.value.avatars > 0 && !avatars.videos.value?.portrait) return i18n.global.t('editor.pipeline.addPortrait')
