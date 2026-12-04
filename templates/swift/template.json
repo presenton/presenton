@@ -881,42 +881,6 @@
           },
           "elements": [
             {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 13.63
-              },
-              "size": {
-                "width": 144.97,
-                "height": 21
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#6B7280",
-                "line_height": 1.2
-              },
-              "alignment": {
-                "horizontal": "left"
-              },
-              "runs": [
-                {
-                  "text": "www.yourwebsite.com",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "footer_left_label",
-              "max_length": 19,
-              "min_length": 10
-            },
-            {
               "type": "vector",
               "shape": "polygon",
               "rotation": 0,
@@ -930,7 +894,7 @@
               },
               "points": [
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 23.13
                 },
                 {
@@ -942,7 +906,7 @@
                   "y": 25.13
                 },
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 25.13
                 }
               ],
@@ -984,48 +948,12 @@
         },
         {
           "id": "bottom_footer_rule",
-          "description": "Footer with small website text, a long horizontal divider, and a diamond accent on the far right.",
+          "description": "Footer with a long horizontal divider and a diamond accent on the far right.",
           "position": {
             "x": 48,
             "y": 644
           },
           "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 23
-              },
-              "size": {
-                "width": 145,
-                "height": 21
-              },
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#6B7280",
-                "line_height": 1.2
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "www.yourwebsite.com",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "footer_left_label",
-              "max_length": 19,
-              "min_length": 10
-            },
             {
               "type": "vector",
               "shape": "polygon",
@@ -1035,7 +963,7 @@
               },
               "points": [
                 {
-                  "x": 167,
+                  "x": 0,
                   "y": 32.5
                 },
                 {
@@ -1047,7 +975,7 @@
                   "y": 34.5
                 },
                 {
-                  "x": 167,
+                  "x": 0,
                   "y": 34.5
                 }
               ],
@@ -1092,42 +1020,6 @@
           },
           "elements": [
             {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 23
-              },
-              "size": {
-                "width": 144.97,
-                "height": 21
-              },
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#6B7280",
-                "line_height": 1.2
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "www.yourwebsite.com",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "footer_label",
-              "max_length": 19,
-              "min_length": 10
-            },
-            {
               "type": "vector",
               "shape": "polygon",
               "fill": {
@@ -1140,7 +1032,7 @@
               },
               "points": [
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 32.5
                 },
                 {
@@ -1152,7 +1044,7 @@
                   "y": 34.5
                 },
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 34.5
                 }
               ],
@@ -1201,42 +1093,6 @@
           },
           "elements": [
             {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 23
-              },
-              "size": {
-                "width": 144.97,
-                "height": 21
-              },
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#6B7280",
-                "line_height": 1.2
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "www.yourwebsite.com",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "footer_text",
-              "max_length": 19,
-              "min_length": 10
-            },
-            {
               "type": "vector",
               "shape": "polygon",
               "fill": {
@@ -1245,7 +1101,7 @@
               },
               "points": [
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 32.5
                 },
                 {
@@ -1257,7 +1113,7 @@
                   "y": 34.5
                 },
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 34.5
                 }
               ],
@@ -1313,42 +1169,6 @@
               },
               "children": [
                 {
-                  "type": "text",
-                  "position": {
-                    "x": 0,
-                    "y": 24
-                  },
-                  "size": {
-                    "width": 144.97,
-                    "height": 21
-                  },
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  },
-                  "alignment": {
-                    "horizontal": "left",
-                    "vertical": "top"
-                  },
-                  "runs": [
-                    {
-                      "text": "www.yourwebsite.com",
-                      "font": {
-                        "size": 14,
-                        "family": "Albert Sans",
-                        "color": "#6B7280",
-                        "line_height": 1.2
-                      }
-                    }
-                  ],
-                  "decorative": false,
-                  "name": "footer_label",
-                  "max_length": 19,
-                  "min_length": 10
-                },
-                {
                   "type": "vector",
                   "shape": "polygon",
                   "fill": {
@@ -1364,7 +1184,7 @@
                   },
                   "points": [
                     {
-                      "x": 166.97,
+                      "x": 0,
                       "y": 33.5
                     },
                     {
@@ -1376,7 +1196,7 @@
                       "y": 35.5
                     },
                     {
-                      "x": 166.97,
+                      "x": 0,
                       "y": 35.5
                     }
                   ],
@@ -1424,48 +1244,12 @@
         },
         {
           "id": "footer_rule_area",
-          "description": "Bottom footer with a small website label on the left and a long dark horizontal rule extending rightward.",
+          "description": "Bottom footer with a long dark horizontal rule.",
           "position": {
             "x": 48,
             "y": 667
           },
           "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 145,
-                "height": 21
-              },
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#6B7280",
-                "line_height": 1.2
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "www.yourwebsite.com",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "footer_label",
-              "max_length": 20,
-              "min_length": 8
-            },
             {
               "type": "vector",
               "shape": "polygon",
@@ -1475,7 +1259,7 @@
               },
               "points": [
                 {
-                  "x": 167,
+                  "x": 0,
                   "y": 9.5
                 },
                 {
@@ -1487,7 +1271,7 @@
                   "y": 11.5
                 },
                 {
-                  "x": 167,
+                  "x": 0,
                   "y": 11.5
                 }
               ],
@@ -1504,42 +1288,6 @@
           },
           "elements": [
             {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 24
-              },
-              "size": {
-                "width": 145,
-                "height": 21
-              },
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#6B7280",
-                "line_height": 1.2
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "www.yourwebsite.com",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "footer_label",
-              "max_length": 20,
-              "min_length": 8
-            },
-            {
               "type": "vector",
               "shape": "polygon",
               "fill": {
@@ -1548,7 +1296,7 @@
               },
               "points": [
                 {
-                  "x": 167,
+                  "x": 0,
                   "y": 33.5
                 },
                 {
@@ -1560,7 +1308,7 @@
                   "y": 35.5
                 },
                 {
-                  "x": 167,
+                  "x": 0,
                   "y": 35.5
                 }
               ],
@@ -1619,41 +1367,6 @@
           },
           "elements": [
             {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 144.97,
-                "height": 21
-              },
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#6B7280",
-                "line_height": 1.2
-              },
-              "alignment": {
-                "horizontal": "left"
-              },
-              "runs": [
-                {
-                  "text": "www.yourwebsite.com",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "footer_label",
-              "max_length": 19,
-              "min_length": 10
-            },
-            {
               "type": "vector",
               "shape": "polygon",
               "fill": {
@@ -1665,7 +1378,7 @@
               },
               "points": [
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 9.5
                 },
                 {
@@ -1677,7 +1390,7 @@
                   "y": 11.5
                 },
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 11.5
                 }
               ],
@@ -4653,58 +4366,6 @@
               "name": "card_row",
               "max_children": 3,
               "min_children": 3
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "footer_label",
-      "description": "Small website label positioned at bottom left before the horizontal divider line.",
-      "variants": [
-        {
-          "id": "footer_label",
-          "description": "Small website label positioned at bottom left before the horizontal divider line.",
-          "position": {
-            "x": 48,
-            "y": 667
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 145,
-                "height": 21
-              },
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#6B7280",
-                "line_height": 1.2
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "www.yourwebsite.com",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "footer_text",
-              "max_length": 19,
-              "min_length": 10
             }
           ]
         }
@@ -10962,11 +10623,11 @@
     },
     {
       "id": "framed_quote_panel_pv",
-      "description": "Card with accent edge, quote and attribution.",
+      "description": "Card with accent edge and quote.",
       "variants": [
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 151
@@ -11091,84 +10752,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 278
-              },
-              "size": {
-                "width": 624,
-                "height": 26
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "Albert Sans",
-                "color": "#000000",
-                "line_height": 1.28,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "Albert Sans",
-                    "color": "#000000",
-                    "line_height": 1.28,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 306
-              },
-              "size": {
-                "width": 624,
-                "height": 20
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#000000",
-                "line_height": 1.28,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#000000",
-                    "line_height": 1.28,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         }
@@ -12072,42 +11655,6 @@
           },
           "elements": [
             {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 13.63
-              },
-              "size": {
-                "width": 144.97,
-                "height": 21
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#6B7280",
-                "line_height": 1.2
-              },
-              "alignment": {
-                "horizontal": "left"
-              },
-              "runs": [
-                {
-                  "text": "www.yourwebsite.com",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "footer_left_label",
-              "max_length": 19,
-              "min_length": 10
-            },
-            {
               "type": "vector",
               "shape": "polygon",
               "rotation": 0,
@@ -12121,7 +11668,7 @@
               },
               "points": [
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 23.13
                 },
                 {
@@ -12133,7 +11680,7 @@
                   "y": 25.13
                 },
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 25.13
                 }
               ],
@@ -12665,42 +12212,6 @@
           },
           "elements": [
             {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 13.63
-              },
-              "size": {
-                "width": 144.97,
-                "height": 21
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#6B7280",
-                "line_height": 1.2
-              },
-              "alignment": {
-                "horizontal": "left"
-              },
-              "runs": [
-                {
-                  "text": "www.yourwebsite.com",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "footer_left_label",
-              "max_length": 19,
-              "min_length": 10
-            },
-            {
               "type": "vector",
               "shape": "polygon",
               "rotation": 0,
@@ -12714,7 +12225,7 @@
               },
               "points": [
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 23.13
                 },
                 {
@@ -12726,7 +12237,7 @@
                   "y": 25.13
                 },
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 25.13
                 }
               ],
@@ -13526,48 +13037,12 @@
         },
         {
           "id": "bottom_footer_rule",
-          "description": "Footer with small website text, a long horizontal divider, and a diamond accent on the far right.",
+          "description": "Footer with a long horizontal divider and a diamond accent on the far right.",
           "position": {
             "x": 48,
             "y": 644
           },
           "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 23
-              },
-              "size": {
-                "width": 145,
-                "height": 21
-              },
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#6B7280",
-                "line_height": 1.2
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "www.yourwebsite.com",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "footer_left_label",
-              "max_length": 19,
-              "min_length": 10
-            },
             {
               "type": "vector",
               "shape": "polygon",
@@ -13577,7 +13052,7 @@
               },
               "points": [
                 {
-                  "x": 167,
+                  "x": 0,
                   "y": 32.5
                 },
                 {
@@ -13589,7 +13064,7 @@
                   "y": 34.5
                 },
                 {
-                  "x": 167,
+                  "x": 0,
                   "y": 34.5
                 }
               ],
@@ -14560,42 +14035,6 @@
           },
           "elements": [
             {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 23
-              },
-              "size": {
-                "width": 144.97,
-                "height": 21
-              },
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#6B7280",
-                "line_height": 1.2
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "www.yourwebsite.com",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "footer_label",
-              "max_length": 19,
-              "min_length": 10
-            },
-            {
               "type": "vector",
               "shape": "polygon",
               "fill": {
@@ -14608,7 +14047,7 @@
               },
               "points": [
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 32.5
                 },
                 {
@@ -14620,7 +14059,7 @@
                   "y": 34.5
                 },
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 34.5
                 }
               ],
@@ -15309,52 +14748,6 @@
               "name": "card_row",
               "max_children": 3,
               "min_children": 3
-            }
-          ]
-        },
-        {
-          "id": "footer_label",
-          "description": "Small website label positioned at bottom left before the horizontal divider line.",
-          "position": {
-            "x": 48,
-            "y": 667
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 145,
-                "height": 21
-              },
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#6B7280",
-                "line_height": 1.2
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "www.yourwebsite.com",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "footer_text",
-              "max_length": 19,
-              "min_length": 10
             }
           ]
         }
@@ -16158,42 +15551,6 @@
           },
           "elements": [
             {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 23
-              },
-              "size": {
-                "width": 144.97,
-                "height": 21
-              },
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#6B7280",
-                "line_height": 1.2
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "www.yourwebsite.com",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "footer_text",
-              "max_length": 19,
-              "min_length": 10
-            },
-            {
               "type": "vector",
               "shape": "polygon",
               "fill": {
@@ -16202,7 +15559,7 @@
               },
               "points": [
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 32.5
                 },
                 {
@@ -16214,7 +15571,7 @@
                   "y": 34.5
                 },
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 34.5
                 }
               ],
@@ -16836,42 +16193,6 @@
               },
               "children": [
                 {
-                  "type": "text",
-                  "position": {
-                    "x": 0,
-                    "y": 24
-                  },
-                  "size": {
-                    "width": 144.97,
-                    "height": 21
-                  },
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  },
-                  "alignment": {
-                    "horizontal": "left",
-                    "vertical": "top"
-                  },
-                  "runs": [
-                    {
-                      "text": "www.yourwebsite.com",
-                      "font": {
-                        "size": 14,
-                        "family": "Albert Sans",
-                        "color": "#6B7280",
-                        "line_height": 1.2
-                      }
-                    }
-                  ],
-                  "decorative": false,
-                  "name": "footer_label",
-                  "max_length": 19,
-                  "min_length": 10
-                },
-                {
                   "type": "vector",
                   "shape": "polygon",
                   "fill": {
@@ -16887,7 +16208,7 @@
                   },
                   "points": [
                     {
-                      "x": 166.97,
+                      "x": 0,
                       "y": 33.5
                     },
                     {
@@ -16899,7 +16220,7 @@
                       "y": 35.5
                     },
                     {
-                      "x": 166.97,
+                      "x": 0,
                       "y": 35.5
                     }
                   ],
@@ -18580,48 +17901,12 @@
         },
         {
           "id": "footer_rule_area",
-          "description": "Bottom footer with a small website label on the left and a long dark horizontal rule extending rightward.",
+          "description": "Bottom footer with a long dark horizontal rule.",
           "position": {
             "x": 48,
             "y": 667
           },
           "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 145,
-                "height": 21
-              },
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#6B7280",
-                "line_height": 1.2
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "www.yourwebsite.com",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "footer_label",
-              "max_length": 20,
-              "min_length": 8
-            },
             {
               "type": "vector",
               "shape": "polygon",
@@ -18631,7 +17916,7 @@
               },
               "points": [
                 {
-                  "x": 167,
+                  "x": 0,
                   "y": 9.5
                 },
                 {
@@ -18643,7 +17928,7 @@
                   "y": 11.5
                 },
                 {
-                  "x": 167,
+                  "x": 0,
                   "y": 11.5
                 }
               ],
@@ -19685,42 +18970,6 @@
           },
           "elements": [
             {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 24
-              },
-              "size": {
-                "width": 145,
-                "height": 21
-              },
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#6B7280",
-                "line_height": 1.2
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "www.yourwebsite.com",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "footer_label",
-              "max_length": 20,
-              "min_length": 8
-            },
-            {
               "type": "vector",
               "shape": "polygon",
               "fill": {
@@ -19729,7 +18978,7 @@
               },
               "points": [
                 {
-                  "x": 167,
+                  "x": 0,
                   "y": 33.5
                 },
                 {
@@ -19741,7 +18990,7 @@
                   "y": 35.5
                 },
                 {
-                  "x": 167,
+                  "x": 0,
                   "y": 35.5
                 }
               ],
@@ -21279,41 +20528,6 @@
           },
           "elements": [
             {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 144.97,
-                "height": 21
-              },
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#6B7280",
-                "line_height": 1.2
-              },
-              "alignment": {
-                "horizontal": "left"
-              },
-              "runs": [
-                {
-                  "text": "www.yourwebsite.com",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "footer_label",
-              "max_length": 19,
-              "min_length": 10
-            },
-            {
               "type": "vector",
               "shape": "polygon",
               "fill": {
@@ -21325,7 +20539,7 @@
               },
               "points": [
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 9.5
                 },
                 {
@@ -21337,7 +20551,7 @@
                   "y": 11.5
                 },
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 11.5
                 }
               ],
@@ -23259,7 +22473,7 @@
         },
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 151
@@ -23384,84 +22598,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 278
-              },
-              "size": {
-                "width": 624,
-                "height": 26
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "Albert Sans",
-                "color": "#000000",
-                "line_height": 1.28,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "Albert Sans",
-                    "color": "#000000",
-                    "line_height": 1.28,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 306
-              },
-              "size": {
-                "width": 624,
-                "height": 20
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#000000",
-                "line_height": 1.28,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#000000",
-                    "line_height": 1.28,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         },
@@ -24603,42 +23739,6 @@
           },
           "elements": [
             {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 13.63
-              },
-              "size": {
-                "width": 144.97,
-                "height": 21
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Albert Sans",
-                "color": "#6B7280",
-                "line_height": 1.2
-              },
-              "alignment": {
-                "horizontal": "left"
-              },
-              "runs": [
-                {
-                  "text": "www.yourwebsite.com",
-                  "font": {
-                    "size": 14,
-                    "family": "Albert Sans",
-                    "color": "#6B7280",
-                    "line_height": 1.2
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "footer_left_label",
-              "max_length": 19,
-              "min_length": 10
-            },
-            {
               "type": "vector",
               "shape": "polygon",
               "rotation": 0,
@@ -24652,7 +23752,7 @@
               },
               "points": [
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 23.13
                 },
                 {
@@ -24664,7 +23764,7 @@
                   "y": 25.13
                 },
                 {
-                  "x": 166.97,
+                  "x": 0,
                   "y": 25.13
                 }
               ],

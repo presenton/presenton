@@ -22203,7 +22203,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Maya Rai\n",
+                              "text": "Digital-First Professional",
                               "font": {
                                 "size": 13.55,
                                 "family": "Montserrat Bold",
@@ -22212,22 +22212,12 @@
                                 "line_height": 1.3,
                                 "letter_spacing": 0.13
                               }
-                            },
-                            {
-                              "text": "Digital-First Professional",
-                              "font": {
-                                "size": 13.55,
-                                "family": "Montserrat",
-                                "color": "#FFFFFF",
-                                "line_height": 1.3,
-                                "letter_spacing": 0.13
-                              }
                             }
                           ],
                           "decorative": false,
                           "name": "profile_card_text",
-                          "max_length": 35,
-                          "min_length": 23
+                          "max_length": 30,
+                          "min_length": 12
                         }
                       ],
                       "name": "profile_card_1"
@@ -22288,7 +22278,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Alex Sharma\n",
+                              "text": "Value-Driven Explorer",
                               "font": {
                                 "size": 13.55,
                                 "family": "Montserrat Bold",
@@ -22297,22 +22287,12 @@
                                 "line_height": 1.3,
                                 "letter_spacing": 0.13
                               }
-                            },
-                            {
-                              "text": "Value-Driven Explorer",
-                              "font": {
-                                "size": 13.55,
-                                "family": "Montserrat",
-                                "color": "#FFFFFF",
-                                "line_height": 1.3,
-                                "letter_spacing": 0.13
-                              }
                             }
                           ],
                           "decorative": false,
                           "name": "profile_card_text",
-                          "max_length": 35,
-                          "min_length": 23
+                          "max_length": 30,
+                          "min_length": 12
                         }
                       ],
                       "name": "profile_card_2"
@@ -22373,7 +22353,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Samir Shrestha\n",
+                              "text": "Loyal Brand User",
                               "font": {
                                 "size": 13.55,
                                 "family": "Montserrat Bold",
@@ -22382,22 +22362,12 @@
                                 "line_height": 1.3,
                                 "letter_spacing": 0.13
                               }
-                            },
-                            {
-                              "text": "Loyal Brand User",
-                              "font": {
-                                "size": 13.55,
-                                "family": "Montserrat",
-                                "color": "#FFFFFF",
-                                "line_height": 1.3,
-                                "letter_spacing": 0.13
-                              }
                             }
                           ],
                           "decorative": false,
                           "name": "profile_card_text",
-                          "max_length": 35,
-                          "min_length": 23
+                          "max_length": 30,
+                          "min_length": 12
                         }
                       ],
                       "name": "profile_card_3"
@@ -25912,254 +25882,12 @@
       ]
     },
     {
-      "id": "contact_pill_row",
-      "description": "A centered horizontal collection of compact purple pill backgrounds with aligned light contact values, positioned between the summary copy and image.",
-      "variants": [
-        {
-          "id": "contact_pill_row",
-          "description": "A centered horizontal collection of compact purple pill backgrounds with aligned light contact values, positioned between the summary copy and image.",
-          "position": {
-            "x": 346.21,
-            "y": 294.31
-          },
-          "elements": [
-            {
-              "type": "flex",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 559.8,
-                "height": 23.6
-              },
-              "direction": "row",
-              "justify_content": "center",
-              "gap": 18.76,
-              "children": [
-                {
-                  "type": "group",
-                  "size": {
-                    "width": 173.91000000000003,
-                    "height": 23.6
-                  },
-                  "children": [
-                    {
-                      "type": "image",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 173.91,
-                        "height": 23.6
-                      },
-                      "rotation": 0,
-                      "flip_h": false,
-                      "data": "static/Freeform_3-fdabebee5e92.svg",
-                      "fit": "fill",
-                      "decorative": true,
-                      "name": "contact_pill_background",
-                      "is_icon": false,
-                      "color": "#7C6AF4",
-                      "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 11.680000000000007,
-                        "y": 2.4699999999999704
-                      },
-                      "size": {
-                        "width": 159.56,
-                        "height": 17.33
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 13.33,
-                        "family": "Montserrat",
-                        "color": "#FBFBFB",
-                        "line_height": 1.3,
-                        "letter_spacing": 0.13
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": " hello@company.com",
-                          "font": {
-                            "size": 13.33,
-                            "family": "Montserrat",
-                            "color": "#FBFBFB",
-                            "line_height": 1.3,
-                            "letter_spacing": 0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 17,
-                      "min_length": 8
-                    }
-                  ],
-                  "name": "contact_pill_1"
-                },
-                {
-                  "type": "group",
-                  "size": {
-                    "width": 174.45000000000005,
-                    "height": 23.6
-                  },
-                  "children": [
-                    {
-                      "type": "image",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 173.91,
-                        "height": 23.6
-                      },
-                      "rotation": 0,
-                      "flip_h": false,
-                      "data": "static/Freeform_3-fdabebee5e92.svg",
-                      "fit": "fill",
-                      "decorative": true,
-                      "name": "contact_pill_background",
-                      "is_icon": false,
-                      "color": "#7C6AF4",
-                      "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 14.889999999999986,
-                        "y": 2.4699999999999704
-                      },
-                      "size": {
-                        "width": 159.56,
-                        "height": 17.33
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 13.33,
-                        "family": "Montserrat",
-                        "color": "#FBFBFB",
-                        "line_height": 1.3,
-                        "letter_spacing": 0.13
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": " www.company.com",
-                          "font": {
-                            "size": 13.33,
-                            "family": "Montserrat",
-                            "color": "#FBFBFB",
-                            "line_height": 1.3,
-                            "letter_spacing": 0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 17,
-                      "min_length": 8
-                    }
-                  ],
-                  "name": "contact_pill_2"
-                },
-                {
-                  "type": "group",
-                  "size": {
-                    "width": 173.90999999999997,
-                    "height": 23.6
-                  },
-                  "children": [
-                    {
-                      "type": "image",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 173.91,
-                        "height": 23.6
-                      },
-                      "rotation": 0,
-                      "flip_h": false,
-                      "data": "static/Freeform_3-fdabebee5e92.svg",
-                      "fit": "fill",
-                      "decorative": true,
-                      "name": "contact_pill_background",
-                      "is_icon": false,
-                      "color": "#7C6AF4",
-                      "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 18,
-                        "y": 2.4699999999999704
-                      },
-                      "size": {
-                        "width": 134.82,
-                        "height": 17.33
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 13.33,
-                        "family": "Montserrat",
-                        "color": "#FBFBFB",
-                        "line_height": 1.3,
-                        "letter_spacing": 0.13
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "+977 988776526711",
-                          "font": {
-                            "size": 13.33,
-                            "family": "Montserrat",
-                            "color": "#FBFBFB",
-                            "line_height": 1.3,
-                            "letter_spacing": 0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 17,
-                      "min_length": 8
-                    }
-                  ],
-                  "name": "contact_pill_3"
-                }
-              ],
-              "name": "contact_pills",
-              "max_children": 3,
-              "min_children": 2
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "wide_content_image",
-      "description": "A single wide, rounded-corner content photograph spans the lower portion of the slide beneath the contact pill collection.",
+      "description": "A single wide, rounded-corner content photograph spans the lower portion of the slide beneath the closing copy.",
       "variants": [
         {
           "id": "wide_content_image",
-          "description": "A single wide, rounded-corner content photograph spans the lower portion of the slide beneath the contact pill collection.",
+          "description": "A single wide, rounded-corner content photograph spans the lower portion of the slide beneath the closing copy.",
           "position": {
             "x": 109.15,
             "y": 366
@@ -27911,11 +27639,11 @@
     },
     {
       "id": "framed_quote_panel_pv",
-      "description": "Card with accent edge, quote and attribution.",
+      "description": "Card with accent edge and quote.",
       "variants": [
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 140
@@ -28040,84 +27768,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 278
-              },
-              "size": {
-                "width": 624,
-                "height": 26
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "Montserrat",
-                "color": "#1A1919",
-                "line_height": 1.3,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "Montserrat",
-                    "color": "#1A1919",
-                    "line_height": 1.3,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 306
-              },
-              "size": {
-                "width": 624,
-                "height": 21
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Montserrat",
-                "color": "#1A1919",
-                "line_height": 1.3,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "Montserrat",
-                    "color": "#1A1919",
-                    "line_height": 1.3,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         }
@@ -28827,248 +28477,6 @@
               ],
               "name": "title_stack",
               "max_children": 2,
-              "min_children": 2
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "contact_pill_row_pv",
-      "description": "A centered horizontal collection of compact purple pill backgrounds with aligned light contact values, positioned between the summary copy and image.",
-      "variants": [
-        {
-          "id": "contact_pill_row_pv",
-          "description": "A centered horizontal collection of compact purple pill backgrounds with aligned light contact values, positioned between the summary copy and image.",
-          "position": {
-            "x": 346.21,
-            "y": 294.31
-          },
-          "elements": [
-            {
-              "type": "flex",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 559.8,
-                "height": 23.6
-              },
-              "direction": "row",
-              "justify_content": "center",
-              "gap": 18.76,
-              "children": [
-                {
-                  "type": "group",
-                  "size": {
-                    "width": 173.91000000000003,
-                    "height": 23.6
-                  },
-                  "children": [
-                    {
-                      "type": "image",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 173.91,
-                        "height": 23.6
-                      },
-                      "rotation": 0,
-                      "flip_h": false,
-                      "data": "static/Freeform_3-fdabebee5e92.svg",
-                      "fit": "fill",
-                      "decorative": true,
-                      "name": "contact_pill_background",
-                      "is_icon": false,
-                      "color": "#7C6AF4",
-                      "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 11.680000000000007,
-                        "y": 2.4699999999999704
-                      },
-                      "size": {
-                        "width": 159.56,
-                        "height": 17.33
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 13.33,
-                        "family": "Montserrat",
-                        "color": "#FBFBFB",
-                        "line_height": 1.3,
-                        "letter_spacing": 0.13
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": " hello@company.com",
-                          "font": {
-                            "size": 13.33,
-                            "family": "Montserrat",
-                            "color": "#FBFBFB",
-                            "line_height": 1.3,
-                            "letter_spacing": 0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 17,
-                      "min_length": 8
-                    }
-                  ],
-                  "name": "contact_pill_1"
-                },
-                {
-                  "type": "group",
-                  "size": {
-                    "width": 174.45000000000005,
-                    "height": 23.6
-                  },
-                  "children": [
-                    {
-                      "type": "image",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 173.91,
-                        "height": 23.6
-                      },
-                      "rotation": 0,
-                      "flip_h": false,
-                      "data": "static/Freeform_3-fdabebee5e92.svg",
-                      "fit": "fill",
-                      "decorative": true,
-                      "name": "contact_pill_background",
-                      "is_icon": false,
-                      "color": "#7C6AF4",
-                      "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 14.889999999999986,
-                        "y": 2.4699999999999704
-                      },
-                      "size": {
-                        "width": 159.56,
-                        "height": 17.33
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 13.33,
-                        "family": "Montserrat",
-                        "color": "#FBFBFB",
-                        "line_height": 1.3,
-                        "letter_spacing": 0.13
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": " www.company.com",
-                          "font": {
-                            "size": 13.33,
-                            "family": "Montserrat",
-                            "color": "#FBFBFB",
-                            "line_height": 1.3,
-                            "letter_spacing": 0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 17,
-                      "min_length": 8
-                    }
-                  ],
-                  "name": "contact_pill_2"
-                },
-                {
-                  "type": "group",
-                  "size": {
-                    "width": 173.90999999999997,
-                    "height": 23.6
-                  },
-                  "children": [
-                    {
-                      "type": "image",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 173.91,
-                        "height": 23.6
-                      },
-                      "rotation": 0,
-                      "flip_h": false,
-                      "data": "static/Freeform_3-fdabebee5e92.svg",
-                      "fit": "fill",
-                      "decorative": true,
-                      "name": "contact_pill_background",
-                      "is_icon": false,
-                      "color": "#7C6AF4",
-                      "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 18,
-                        "y": 2.4699999999999704
-                      },
-                      "size": {
-                        "width": 134.82,
-                        "height": 17.33
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 13.33,
-                        "family": "Montserrat",
-                        "color": "#FBFBFB",
-                        "line_height": 1.3,
-                        "letter_spacing": 0.13
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "+977 988776526711",
-                          "font": {
-                            "size": 13.33,
-                            "family": "Montserrat",
-                            "color": "#FBFBFB",
-                            "line_height": 1.3,
-                            "letter_spacing": 0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 17,
-                      "min_length": 8
-                    }
-                  ],
-                  "name": "contact_pill_3"
-                }
-              ],
-              "name": "contact_pills",
-              "max_children": 3,
               "min_children": 2
             }
           ]
@@ -49864,7 +49272,7 @@
     },
     {
       "id": "editorial_header_with_profile_mosaic_and_detail_list_8394",
-      "description": "A left-aligned editorial introduction and compact detail list balance an interlocking mosaic of circular images, attribute badges, and rounded profile cards.",
+      "description": "A left-aligned editorial introduction and compact detail list balance an interlocking mosaic of circular images, attribute badges, and rounded persona cards.",
       "components": [
         {
           "id": "profile_card_mosaic",
@@ -50361,7 +49769,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Maya Rai\n",
+                              "text": "Digital-First Professional",
                               "font": {
                                 "size": 13.55,
                                 "family": "Montserrat Bold",
@@ -50370,22 +49778,12 @@
                                 "line_height": 1.3,
                                 "letter_spacing": 0.13
                               }
-                            },
-                            {
-                              "text": "Digital-First Professional",
-                              "font": {
-                                "size": 13.55,
-                                "family": "Montserrat",
-                                "color": "#FFFFFF",
-                                "line_height": 1.3,
-                                "letter_spacing": 0.13
-                              }
                             }
                           ],
                           "decorative": false,
                           "name": "profile_card_text",
-                          "max_length": 35,
-                          "min_length": 23
+                          "max_length": 30,
+                          "min_length": 12
                         }
                       ],
                       "name": "profile_card_1"
@@ -50446,7 +49844,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Alex Sharma\n",
+                              "text": "Value-Driven Explorer",
                               "font": {
                                 "size": 13.55,
                                 "family": "Montserrat Bold",
@@ -50455,22 +49853,12 @@
                                 "line_height": 1.3,
                                 "letter_spacing": 0.13
                               }
-                            },
-                            {
-                              "text": "Value-Driven Explorer",
-                              "font": {
-                                "size": 13.55,
-                                "family": "Montserrat",
-                                "color": "#FFFFFF",
-                                "line_height": 1.3,
-                                "letter_spacing": 0.13
-                              }
                             }
                           ],
                           "decorative": false,
                           "name": "profile_card_text",
-                          "max_length": 35,
-                          "min_length": 23
+                          "max_length": 30,
+                          "min_length": 12
                         }
                       ],
                       "name": "profile_card_2"
@@ -50531,7 +49919,7 @@
                           },
                           "runs": [
                             {
-                              "text": "Samir Shrestha\n",
+                              "text": "Loyal Brand User",
                               "font": {
                                 "size": 13.55,
                                 "family": "Montserrat Bold",
@@ -50540,22 +49928,12 @@
                                 "line_height": 1.3,
                                 "letter_spacing": 0.13
                               }
-                            },
-                            {
-                              "text": "Loyal Brand User",
-                              "font": {
-                                "size": 13.55,
-                                "family": "Montserrat",
-                                "color": "#FFFFFF",
-                                "line_height": 1.3,
-                                "letter_spacing": 0.13
-                              }
                             }
                           ],
                           "decorative": false,
                           "name": "profile_card_text",
-                          "max_length": 35,
-                          "min_length": 23
+                          "max_length": 30,
+                          "min_length": 12
                         }
                       ],
                       "name": "profile_card_3"
@@ -54768,247 +54146,11 @@
     },
     {
       "id": "centered_closing_copy_with_contact_pills_and_wide_image_7668",
-      "description": "Centered closing copy sits above a repeated contact-pill row and a wide rounded content image spanning the lower slide.",
+      "description": "Centered closing copy sits above a wide rounded content image spanning the lower slide.",
       "components": [
         {
-          "id": "contact_pill_row",
-          "description": "A centered horizontal collection of compact purple pill backgrounds with aligned light contact values, positioned between the summary copy and image.",
-          "position": {
-            "x": 346.21,
-            "y": 294.31
-          },
-          "elements": [
-            {
-              "type": "flex",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 559.8,
-                "height": 23.6
-              },
-              "direction": "row",
-              "justify_content": "center",
-              "gap": 18.76,
-              "children": [
-                {
-                  "type": "group",
-                  "size": {
-                    "width": 173.91000000000003,
-                    "height": 23.6
-                  },
-                  "children": [
-                    {
-                      "type": "image",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 173.91,
-                        "height": 23.6
-                      },
-                      "rotation": 0,
-                      "flip_h": false,
-                      "data": "static/Freeform_3-fdabebee5e92.svg",
-                      "fit": "fill",
-                      "decorative": true,
-                      "name": "contact_pill_background",
-                      "is_icon": false,
-                      "color": "#7C6AF4",
-                      "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 11.680000000000007,
-                        "y": 2.4699999999999704
-                      },
-                      "size": {
-                        "width": 159.56,
-                        "height": 17.33
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 13.33,
-                        "family": "Montserrat",
-                        "color": "#FBFBFB",
-                        "line_height": 1.3,
-                        "letter_spacing": 0.13
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": " hello@company.com",
-                          "font": {
-                            "size": 13.33,
-                            "family": "Montserrat",
-                            "color": "#FBFBFB",
-                            "line_height": 1.3,
-                            "letter_spacing": 0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 17,
-                      "min_length": 8
-                    }
-                  ],
-                  "name": "contact_pill_1"
-                },
-                {
-                  "type": "group",
-                  "size": {
-                    "width": 174.45000000000005,
-                    "height": 23.6
-                  },
-                  "children": [
-                    {
-                      "type": "image",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 173.91,
-                        "height": 23.6
-                      },
-                      "rotation": 0,
-                      "flip_h": false,
-                      "data": "static/Freeform_3-fdabebee5e92.svg",
-                      "fit": "fill",
-                      "decorative": true,
-                      "name": "contact_pill_background",
-                      "is_icon": false,
-                      "color": "#7C6AF4",
-                      "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 14.889999999999986,
-                        "y": 2.4699999999999704
-                      },
-                      "size": {
-                        "width": 159.56,
-                        "height": 17.33
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 13.33,
-                        "family": "Montserrat",
-                        "color": "#FBFBFB",
-                        "line_height": 1.3,
-                        "letter_spacing": 0.13
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": " www.company.com",
-                          "font": {
-                            "size": 13.33,
-                            "family": "Montserrat",
-                            "color": "#FBFBFB",
-                            "line_height": 1.3,
-                            "letter_spacing": 0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 17,
-                      "min_length": 8
-                    }
-                  ],
-                  "name": "contact_pill_2"
-                },
-                {
-                  "type": "group",
-                  "size": {
-                    "width": 173.90999999999997,
-                    "height": 23.6
-                  },
-                  "children": [
-                    {
-                      "type": "image",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 173.91,
-                        "height": 23.6
-                      },
-                      "rotation": 0,
-                      "flip_h": false,
-                      "data": "static/Freeform_3-fdabebee5e92.svg",
-                      "fit": "fill",
-                      "decorative": true,
-                      "name": "contact_pill_background",
-                      "is_icon": false,
-                      "color": "#7C6AF4",
-                      "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 18,
-                        "y": 2.4699999999999704
-                      },
-                      "size": {
-                        "width": 134.82,
-                        "height": 17.33
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 13.33,
-                        "family": "Montserrat",
-                        "color": "#FBFBFB",
-                        "line_height": 1.3,
-                        "letter_spacing": 0.13
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "+977 988776526711",
-                          "font": {
-                            "size": 13.33,
-                            "family": "Montserrat",
-                            "color": "#FBFBFB",
-                            "line_height": 1.3,
-                            "letter_spacing": 0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 17,
-                      "min_length": 8
-                    }
-                  ],
-                  "name": "contact_pill_3"
-                }
-              ],
-              "name": "contact_pills",
-              "max_children": 3,
-              "min_children": 2
-            }
-          ]
-        },
-        {
           "id": "wide_content_image",
-          "description": "A single wide, rounded-corner content photograph spans the lower portion of the slide beneath the contact pill collection.",
+          "description": "A single wide, rounded-corner content photograph spans the lower portion of the slide beneath the closing copy.",
           "position": {
             "x": 109.15,
             "y": 366
@@ -57050,7 +56192,7 @@
         },
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 140
@@ -57175,84 +56317,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 278
-              },
-              "size": {
-                "width": 624,
-                "height": 26
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "Montserrat",
-                "color": "#1A1919",
-                "line_height": 1.3,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "Montserrat",
-                    "color": "#1A1919",
-                    "line_height": 1.3,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 306
-              },
-              "size": {
-                "width": 624,
-                "height": 21
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Montserrat",
-                "color": "#1A1919",
-                "line_height": 1.3,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "Montserrat",
-                    "color": "#1A1919",
-                    "line_height": 1.3,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         },
@@ -58220,244 +57284,8 @@
     },
     {
       "id": "centered_closing_copy_with_contact_pills_and_wide_image_7668_pv07",
-      "description": "Presenter avatar video version: Centered closing copy sits above a repeated contact-pill row and a wide rounded content image spanning the lower slide.",
+      "description": "Presenter avatar video version: Centered closing copy sits above a wide rounded content image spanning the lower slide.",
       "components": [
-        {
-          "id": "contact_pill_row_pv",
-          "description": "A centered horizontal collection of compact purple pill backgrounds with aligned light contact values, positioned between the summary copy and image.",
-          "position": {
-            "x": 346.21,
-            "y": 294.31
-          },
-          "elements": [
-            {
-              "type": "flex",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 559.8,
-                "height": 23.6
-              },
-              "direction": "row",
-              "justify_content": "center",
-              "gap": 18.76,
-              "children": [
-                {
-                  "type": "group",
-                  "size": {
-                    "width": 173.91000000000003,
-                    "height": 23.6
-                  },
-                  "children": [
-                    {
-                      "type": "image",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 173.91,
-                        "height": 23.6
-                      },
-                      "rotation": 0,
-                      "flip_h": false,
-                      "data": "static/Freeform_3-fdabebee5e92.svg",
-                      "fit": "fill",
-                      "decorative": true,
-                      "name": "contact_pill_background",
-                      "is_icon": false,
-                      "color": "#7C6AF4",
-                      "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 11.680000000000007,
-                        "y": 2.4699999999999704
-                      },
-                      "size": {
-                        "width": 159.56,
-                        "height": 17.33
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 13.33,
-                        "family": "Montserrat",
-                        "color": "#FBFBFB",
-                        "line_height": 1.3,
-                        "letter_spacing": 0.13
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": " hello@company.com",
-                          "font": {
-                            "size": 13.33,
-                            "family": "Montserrat",
-                            "color": "#FBFBFB",
-                            "line_height": 1.3,
-                            "letter_spacing": 0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 17,
-                      "min_length": 8
-                    }
-                  ],
-                  "name": "contact_pill_1"
-                },
-                {
-                  "type": "group",
-                  "size": {
-                    "width": 174.45000000000005,
-                    "height": 23.6
-                  },
-                  "children": [
-                    {
-                      "type": "image",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 173.91,
-                        "height": 23.6
-                      },
-                      "rotation": 0,
-                      "flip_h": false,
-                      "data": "static/Freeform_3-fdabebee5e92.svg",
-                      "fit": "fill",
-                      "decorative": true,
-                      "name": "contact_pill_background",
-                      "is_icon": false,
-                      "color": "#7C6AF4",
-                      "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 14.889999999999986,
-                        "y": 2.4699999999999704
-                      },
-                      "size": {
-                        "width": 159.56,
-                        "height": 17.33
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 13.33,
-                        "family": "Montserrat",
-                        "color": "#FBFBFB",
-                        "line_height": 1.3,
-                        "letter_spacing": 0.13
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": " www.company.com",
-                          "font": {
-                            "size": 13.33,
-                            "family": "Montserrat",
-                            "color": "#FBFBFB",
-                            "line_height": 1.3,
-                            "letter_spacing": 0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 17,
-                      "min_length": 8
-                    }
-                  ],
-                  "name": "contact_pill_2"
-                },
-                {
-                  "type": "group",
-                  "size": {
-                    "width": 173.90999999999997,
-                    "height": 23.6
-                  },
-                  "children": [
-                    {
-                      "type": "image",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 173.91,
-                        "height": 23.6
-                      },
-                      "rotation": 0,
-                      "flip_h": false,
-                      "data": "static/Freeform_3-fdabebee5e92.svg",
-                      "fit": "fill",
-                      "decorative": true,
-                      "name": "contact_pill_background",
-                      "is_icon": false,
-                      "color": "#7C6AF4",
-                      "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 18,
-                        "y": 2.4699999999999704
-                      },
-                      "size": {
-                        "width": 134.82,
-                        "height": 17.33
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 13.33,
-                        "family": "Montserrat",
-                        "color": "#FBFBFB",
-                        "line_height": 1.3,
-                        "letter_spacing": 0.13
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "+977 988776526711",
-                          "font": {
-                            "size": 13.33,
-                            "family": "Montserrat",
-                            "color": "#FBFBFB",
-                            "line_height": 1.3,
-                            "letter_spacing": 0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 17,
-                      "min_length": 8
-                    }
-                  ],
-                  "name": "contact_pill_3"
-                }
-              ],
-              "name": "contact_pills",
-              "max_children": 3,
-              "min_children": 2
-            }
-          ]
-        },
         {
           "id": "video_backing_pv",
           "description": "Panel behind the video, so an empty slot still looks designed.",

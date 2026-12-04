@@ -460,7 +460,7 @@
           "description": "Right aligned content panel containing headline, accent divider and body copy.",
           "position": {
             "x": 672,
-            "y": 163
+            "y": 226
           },
           "elements": [
             {
@@ -5687,46 +5687,6 @@
                       },
                       "size": {
                         "width": 254,
-                        "height": 28
-                      },
-                      "font": {
-                        "size": 18,
-                        "family": "Poppins",
-                        "color": "#111827",
-                        "bold": false,
-                        "italic": false,
-                        "line_height": 1.24
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Juliana Silva",
-                          "font": {
-                            "size": 18,
-                            "family": "Poppins",
-                            "color": "#111827",
-                            "bold": false,
-                            "italic": false,
-                            "line_height": 1.24
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "profile_name",
-                      "max_length": 20,
-                      "min_length": 7
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 168
-                      },
-                      "size": {
-                        "width": 254,
                         "height": 20
                       },
                       "font": {
@@ -5763,7 +5723,7 @@
                       "type": "text",
                       "position": {
                         "x": 8,
-                        "y": 196
+                        "y": 168
                       },
                       "size": {
                         "width": 238,
@@ -5878,46 +5838,6 @@
                       },
                       "size": {
                         "width": 254,
-                        "height": 28
-                      },
-                      "font": {
-                        "size": 18,
-                        "family": "Poppins",
-                        "color": "#111827",
-                        "bold": false,
-                        "italic": false,
-                        "line_height": 1.24
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Daniel Gallego",
-                          "font": {
-                            "size": 18,
-                            "family": "Poppins",
-                            "color": "#111827",
-                            "bold": false,
-                            "italic": false,
-                            "line_height": 1.24
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "profile_name",
-                      "max_length": 20,
-                      "min_length": 7
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 168
-                      },
-                      "size": {
-                        "width": 254,
                         "height": 20
                       },
                       "font": {
@@ -5954,7 +5874,7 @@
                       "type": "text",
                       "position": {
                         "x": 8,
-                        "y": 196
+                        "y": 168
                       },
                       "size": {
                         "width": 238,
@@ -6069,46 +5989,6 @@
                       },
                       "size": {
                         "width": 254,
-                        "height": 28
-                      },
-                      "font": {
-                        "size": 18,
-                        "family": "Poppins",
-                        "color": "#111827",
-                        "bold": false,
-                        "italic": false,
-                        "line_height": 1.24
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Ketut Susilo",
-                          "font": {
-                            "size": 18,
-                            "family": "Poppins",
-                            "color": "#111827",
-                            "bold": false,
-                            "italic": false,
-                            "line_height": 1.24
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "profile_name",
-                      "max_length": 20,
-                      "min_length": 7
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 168
-                      },
-                      "size": {
-                        "width": 254,
                         "height": 20
                       },
                       "font": {
@@ -6145,7 +6025,7 @@
                       "type": "text",
                       "position": {
                         "x": 8,
-                        "y": 196
+                        "y": 168
                       },
                       "size": {
                         "width": 238,
@@ -6260,46 +6140,6 @@
                       },
                       "size": {
                         "width": 254,
-                        "height": 28
-                      },
-                      "font": {
-                        "size": 18,
-                        "family": "Poppins",
-                        "color": "#111827",
-                        "bold": false,
-                        "italic": false,
-                        "line_height": 1.24
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Anna Robertson",
-                          "font": {
-                            "size": 18,
-                            "family": "Poppins",
-                            "color": "#111827",
-                            "bold": false,
-                            "italic": false,
-                            "line_height": 1.24
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "profile_name",
-                      "max_length": 20,
-                      "min_length": 7
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 168
-                      },
-                      "size": {
-                        "width": 254,
                         "height": 20
                       },
                       "font": {
@@ -6336,7 +6176,7 @@
                       "type": "text",
                       "position": {
                         "x": 8,
-                        "y": 196
+                        "y": 168
                       },
                       "size": {
                         "width": 238,
@@ -8238,7 +8078,7 @@
       "variants": [
         {
           "id": "center_quote_content",
-          "description": "Centered vertical quote composition with title, divider, quotation mark icon, quote text, and author line.",
+          "description": "Centered vertical quote composition with title, divider, quotation mark icon, and quote text.",
           "position": {
             "x": 192,
             "y": 198
@@ -8367,84 +8207,6 @@
               "name": "quote_body_text",
               "max_length": 159,
               "min_length": 80
-            },
-            {
-              "type": "vector",
-              "shape": "polygon",
-              "stroke": {
-                "color": "#9333EA",
-                "width": 1
-              },
-              "points": [
-                {
-                  "x": 286.78,
-                  "y": 317.5
-                },
-                {
-                  "x": 350.78,
-                  "y": 317.5
-                }
-              ],
-              "closed": false
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 249,
-                "y": 304
-              },
-              "size": {
-                "width": 400,
-                "height": 28
-              },
-              "font": {
-                "size": 18,
-                "family": "Poppins",
-                "color": "#FFFFFF",
-                "bold": false,
-                "italic": false,
-                "line_height": 1.24
-              },
-              "alignment": {
-                "horizontal": "center",
-                "vertical": "middle"
-              },
-              "runs": [
-                {
-                  "text": "Winston Churchill",
-                  "font": {
-                    "size": 18,
-                    "family": "Poppins",
-                    "color": "#FFFFFF",
-                    "bold": false,
-                    "italic": false,
-                    "line_height": 1.24
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "attribution_text",
-              "max_length": 17,
-              "min_length": 9
-            },
-            {
-              "type": "vector",
-              "shape": "polygon",
-              "stroke": {
-                "color": "#9333EA",
-                "width": 1
-              },
-              "points": [
-                {
-                  "x": 545.22,
-                  "y": 317.5
-                },
-                {
-                  "x": 609.22,
-                  "y": 317.5
-                }
-              ],
-              "closed": false
             }
           ]
         },
@@ -10221,11 +9983,11 @@
     },
     {
       "id": "framed_quote_panel_pv",
-      "description": "Card with accent edge, quote and attribution.",
+      "description": "Card with accent edge and quote.",
       "variants": [
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 213
@@ -10350,84 +10112,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 278
-              },
-              "size": {
-                "width": 624,
-                "height": 25
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "Poppins",
-                "color": "#4B5563",
-                "line_height": 1.24,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "Poppins",
-                    "color": "#4B5563",
-                    "line_height": 1.24,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 305
-              },
-              "size": {
-                "width": 624,
-                "height": 20
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Poppins",
-                "color": "#4B5563",
-                "line_height": 1.24,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "Poppins",
-                    "color": "#4B5563",
-                    "line_height": 1.24,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         }
@@ -11040,7 +10724,7 @@
       "variants": [
         {
           "id": "center_quote_content_pv",
-          "description": "Centered vertical quote composition with title, divider, quotation mark icon, quote text, and author line.",
+          "description": "Centered vertical quote composition with title, divider, quotation mark icon, and quote text.",
           "position": {
             "x": 192,
             "y": 198
@@ -11169,84 +10853,6 @@
               "name": "quote_body_text",
               "max_length": 159,
               "min_length": 80
-            },
-            {
-              "type": "vector",
-              "shape": "polygon",
-              "stroke": {
-                "color": "#9333EA",
-                "width": 1
-              },
-              "points": [
-                {
-                  "x": 286.78,
-                  "y": 317.5
-                },
-                {
-                  "x": 350.78,
-                  "y": 317.5
-                }
-              ],
-              "closed": false
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 249,
-                "y": 304
-              },
-              "size": {
-                "width": 400,
-                "height": 28
-              },
-              "font": {
-                "size": 18,
-                "family": "Poppins",
-                "color": "#FFFFFF",
-                "bold": false,
-                "italic": false,
-                "line_height": 1.24
-              },
-              "alignment": {
-                "horizontal": "center",
-                "vertical": "middle"
-              },
-              "runs": [
-                {
-                  "text": "Winston Churchill",
-                  "font": {
-                    "size": 18,
-                    "family": "Poppins",
-                    "color": "#FFFFFF",
-                    "bold": false,
-                    "italic": false,
-                    "line_height": 1.24
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "attribution_text",
-              "max_length": 17,
-              "min_length": 9
-            },
-            {
-              "type": "vector",
-              "shape": "polygon",
-              "stroke": {
-                "color": "#9333EA",
-                "width": 1
-              },
-              "points": [
-                {
-                  "x": 545.22,
-                  "y": 317.5
-                },
-                {
-                  "x": 609.22,
-                  "y": 317.5
-                }
-              ],
-              "closed": false
             }
           ]
         }
@@ -11826,7 +11432,7 @@
           "description": "Right aligned content panel containing headline, accent divider and body copy.",
           "position": {
             "x": 672,
-            "y": 163
+            "y": 226
           },
           "elements": [
             {
@@ -16226,7 +15832,7 @@
         },
         {
           "id": "center_quote_content",
-          "description": "Centered vertical quote composition with title, divider, quotation mark icon, quote text, and author line.",
+          "description": "Centered vertical quote composition with title, divider, quotation mark icon, and quote text.",
           "position": {
             "x": 192,
             "y": 198
@@ -16355,84 +15961,6 @@
               "name": "quote_body_text",
               "max_length": 159,
               "min_length": 80
-            },
-            {
-              "type": "vector",
-              "shape": "polygon",
-              "stroke": {
-                "color": "#9333EA",
-                "width": 1
-              },
-              "points": [
-                {
-                  "x": 286.78,
-                  "y": 317.5
-                },
-                {
-                  "x": 350.78,
-                  "y": 317.5
-                }
-              ],
-              "closed": false
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 249,
-                "y": 304
-              },
-              "size": {
-                "width": 400,
-                "height": 28
-              },
-              "font": {
-                "size": 18,
-                "family": "Poppins",
-                "color": "#FFFFFF",
-                "bold": false,
-                "italic": false,
-                "line_height": 1.24
-              },
-              "alignment": {
-                "horizontal": "center",
-                "vertical": "middle"
-              },
-              "runs": [
-                {
-                  "text": "Winston Churchill",
-                  "font": {
-                    "size": 18,
-                    "family": "Poppins",
-                    "color": "#FFFFFF",
-                    "bold": false,
-                    "italic": false,
-                    "line_height": 1.24
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "attribution_text",
-              "max_length": 17,
-              "min_length": 9
-            },
-            {
-              "type": "vector",
-              "shape": "polygon",
-              "stroke": {
-                "color": "#9333EA",
-                "width": 1
-              },
-              "points": [
-                {
-                  "x": 545.22,
-                  "y": 317.5
-                },
-                {
-                  "x": 609.22,
-                  "y": 317.5
-                }
-              ],
-              "closed": false
             }
           ]
         }
@@ -19492,46 +19020,6 @@
                       },
                       "size": {
                         "width": 254,
-                        "height": 28
-                      },
-                      "font": {
-                        "size": 18,
-                        "family": "Poppins",
-                        "color": "#111827",
-                        "bold": false,
-                        "italic": false,
-                        "line_height": 1.24
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Juliana Silva",
-                          "font": {
-                            "size": 18,
-                            "family": "Poppins",
-                            "color": "#111827",
-                            "bold": false,
-                            "italic": false,
-                            "line_height": 1.24
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "profile_name",
-                      "max_length": 20,
-                      "min_length": 7
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 168
-                      },
-                      "size": {
-                        "width": 254,
                         "height": 20
                       },
                       "font": {
@@ -19568,7 +19056,7 @@
                       "type": "text",
                       "position": {
                         "x": 8,
-                        "y": 196
+                        "y": 168
                       },
                       "size": {
                         "width": 238,
@@ -19683,46 +19171,6 @@
                       },
                       "size": {
                         "width": 254,
-                        "height": 28
-                      },
-                      "font": {
-                        "size": 18,
-                        "family": "Poppins",
-                        "color": "#111827",
-                        "bold": false,
-                        "italic": false,
-                        "line_height": 1.24
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Daniel Gallego",
-                          "font": {
-                            "size": 18,
-                            "family": "Poppins",
-                            "color": "#111827",
-                            "bold": false,
-                            "italic": false,
-                            "line_height": 1.24
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "profile_name",
-                      "max_length": 20,
-                      "min_length": 7
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 168
-                      },
-                      "size": {
-                        "width": 254,
                         "height": 20
                       },
                       "font": {
@@ -19759,7 +19207,7 @@
                       "type": "text",
                       "position": {
                         "x": 8,
-                        "y": 196
+                        "y": 168
                       },
                       "size": {
                         "width": 238,
@@ -19874,46 +19322,6 @@
                       },
                       "size": {
                         "width": 254,
-                        "height": 28
-                      },
-                      "font": {
-                        "size": 18,
-                        "family": "Poppins",
-                        "color": "#111827",
-                        "bold": false,
-                        "italic": false,
-                        "line_height": 1.24
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Ketut Susilo",
-                          "font": {
-                            "size": 18,
-                            "family": "Poppins",
-                            "color": "#111827",
-                            "bold": false,
-                            "italic": false,
-                            "line_height": 1.24
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "profile_name",
-                      "max_length": 20,
-                      "min_length": 7
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 168
-                      },
-                      "size": {
-                        "width": 254,
                         "height": 20
                       },
                       "font": {
@@ -19950,7 +19358,7 @@
                       "type": "text",
                       "position": {
                         "x": 8,
-                        "y": 196
+                        "y": 168
                       },
                       "size": {
                         "width": 238,
@@ -20065,46 +19473,6 @@
                       },
                       "size": {
                         "width": 254,
-                        "height": 28
-                      },
-                      "font": {
-                        "size": 18,
-                        "family": "Poppins",
-                        "color": "#111827",
-                        "bold": false,
-                        "italic": false,
-                        "line_height": 1.24
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Anna Robertson",
-                          "font": {
-                            "size": 18,
-                            "family": "Poppins",
-                            "color": "#111827",
-                            "bold": false,
-                            "italic": false,
-                            "line_height": 1.24
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "profile_name",
-                      "max_length": 20,
-                      "min_length": 7
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 168
-                      },
-                      "size": {
-                        "width": 254,
                         "height": 20
                       },
                       "font": {
@@ -20141,7 +19509,7 @@
                       "type": "text",
                       "position": {
                         "x": 8,
-                        "y": 196
+                        "y": 168
                       },
                       "size": {
                         "width": 238,
@@ -22101,7 +21469,7 @@
         },
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 213
@@ -22226,84 +21594,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 278
-              },
-              "size": {
-                "width": 624,
-                "height": 25
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "Poppins",
-                "color": "#4B5563",
-                "line_height": 1.24,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "Poppins",
-                    "color": "#4B5563",
-                    "line_height": 1.24,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 305
-              },
-              "size": {
-                "width": 624,
-                "height": 20
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Poppins",
-                "color": "#4B5563",
-                "line_height": 1.24,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "Poppins",
-                    "color": "#4B5563",
-                    "line_height": 1.24,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         },
@@ -23172,7 +22462,7 @@
         },
         {
           "id": "center_quote_content_pv",
-          "description": "Centered vertical quote composition with title, divider, quotation mark icon, quote text, and author line.",
+          "description": "Centered vertical quote composition with title, divider, quotation mark icon, and quote text.",
           "position": {
             "x": 192,
             "y": 198
@@ -23301,84 +22591,6 @@
               "name": "quote_body_text",
               "max_length": 159,
               "min_length": 80
-            },
-            {
-              "type": "vector",
-              "shape": "polygon",
-              "stroke": {
-                "color": "#9333EA",
-                "width": 1
-              },
-              "points": [
-                {
-                  "x": 286.78,
-                  "y": 317.5
-                },
-                {
-                  "x": 350.78,
-                  "y": 317.5
-                }
-              ],
-              "closed": false
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 249,
-                "y": 304
-              },
-              "size": {
-                "width": 400,
-                "height": 28
-              },
-              "font": {
-                "size": 18,
-                "family": "Poppins",
-                "color": "#FFFFFF",
-                "bold": false,
-                "italic": false,
-                "line_height": 1.24
-              },
-              "alignment": {
-                "horizontal": "center",
-                "vertical": "middle"
-              },
-              "runs": [
-                {
-                  "text": "Winston Churchill",
-                  "font": {
-                    "size": 18,
-                    "family": "Poppins",
-                    "color": "#FFFFFF",
-                    "bold": false,
-                    "italic": false,
-                    "line_height": 1.24
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "attribution_text",
-              "max_length": 17,
-              "min_length": 9
-            },
-            {
-              "type": "vector",
-              "shape": "polygon",
-              "stroke": {
-                "color": "#9333EA",
-                "width": 1
-              },
-              "points": [
-                {
-                  "x": 545.22,
-                  "y": 317.5
-                },
-                {
-                  "x": 609.22,
-                  "y": 317.5
-                }
-              ],
-              "closed": false
             }
           ]
         }

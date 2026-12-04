@@ -2874,1191 +2874,8 @@
                 }
               ],
               "name": "metadata_rows",
-              "max_children": 3,
+              "max_children": 2,
               "min_children": 2
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "contact_line",
-      "description": "Single replaceable contact detail positioned independently at the upper-left edge of the branded cover.",
-      "variants": [
-        {
-          "id": "contact_line",
-          "description": "Single replaceable contact detail positioned independently at the upper-left edge of the branded cover.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 723.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_detail",
-              "max_length": 66,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "contact_label",
-          "description": "Small single-line contact text positioned independently in the upper-left corner, balancing the brand lockup across the header.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 491.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "underline": false,
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "underline": false,
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_label",
-              "max_length": 45,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "header_contact",
-          "description": "Single contact-information line aligned to the upper-left margin opposite the compact brand lockup.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 445.49,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_information",
-              "max_length": 40,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "header_contact",
-          "description": "A single contact email sits independently at the upper-left edge, balancing the brand lockup across the header.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 371.25,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 34,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "contact_label",
-          "description": "Small standalone contact text positioned at the upper-left margin opposite the brand lockup.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_label",
-              "max_length": 27,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "header_contact",
-          "description": "Single compact contact text field positioned independently at the upper-left edge of the slide.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 334.13,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 30,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "header_contact",
-          "description": "A small standalone contact text field is positioned at the upper left above the main title and image block.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 399.09,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_text",
-              "max_length": 36,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "top_contact",
-          "description": "Small contact detail placed independently at the upper-left edge, above the main headline and aligned with the slide margin.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 445.49,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "top_contact",
-              "max_length": 40,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "header_contact",
-          "description": "Single-line contact detail aligned at the upper-left edge, balancing the brand lockup on the opposite side.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 352.69,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_text",
-              "max_length": 32,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "contact_label",
-          "description": "Independent upper-left contact line positioned opposite the brand lockup and separated from the primary editorial content areas.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_text",
-              "max_length": 27,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "header_contact",
-          "description": "Single upper-left contact line positioned independently from the brand lockup and aligned within the slide header margin.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 380.53,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 34,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "contact_label",
-          "description": "Single contact detail aligned near the upper-left margin, visually independent from the main title and supporting description below.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 389.81,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 35,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "header_contact",
-          "description": "Standalone upper-left contact line positioned above the main title and aligned to the slide margin.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 371.25,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 34,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "contact_label",
-          "description": "Small upper-left contact field positioned independently above the main introductory title and description.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 371.25,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 34,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "header_contact",
-          "description": "A single contact text field sits independently at the upper-left edge, balancing the brand lockup across the header.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 352.69,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_text",
-              "max_length": 32,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "header_contact",
-          "description": "Independent upper-left contact line aligned horizontally opposite the brand lockup within the slide’s spacious header area.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 371.25,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 34,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "contact_line",
-          "description": "Single contact detail positioned independently along the upper-left edge above the main headline.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 27,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "contact_line",
-          "description": "Single upper-left contact line aligned opposite the brand lockup and separated from the main title.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 399.09,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 36,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "contact_label",
-          "description": "Small standalone contact text aligned at the upper-left edge above the main headline block.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_label",
-              "max_length": 27,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "contact_label",
-          "description": "Independent upper-left contact line positioned above the main title and aligned to the left margin.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_label",
-              "max_length": 27,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "contact_label",
-          "description": "A standalone contact detail placed along the upper-left margin, visually balancing the opposite brand lockup.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_detail",
-              "max_length": 27,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "contact_label",
-          "description": "A single left-aligned contact field balances the brand lockup across the top edge of the slide.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 27,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "contact_label",
-          "description": "Single replaceable contact line positioned independently in the upper-left corner, horizontally aligned with the brand lockup.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 27,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "header_contact",
-          "description": "Single contact-information line positioned independently at the upper-left edge, balancing the brand lockup across the header.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_information",
-              "max_length": 27,
-              "min_length": 13
-            }
-          ]
-        },
-        {
-          "id": "top_contact_label",
-          "description": "Small contact text positioned at the upper-left corner within the dark process panel.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 445.49,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#FFFFFF",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#FFFFFF",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "top_contact_value",
-              "max_length": 40,
-              "min_length": 13
             }
           ]
         }
@@ -14722,106 +13539,6 @@
       ]
     },
     {
-      "id": "top_metadata",
-      "description": "A top-aligned contact label and compact brand lockup sit at opposite ends over the full-width hero image.",
-      "variants": [
-        {
-          "id": "top_metadata",
-          "description": "A top-aligned contact label and compact brand lockup sit at opposite ends over the full-width hero image.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "size": {
-                "width": 371.25,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#FFFFFF",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#FFFFFF",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "top_sublabel",
-              "max_length": 34,
-              "min_length": 13,
-              "position": {
-                "x": 0,
-                "y": 0
-              }
-            }
-          ]
-        },
-        {
-          "id": "header",
-          "description": "Slim top header with left contact text and a right-aligned fixed logo symbol and wordmark.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "size": {
-                "width": 445.49,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "top_sublabel",
-              "max_length": 40,
-              "min_length": 13,
-              "position": {
-                "x": 0,
-                "y": 0
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "summary_card",
       "description": "A wide rounded summary card occupies the lower-right region and contains a prominent heading above descriptive body copy.",
       "variants": [
@@ -18127,11 +16844,11 @@
     },
     {
       "id": "hero_visual",
-      "description": "Large upper-left photographic panel with a translucent color treatment and a small contact label aligned near its top edge.",
+      "description": "Large upper-left photographic panel with a translucent color treatment.",
       "variants": [
         {
           "id": "hero_visual",
-          "description": "Large upper-left photographic panel with a translucent color treatment and a small contact label aligned near its top edge.",
+          "description": "Large upper-left photographic panel with a translucent color treatment.",
           "position": {
             "x": 0,
             "y": 0
@@ -18201,43 +16918,6 @@
                     }
                   ],
                   "name": "hero_visual_item_1"
-                },
-                {
-                  "type": "text",
-                  "position": {
-                    "x": 46.67,
-                    "y": 43.05
-                  },
-                  "size": {
-                    "width": 445.49,
-                    "height": 22.8
-                  },
-                  "rotation": 0,
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#FFFFFF",
-                    "line_height": 1.4
-                  },
-                  "alignment": {
-                    "horizontal": "left",
-                    "vertical": "top"
-                  },
-                  "runs": [
-                    {
-                      "text": "hello@horizonheightsite.com",
-                      "font": {
-                        "size": 16,
-                        "family": "Poppins",
-                        "color": "#FFFFFF",
-                        "line_height": 1.4
-                      }
-                    }
-                  ],
-                  "decorative": false,
-                  "name": "contact_email",
-                  "max_length": 40,
-                  "min_length": 13
                 }
               ],
               "name": "hero_visual"
@@ -25488,254 +24168,6 @@
               "tint": true
             }
           ]
-        },
-        {
-          "id": "contact_details",
-          "description": "Right-aligned vertical contact list pairing compact communication icons with phone, email, and website values.",
-          "position": {
-            "x": 764.21,
-            "y": 591.13
-          },
-          "elements": [
-            {
-              "type": "group",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 467.44000000000005,
-                "height": 78.87
-              },
-              "children": [
-                {
-                  "type": "flex",
-                  "position": {
-                    "x": 139.51999999999998,
-                    "y": 0
-                  },
-                  "size": {
-                    "width": 327.9200000000001,
-                    "height": 20.75
-                  },
-                  "direction": "row",
-                  "align_items": "flex-start",
-                  "gap": 10.74,
-                  "children": [
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 297.18,
-                        "height": 18.99
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 14.22,
-                        "family": "Poppins",
-                        "color": "#321A00",
-                        "line_height": 1.4
-                      },
-                      "alignment": {
-                        "horizontal": "right",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "+977-1-XXXXXXX",
-                          "font": {
-                            "size": 14.22,
-                            "family": "Poppins",
-                            "color": "#321A00",
-                            "line_height": 1.4
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 30,
-                      "min_length": 7
-                    },
-                    {
-                      "type": "image",
-                      "size": {
-                        "width": 20,
-                        "height": 20
-                      },
-                      "rotation": 0,
-                      "flip_h": false,
-                      "data": "/static/icons/placeholder.svg",
-                      "fit": "fill",
-                      "color": "#4A4A4A",
-                      "decorative": false,
-                      "name": "contact_icon",
-                      "is_icon": true,
-                      "icon_type": "regular"
-                    }
-                  ],
-                  "name": "contact_item_1",
-                  "max_children": 2,
-                  "min_children": 2
-                },
-                {
-                  "type": "flex",
-                  "position": {
-                    "x": 0,
-                    "y": 29.06000000000006
-                  },
-                  "size": {
-                    "width": 467.44000000000005,
-                    "height": 20.75
-                  },
-                  "direction": "row",
-                  "align_items": "flex-start",
-                  "gap": 12.04,
-                  "children": [
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 435.4,
-                        "height": 18.99
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 14.22,
-                        "family": "Poppins",
-                        "color": "#321A00",
-                        "line_height": 1.4
-                      },
-                      "alignment": {
-                        "horizontal": "right",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": " ",
-                          "font": {
-                            "size": 14.22,
-                            "family": "Poppins",
-                            "color": "#321A00",
-                            "line_height": 1.4
-                          }
-                        },
-                        {
-                          "text": "investments@anantarealty.com",
-                          "font": {
-                            "size": 14.22,
-                            "family": "Poppins",
-                            "color": "#321A00",
-                            "underline": true,
-                            "line_height": 1.4
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 30,
-                      "min_length": 7
-                    },
-                    {
-                      "type": "image",
-                      "size": {
-                        "width": 20,
-                        "height": 20
-                      },
-                      "rotation": 0,
-                      "flip_h": false,
-                      "data": "/static/icons/placeholder.svg",
-                      "fit": "fill",
-                      "color": "#4A4A4A",
-                      "decorative": false,
-                      "name": "contact_icon",
-                      "is_icon": true,
-                      "icon_type": "regular"
-                    }
-                  ],
-                  "name": "contact_item_2",
-                  "max_children": 2,
-                  "min_children": 2
-                },
-                {
-                  "type": "flex",
-                  "position": {
-                    "x": 84.59999999999991,
-                    "y": 58.129999999999995
-                  },
-                  "size": {
-                    "width": 382.84000000000015,
-                    "height": 20.74
-                  },
-                  "direction": "row",
-                  "align_items": "flex-start",
-                  "gap": 12.04,
-                  "children": [
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 350.8,
-                        "height": 18.99
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 14.22,
-                        "family": "Poppins",
-                        "color": "#321A00",
-                        "line_height": 1.4
-                      },
-                      "alignment": {
-                        "horizontal": "right",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "www.",
-                          "font": {
-                            "size": 14.22,
-                            "family": "Poppins",
-                            "color": "#321A00",
-                            "line_height": 1.4
-                          }
-                        },
-                        {
-                          "text": "anantarealty.com",
-                          "font": {
-                            "size": 14.22,
-                            "family": "Poppins",
-                            "color": "#321A00",
-                            "underline": false,
-                            "line_height": 1.4
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 30,
-                      "min_length": 7
-                    },
-                    {
-                      "type": "image",
-                      "size": {
-                        "width": 20,
-                        "height": 20
-                      },
-                      "rotation": 0,
-                      "flip_h": false,
-                      "data": "/static/icons/placeholder.svg",
-                      "fit": "fill",
-                      "color": "#4A4A4A",
-                      "decorative": false,
-                      "name": "contact_icon",
-                      "is_icon": true,
-                      "icon_type": "regular"
-                    }
-                  ],
-                  "name": "contact_item_3",
-                  "max_children": 2,
-                  "min_children": 2
-                }
-              ],
-              "name": "contact_details"
-            }
-          ]
         }
       ]
     },
@@ -27460,11 +25892,11 @@
     },
     {
       "id": "framed_quote_panel_pv",
-      "description": "Card with accent edge, quote and attribution.",
+      "description": "Card with accent edge and quote.",
       "variants": [
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 213
@@ -27589,84 +26021,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 276
-              },
-              "size": {
-                "width": 624,
-                "height": 28
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 306
-              },
-              "size": {
-                "width": 624,
-                "height": 22
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         }
@@ -28122,59 +26476,6 @@
               "fill": {
                 "color": "#F8FAFC"
               }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "contact_label_pv",
-      "description": "Independent upper-left contact line positioned above the main title and aligned to the left margin.",
-      "variants": [
-        {
-          "id": "contact_label_pv",
-          "description": "Independent upper-left contact line positioned above the main title and aligned to the left margin.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_label",
-              "max_length": 27,
-              "min_length": 13
             }
           ]
         }
@@ -29669,59 +27970,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "contact_line_pv",
-      "description": "Single replaceable contact detail positioned independently at the upper-left edge of the branded cover.",
-      "variants": [
-        {
-          "id": "contact_line_pv",
-          "description": "Single replaceable contact detail positioned independently at the upper-left edge of the branded cover.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 723.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_detail",
-              "max_length": 66,
-              "min_length": 13
-            }
-          ]
-        }
-      ]
     }
   ],
   "theme": {
@@ -29753,7 +28001,7 @@
   "layouts": [
     {
       "id": "branded_cover_with_paired_images_and_metadata_6045",
-      "description": "Cover layout with paired property photography, oversized title block, branded header, contact line, and aligned presentation metadata over flowing background artwork.",
+      "description": "Cover layout with paired property photography, oversized title block, branded header, and aligned presentation metadata over flowing background artwork.",
       "components": [
         {
           "id": "background_artwork",
@@ -30369,59 +28617,12 @@
               "min_children": 2
             }
           ]
-        },
-        {
-          "id": "contact_line",
-          "description": "Single replaceable contact detail positioned independently at the upper-left edge of the branded cover.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 723.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_detail",
-              "max_length": 66,
-              "min_length": 13
-            }
-          ]
         }
       ]
     },
     {
       "id": "bold_title_with_rounded_photo_collage_and_details_panel_3434",
-      "description": "Editorial cover layout with top contact and branding, an oversized left title, rounded property imagery, and a lower two-column details panel.",
+      "description": "Editorial cover layout with top branding, an oversized left title, rounded property imagery, and a lower two-column details panel.",
       "components": [
         {
           "id": "background_canvas",
@@ -30966,55 +29167,6 @@
               "min_length": 13
             }
           ]
-        },
-        {
-          "id": "contact_label",
-          "description": "Small single-line contact text positioned independently in the upper-left corner, balancing the brand lockup across the header.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 491.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "underline": false,
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "underline": false,
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_label",
-              "max_length": 45,
-              "min_length": 13
-            }
-          ]
         }
       ]
     },
@@ -31254,53 +29406,6 @@
           ]
         },
         {
-          "id": "header_contact",
-          "description": "Single contact-information line aligned to the upper-left margin opposite the compact brand lockup.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 445.49,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_information",
-              "max_length": 40,
-              "min_length": 13
-            }
-          ]
-        },
-        {
           "id": "metadata_rows",
           "description": "Compact lower-left metadata collection arranged as stacked label-and-value rows with consistent typography and spacing.",
           "position": {
@@ -31496,7 +29601,7 @@
                 }
               ],
               "name": "metadata_rows",
-              "max_children": 3,
+              "max_children": 2,
               "min_children": 2
             }
           ]
@@ -31505,7 +29610,7 @@
     },
     {
       "id": "staggered_image_cards_with_title_and_header_3102",
-      "description": "A staggered portfolio card collection pairs large imagery and metadata footers with independent header branding, contact details, and a bold summary block.",
+      "description": "A staggered portfolio card collection pairs large imagery and metadata footers with independent header branding and a bold summary block.",
       "components": [
         {
           "id": "slide_background",
@@ -32471,59 +30576,12 @@
               "min_children": 2
             }
           ]
-        },
-        {
-          "id": "header_contact",
-          "description": "A single contact email sits independently at the upper-left edge, balancing the brand lockup across the header.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 371.25,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 34,
-              "min_length": 13
-            }
-          ]
         }
       ]
     },
     {
       "id": "asymmetric_image_collage_with_title_and_item_grid_2587",
-      "description": "Editorial overview layout with top contact branding, asymmetric property imagery, right-aligned headline, and a lower grid of numbered content items.",
+      "description": "Editorial overview layout with top branding, asymmetric property imagery, right-aligned headline, and a lower grid of numbered content items.",
       "components": [
         {
           "id": "slide_backdrop",
@@ -32701,53 +30759,6 @@
               "name": "title",
               "max_length": 40,
               "min_length": 15
-            }
-          ]
-        },
-        {
-          "id": "contact_label",
-          "description": "Small standalone contact text positioned at the upper-left margin opposite the brand lockup.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_label",
-              "max_length": 27,
-              "min_length": 13
             }
           ]
         },
@@ -33559,7 +31570,7 @@
     },
     {
       "id": "split_image_collage_with_right_title_block_4465",
-      "description": "Editorial cover layout with clipped image collage, right-aligned title block, compact header branding, contact detail, and soft decorative wave background.",
+      "description": "Editorial cover layout with clipped image collage, right-aligned title block, compact header branding, and soft decorative wave background.",
       "components": [
         {
           "id": "background_surface",
@@ -33793,59 +31804,12 @@
               "name": "image_collage"
             }
           ]
-        },
-        {
-          "id": "header_contact",
-          "description": "Single compact contact text field positioned independently at the upper-left edge of the slide.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 334.13,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 30,
-              "min_length": 13
-            }
-          ]
         }
       ]
     },
     {
       "id": "title_image_with_staggered_metric_cards_1440",
-      "description": "A left-aligned title and panoramic image balance a staggered collection of rounded metric cards, with contact and brand details above.",
+      "description": "A left-aligned title and panoramic image balance a staggered collection of rounded metric cards, with brand details above.",
       "components": [
         {
           "id": "slide_background",
@@ -34987,59 +32951,12 @@
               "min_children": 2
             }
           ]
-        },
-        {
-          "id": "header_contact",
-          "description": "A small standalone contact text field is positioned at the upper left above the main title and image block.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 399.09,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_text",
-              "max_length": 36,
-              "min_length": 13
-            }
-          ]
         }
       ]
     },
     {
       "id": "branded_hero_with_metric_cards_1228",
-      "description": "Branded summary layout with top contact details, headline and supporting image above a repeated row of large metric cards.",
+      "description": "Branded summary layout with headline and supporting image above a repeated row of large metric cards.",
       "components": [
         {
           "id": "background_and_top_accent",
@@ -35795,53 +33712,6 @@
               "min_children": 2
             }
           ]
-        },
-        {
-          "id": "top_contact",
-          "description": "Small contact detail placed independently at the upper-left edge, above the main headline and aligned with the slide margin.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 445.49,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "top_contact",
-              "max_length": 40,
-              "min_length": 13
-            }
-          ]
         }
       ]
     },
@@ -36103,59 +33973,12 @@
               "min_children": 2
             }
           ]
-        },
-        {
-          "id": "header_contact",
-          "description": "Single-line contact detail aligned at the upper-left edge, balancing the brand lockup on the opposite side.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 352.69,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_text",
-              "max_length": 32,
-              "min_length": 13
-            }
-          ]
         }
       ]
     },
     {
       "id": "asymmetric_image_galleries_with_title_and_summary_6774",
-      "description": "Asymmetric editorial showcase combining paired image galleries, a prominent title block, concise summary copy, contact details, and a compact brand lockup.",
+      "description": "Asymmetric editorial showcase combining paired image galleries, a prominent title block, concise summary copy, and a compact brand lockup.",
       "components": [
         {
           "id": "canvas_background",
@@ -36535,53 +34358,6 @@
               "name": "title_and_subtitle",
               "max_children": 2,
               "min_children": 2
-            }
-          ]
-        },
-        {
-          "id": "contact_label",
-          "description": "Independent upper-left contact line positioned opposite the brand lockup and separated from the primary editorial content areas.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_text",
-              "max_length": 27,
-              "min_length": 13
             }
           ]
         },
@@ -37455,53 +35231,6 @@
           ]
         },
         {
-          "id": "header_contact",
-          "description": "Single upper-left contact line positioned independently from the brand lockup and aligned within the slide header margin.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 380.53,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 34,
-              "min_length": 13
-            }
-          ]
-        },
-        {
           "id": "centered_title_block",
           "description": "Large centered display title with a supporting two-line summary positioned directly above the repeated card collection.",
           "position": {
@@ -37683,53 +35412,6 @@
                 }
               ],
               "name": "background_surface_and_flourish"
-            }
-          ]
-        },
-        {
-          "id": "contact_label",
-          "description": "Single contact detail aligned near the upper-left margin, visually independent from the main title and supporting description below.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 389.81,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 35,
-              "min_length": 13
             }
           ]
         },
@@ -38219,53 +35901,6 @@
                 }
               ],
               "name": "hero_image_layers"
-            }
-          ]
-        },
-        {
-          "id": "top_metadata",
-          "description": "A top-aligned contact label and compact brand lockup sit at opposite ends over the full-width hero image.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "size": {
-                "width": 371.25,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#FFFFFF",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#FFFFFF",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "top_sublabel",
-              "max_length": 34,
-              "min_length": 13,
-              "position": {
-                "x": 0,
-                "y": 0
-              }
             }
           ]
         },
@@ -39573,53 +37208,6 @@
           ]
         },
         {
-          "id": "header_contact",
-          "description": "Standalone upper-left contact line positioned above the main title and aligned to the slide margin.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 371.25,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 34,
-              "min_length": 13
-            }
-          ]
-        },
-        {
           "id": "main_title",
           "description": "Large multiline display title occupying the upper-left content area beside the central feature image.",
           "position": {
@@ -40261,53 +37849,6 @@
           ]
         },
         {
-          "id": "contact_label",
-          "description": "Small upper-left contact field positioned independently above the main introductory title and description.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 371.25,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 34,
-              "min_length": 13
-            }
-          ]
-        },
-        {
           "id": "introductory_copy",
           "description": "Large left-aligned headline with a nearby supporting description forming the slide’s primary introductory copy block.",
           "position": {
@@ -40517,53 +38058,6 @@
               "name": "offset_photo_collage",
               "max_children": 2,
               "min_children": 2
-            }
-          ]
-        },
-        {
-          "id": "header_contact",
-          "description": "A single contact text field sits independently at the upper-left edge, balancing the brand lockup across the header.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 352.69,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_text",
-              "max_length": 32,
-              "min_length": 13
             }
           ]
         },
@@ -41430,53 +38924,6 @@
           ]
         },
         {
-          "id": "header",
-          "description": "Slim top header with left contact text and a right-aligned fixed logo symbol and wordmark.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "size": {
-                "width": 445.49,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "top_sublabel",
-              "max_length": 40,
-              "min_length": 13,
-              "position": {
-                "x": 0,
-                "y": 0
-              }
-            }
-          ]
-        },
-        {
           "id": "photo_gallery",
           "description": "Wide rounded photographs occupy opposing positions within the staggered content mosaic, balancing the adjacent informational cards.",
           "position": {
@@ -42266,7 +39713,7 @@
         },
         {
           "id": "hero_visual",
-          "description": "Large upper-left photographic panel with a translucent color treatment and a small contact label aligned near its top edge.",
+          "description": "Large upper-left photographic panel with a translucent color treatment.",
           "position": {
             "x": 0,
             "y": 0
@@ -42336,43 +39783,6 @@
                     }
                   ],
                   "name": "hero_visual_item_1"
-                },
-                {
-                  "type": "text",
-                  "position": {
-                    "x": 46.67,
-                    "y": 43.05
-                  },
-                  "size": {
-                    "width": 445.49,
-                    "height": 22.8
-                  },
-                  "rotation": 0,
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#FFFFFF",
-                    "line_height": 1.4
-                  },
-                  "alignment": {
-                    "horizontal": "left",
-                    "vertical": "top"
-                  },
-                  "runs": [
-                    {
-                      "text": "hello@horizonheightsite.com",
-                      "font": {
-                        "size": 16,
-                        "family": "Poppins",
-                        "color": "#FFFFFF",
-                        "line_height": 1.4
-                      }
-                    }
-                  ],
-                  "decorative": false,
-                  "name": "contact_email",
-                  "max_length": 40,
-                  "min_length": 13
                 }
               ],
               "name": "hero_visual"
@@ -43058,53 +40468,6 @@
               "fill": {
                 "color": "#F8FAFC"
               }
-            }
-          ]
-        },
-        {
-          "id": "header_contact",
-          "description": "Independent upper-left contact line aligned horizontally opposite the brand lockup within the slide’s spacious header area.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 371.25,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 34,
-              "min_length": 13
             }
           ]
         },
@@ -44044,7 +41407,7 @@
     },
     {
       "id": "split_intro_with_overlapping_image_cards_4724",
-      "description": "Editorial comparison layout with top contact branding, split headline and summary, and a horizontal row of overlapping image-detail cards.",
+      "description": "Editorial comparison layout with top branding, split headline and summary, and a horizontal row of overlapping image-detail cards.",
       "components": [
         {
           "id": "background_scaffold",
@@ -44115,53 +41478,6 @@
                 }
               ],
               "name": "background_scaffold_layers"
-            }
-          ]
-        },
-        {
-          "id": "contact_line",
-          "description": "Single contact detail positioned independently along the upper-left edge above the main headline.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 27,
-              "min_length": 13
             }
           ]
         },
@@ -45162,53 +42478,6 @@
           ]
         },
         {
-          "id": "contact_line",
-          "description": "Single upper-left contact line aligned opposite the brand lockup and separated from the main title.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 399.09,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 36,
-              "min_length": 13
-            }
-          ]
-        },
-        {
           "id": "main_title",
           "description": "Large bold multiline title anchored beneath the header and aligned to the left content margin.",
           "position": {
@@ -46143,53 +43412,6 @@
               "min_children": 2
             }
           ]
-        },
-        {
-          "id": "contact_label",
-          "description": "Small standalone contact text aligned at the upper-left edge above the main headline block.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_label",
-              "max_length": 27,
-              "min_length": 13
-            }
-          ]
         }
       ]
     },
@@ -46230,53 +43452,6 @@
               "fill": {
                 "color": "#F8FAFC"
               }
-            }
-          ]
-        },
-        {
-          "id": "contact_label",
-          "description": "Independent upper-left contact line positioned above the main title and aligned to the left margin.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_label",
-              "max_length": 27,
-              "min_length": 13
             }
           ]
         },
@@ -47177,7 +44352,7 @@
     },
     {
       "id": "asymmetric_chart_cards_with_header_summary_6603",
-      "description": "A clean editorial layout with top contact branding, a dominant summary headline, supporting narrative, and offset chart-driven metric cards.",
+      "description": "A clean editorial layout with top branding, a dominant summary headline, supporting narrative, and offset chart-driven metric cards.",
       "components": [
         {
           "id": "slide_background",
@@ -47915,53 +45090,6 @@
           ]
         },
         {
-          "id": "contact_label",
-          "description": "A standalone contact detail placed along the upper-left margin, visually balancing the opposite brand lockup.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_detail",
-              "max_length": 27,
-              "min_length": 13
-            }
-          ]
-        },
-        {
           "id": "supporting_narrative",
           "description": "A separate justified narrative paragraph occupying the open lower-left area beneath the upper information card.",
           "position": {
@@ -48083,53 +45211,6 @@
                 }
               ],
               "name": "background_layers"
-            }
-          ]
-        },
-        {
-          "id": "contact_label",
-          "description": "A single left-aligned contact field balances the brand lockup across the top edge of the slide.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 27,
-              "min_length": 13
             }
           ]
         },
@@ -50340,53 +47421,6 @@
                 }
               ],
               "name": "canvas_background_layers"
-            }
-          ]
-        },
-        {
-          "id": "contact_label",
-          "description": "Single replaceable contact line positioned independently in the upper-left corner, horizontally aligned with the brand lockup.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_email",
-              "max_length": 27,
-              "min_length": 13
             }
           ]
         },
@@ -54007,53 +51041,6 @@
           ]
         },
         {
-          "id": "header_contact",
-          "description": "Single contact-information line positioned independently at the upper-left edge, balancing the brand lockup across the header.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_information",
-              "max_length": 27,
-              "min_length": 13
-            }
-          ]
-        },
-        {
           "id": "main_title",
           "description": "Large bold centered heading placed below the header and above the connected progress timeline visualization.",
           "position": {
@@ -54106,7 +51093,7 @@
     },
     {
       "id": "split_process_list_with_photo_closing_panel_2372",
-      "description": "Split closing slide with a dark process panel, branded hero photograph, right-aligned closing message, and compact contact details.",
+      "description": "Split closing slide with a dark process panel, branded hero photograph, and right-aligned closing message.",
       "components": [
         {
           "id": "slide_background",
@@ -55003,53 +51990,6 @@
           ]
         },
         {
-          "id": "top_contact_label",
-          "description": "Small contact text positioned at the upper-left corner within the dark process panel.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 445.49,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#FFFFFF",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#FFFFFF",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "top_contact_value",
-              "max_length": 40,
-              "min_length": 13
-            }
-          ]
-        },
-        {
           "id": "process_title",
           "description": "Large high-contrast section heading positioned above the vertical process list on the left panel.",
           "position": {
@@ -55217,254 +52157,6 @@
                 }
               ],
               "name": "closing_message"
-            }
-          ]
-        },
-        {
-          "id": "contact_details",
-          "description": "Right-aligned vertical contact list pairing compact communication icons with phone, email, and website values.",
-          "position": {
-            "x": 764.21,
-            "y": 591.13
-          },
-          "elements": [
-            {
-              "type": "group",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 467.44000000000005,
-                "height": 78.87
-              },
-              "children": [
-                {
-                  "type": "flex",
-                  "position": {
-                    "x": 139.51999999999998,
-                    "y": 0
-                  },
-                  "size": {
-                    "width": 327.9200000000001,
-                    "height": 20.75
-                  },
-                  "direction": "row",
-                  "align_items": "flex-start",
-                  "gap": 10.74,
-                  "children": [
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 297.18,
-                        "height": 18.99
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 14.22,
-                        "family": "Poppins",
-                        "color": "#321A00",
-                        "line_height": 1.4
-                      },
-                      "alignment": {
-                        "horizontal": "right",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "+977-1-XXXXXXX",
-                          "font": {
-                            "size": 14.22,
-                            "family": "Poppins",
-                            "color": "#321A00",
-                            "line_height": 1.4
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 30,
-                      "min_length": 7
-                    },
-                    {
-                      "type": "image",
-                      "size": {
-                        "width": 20,
-                        "height": 20
-                      },
-                      "rotation": 0,
-                      "flip_h": false,
-                      "data": "/static/icons/placeholder.svg",
-                      "fit": "fill",
-                      "color": "#4A4A4A",
-                      "decorative": false,
-                      "name": "contact_icon",
-                      "is_icon": true,
-                      "icon_type": "regular"
-                    }
-                  ],
-                  "name": "contact_item_1",
-                  "max_children": 2,
-                  "min_children": 2
-                },
-                {
-                  "type": "flex",
-                  "position": {
-                    "x": 0,
-                    "y": 29.06000000000006
-                  },
-                  "size": {
-                    "width": 467.44000000000005,
-                    "height": 20.75
-                  },
-                  "direction": "row",
-                  "align_items": "flex-start",
-                  "gap": 12.04,
-                  "children": [
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 435.4,
-                        "height": 18.99
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 14.22,
-                        "family": "Poppins",
-                        "color": "#321A00",
-                        "line_height": 1.4
-                      },
-                      "alignment": {
-                        "horizontal": "right",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": " ",
-                          "font": {
-                            "size": 14.22,
-                            "family": "Poppins",
-                            "color": "#321A00",
-                            "line_height": 1.4
-                          }
-                        },
-                        {
-                          "text": "investments@anantarealty.com",
-                          "font": {
-                            "size": 14.22,
-                            "family": "Poppins",
-                            "color": "#321A00",
-                            "underline": true,
-                            "line_height": 1.4
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 30,
-                      "min_length": 7
-                    },
-                    {
-                      "type": "image",
-                      "size": {
-                        "width": 20,
-                        "height": 20
-                      },
-                      "rotation": 0,
-                      "flip_h": false,
-                      "data": "/static/icons/placeholder.svg",
-                      "fit": "fill",
-                      "color": "#4A4A4A",
-                      "decorative": false,
-                      "name": "contact_icon",
-                      "is_icon": true,
-                      "icon_type": "regular"
-                    }
-                  ],
-                  "name": "contact_item_2",
-                  "max_children": 2,
-                  "min_children": 2
-                },
-                {
-                  "type": "flex",
-                  "position": {
-                    "x": 84.59999999999991,
-                    "y": 58.129999999999995
-                  },
-                  "size": {
-                    "width": 382.84000000000015,
-                    "height": 20.74
-                  },
-                  "direction": "row",
-                  "align_items": "flex-start",
-                  "gap": 12.04,
-                  "children": [
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 350.8,
-                        "height": 18.99
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 14.22,
-                        "family": "Poppins",
-                        "color": "#321A00",
-                        "line_height": 1.4
-                      },
-                      "alignment": {
-                        "horizontal": "right",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "www.",
-                          "font": {
-                            "size": 14.22,
-                            "family": "Poppins",
-                            "color": "#321A00",
-                            "line_height": 1.4
-                          }
-                        },
-                        {
-                          "text": "anantarealty.com",
-                          "font": {
-                            "size": 14.22,
-                            "family": "Poppins",
-                            "color": "#321A00",
-                            "underline": false,
-                            "line_height": 1.4
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 30,
-                      "min_length": 7
-                    },
-                    {
-                      "type": "image",
-                      "size": {
-                        "width": 20,
-                        "height": 20
-                      },
-                      "rotation": 0,
-                      "flip_h": false,
-                      "data": "/static/icons/placeholder.svg",
-                      "fit": "fill",
-                      "color": "#4A4A4A",
-                      "decorative": false,
-                      "name": "contact_icon",
-                      "is_icon": true,
-                      "icon_type": "regular"
-                    }
-                  ],
-                  "name": "contact_item_3",
-                  "max_children": 2,
-                  "min_children": 2
-                }
-              ],
-              "name": "contact_details"
             }
           ]
         }
@@ -57382,7 +54074,7 @@
         },
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 213
@@ -57507,84 +54199,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 276
-              },
-              "size": {
-                "width": 624,
-                "height": 28
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 306
-              },
-              "size": {
-                "width": 624,
-                "height": 22
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         },
@@ -58244,53 +54858,6 @@
               "fill": {
                 "color": "#F8FAFC"
               }
-            }
-          ]
-        },
-        {
-          "id": "contact_label_pv",
-          "description": "Independent upper-left contact line positioned above the main title and aligned to the left margin.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 259.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_label",
-              "max_length": 27,
-              "min_length": 13
             }
           ]
         },
@@ -59219,7 +55786,7 @@
     },
     {
       "id": "branded_cover_with_paired_images_and_metadata_6045_pv07",
-      "description": "Presenter avatar video version: Cover layout with paired property photography, oversized title block, branded header, contact line, and aligned presentation metadata over flowing background artwork.",
+      "description": "Presenter avatar video version: Cover layout with paired property photography, oversized title block, branded header, and aligned presentation metadata over flowing background artwork.",
       "components": [
         {
           "id": "background_artwork_pv",
@@ -59861,53 +56428,6 @@
               "name": "metadata_rows",
               "max_children": 4,
               "min_children": 2
-            }
-          ]
-        },
-        {
-          "id": "contact_line_pv",
-          "description": "Single replaceable contact detail positioned independently at the upper-left edge of the branded cover.",
-          "position": {
-            "x": 46.67,
-            "y": 43.05
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 723.89,
-                "height": 22.8
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Poppins",
-                "color": "#321A00",
-                "line_height": 1.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@horizonheightsite.com",
-                  "font": {
-                    "size": 16,
-                    "family": "Poppins",
-                    "color": "#321A00",
-                    "line_height": 1.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "contact_detail",
-              "max_length": 66,
-              "min_length": 13
             }
           ]
         }

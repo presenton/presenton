@@ -2210,125 +2210,6 @@
       ]
     },
     {
-      "id": "bottom_left_caption",
-      "description": "Compact two-line attribution block anchored near the lower-left edge above the warm background accent.",
-      "variants": [
-        {
-          "id": "bottom_left_caption",
-          "description": "Compact two-line attribution block anchored near the lower-left edge above the warm background accent.",
-          "position": {
-            "x": 72,
-            "y": 584.85
-          },
-          "elements": [
-            {
-              "type": "flex",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 171.42,
-                "height": 63.55
-              },
-              "direction": "column",
-              "wrap": false,
-              "align_items": "flex-start",
-              "justify_content": "flex-start",
-              "gap": 6.75,
-              "children": [
-                {
-                  "type": "text",
-                  "position": {
-                    "x": 0,
-                    "y": 0
-                  },
-                  "size": {
-                    "width": 171.42,
-                    "height": 33.02
-                  },
-                  "rotation": 0,
-                  "font": {
-                    "size": 24.88,
-                    "family": "Montserrat Medium",
-                    "color": "#FFFFFF",
-                    "bold": true,
-                    "line_height": 1.4,
-                    "letter_spacing": -0.24
-                  },
-                  "alignment": {
-                    "horizontal": "left",
-                    "vertical": "top"
-                  },
-                  "runs": [
-                    {
-                      "text": "James",
-                      "font": {
-                        "size": 24.88,
-                        "family": "Montserrat Medium",
-                        "color": "#FFFFFF",
-                        "bold": true,
-                        "line_height": 1.4,
-                        "letter_spacing": -0.24
-                      }
-                    }
-                  ],
-                  "decorative": false,
-                  "name": "caption_primary",
-                  "max_length": 36,
-                  "min_length": 3
-                },
-                {
-                  "type": "text",
-                  "position": {
-                    "x": 0,
-                    "y": 39.77
-                  },
-                  "size": {
-                    "width": 171.42,
-                    "height": 23.78
-                  },
-                  "rotation": 0,
-                  "font": {
-                    "size": 17.78,
-                    "family": "Montserrat Medium",
-                    "color": "#FFFFFF",
-                    "bold": true,
-                    "line_height": 1.4,
-                    "letter_spacing": -0.18
-                  },
-                  "alignment": {
-                    "horizontal": "left",
-                    "vertical": "top"
-                  },
-                  "runs": [
-                    {
-                      "text": "Student",
-                      "font": {
-                        "size": 17.78,
-                        "family": "Montserrat Medium",
-                        "color": "#FFFFFF",
-                        "bold": true,
-                        "line_height": 1.4,
-                        "letter_spacing": -0.18
-                      }
-                    }
-                  ],
-                  "decorative": false,
-                  "name": "caption_secondary",
-                  "max_length": 50,
-                  "min_length": 4
-                }
-              ],
-              "name": "caption_text_column",
-              "max_children": 2,
-              "min_children": 2
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "right_image_panel",
       "description": "Tall rectangular visual panel aligned to the right, balancing the text-heavy left side of the cover.",
       "variants": [
@@ -3795,7 +3676,7 @@
       "variants": [
         {
           "id": "lower_card_row",
-          "description": "Three equal-width dark cards form a horizontal lower row with consistent body text and attribution spacing.",
+          "description": "Three equal-width dark cards form a horizontal lower row with consistent body text and a short designation line.",
           "position": {
             "x": 72,
             "y": 381.49
@@ -3899,45 +3780,6 @@
                         "y": 191.27
                       },
                       "size": {
-                        "width": 260.09,
-                        "height": 26.09
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 19.55,
-                        "family": "Montserrat",
-                        "color": "#FFFFFF",
-                        "line_height": 1.4,
-                        "letter_spacing": -0.19
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Your Name",
-                          "font": {
-                            "size": 19.55,
-                            "family": "Montserrat",
-                            "color": "#FFFFFF",
-                            "line_height": 1.4,
-                            "letter_spacing": -0.19
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "primary_label",
-                      "max_length": 18,
-                      "min_length": 5
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 18.88,
-                        "y": 220.99
-                      },
-                      "size": {
                         "width": 254.24,
                         "height": 23.78
                       },
@@ -3983,7 +3825,7 @@
         },
         {
           "id": "three_card_grid",
-          "description": "Three equal testimonial cards aligned horizontally with consistent internal rating, quote text, and attribution placement.",
+          "description": "Three equal testimonial cards aligned horizontally with consistent internal rating and quote text placement.",
           "position": {
             "x": 72,
             "y": 317.96
@@ -4156,47 +3998,6 @@
                       "name": "review_quote",
                       "max_length": 80,
                       "min_length": 55
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 39.2,
-                        "y": 189.55
-                      },
-                      "size": {
-                        "width": 242.86,
-                        "height": 23.8
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 17.64,
-                        "family": "Montserrat Semi-Bold",
-                        "color": "#FFFFFF",
-                        "bold": true,
-                        "line_height": 1.4,
-                        "letter_spacing": -0.17
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Name",
-                          "font": {
-                            "size": 17.64,
-                            "family": "Montserrat Semi-Bold",
-                            "color": "#FFFFFF",
-                            "bold": true,
-                            "line_height": 1.4,
-                            "letter_spacing": -0.17
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "review_attribution",
-                      "max_length": 23,
-                      "min_length": 2
                     }
                   ],
                   "name": "review_card",
@@ -12471,11 +12272,11 @@
     },
     {
       "id": "framed_quote_panel_pv",
-      "description": "Card with accent edge, quote and attribution.",
+      "description": "Card with accent edge and quote.",
       "variants": [
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 223
@@ -12600,84 +12401,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 292
-              },
-              "size": {
-                "width": 624,
-                "height": 29
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "Montserrat",
-                "color": "#D9D9D9",
-                "line_height": 1.5,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "Montserrat",
-                    "color": "#D9D9D9",
-                    "line_height": 1.5,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 323
-              },
-              "size": {
-                "width": 624,
-                "height": 23
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Montserrat",
-                "color": "#D9D9D9",
-                "line_height": 1.5,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "Montserrat",
-                    "color": "#D9D9D9",
-                    "line_height": 1.5,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         }
@@ -13597,7 +13320,7 @@
   "layouts": [
     {
       "id": "cover_title_left_image_right_8271",
-      "description": "Dark presentation cover layout with left-aligned typography, lower-left caption, and a tall rectangular image panel on the right.",
+      "description": "Dark presentation cover layout with left-aligned typography and a tall rectangular image panel on the right.",
       "components": [
         {
           "id": "full_bleed_background",
@@ -13734,119 +13457,6 @@
                 }
               ],
               "name": "upper_text_column",
-              "max_children": 2,
-              "min_children": 2
-            }
-          ]
-        },
-        {
-          "id": "bottom_left_caption",
-          "description": "Compact two-line attribution block anchored near the lower-left edge above the warm background accent.",
-          "position": {
-            "x": 72,
-            "y": 584.85
-          },
-          "elements": [
-            {
-              "type": "flex",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 474.3,
-                "height": 63.55
-              },
-              "direction": "column",
-              "wrap": false,
-              "align_items": "flex-start",
-              "justify_content": "flex-start",
-              "gap": 6.75,
-              "children": [
-                {
-                  "type": "text",
-                  "position": {
-                    "x": 0,
-                    "y": 0
-                  },
-                  "size": {
-                    "width": 474.3,
-                    "height": 33.02
-                  },
-                  "rotation": 0,
-                  "font": {
-                    "size": 24.88,
-                    "family": "Montserrat Medium",
-                    "color": "#FFFFFF",
-                    "bold": true,
-                    "line_height": 1.4,
-                    "letter_spacing": -0.24
-                  },
-                  "alignment": {
-                    "horizontal": "left",
-                    "vertical": "top"
-                  },
-                  "runs": [
-                    {
-                      "text": "James",
-                      "font": {
-                        "size": 24.88,
-                        "family": "Montserrat Medium",
-                        "color": "#FFFFFF",
-                        "bold": true,
-                        "line_height": 1.4,
-                        "letter_spacing": -0.24
-                      }
-                    }
-                  ],
-                  "decorative": false,
-                  "name": "caption_primary",
-                  "max_length": 28,
-                  "min_length": 3
-                },
-                {
-                  "type": "text",
-                  "position": {
-                    "x": 0,
-                    "y": 39.77
-                  },
-                  "size": {
-                    "width": 474.3,
-                    "height": 23.78
-                  },
-                  "rotation": 0,
-                  "font": {
-                    "size": 17.78,
-                    "family": "Montserrat Medium",
-                    "color": "#FFFFFF",
-                    "bold": true,
-                    "line_height": 1.4,
-                    "letter_spacing": -0.18
-                  },
-                  "alignment": {
-                    "horizontal": "left",
-                    "vertical": "top"
-                  },
-                  "runs": [
-                    {
-                      "text": "Student",
-                      "font": {
-                        "size": 17.78,
-                        "family": "Montserrat Medium",
-                        "color": "#FFFFFF",
-                        "bold": true,
-                        "line_height": 1.4,
-                        "letter_spacing": -0.18
-                      }
-                    }
-                  ],
-                  "decorative": false,
-                  "name": "caption_secondary",
-                  "max_length": 38,
-                  "min_length": 4
-                }
-              ],
-              "name": "caption_text_column",
               "max_children": 2,
               "min_children": 2
             }
@@ -14639,7 +14249,7 @@
         },
         {
           "id": "lower_card_row",
-          "description": "Three equal-width dark cards form a horizontal lower row with consistent body text and attribution spacing.",
+          "description": "Three equal-width dark cards form a horizontal lower row with consistent body text and a short designation line.",
           "position": {
             "x": 72,
             "y": 381.49
@@ -14741,45 +14351,6 @@
                       "position": {
                         "x": 18.88,
                         "y": 191.27
-                      },
-                      "size": {
-                        "width": 260.09,
-                        "height": 26.09
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 19.55,
-                        "family": "Montserrat",
-                        "color": "#FFFFFF",
-                        "line_height": 1.4,
-                        "letter_spacing": -0.19
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Your Name",
-                          "font": {
-                            "size": 19.55,
-                            "family": "Montserrat",
-                            "color": "#FFFFFF",
-                            "line_height": 1.4,
-                            "letter_spacing": -0.19
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "primary_label",
-                      "max_length": 18,
-                      "min_length": 5
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 18.88,
-                        "y": 220.99
                       },
                       "size": {
                         "width": 254.24,
@@ -18440,7 +18011,7 @@
         },
         {
           "id": "three_card_grid",
-          "description": "Three equal testimonial cards aligned horizontally with consistent internal rating, quote text, and attribution placement.",
+          "description": "Three equal testimonial cards aligned horizontally with consistent internal rating and quote text placement.",
           "position": {
             "x": 72,
             "y": 317.96
@@ -18613,47 +18184,6 @@
                       "name": "review_quote",
                       "max_length": 80,
                       "min_length": 55
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 39.2,
-                        "y": 189.55
-                      },
-                      "size": {
-                        "width": 242.86,
-                        "height": 23.8
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 17.64,
-                        "family": "Montserrat Semi-Bold",
-                        "color": "#FFFFFF",
-                        "bold": true,
-                        "line_height": 1.4,
-                        "letter_spacing": -0.17
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Name",
-                          "font": {
-                            "size": 17.64,
-                            "family": "Montserrat Semi-Bold",
-                            "color": "#FFFFFF",
-                            "bold": true,
-                            "line_height": 1.4,
-                            "letter_spacing": -0.17
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "review_attribution",
-                      "max_length": 23,
-                      "min_length": 2
                     }
                   ],
                   "name": "review_card",
@@ -26205,7 +25735,7 @@
         },
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 223
@@ -26330,84 +25860,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 292
-              },
-              "size": {
-                "width": 624,
-                "height": 29
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "Montserrat",
-                "color": "#D9D9D9",
-                "line_height": 1.5,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "Montserrat",
-                    "color": "#D9D9D9",
-                    "line_height": 1.5,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 323
-              },
-              "size": {
-                "width": 624,
-                "height": 23
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Montserrat",
-                "color": "#D9D9D9",
-                "line_height": 1.5,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "Montserrat",
-                    "color": "#D9D9D9",
-                    "line_height": 1.5,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         },

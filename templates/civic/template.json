@@ -26536,11 +26536,11 @@
     },
     {
       "id": "framed_quote_panel_pv",
-      "description": "Card with accent edge, quote and attribution.",
+      "description": "Card with accent edge and quote.",
       "variants": [
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 147
@@ -26665,84 +26665,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 281
-              },
-              "size": {
-                "width": 624,
-                "height": 22
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "Montserrat Bold",
-                "color": "#000000",
-                "line_height": 1.1,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "Montserrat Bold",
-                    "color": "#000000",
-                    "line_height": 1.1,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 305
-              },
-              "size": {
-                "width": 624,
-                "height": 18
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Montserrat Bold",
-                "color": "#000000",
-                "line_height": 1.1,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "Montserrat Bold",
-                    "color": "#000000",
-                    "line_height": 1.1,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         }
@@ -54450,7 +54372,7 @@
         },
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 147
@@ -54575,84 +54497,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 281
-              },
-              "size": {
-                "width": 624,
-                "height": 22
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "Montserrat Bold",
-                "color": "#000000",
-                "line_height": 1.1,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "Montserrat Bold",
-                    "color": "#000000",
-                    "line_height": 1.1,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 305
-              },
-              "size": {
-                "width": 624,
-                "height": 18
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Montserrat Bold",
-                "color": "#000000",
-                "line_height": 1.1,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "Montserrat Bold",
-                    "color": "#000000",
-                    "line_height": 1.1,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         },

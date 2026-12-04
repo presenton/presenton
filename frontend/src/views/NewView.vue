@@ -541,8 +541,10 @@ watch(
   { immediate: true },
 )
 // Coming back from the choice page lands on step 1 of the chosen path.
+const animateEntrance = ref(false)
 watch(mode, (now, before) => {
   if (now && !before) {
+    animateEntrance.value = true
     step.value = 'topic'
     void nextTick().then(() => nextTick(() => (now === 'topic' ? composer.value?.focus() : pptxStart.value?.focusDeck())))
   }
@@ -554,6 +556,7 @@ watch(mode, (now, before) => {
   <WizardLayout
     v-else
     :title="t('views.new.title')"
+    :animate-entrance="animateEntrance"
     :heading="copy[step].heading"
     :lede="copy[step].lede"
     :items="items"

@@ -1377,8 +1377,8 @@
                 }
               ],
               "name": "footer_metadata",
-              "max_children": 2,
-              "min_children": 2
+              "max_children": 1,
+              "min_children": 1
             }
           ]
         },
@@ -23431,11 +23431,11 @@
     },
     {
       "id": "framed_quote_panel_pv",
-      "description": "Card with accent edge, quote and attribution.",
+      "description": "Card with accent edge and quote.",
       "variants": [
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 213
@@ -23560,84 +23560,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 274
-              },
-              "size": {
-                "width": 624,
-                "height": 30
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "DM Sans",
-                "color": "#000000",
-                "line_height": 1.52,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "DM Sans",
-                    "color": "#000000",
-                    "line_height": 1.52,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 306
-              },
-              "size": {
-                "width": 624,
-                "height": 24
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "DM Sans",
-                "color": "#000000",
-                "line_height": 1.52,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "DM Sans",
-                    "color": "#000000",
-                    "line_height": 1.52,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         }
@@ -24570,8 +24492,8 @@
                 }
               ],
               "name": "footer_metadata",
-              "max_children": 2,
-              "min_children": 2
+              "max_children": 1,
+              "min_children": 1
             }
           ]
         },
@@ -47802,7 +47724,7 @@
         },
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 213
@@ -47927,84 +47849,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 274
-              },
-              "size": {
-                "width": 624,
-                "height": 30
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "DM Sans",
-                "color": "#000000",
-                "line_height": 1.52,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "DM Sans",
-                    "color": "#000000",
-                    "line_height": 1.52,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 306
-              },
-              "size": {
-                "width": 624,
-                "height": 24
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "DM Sans",
-                "color": "#000000",
-                "line_height": 1.52,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "DM Sans",
-                    "color": "#000000",
-                    "line_height": 1.52,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         },

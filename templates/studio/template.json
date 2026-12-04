@@ -6682,7 +6682,7 @@
       "variants": [
         {
           "id": "pv_quote_text",
-          "description": "Oversized quote mark, statement and attribution on the left.",
+          "description": "Oversized quote mark and statement on the left.",
           "position": {
             "x": 72,
             "y": 96
@@ -6765,101 +6765,6 @@
               "name": "pv_quote_statement",
               "max_length": 110,
               "min_length": 20
-            },
-            {
-              "type": "container",
-              "position": {
-                "x": 0,
-                "y": 404
-              },
-              "size": {
-                "width": 28,
-                "height": 3
-              },
-              "fill": {
-                "color": "#E4572E",
-                "opacity": 1
-              },
-              "border_radius": {
-                "tl": 1.5,
-                "tr": 1.5,
-                "bl": 1.5,
-                "br": 1.5
-              }
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 426
-              },
-              "size": {
-                "width": 500,
-                "height": 26
-              },
-              "font": {
-                "size": 19,
-                "family": "DM Sans Bold",
-                "color": "#16181D",
-                "line_height": 1.3,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jamie Rivera",
-                  "font": {
-                    "size": 19,
-                    "family": "DM Sans Bold",
-                    "color": "#16181D",
-                    "line_height": 1.3,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "pv_quote_author",
-              "max_length": 32,
-              "min_length": 3
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 458
-              },
-              "size": {
-                "width": 500,
-                "height": 22
-              },
-              "font": {
-                "size": 16,
-                "family": "DM Sans",
-                "color": "#6E6B64",
-                "line_height": 1.3
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Product",
-                  "font": {
-                    "size": 16,
-                    "family": "DM Sans",
-                    "color": "#6E6B64",
-                    "line_height": 1.3
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "pv_quote_role",
-              "max_length": 40,
-              "min_length": 3
             }
           ]
         }
@@ -7944,7 +7849,7 @@
       "variants": [
         {
           "id": "pv_close_text",
-          "description": "Large thank-you title, next step and contact details on the left.",
+          "description": "Large thank-you title and next step on the left.",
           "position": {
             "x": 72,
             "y": 168
@@ -8086,95 +7991,6 @@
               "name": "pv_close_cta",
               "max_length": 93,
               "min_length": 32
-            },
-            {
-              "type": "container",
-              "position": {
-                "x": 0,
-                "y": 352
-              },
-              "size": {
-                "width": 640,
-                "height": 1
-              },
-              "fill": {
-                "color": "#FFFFFF",
-                "opacity": 0.4
-              }
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 380
-              },
-              "size": {
-                "width": 640,
-                "height": 24
-              },
-              "font": {
-                "size": 17,
-                "family": "DM Sans Bold",
-                "color": "#FFFFFF",
-                "line_height": 1.3,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@company.com",
-                  "font": {
-                    "size": 17,
-                    "family": "DM Sans Bold",
-                    "color": "#FFFFFF",
-                    "line_height": 1.3,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "pv_close_contact",
-              "max_length": 40,
-              "min_length": 4
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 410
-              },
-              "size": {
-                "width": 640,
-                "height": 24
-              },
-              "font": {
-                "size": 17,
-                "family": "DM Sans",
-                "color": "#FFFFFF",
-                "line_height": 1.3
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "company.com/plan",
-                  "font": {
-                    "size": 17,
-                    "family": "DM Sans",
-                    "color": "#FFFFFF",
-                    "line_height": 1.3
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "pv_close_website",
-              "max_length": 40,
-              "min_length": 4
             }
           ]
         }
@@ -16172,7 +15988,7 @@
     },
     {
       "id": "presenter_quote_pv05",
-      "description": "Message or testimonial slide with a large persimmon quote mark, a short statement and attribution on the left, and a presenter avatar video in a deep ink band on the right who delivers the quote.",
+      "description": "Message or testimonial slide with a large persimmon quote mark, a short statement on the left, and a presenter avatar video in a deep ink band on the right who delivers the quote.",
       "components": [
         {
           "id": "studio_background",
@@ -16384,7 +16200,7 @@
         },
         {
           "id": "pv_quote_text",
-          "description": "Oversized quote mark, statement and attribution on the left.",
+          "description": "Oversized quote mark and statement on the left.",
           "position": {
             "x": 72,
             "y": 96
@@ -16467,101 +16283,6 @@
               "name": "pv_quote_statement",
               "max_length": 110,
               "min_length": 20
-            },
-            {
-              "type": "container",
-              "position": {
-                "x": 0,
-                "y": 404
-              },
-              "size": {
-                "width": 28,
-                "height": 3
-              },
-              "fill": {
-                "color": "#E4572E",
-                "opacity": 1
-              },
-              "border_radius": {
-                "tl": 1.5,
-                "tr": 1.5,
-                "bl": 1.5,
-                "br": 1.5
-              }
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 426
-              },
-              "size": {
-                "width": 500,
-                "height": 26
-              },
-              "font": {
-                "size": 19,
-                "family": "DM Sans Bold",
-                "color": "#16181D",
-                "line_height": 1.3,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jamie Rivera",
-                  "font": {
-                    "size": 19,
-                    "family": "DM Sans Bold",
-                    "color": "#16181D",
-                    "line_height": 1.3,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "pv_quote_author",
-              "max_length": 32,
-              "min_length": 3
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 458
-              },
-              "size": {
-                "width": 500,
-                "height": 22
-              },
-              "font": {
-                "size": 16,
-                "family": "DM Sans",
-                "color": "#6E6B64",
-                "line_height": 1.3
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Product",
-                  "font": {
-                    "size": 16,
-                    "family": "DM Sans",
-                    "color": "#6E6B64",
-                    "line_height": 1.3
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "pv_quote_role",
-              "max_length": 40,
-              "min_length": 3
             }
           ]
         }
@@ -17749,7 +17470,7 @@
     },
     {
       "id": "presenter_closing_pv08",
-      "description": "Closing or call-to-action slide on a bold persimmon background with a large thank-you title, one next step and contact details, beside a presenter avatar video who signs off.",
+      "description": "Closing or call-to-action slide on a bold persimmon background with a large thank-you title, and one next step, beside a presenter avatar video who signs off.",
       "components": [
         {
           "id": "studio_background_accent",
@@ -17921,7 +17642,7 @@
         },
         {
           "id": "pv_close_text",
-          "description": "Large thank-you title, next step and contact details on the left.",
+          "description": "Large thank-you title and next step on the left.",
           "position": {
             "x": 72,
             "y": 168
@@ -18063,95 +17784,6 @@
               "name": "pv_close_cta",
               "max_length": 93,
               "min_length": 32
-            },
-            {
-              "type": "container",
-              "position": {
-                "x": 0,
-                "y": 352
-              },
-              "size": {
-                "width": 640,
-                "height": 1
-              },
-              "fill": {
-                "color": "#FFFFFF",
-                "opacity": 0.4
-              }
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 380
-              },
-              "size": {
-                "width": 640,
-                "height": 24
-              },
-              "font": {
-                "size": 17,
-                "family": "DM Sans Bold",
-                "color": "#FFFFFF",
-                "line_height": 1.3,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "hello@company.com",
-                  "font": {
-                    "size": 17,
-                    "family": "DM Sans Bold",
-                    "color": "#FFFFFF",
-                    "line_height": 1.3,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "pv_close_contact",
-              "max_length": 40,
-              "min_length": 4
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 410
-              },
-              "size": {
-                "width": 640,
-                "height": 24
-              },
-              "font": {
-                "size": 17,
-                "family": "DM Sans",
-                "color": "#FFFFFF",
-                "line_height": 1.3
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "company.com/plan",
-                  "font": {
-                    "size": 17,
-                    "family": "DM Sans",
-                    "color": "#FFFFFF",
-                    "line_height": 1.3
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "pv_close_website",
-              "max_length": 40,
-              "min_length": 4
             }
           ]
         }

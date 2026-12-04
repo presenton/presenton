@@ -12,6 +12,7 @@ const props = defineProps<{
   lede: string
   items: WizardStepItem[]
   current: WizardStepKey
+  animateEntrance?: boolean
   /** What re-keys the body (and plays the step transition); defaults to `current`. Keep it steady to keep a body mounted. */
   panelKey?: string
   parent?: { label: string; to: RouteLocationRaw }
@@ -51,7 +52,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   <section class="workspace-card">
     <div class="mx-auto flex min-h-full w-full max-w-[880px] flex-col">
       <div class="relative flex-1">
-        <Transition name="step-panel">
+        <Transition name="step-panel" :appear="animateEntrance">
           <section :key="panelKey ?? current" class="flex flex-col gap-5">
             <header>
               <slot name="lead" />

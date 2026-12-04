@@ -13235,7 +13235,7 @@
         },
         {
           "id": "profile_cards_grid",
-          "description": "Reusable team member cards are arranged in a horizontal grid with circular portraits, accents, names, roles, and bios.",
+          "description": "Reusable team member cards are arranged in a horizontal grid with circular portraits, accents, roles, and bios.",
           "position": {
             "x": 41.89,
             "y": 256.73
@@ -13324,44 +13324,6 @@
                       },
                       "size": {
                         "width": 193.51,
-                        "height": 21.49
-                      },
-                      "font": {
-                        "size": 21.12,
-                        "family": "Lato Heavy",
-                        "color": "#000000",
-                        "bold": true,
-                        "line_height": 1
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Sarah Johnson",
-                          "font": {
-                            "size": 21.12,
-                            "family": "Lato Heavy",
-                            "color": "#000000",
-                            "bold": true,
-                            "line_height": 1
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "profile_name",
-                      "max_length": 13,
-                      "min_length": 7
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 14.78,
-                        "y": 311.13
-                      },
-                      "size": {
-                        "width": 193.51,
                         "height": 19.02
                       },
                       "font": {
@@ -13398,7 +13360,7 @@
                       "type": "text",
                       "position": {
                         "x": 14.78,
-                        "y": 334.32
+                        "y": 303.07
                       },
                       "size": {
                         "width": 180.98,
@@ -14500,7 +14462,7 @@
         },
         {
           "id": "framed_quote_panel",
-          "description": "A pale framed quote panel spans the lower center with a decorative quote mark and author line.",
+          "description": "A pale framed quote panel spans the lower center with a decorative quote mark.",
           "position": {
             "x": 56.67,
             "y": 279.58
@@ -14618,46 +14580,6 @@
               "name": "quote_body_text",
               "max_length": 91,
               "min_length": 46
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 275.66,
-                "y": 206.78
-              },
-              "size": {
-                "width": 330,
-                "height": 34
-              },
-              "font": {
-                "size": 23.1,
-                "family": "Lato Bold",
-                "color": "#000000",
-                "bold": true,
-                "line_height": 1.29,
-                "letter_spacing": 0.41
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "William Clement Stone",
-                  "font": {
-                    "size": 23.1,
-                    "family": "Lato Bold",
-                    "color": "#000000",
-                    "bold": true,
-                    "line_height": 1.29,
-                    "letter_spacing": 0.41
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "max_length": 21,
-              "min_length": 11
             }
           ]
         }
@@ -16866,11 +16788,11 @@
     },
     {
       "id": "framed_quote_panel_pv",
-      "description": "A pale framed quote panel spans the lower center with a decorative quote mark and author line.",
+      "description": "A pale framed quote panel spans the lower center with a decorative quote mark.",
       "variants": [
         {
           "id": "framed_quote_panel_pv",
-          "description": "A pale framed quote panel spans the lower center with a decorative quote mark and author line.",
+          "description": "A pale framed quote panel spans the lower center with a decorative quote mark.",
           "position": {
             "x": 56.67,
             "y": 279.58
@@ -16988,46 +16910,6 @@
               "name": "quote_body_text",
               "max_length": 91,
               "min_length": 46
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 275.66,
-                "y": 206.78
-              },
-              "size": {
-                "width": 330,
-                "height": 34
-              },
-              "font": {
-                "size": 23.1,
-                "family": "Lato Bold",
-                "color": "#000000",
-                "bold": true,
-                "line_height": 1.29,
-                "letter_spacing": 0.41
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "William Clement Stone",
-                  "font": {
-                    "size": 23.1,
-                    "family": "Lato Bold",
-                    "color": "#000000",
-                    "bold": true,
-                    "line_height": 1.29,
-                    "letter_spacing": 0.41
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "max_length": 21,
-              "min_length": 11
             }
           ]
         }
@@ -27404,7 +27286,7 @@
     },
     {
       "id": "title_quote_with_portrait_3397",
-      "description": "Testimonial or leadership quote slide featuring a prominent statement, clear attribution, and an expressive portrait for human-centered storytelling.",
+      "description": "Testimonial or leadership quote slide featuring a prominent statement and an expressive portrait for human-centered storytelling.",
       "components": [
         {
           "id": "corner_accent_background",
@@ -27527,7 +27409,7 @@
         },
         {
           "id": "framed_quote_panel",
-          "description": "A pale framed quote panel spans the lower center with a decorative quote mark and author line.",
+          "description": "A pale framed quote panel spans the lower center with a decorative quote mark.",
           "position": {
             "x": 56.67,
             "y": 279.58
@@ -27645,46 +27527,6 @@
               "name": "quote_body_text",
               "max_length": 91,
               "min_length": 46
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 275.66,
-                "y": 206.78
-              },
-              "size": {
-                "width": 330,
-                "height": 34
-              },
-              "font": {
-                "size": 23.1,
-                "family": "Lato Bold",
-                "color": "#000000",
-                "bold": true,
-                "line_height": 1.29,
-                "letter_spacing": 0.41
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "William Clement Stone",
-                  "font": {
-                    "size": 23.1,
-                    "family": "Lato Bold",
-                    "color": "#000000",
-                    "bold": true,
-                    "line_height": 1.29,
-                    "letter_spacing": 0.41
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "max_length": 21,
-              "min_length": 11
             }
           ]
         },
@@ -28335,7 +28177,7 @@
         },
         {
           "id": "profile_cards_grid",
-          "description": "Reusable team member cards are arranged in a horizontal grid with circular portraits, accents, names, roles, and bios.",
+          "description": "Reusable team member cards are arranged in a horizontal grid with circular portraits, accents, roles, and bios.",
           "position": {
             "x": 41.89,
             "y": 256.73
@@ -28424,44 +28266,6 @@
                       },
                       "size": {
                         "width": 193.51,
-                        "height": 21.49
-                      },
-                      "font": {
-                        "size": 21.12,
-                        "family": "Lato Heavy",
-                        "color": "#000000",
-                        "bold": true,
-                        "line_height": 1
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Sarah Johnson",
-                          "font": {
-                            "size": 21.12,
-                            "family": "Lato Heavy",
-                            "color": "#000000",
-                            "bold": true,
-                            "line_height": 1
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "profile_name",
-                      "max_length": 13,
-                      "min_length": 7
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 14.78,
-                        "y": 311.13
-                      },
-                      "size": {
-                        "width": 193.51,
                         "height": 19.02
                       },
                       "font": {
@@ -28498,7 +28302,7 @@
                       "type": "text",
                       "position": {
                         "x": 14.78,
-                        "y": 334.32
+                        "y": 303.07
                       },
                       "size": {
                         "width": 180.98,
@@ -35351,7 +35155,7 @@
     },
     {
       "id": "quote_panel_video_7404",
-      "description": "Testimonial or leadership message with an oversized title, a pale quote panel with a large quote mark and attribution, and a portrait presenter avatar video on the right. Use when a narrator or avatar delivers a quote, message, or customer story.",
+      "description": "Testimonial or leadership message with an oversized title, a pale quote panel with a large quote mark, and a portrait presenter avatar video on the right. Use when a narrator or avatar delivers a quote, message, or customer story.",
       "components": [
         {
           "id": "top_corner_accent",
@@ -35445,7 +35249,7 @@
         },
         {
           "id": "framed_quote_panel",
-          "description": "Pale rounded quote panel with an Anton quote mark, quote text, author name, and role.",
+          "description": "Pale rounded quote panel with an Anton quote mark and quote text.",
           "position": {
             "x": 56.67,
             "y": 210
@@ -35570,86 +35374,6 @@
               "name": "quote_body_text",
               "max_length": 130,
               "min_length": 50
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 300
-              },
-              "size": {
-                "width": 520,
-                "height": 32
-              },
-              "rotation": 0,
-              "font": {
-                "size": 22,
-                "family": "Lato Bold",
-                "color": "#000000",
-                "line_height": 1.29,
-                "letter_spacing": 0.41,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Alex Morgan",
-                  "font": {
-                    "size": 22,
-                    "family": "Lato Bold",
-                    "color": "#000000",
-                    "line_height": 1.29,
-                    "letter_spacing": 0.41,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "max_length": 28,
-              "min_length": 6
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 334
-              },
-              "size": {
-                "width": 520,
-                "height": 24
-              },
-              "rotation": 0,
-              "font": {
-                "size": 16,
-                "family": "Lato",
-                "color": "#2E3545",
-                "line_height": 1.29,
-                "letter_spacing": 0.28
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Chief Executive Officer",
-                  "font": {
-                    "size": 16,
-                    "family": "Lato",
-                    "color": "#2E3545",
-                    "line_height": 1.29,
-                    "letter_spacing": 0.28
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "max_length": 40,
-              "min_length": 6
             }
           ]
         },
@@ -36547,7 +36271,7 @@
     },
     {
       "id": "title_quote_with_portrait_3397_pv01",
-      "description": "Presenter avatar video version: Testimonial or leadership quote slide featuring a prominent statement, clear attribution, and an expressive portrait for human-centered storytelling.",
+      "description": "Presenter avatar video version: Testimonial or leadership quote slide featuring a prominent statement and an expressive portrait for human-centered storytelling.",
       "components": [
         {
           "id": "corner_accent_background_pv",
@@ -36670,7 +36394,7 @@
         },
         {
           "id": "framed_quote_panel_pv",
-          "description": "A pale framed quote panel spans the lower center with a decorative quote mark and author line.",
+          "description": "A pale framed quote panel spans the lower center with a decorative quote mark.",
           "position": {
             "x": 56.67,
             "y": 279.58
@@ -36788,46 +36512,6 @@
               "name": "quote_body_text",
               "max_length": 91,
               "min_length": 46
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 275.66,
-                "y": 206.78
-              },
-              "size": {
-                "width": 330,
-                "height": 34
-              },
-              "font": {
-                "size": 23.1,
-                "family": "Lato Bold",
-                "color": "#000000",
-                "bold": true,
-                "line_height": 1.29,
-                "letter_spacing": 0.41
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "William Clement Stone",
-                  "font": {
-                    "size": 23.1,
-                    "family": "Lato Bold",
-                    "color": "#000000",
-                    "bold": true,
-                    "line_height": 1.29,
-                    "letter_spacing": 0.41
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "max_length": 21,
-              "min_length": 11
             }
           ]
         },
@@ -38851,7 +38535,7 @@
         },
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 476,
             "y": 213
@@ -38976,84 +38660,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 278
-              },
-              "size": {
-                "width": 624,
-                "height": 26
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "Lato",
-                "color": "#000000",
-                "line_height": 1.29,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "Lato",
-                    "color": "#000000",
-                    "line_height": 1.29,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 306
-              },
-              "size": {
-                "width": 624,
-                "height": 21
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Lato",
-                "color": "#000000",
-                "line_height": 1.29,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "Lato",
-                    "color": "#000000",
-                    "line_height": 1.29,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         },

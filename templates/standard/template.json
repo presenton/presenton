@@ -832,198 +832,9 @@
       ]
     },
     {
-      "id": "metadata_card",
+      "id": "center_info_card",
       "description": "Outlined horizontal card with a square mark on the left and two text lines aligned beside it.",
       "variants": [
-        {
-          "id": "metadata_card",
-          "description": "Outlined horizontal card with a square mark on the left and two text lines aligned beside it.",
-          "position": {
-            "x": 696,
-            "y": 379.66
-          },
-          "elements": [
-            {
-              "type": "container",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 400,
-                "height": 90
-              },
-              "fill": {
-                "color": "#FFFFFF"
-              },
-              "stroke": {
-                "color": "#E5E7EB",
-                "width": 1
-              },
-              "shadow": {
-                "color": "#000000",
-                "blur": 24,
-                "opacity": 0.08,
-                "offset_x": 0,
-                "offset_y": 10
-              },
-              "padding": {
-                "top": 13,
-                "right": 21,
-                "bottom": 13,
-                "left": 21
-              },
-              "child": {
-                "type": "flex",
-                "direction": "row",
-                "align_items": "center",
-                "justify_content": "flex-start",
-                "gap": 16,
-                "children": [
-                  {
-                    "type": "container",
-                    "size": {
-                      "width": 64,
-                      "height": 64
-                    },
-                    "alignment": {
-                      "horizontal": "center",
-                      "vertical": "middle"
-                    },
-                    "fill": {
-                      "color": "#1B8C2D"
-                    },
-                    "border_radius": {
-                      "tl": 9.6,
-                      "tr": 9.6,
-                      "bl": 9.6,
-                      "br": 9.6
-                    },
-                    "child": {
-                      "type": "text",
-                      "size": {
-                        "width": 50,
-                        "height": 33
-                      },
-                      "font": {
-                        "size": 22,
-                        "family": "Playfair Display",
-                        "color": "#FFFFFF",
-                        "bold": true,
-                        "line_height": 1.2,
-                        "letter_spacing": 0.55
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "PDT",
-                          "font": {
-                            "size": 22,
-                            "family": "Playfair Display",
-                            "color": "#FFFFFF",
-                            "bold": true,
-                            "line_height": 1.2,
-                            "letter_spacing": 0.55
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "square_mark_text",
-                      "max_length": 3,
-                      "min_length": 2
-                    }
-                  },
-                  {
-                    "type": "flex",
-                    "size": {
-                      "width": 190,
-                      "height": 50
-                    },
-                    "direction": "column",
-                    "align_items": "flex-start",
-                    "justify_content": "center",
-                    "gap": 2,
-                    "children": [
-                      {
-                        "type": "text",
-                        "size": {
-                          "width": 190,
-                          "height": 28
-                        },
-                        "font": {
-                          "size": 22,
-                          "family": "Playfair Display",
-                          "color": "#111827",
-                          "line_height": 1
-                        },
-                        "alignment": {
-                          "horizontal": "left",
-                          "vertical": "middle"
-                        },
-                        "runs": [
-                          {
-                            "text": "Pitch Deck Team",
-                            "font": {
-                              "size": 22,
-                              "family": "Playfair Display",
-                              "color": "#111827",
-                              "line_height": 1
-                            }
-                          }
-                        ],
-                        "decorative": false,
-                        "name": "card_primary_label",
-                        "max_length": 15,
-                        "min_length": 8
-                      },
-                      {
-                        "type": "text",
-                        "size": {
-                          "width": 190,
-                          "height": 19
-                        },
-                        "font": {
-                          "size": 15,
-                          "family": "Playfair Display",
-                          "color": "#1B8C2D",
-                          "line_height": 1
-                        },
-                        "alignment": {
-                          "horizontal": "left",
-                          "vertical": "middle"
-                        },
-                        "runs": [
-                          {
-                            "text": "December 22, 2025",
-                            "font": {
-                              "size": 15,
-                              "family": "Playfair Display",
-                              "color": "#1B8C2D",
-                              "line_height": 1
-                            }
-                          }
-                        ],
-                        "decorative": false,
-                        "name": "card_secondary_label",
-                        "max_length": 17,
-                        "min_length": 9
-                      }
-                    ],
-                    "name": "card_text_column",
-                    "max_children": 2,
-                    "min_children": 2
-                  }
-                ],
-                "name": "card_horizontal_content",
-                "max_children": 2,
-                "min_children": 2
-              }
-            }
-          ]
-        },
         {
           "id": "center_info_card",
           "description": "Centered horizontal card overlays the image area with a left icon block and right-aligned text stack.",
@@ -1256,7 +1067,7 @@
       "variants": [
         {
           "id": "right_text_column",
-          "description": "Right-side text column with a large heading and three stacked information groups separated by thin rules.",
+          "description": "Right-side text column with a large heading and three stacked label-and-value detail groups separated by thin rules.",
           "position": {
             "x": 744,
             "y": 40
@@ -1285,7 +1096,7 @@
               },
               "runs": [
                 {
-                  "text": "Let’s Get in\nTouch with Us",
+                  "text": "Key Details\nat a Glance",
                   "font": {
                     "size": 64,
                     "family": "Playfair Display",
@@ -1333,7 +1144,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Address",
+                      "text": "Scope",
                       "font": {
                         "size": 24,
                         "family": "Playfair Display",
@@ -1370,7 +1181,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Boston, Downtown Main Street 233, New York, US",
+                      "text": "Three residential and two commercial sites",
                       "font": {
                         "size": 18,
                         "family": "Playfair Display",
@@ -1428,7 +1239,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Phone",
+                      "text": "Timeline",
                       "font": {
                         "size": 24,
                         "family": "Playfair Display",
@@ -1465,7 +1276,7 @@
                   },
                   "runs": [
                     {
-                      "text": "+1234 2345 1234",
+                      "text": "Q3 2026 to Q1 2027",
                       "font": {
                         "size": 18,
                         "family": "Playfair Display",
@@ -1523,7 +1334,7 @@
                   },
                   "runs": [
                     {
-                      "text": "E-mail:",
+                      "text": "Next Step",
                       "font": {
                         "size": 24,
                         "family": "Playfair Display",
@@ -1560,7 +1371,7 @@
                   },
                   "runs": [
                     {
-                      "text": "mail@company.com",
+                      "text": "Schedule the review meeting",
                       "font": {
                         "size": 18,
                         "family": "Playfair Display",
@@ -9554,11 +9365,11 @@
     },
     {
       "id": "framed_quote_panel_pv",
-      "description": "Card with accent edge, quote and attribution.",
+      "description": "Card with accent edge and quote.",
       "variants": [
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 213
@@ -9683,84 +9494,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 276
-              },
-              "size": {
-                "width": 624,
-                "height": 28
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "Playfair Display",
-                "color": "#000000",
-                "line_height": 1.4,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "Playfair Display",
-                    "color": "#000000",
-                    "line_height": 1.4,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 306
-              },
-              "size": {
-                "width": 624,
-                "height": 22
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Playfair Display",
-                "color": "#000000",
-                "line_height": 1.4,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "Playfair Display",
-                    "color": "#000000",
-                    "line_height": 1.4,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         }
@@ -10947,201 +10680,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "metadata_card_pv",
-      "description": "Outlined horizontal card with a square mark on the left and two text lines aligned beside it.",
-      "variants": [
-        {
-          "id": "metadata_card_pv",
-          "description": "Outlined horizontal card with a square mark on the left and two text lines aligned beside it.",
-          "position": {
-            "x": 696,
-            "y": 379.66
-          },
-          "elements": [
-            {
-              "type": "container",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 400,
-                "height": 90
-              },
-              "fill": {
-                "color": "#FFFFFF"
-              },
-              "stroke": {
-                "color": "#E5E7EB",
-                "width": 1
-              },
-              "shadow": {
-                "color": "#000000",
-                "blur": 24,
-                "opacity": 0.08,
-                "offset_x": 0,
-                "offset_y": 10
-              },
-              "padding": {
-                "top": 13,
-                "right": 21,
-                "bottom": 13,
-                "left": 21
-              },
-              "child": {
-                "type": "flex",
-                "direction": "row",
-                "align_items": "center",
-                "justify_content": "flex-start",
-                "gap": 16,
-                "children": [
-                  {
-                    "type": "container",
-                    "size": {
-                      "width": 64,
-                      "height": 64
-                    },
-                    "alignment": {
-                      "horizontal": "center",
-                      "vertical": "middle"
-                    },
-                    "fill": {
-                      "color": "#1B8C2D"
-                    },
-                    "border_radius": {
-                      "tl": 9.6,
-                      "tr": 9.6,
-                      "bl": 9.6,
-                      "br": 9.6
-                    },
-                    "child": {
-                      "type": "text",
-                      "size": {
-                        "width": 50,
-                        "height": 33
-                      },
-                      "font": {
-                        "size": 22,
-                        "family": "Playfair Display",
-                        "color": "#FFFFFF",
-                        "bold": true,
-                        "line_height": 1.2,
-                        "letter_spacing": 0.55
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "PDT",
-                          "font": {
-                            "size": 22,
-                            "family": "Playfair Display",
-                            "color": "#FFFFFF",
-                            "bold": true,
-                            "line_height": 1.2,
-                            "letter_spacing": 0.55
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "square_mark_text",
-                      "max_length": 3,
-                      "min_length": 2
-                    }
-                  },
-                  {
-                    "type": "flex",
-                    "size": {
-                      "width": 190,
-                      "height": 50
-                    },
-                    "direction": "column",
-                    "align_items": "flex-start",
-                    "justify_content": "center",
-                    "gap": 2,
-                    "children": [
-                      {
-                        "type": "text",
-                        "size": {
-                          "width": 190,
-                          "height": 28
-                        },
-                        "font": {
-                          "size": 22,
-                          "family": "Playfair Display",
-                          "color": "#111827",
-                          "line_height": 1
-                        },
-                        "alignment": {
-                          "horizontal": "left",
-                          "vertical": "middle"
-                        },
-                        "runs": [
-                          {
-                            "text": "Pitch Deck Team",
-                            "font": {
-                              "size": 22,
-                              "family": "Playfair Display",
-                              "color": "#111827",
-                              "line_height": 1
-                            }
-                          }
-                        ],
-                        "decorative": false,
-                        "name": "card_primary_label",
-                        "max_length": 15,
-                        "min_length": 8
-                      },
-                      {
-                        "type": "text",
-                        "size": {
-                          "width": 190,
-                          "height": 19
-                        },
-                        "font": {
-                          "size": 15,
-                          "family": "Playfair Display",
-                          "color": "#1B8C2D",
-                          "line_height": 1
-                        },
-                        "alignment": {
-                          "horizontal": "left",
-                          "vertical": "middle"
-                        },
-                        "runs": [
-                          {
-                            "text": "December 22, 2025",
-                            "font": {
-                              "size": 15,
-                              "family": "Playfair Display",
-                              "color": "#1B8C2D",
-                              "line_height": 1
-                            }
-                          }
-                        ],
-                        "decorative": false,
-                        "name": "card_secondary_label",
-                        "max_length": 17,
-                        "min_length": 9
-                      }
-                    ],
-                    "name": "card_text_column",
-                    "max_children": 2,
-                    "min_children": 2
-                  }
-                ],
-                "name": "card_horizontal_content",
-                "max_children": 2,
-                "min_children": 2
-              }
-            }
-          ]
-        }
-      ]
     }
   ],
   "layouts": [
@@ -11302,195 +10840,6 @@
               "name": "intro_text_column",
               "max_children": 2,
               "min_children": 2
-            }
-          ]
-        },
-        {
-          "id": "metadata_card",
-          "description": "Outlined horizontal card with a square mark on the left and two text lines aligned beside it.",
-          "position": {
-            "x": 696,
-            "y": 379.66
-          },
-          "elements": [
-            {
-              "type": "container",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 400,
-                "height": 90
-              },
-              "fill": {
-                "color": "#FFFFFF"
-              },
-              "stroke": {
-                "color": "#E5E7EB",
-                "width": 1
-              },
-              "shadow": {
-                "color": "#000000",
-                "blur": 24,
-                "opacity": 0.08,
-                "offset_x": 0,
-                "offset_y": 10
-              },
-              "padding": {
-                "top": 13,
-                "right": 21,
-                "bottom": 13,
-                "left": 21
-              },
-              "child": {
-                "type": "flex",
-                "direction": "row",
-                "align_items": "center",
-                "justify_content": "flex-start",
-                "gap": 16,
-                "children": [
-                  {
-                    "type": "container",
-                    "size": {
-                      "width": 64,
-                      "height": 64
-                    },
-                    "alignment": {
-                      "horizontal": "center",
-                      "vertical": "middle"
-                    },
-                    "fill": {
-                      "color": "#1B8C2D"
-                    },
-                    "border_radius": {
-                      "tl": 9.6,
-                      "tr": 9.6,
-                      "bl": 9.6,
-                      "br": 9.6
-                    },
-                    "child": {
-                      "type": "text",
-                      "size": {
-                        "width": 50,
-                        "height": 33
-                      },
-                      "font": {
-                        "size": 22,
-                        "family": "Playfair Display",
-                        "color": "#FFFFFF",
-                        "bold": true,
-                        "line_height": 1.2,
-                        "letter_spacing": 0.55
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "PDT",
-                          "font": {
-                            "size": 22,
-                            "family": "Playfair Display",
-                            "color": "#FFFFFF",
-                            "bold": true,
-                            "line_height": 1.2,
-                            "letter_spacing": 0.55
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "square_mark_text",
-                      "max_length": 3,
-                      "min_length": 2
-                    }
-                  },
-                  {
-                    "type": "flex",
-                    "size": {
-                      "width": 190,
-                      "height": 50
-                    },
-                    "direction": "column",
-                    "align_items": "flex-start",
-                    "justify_content": "center",
-                    "gap": 2,
-                    "children": [
-                      {
-                        "type": "text",
-                        "size": {
-                          "width": 190,
-                          "height": 28
-                        },
-                        "font": {
-                          "size": 22,
-                          "family": "Playfair Display",
-                          "color": "#111827",
-                          "line_height": 1
-                        },
-                        "alignment": {
-                          "horizontal": "left",
-                          "vertical": "middle"
-                        },
-                        "runs": [
-                          {
-                            "text": "Pitch Deck Team",
-                            "font": {
-                              "size": 22,
-                              "family": "Playfair Display",
-                              "color": "#111827",
-                              "line_height": 1
-                            }
-                          }
-                        ],
-                        "decorative": false,
-                        "name": "card_primary_label",
-                        "max_length": 15,
-                        "min_length": 8
-                      },
-                      {
-                        "type": "text",
-                        "size": {
-                          "width": 190,
-                          "height": 19
-                        },
-                        "font": {
-                          "size": 15,
-                          "family": "Playfair Display",
-                          "color": "#1B8C2D",
-                          "line_height": 1
-                        },
-                        "alignment": {
-                          "horizontal": "left",
-                          "vertical": "middle"
-                        },
-                        "runs": [
-                          {
-                            "text": "December 22, 2025",
-                            "font": {
-                              "size": 15,
-                              "family": "Playfair Display",
-                              "color": "#1B8C2D",
-                              "line_height": 1
-                            }
-                          }
-                        ],
-                        "decorative": false,
-                        "name": "card_secondary_label",
-                        "max_length": 17,
-                        "min_length": 9
-                      }
-                    ],
-                    "name": "card_text_column",
-                    "max_children": 2,
-                    "min_children": 2
-                  }
-                ],
-                "name": "card_horizontal_content",
-                "max_children": 2,
-                "min_children": 2
-              }
             }
           ]
         }
@@ -11678,7 +11027,7 @@
     },
     {
       "id": "left_image_right_details_2189",
-      "description": "A split slide layout with a large visual panel on the left and a structured text column on the right.",
+      "description": "A split slide layout with a large visual panel on the left and a heading with three labeled detail rows (label and short value) on the right.",
       "components": [
         {
           "id": "plain_background",
@@ -11746,7 +11095,7 @@
         },
         {
           "id": "right_text_column",
-          "description": "Right-side text column with a large heading and three stacked information groups separated by thin rules.",
+          "description": "Right-side text column with a large heading and three stacked label-and-value detail groups separated by thin rules.",
           "position": {
             "x": 744,
             "y": 40
@@ -11775,7 +11124,7 @@
               },
               "runs": [
                 {
-                  "text": "Let’s Get in\nTouch with Us",
+                  "text": "Key Details\nat a Glance",
                   "font": {
                     "size": 64,
                     "family": "Playfair Display",
@@ -11823,7 +11172,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Address",
+                      "text": "Scope",
                       "font": {
                         "size": 24,
                         "family": "Playfair Display",
@@ -11860,7 +11209,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Boston, Downtown Main Street 233, New York, US",
+                      "text": "Three residential and two commercial sites",
                       "font": {
                         "size": 18,
                         "family": "Playfair Display",
@@ -11918,7 +11267,7 @@
                   },
                   "runs": [
                     {
-                      "text": "Phone",
+                      "text": "Timeline",
                       "font": {
                         "size": 24,
                         "family": "Playfair Display",
@@ -11955,7 +11304,7 @@
                   },
                   "runs": [
                     {
-                      "text": "+1234 2345 1234",
+                      "text": "Q3 2026 to Q1 2027",
                       "font": {
                         "size": 18,
                         "family": "Playfair Display",
@@ -12013,7 +11362,7 @@
                   },
                   "runs": [
                     {
-                      "text": "E-mail:",
+                      "text": "Next Step",
                       "font": {
                         "size": 24,
                         "family": "Playfair Display",
@@ -12050,7 +11399,7 @@
                   },
                   "runs": [
                     {
-                      "text": "mail@company.com",
+                      "text": "Schedule the review meeting",
                       "font": {
                         "size": 18,
                         "family": "Playfair Display",
@@ -20837,7 +20186,7 @@
         },
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 213
@@ -20962,84 +20311,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 276
-              },
-              "size": {
-                "width": 624,
-                "height": 28
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "Playfair Display",
-                "color": "#000000",
-                "line_height": 1.4,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "Playfair Display",
-                    "color": "#000000",
-                    "line_height": 1.4,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 306
-              },
-              "size": {
-                "width": 624,
-                "height": 22
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Playfair Display",
-                "color": "#000000",
-                "line_height": 1.4,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "Playfair Display",
-                    "color": "#000000",
-                    "line_height": 1.4,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         },
@@ -22518,195 +21789,6 @@
               "name": "intro_text_column",
               "max_children": 2,
               "min_children": 2
-            }
-          ]
-        },
-        {
-          "id": "metadata_card_pv",
-          "description": "Outlined horizontal card with a square mark on the left and two text lines aligned beside it.",
-          "position": {
-            "x": 696,
-            "y": 379.66
-          },
-          "elements": [
-            {
-              "type": "container",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 400,
-                "height": 90
-              },
-              "fill": {
-                "color": "#FFFFFF"
-              },
-              "stroke": {
-                "color": "#E5E7EB",
-                "width": 1
-              },
-              "shadow": {
-                "color": "#000000",
-                "blur": 24,
-                "opacity": 0.08,
-                "offset_x": 0,
-                "offset_y": 10
-              },
-              "padding": {
-                "top": 13,
-                "right": 21,
-                "bottom": 13,
-                "left": 21
-              },
-              "child": {
-                "type": "flex",
-                "direction": "row",
-                "align_items": "center",
-                "justify_content": "flex-start",
-                "gap": 16,
-                "children": [
-                  {
-                    "type": "container",
-                    "size": {
-                      "width": 64,
-                      "height": 64
-                    },
-                    "alignment": {
-                      "horizontal": "center",
-                      "vertical": "middle"
-                    },
-                    "fill": {
-                      "color": "#1B8C2D"
-                    },
-                    "border_radius": {
-                      "tl": 9.6,
-                      "tr": 9.6,
-                      "bl": 9.6,
-                      "br": 9.6
-                    },
-                    "child": {
-                      "type": "text",
-                      "size": {
-                        "width": 50,
-                        "height": 33
-                      },
-                      "font": {
-                        "size": 22,
-                        "family": "Playfair Display",
-                        "color": "#FFFFFF",
-                        "bold": true,
-                        "line_height": 1.2,
-                        "letter_spacing": 0.55
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "PDT",
-                          "font": {
-                            "size": 22,
-                            "family": "Playfair Display",
-                            "color": "#FFFFFF",
-                            "bold": true,
-                            "line_height": 1.2,
-                            "letter_spacing": 0.55
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "square_mark_text",
-                      "max_length": 3,
-                      "min_length": 2
-                    }
-                  },
-                  {
-                    "type": "flex",
-                    "size": {
-                      "width": 190,
-                      "height": 50
-                    },
-                    "direction": "column",
-                    "align_items": "flex-start",
-                    "justify_content": "center",
-                    "gap": 2,
-                    "children": [
-                      {
-                        "type": "text",
-                        "size": {
-                          "width": 190,
-                          "height": 28
-                        },
-                        "font": {
-                          "size": 22,
-                          "family": "Playfair Display",
-                          "color": "#111827",
-                          "line_height": 1
-                        },
-                        "alignment": {
-                          "horizontal": "left",
-                          "vertical": "middle"
-                        },
-                        "runs": [
-                          {
-                            "text": "Pitch Deck Team",
-                            "font": {
-                              "size": 22,
-                              "family": "Playfair Display",
-                              "color": "#111827",
-                              "line_height": 1
-                            }
-                          }
-                        ],
-                        "decorative": false,
-                        "name": "card_primary_label",
-                        "max_length": 15,
-                        "min_length": 8
-                      },
-                      {
-                        "type": "text",
-                        "size": {
-                          "width": 190,
-                          "height": 19
-                        },
-                        "font": {
-                          "size": 15,
-                          "family": "Playfair Display",
-                          "color": "#1B8C2D",
-                          "line_height": 1
-                        },
-                        "alignment": {
-                          "horizontal": "left",
-                          "vertical": "middle"
-                        },
-                        "runs": [
-                          {
-                            "text": "December 22, 2025",
-                            "font": {
-                              "size": 15,
-                              "family": "Playfair Display",
-                              "color": "#1B8C2D",
-                              "line_height": 1
-                            }
-                          }
-                        ],
-                        "decorative": false,
-                        "name": "card_secondary_label",
-                        "max_length": 17,
-                        "min_length": 9
-                      }
-                    ],
-                    "name": "card_text_column",
-                    "max_children": 2,
-                    "min_children": 2
-                  }
-                ],
-                "name": "card_horizontal_content",
-                "max_children": 2,
-                "min_children": 2
-              }
             }
           ]
         }

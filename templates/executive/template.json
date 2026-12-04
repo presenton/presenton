@@ -11533,11 +11533,11 @@
     },
     {
       "id": "profile_cards_row",
-      "description": "A horizontal card row with circular portraits above pale panels and centered name and role text.",
+      "description": "A horizontal card row with circular portraits above pale panels and centered role text.",
       "variants": [
         {
           "id": "profile_cards_row",
-          "description": "A horizontal card row with circular portraits above pale panels and centered name and role text.",
+          "description": "A horizontal card row with circular portraits above pale panels and centered role text.",
           "position": {
             "x": 35.31,
             "y": 219.27
@@ -11661,49 +11661,8 @@
                     {
                       "type": "text",
                       "position": {
-                        "x": 1.47,
-                        "y": 329.79
-                      },
-                      "size": {
-                        "width": 266.75,
-                        "height": 33.31
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 17.78,
-                        "family": "Montserrat Bold",
-                        "color": "#000000",
-                        "bold": true,
-                        "line_height": 1.45,
-                        "letter_spacing": 0.11
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Lorem ipsum",
-                          "font": {
-                            "size": 17.78,
-                            "family": "Montserrat Bold",
-                            "color": "#000000",
-                            "bold": true,
-                            "line_height": 1.45,
-                            "letter_spacing": 0.11
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "profile_name",
-                      "max_length": 24,
-                      "min_length": 6
-                    },
-                    {
-                      "type": "text",
-                      "position": {
                         "x": 35.61,
-                        "y": 361.18
+                        "y": 329.79
                       },
                       "size": {
                         "width": 208.71,
@@ -15772,11 +15731,11 @@
     },
     {
       "id": "framed_quote_panel_pv",
-      "description": "Card with accent edge, quote and attribution.",
+      "description": "Card with accent edge and quote.",
       "variants": [
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 213
@@ -15901,84 +15860,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 276
-              },
-              "size": {
-                "width": 624,
-                "height": 28
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "Montserrat",
-                "color": "#000000",
-                "line_height": 1.4,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "Montserrat",
-                    "color": "#000000",
-                    "line_height": 1.4,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 306
-              },
-              "size": {
-                "width": 624,
-                "height": 22
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Montserrat",
-                "color": "#000000",
-                "line_height": 1.4,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "Montserrat",
-                    "color": "#000000",
-                    "line_height": 1.4,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         }
@@ -25930,7 +25811,7 @@
         },
         {
           "id": "profile_cards_row",
-          "description": "A horizontal card row with circular portraits above pale panels and centered name and role text.",
+          "description": "A horizontal card row with circular portraits above pale panels and centered role text.",
           "position": {
             "x": 35.31,
             "y": 219.27
@@ -26054,49 +25935,8 @@
                     {
                       "type": "text",
                       "position": {
-                        "x": 1.47,
-                        "y": 329.79
-                      },
-                      "size": {
-                        "width": 266.75,
-                        "height": 33.31
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 17.78,
-                        "family": "Montserrat Bold",
-                        "color": "#000000",
-                        "bold": true,
-                        "line_height": 1.45,
-                        "letter_spacing": 0.11
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Lorem ipsum",
-                          "font": {
-                            "size": 17.78,
-                            "family": "Montserrat Bold",
-                            "color": "#000000",
-                            "bold": true,
-                            "line_height": 1.45,
-                            "letter_spacing": 0.11
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "profile_name",
-                      "max_length": 24,
-                      "min_length": 6
-                    },
-                    {
-                      "type": "text",
-                      "position": {
                         "x": 35.61,
-                        "y": 361.18
+                        "y": 329.79
                       },
                       "size": {
                         "width": 208.71,
@@ -32791,7 +32631,7 @@
         },
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 213
@@ -32916,84 +32756,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 276
-              },
-              "size": {
-                "width": 624,
-                "height": 28
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "Montserrat",
-                "color": "#000000",
-                "line_height": 1.4,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "Montserrat",
-                    "color": "#000000",
-                    "line_height": 1.4,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 306
-              },
-              "size": {
-                "width": 624,
-                "height": 22
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Montserrat",
-                "color": "#000000",
-                "line_height": 1.4,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "Montserrat",
-                    "color": "#000000",
-                    "line_height": 1.4,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         },

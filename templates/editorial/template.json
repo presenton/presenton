@@ -9226,7 +9226,7 @@
         },
         {
           "id": "portrait_cards_row",
-          "description": "Flexible horizontal card area with rounded image portraits, decorative lower fades, and stacked name and role captions.",
+          "description": "Flexible horizontal card area with rounded image portraits, decorative lower fades, and role captions.",
           "position": {
             "x": 81.69,
             "y": 297.68
@@ -9315,47 +9315,6 @@
                       "position": {
                         "x": 8.28,
                         "y": 236.13
-                      },
-                      "size": {
-                        "width": 189.46,
-                        "height": 20.17
-                      },
-                      "font": {
-                        "size": 16.92,
-                        "family": "DM Sans Bold",
-                        "color": "#FFFFFF",
-                        "bold": true,
-                        "line_height": 1.19,
-                        "letter_spacing": 0.25
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Emman Johnson",
-                          "font": {
-                            "size": 16.92,
-                            "family": "DM Sans Bold",
-                            "color": "#FFFFFF",
-                            "bold": true,
-                            "line_height": 1.19,
-                            "letter_spacing": 0.25
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "person_name",
-                      "max_length": 15,
-                      "min_length": 6,
-                      "rotation": 0
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 8.28,
-                        "y": 259.04
                       },
                       "size": {
                         "width": 198.95,
@@ -15754,11 +15713,11 @@
     },
     {
       "id": "framed_quote_panel_pv",
-      "description": "Card with accent edge, quote and attribution.",
+      "description": "Card with accent edge and quote.",
       "variants": [
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 144
@@ -15883,84 +15842,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 281
-              },
-              "size": {
-                "width": 624,
-                "height": 24
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "DM Sans",
-                "color": "#000000",
-                "line_height": 1.19,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "DM Sans",
-                    "color": "#000000",
-                    "line_height": 1.19,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 307
-              },
-              "size": {
-                "width": 624,
-                "height": 19
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "DM Sans",
-                "color": "#000000",
-                "line_height": 1.19,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "DM Sans",
-                    "color": "#000000",
-                    "line_height": 1.19,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         }
@@ -28182,7 +28063,7 @@
     },
     {
       "id": "large_text_block_with_side_image",
-      "description": "Two-column layout with one large emphasized text block and small attribution text on the left and one tall image panel on the right.",
+      "description": "Two-column layout with one large emphasized quote text block on the left and one tall image panel on the right.",
       "components": [
         {
           "id": "full_slide_background",
@@ -29712,7 +29593,7 @@
         },
         {
           "id": "portrait_cards_row",
-          "description": "Flexible horizontal card area with rounded image portraits, decorative lower fades, and stacked name and role captions.",
+          "description": "Flexible horizontal card area with rounded image portraits, decorative lower fades, and role captions.",
           "position": {
             "x": 81.69,
             "y": 297.68
@@ -29801,47 +29682,6 @@
                       "position": {
                         "x": 8.28,
                         "y": 236.13
-                      },
-                      "size": {
-                        "width": 189.46,
-                        "height": 20.17
-                      },
-                      "font": {
-                        "size": 16.92,
-                        "family": "DM Sans Bold",
-                        "color": "#FFFFFF",
-                        "bold": true,
-                        "line_height": 1.19,
-                        "letter_spacing": 0.25
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "Emman Johnson",
-                          "font": {
-                            "size": 16.92,
-                            "family": "DM Sans Bold",
-                            "color": "#FFFFFF",
-                            "bold": true,
-                            "line_height": 1.19,
-                            "letter_spacing": 0.25
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "person_name",
-                      "max_length": 15,
-                      "min_length": 6,
-                      "rotation": 0
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 8.28,
-                        "y": 259.04
                       },
                       "size": {
                         "width": 198.95,
@@ -33135,7 +32975,7 @@
         },
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 144
@@ -33260,84 +33100,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 281
-              },
-              "size": {
-                "width": 624,
-                "height": 24
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "DM Sans",
-                "color": "#000000",
-                "line_height": 1.19,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "DM Sans",
-                    "color": "#000000",
-                    "line_height": 1.19,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 307
-              },
-              "size": {
-                "width": 624,
-                "height": 19
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "DM Sans",
-                "color": "#000000",
-                "line_height": 1.19,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "DM Sans",
-                    "color": "#000000",
-                    "line_height": 1.19,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         },
