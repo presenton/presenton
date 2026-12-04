@@ -276,7 +276,8 @@
     "addPortrait": "Add a presenter photo first, on the Presenter step.",
     "needsNarration": "Presenter videos need up-to-date narration first. Narrate the slides again, then retry.",
     "presenterVideosFailed": "{count} presenter video didn’t render. Retry to render it again. | {count} presenter videos didn’t render. Retry to render them again.",
-    "interrupted": "Interrupted, retry to continue"
+    "interrupted": "Interrupted, retry to continue",
+    "voiceSlidesFailed": "{count} slide couldn’t be narrated. Retry to record it. | {count} slides couldn’t be narrated. Retry to record them."
   },
   "animation": {
     "failed": "Animation planning failed",

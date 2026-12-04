@@ -21,12 +21,13 @@ import hashlib
 import json
 import logging
 import os
+import random
 import struct
 import uuid
 from dataclasses import dataclass, field
 from typing import Any, Optional, Sequence
 
-from openai import APIStatusError, AsyncOpenAI
+from openai import APIConnectionError, APIStatusError, AsyncOpenAI
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import select
 
@@ -67,6 +68,34 @@ from utils.vertex_tts import (
 LOGGER = logging.getLogger(__name__)
 
 SPEAKER_NOTE_TTS_CONCURRENCY = 4
+# A slide the provider turned away for a passing reason (rate limit, too many
+# requests in flight, a 5xx, a dropped connection) is asked for again, one at a
+# time, up to this many times, waiting longer before each attempt.
+SPEAKER_NOTE_TTS_MAX_ATTEMPTS = 5
+SPEAKER_NOTE_TTS_RETRY_BASE_DELAY = 2.0
+SPEAKER_NOTE_TTS_RETRY_MAX_DELAY = 30.0
+_RETRYABLE_STATUS_CODES = frozenset({408, 409, 425, 429, 500, 502, 503, 504, 529})
+_THROTTLE_HINTS = (
+    "in-flight",
+    "in flight",
+    "rate limit",
+    "rate-limit",
+    "ratelimit",
+    "too many requests",
+    "resource_exhausted",
+    "resource exhausted",
+    "overloaded",
+)
+_TRANSIENT_HINTS = _THROTTLE_HINTS + (
+    "try again",
+    "retry after",
+    "temporarily",
+    "timed out",
+    "timeout",
+    "returned no audio",
+    "without audio",
+)
+_DEFERRED = object()
 SPEAKER_NOTE_TTS_FORMAT = "mp3"
 # Raw 16-bit samples, which some speech models (Gemini, on OpenRouter) send
 # instead of any container. Wrapped as WAV before they are stored.
@@ -162,6 +191,10 @@ class SpeakerNoteAudioGenerationResult:
     generated_slide_indexes: list[int] = field(default_factory=list)
     reused_slide_indexes: list[int] = field(default_factory=list)
     skipped: list[dict[str, Any]] = field(default_factory=list)
+    # Slides the speech provider failed to read, even after retries. They are
+    # also listed in `skipped` with the provider's reason; this says which of
+    # the skipped slides are worth asking for again.
+    failed_slide_indexes: list[int] = field(default_factory=list)
 
     def summary(self) -> dict[str, Any]:
         return {
@@ -170,6 +203,7 @@ class SpeakerNoteAudioGenerationResult:
             "generated": len(self.generated_slide_indexes),
             "reused": len(self.reused_slide_indexes),
             "skipped": len(self.skipped),
+            "failed": len(self.failed_slide_indexes),
             "total": len(self.audios),
         }
 
@@ -729,6 +763,107 @@ SYNTHESIS_FAILURE_REASON = "The speech provider could not read this slide"
 _SYNTHESIS_FAILURE_REASON_LIMIT = 400
 
 
+def _error_status(error: BaseException) -> Optional[int]:
+    """The HTTP status an OpenAI-compatible or Google client error carries, if any."""
+    for attribute in ("status_code", "code"):
+        value = getattr(error, attribute, None)
+        if isinstance(value, int) and not isinstance(value, bool):
+            return value
+    return None
+
+
+def _error_text(error: BaseException) -> str:
+    if isinstance(error, APIStatusError):
+        return _status_error_payload(error)
+    return f"{error.__class__.__name__} {error}".lower()
+
+
+def _is_throttling_error(error: BaseException) -> bool:
+    """The provider is limiting how much is asked of it at once, not refusing the slide."""
+    status = _error_status(error)
+    if status == 429:
+        return True
+    return status in (None, 402, 403, 503) and any(
+        hint in _error_text(error) for hint in _THROTTLE_HINTS
+    )
+
+
+def _is_transient_synthesis_error(error: BaseException) -> bool:
+    """Whether asking again later could read the slide.
+
+    A configuration problem, a refused transport or an exhausted balance stays
+    the same on the next call and fails at once; a rate limit, a 5xx, a dropped
+    connection or a provider that answered without audio may not. OpenRouter's
+    402 "would exceed your available credits given your current in-flight
+    requests" is a limit on concurrency, not on credit, and is retried.
+    """
+    if isinstance(
+        error,
+        (
+            SpeakerNoteTTSTransportError,
+            SpeakerNoteTTSConfigurationError,
+            VertexTTSConfigurationError,
+        ),
+    ):
+        return False
+    if isinstance(error, (APIConnectionError, asyncio.TimeoutError, ConnectionError)):
+        return True
+    if _is_throttling_error(error):
+        return True
+    status = _error_status(error)
+    if status is not None:
+        return status in _RETRYABLE_STATUS_CODES or status >= 500
+    return any(hint in _error_text(error) for hint in _TRANSIENT_HINTS)
+
+
+def _retry_after_seconds(error: BaseException) -> Optional[float]:
+    response = getattr(error, "response", None)
+    headers = getattr(response, "headers", None)
+    if not headers:
+        return None
+    try:
+        value = headers.get("retry-after")
+    except Exception:  # noqa: BLE001 - any odd headers object
+        return None
+    try:
+        return max(0.0, float(value)) if value is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _retry_delay(error: BaseException, attempt: int) -> float:
+    """Exponential backoff with jitter, or the provider's Retry-After, capped."""
+    cap = SPEAKER_NOTE_TTS_RETRY_MAX_DELAY
+    asked = _retry_after_seconds(error)
+    if asked is not None:
+        return min(cap, asked)
+    base = SPEAKER_NOTE_TTS_RETRY_BASE_DELAY * (2 ** (attempt - 1))
+    return min(cap, base + random.uniform(0, SPEAKER_NOTE_TTS_RETRY_BASE_DELAY))
+
+
+async def _synthesize_with_retries(text: str, *, config: SpeakerNoteTTSConfig) -> bytes:
+    """Read one slide, asking again after a passing failure."""
+    attempts = max(1, SPEAKER_NOTE_TTS_MAX_ATTEMPTS)
+    for attempt in range(1, attempts + 1):
+        try:
+            return await synthesize_speech(text, config=config)
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:  # noqa: BLE001 - classified here
+            if attempt >= attempts or not _is_transient_synthesis_error(error):
+                raise
+            delay = _retry_delay(error, attempt)
+            LOGGER.warning(
+                "[speaker-notes.tts] attempt %d/%d failed, retrying in %.1fs: %s",
+                attempt,
+                attempts,
+                delay,
+                _provider_message(error),
+            )
+            await asyncio.sleep(delay)
+    raise RuntimeError("unreachable")  # pragma: no cover
+
+
 def _synthesis_failure_reason(error: BaseException) -> str:
     """What to tell the caller about a slide that went unread.
 
@@ -1005,105 +1140,145 @@ async def generate_speaker_note_audios(
                 }
             )
 
-    semaphore = asyncio.Semaphore(max(1, concurrency))
-    completed = 0
+    output_directory = os.path.join(get_audio_directory(), str(presentation.id))
+    total = len(pending)
+    processed = 0
 
-    async def synthesize(position: int) -> bytes:
+    async def report_progress() -> None:
+        nonlocal processed
+        processed += 1
+        if on_progress is not None:
+            await on_progress(processed, total)
+
+    async def store(position: int, audio_bytes: bytes) -> None:
+        """Write one slide's audio and commit it, so it counts even if a later slide fails."""
+        slide = ordered_slides[position]
+        os.makedirs(output_directory, exist_ok=True)
+        audio_format = detect_audio_format(audio_bytes)
+        filename = f"{slide.id}-{target_language.code}-{uuid.uuid4().hex}.{audio_format}"
+        path = os.path.join(output_directory, filename)
+        with open(path, "wb") as audio_file:
+            audio_file.write(audio_bytes)
+
+        record = existing.get(slide.id)
+        previous_path = record.path if record else None
+        if record is None:
+            record = SpeakerNoteAudioModel(
+                presentation=presentation.id,
+                slide=slide.id,
+                slide_index=slide.index,
+                language=target_language.code,
+                language_name=target_language.name,
+                model=config.model,
+                voice=config.voice,
+                text=texts[position],
+                translated=position in translated_positions,
+                source_note_hash=note_digest(slide.speaker_note or ""),
+                path=path,
+                url=_audio_url_for_path(path),
+                format=audio_format,
+                size_bytes=len(audio_bytes),
+                duration_seconds=audio_duration_seconds(audio_bytes, audio_format),
+            )
+            existing[slide.id] = record
+        else:
+            record.slide_index = slide.index
+            record.language_name = target_language.name
+            record.model = config.model
+            record.voice = config.voice
+            record.text = texts[position]
+            record.translated = position in translated_positions
+            record.source_note_hash = note_digest(slide.speaker_note or "")
+            record.path = path
+            record.url = _audio_url_for_path(path)
+            record.format = audio_format
+            record.size_bytes = len(audio_bytes)
+            record.duration_seconds = audio_duration_seconds(audio_bytes, audio_format)
+            record.updated_at = get_current_utc_datetime()
+        sql_session.add(record)
+        await sql_session.commit()
+        # The previous file is replaced rather than overwritten so a client
+        # that cached the old URL never plays stale narration.
+        if previous_path and previous_path != path:
+            _remove_audio_file(previous_path)
+
+        result.generated_slide_indexes.append(slide.index)
+        await report_progress()
+
+    async def give_up(position: int, error: BaseException) -> None:
+        slide = ordered_slides[position]
+        if isinstance(error, SpeakerNoteTTSTransportError):
+            # Nothing about this slide caused it and nothing about the next one
+            # will change it, so it is logged flat, without a stack trace.
+            LOGGER.error(
+                "[speaker-notes.tts] synthesis failed slide=%s: %s", slide.id, error
+            )
+        else:
+            LOGGER.error(
+                "[speaker-notes.tts] synthesis failed slide=%s",
+                slide.id,
+                exc_info=error,
+            )
+        result.failed_slide_indexes.append(slide.index)
+        result.skipped.append(
+            {"slide_index": slide.index, "reason": _synthesis_failure_reason(error)}
+        )
+        await report_progress()
+
+    # First pass: several slides at once. A provider that pushes back (rate
+    # limit, too many requests in flight) stops the fan-out: the slides it
+    # turned away, and the ones not started yet, wait for the second pass.
+    semaphore = asyncio.Semaphore(max(1, concurrency))
+    throttled = False
+    deferred: list[int] = []
+
+    async def first_attempt(position: int) -> tuple[int, Any]:
         async with semaphore:
-            return await synthesize_speech(texts[position], config=config)
+            if throttled:
+                return position, _DEFERRED
+            try:
+                return position, await synthesize_speech(texts[position], config=config)
+            except asyncio.CancelledError:
+                raise
+            except Exception as error:  # noqa: BLE001 - classified below
+                return position, error
 
     if pending:
-        results = await asyncio.gather(
-            *(synthesize(position) for position in pending),
-            return_exceptions=True,
-        )
-        output_directory = os.path.join(get_audio_directory(), str(presentation.id))
-        os.makedirs(output_directory, exist_ok=True)
-
-        for position, audio_bytes in zip(pending, results):
-            slide = ordered_slides[position]
-            if isinstance(audio_bytes, BaseException):
-                if isinstance(audio_bytes, asyncio.CancelledError):
-                    raise audio_bytes
-                if isinstance(audio_bytes, SpeakerNoteTTSTransportError):
-                    # Nothing about this slide caused it and nothing about the
-                    # next one will change it, so it is logged flat, once per
-                    # slide, without a stack trace that says the same thing.
-                    LOGGER.error(
-                        "[speaker-notes.tts] synthesis failed slide=%s: %s",
-                        slide.id,
-                        audio_bytes,
-                    )
+        attempts = [asyncio.create_task(first_attempt(p)) for p in pending]
+        try:
+            for finished in asyncio.as_completed(attempts):
+                position, outcome = await finished
+                if outcome is _DEFERRED:
+                    deferred.append(position)
+                elif isinstance(outcome, BaseException):
+                    if _is_transient_synthesis_error(outcome):
+                        if _is_throttling_error(outcome):
+                            throttled = True
+                        LOGGER.warning(
+                            "[speaker-notes.tts] slide=%s will be retried: %s",
+                            ordered_slides[position].id,
+                            _provider_message(outcome),
+                        )
+                        deferred.append(position)
+                    else:
+                        await give_up(position, outcome)
                 else:
-                    LOGGER.exception(
-                        "[speaker-notes.tts] synthesis failed slide=%s", slide.id,
-                        exc_info=audio_bytes,
-                    )
-                result.skipped.append(
-                    {
-                        "slide_index": slide.index,
-                        "reason": _synthesis_failure_reason(audio_bytes),
-                    }
-                )
-                continue
+                    await store(position, outcome)
+        finally:
+            for attempt in attempts:
+                attempt.cancel()
 
-            audio_format = detect_audio_format(audio_bytes)
-            filename = f"{slide.id}-{target_language.code}-{uuid.uuid4().hex}.{audio_format}"
-            path = os.path.join(output_directory, filename)
-            with open(path, "wb") as audio_file:
-                audio_file.write(audio_bytes)
-
-            record = existing.get(slide.id)
-            previous_path = record.path if record else None
-            if record is None:
-                record = SpeakerNoteAudioModel(
-                    presentation=presentation.id,
-                    slide=slide.id,
-                    slide_index=slide.index,
-                    language=target_language.code,
-                    language_name=target_language.name,
-                    model=config.model,
-                    voice=config.voice,
-                    text=texts[position],
-                    translated=position in translated_positions,
-                    source_note_hash=note_digest(slide.speaker_note or ""),
-                    path=path,
-                    url=_audio_url_for_path(path),
-                    format=audio_format,
-                    size_bytes=len(audio_bytes),
-                    duration_seconds=audio_duration_seconds(
-                        audio_bytes, audio_format
-                    ),
-                )
-                existing[slide.id] = record
-            else:
-                record.slide_index = slide.index
-                record.language_name = target_language.name
-                record.model = config.model
-                record.voice = config.voice
-                record.text = texts[position]
-                record.translated = position in translated_positions
-                record.source_note_hash = note_digest(slide.speaker_note or "")
-                record.path = path
-                record.url = _audio_url_for_path(path)
-                record.format = audio_format
-                record.size_bytes = len(audio_bytes)
-                record.duration_seconds = audio_duration_seconds(
-                    audio_bytes, audio_format
-                )
-                record.updated_at = get_current_utc_datetime()
-            sql_session.add(record)
-            # The previous file is replaced rather than overwritten so a client
-            # that cached the old URL never plays stale narration.
-            if previous_path and previous_path != path:
-                _remove_audio_file(previous_path)
-
-            result.generated_slide_indexes.append(slide.index)
-            completed += 1
-            if on_progress is not None:
-                await on_progress(completed, len(pending))
-
-        await sql_session.commit()
+    # Second pass: one slide at a time, with backoff, so a provider that limits
+    # requests in flight is never asked for more than one.
+    for position in sorted(deferred):
+        try:
+            audio_bytes = await _synthesize_with_retries(texts[position], config=config)
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:  # noqa: BLE001 - reported per slide
+            await give_up(position, error)
+            continue
+        await store(position, audio_bytes)
 
     result.audios = await _load_existing_audios(
         sql_session,
@@ -1112,5 +1287,6 @@ async def generate_speaker_note_audios(
     )
     result.generated_slide_indexes.sort()
     result.reused_slide_indexes.sort()
+    result.failed_slide_indexes.sort()
     result.skipped.sort(key=lambda entry: entry["slide_index"])
     return result

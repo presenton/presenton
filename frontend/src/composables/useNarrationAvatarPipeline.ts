@@ -233,7 +233,12 @@ export function useNarrationAvatarPipeline(
       qc.refetchQueries({ queryKey: ttsKeys.status(id.value, narration.language.value) }),
       qc.refetchQueries({ queryKey: videoKeys.all(id.value) }),
     ]).catch(() => undefined)
-    if (mine === run && phase.value === 'voice') enter('avatars')
+    if (mine !== run || phase.value !== 'voice') return
+    // The task completes when some slides could not be read: that is not "done". Retry asks again
+    // for the missing slides only (no `regenerate`), so the ones already recorded aren't paid twice.
+    const failed = narration.lastFailed.value.length
+    if (failed) return fail('voice', i18n.global.t('editor.pipeline.voiceSlidesFailed', { count: failed }, failed))
+    enter('avatars')
   }
 
   watch(

@@ -1,11 +1,11 @@
-import { computed, inject, provide, ref, type InjectionKey, type Ref } from 'vue'
+import { computed, inject, provide, ref, watch, type InjectionKey, type Ref } from 'vue'
 import { i18n } from '@/i18n'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import type { Presentation, Slide } from '@/api/types'
 import { presentationKeys } from '@/api/presentations'
 import { generateSpeakerNotes } from '@/api/speakerNotes'
 import { playbackKeys } from '@/api/playback'
-import { deleteTts, generateTtsAsync, listTtsLanguages, ttsKeys, useTts } from '@/api/tts'
+import { deleteTts, generateTtsAsync, listTtsLanguages, useTts } from '@/api/tts'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useTtsLanguage } from '@/composables/useTtsLanguage'
 import { toast } from '@/components/ui/sonner'
@@ -46,7 +46,13 @@ export function useDeckNarration(presentationId: Ref<string>, presentation: Ref<
 
   // TTS task
   const taskId = ref<string | null>(null)
-  const refreshTts = () => qc.invalidateQueries({ queryKey: ttsKeys.status(presentationId.value, language.value) })
+  // By deck, not by language: every reader of this deck's audio (status dots, wizard) refreshes.
+  const refreshTts = () => qc.invalidateQueries({ queryKey: ['tts', presentationId.value] })
+  /**
+   * Slide indexes the last finished run could not record, even after the server's retries. The task
+   * still completes (the other slides are stored), so this is how the UI knows it was not a full success.
+   */
+  const lastFailed = ref<number[]>([])
   const {
     task,
     status: taskStatus,
@@ -55,14 +61,30 @@ export function useDeckNarration(presentationId: Ref<string>, presentation: Ref<
     clear,
   } = useAsyncTask(taskId, {
     storageKey: `slideshows.task.tts.${presentationId.value}`,
-    onDone: () => {
+    onDone: (t) => {
+      const data = t.data as { failed_slide_indexes?: number[]; total_slides?: number } | null | undefined
+      const failed = Array.isArray(data?.failed_slide_indexes) ? data.failed_slide_indexes : []
+      lastFailed.value = failed
       void refreshTts()
       // Present reads playback; it must not play the audio it had before.
       void qc.invalidateQueries({ queryKey: playbackKeys.one(presentationId.value) })
-      toast.success(i18n.global.t('editorInspector.narration.ready'))
+      if (failed.length) {
+        toast.warning(
+          i18n.global.t('editorInspector.narration.partial', { failed: failed.length, total: data?.total_slides ?? failed.length }, failed.length),
+        )
+      } else toast.success(i18n.global.t('editorInspector.narration.ready'))
       clear()
     },
   })
+  // The failed slides belong to the language they were asked in.
+  watch(language, () => (lastFailed.value = []))
+  // Slides are stored one by one while the task runs: follow them, so the counts move with the progress.
+  watch(
+    () => (task.value?.data as { completed_slides?: number } | null | undefined)?.completed_slides,
+    (done, before) => {
+      if (done && done !== before) void refreshTts()
+    },
+  )
   const running = computed(() => taskStatus.value === 'pending')
   const progress = computed(() => {
     const d = task.value?.data as { completed_slides?: number; total_slides?: number } | null | undefined
@@ -75,6 +97,7 @@ export function useDeckNarration(presentationId: Ref<string>, presentation: Ref<
       generateTtsAsync(presentationId.value, { language: language.value, ...body }),
     onSuccess: (t, body) => {
       runningIndexes.value = body.slide_indexes ?? null
+      lastFailed.value = []
       if (t.id) start(t.id)
     },
     onError: failToast,
@@ -87,7 +110,10 @@ export function useDeckNarration(presentationId: Ref<string>, presentation: Ref<
 
   const removeTts = useMutation({
     mutationFn: () => deleteTts(presentationId.value, language.value),
-    onSuccess: () => void refreshTts(),
+    onSuccess: () => {
+      lastFailed.value = []
+      void refreshTts()
+    },
     onError: failToast,
   })
 
@@ -105,6 +131,8 @@ export function useDeckNarration(presentationId: Ref<string>, presentation: Ref<
     generateNotes,
     task,
     taskError,
+    /** Slide indexes the last finished run could not record (the server already retried them). */
+    lastFailed,
     running,
     progress,
     startTts,

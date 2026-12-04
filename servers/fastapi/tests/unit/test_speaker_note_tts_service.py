@@ -1,4 +1,5 @@
 import asyncio
+import sys
 import os
 import uuid
 from unittest.mock import patch
@@ -453,3 +454,168 @@ def test_audio_is_stored_under_the_format_the_provider_actually_sent(
     assert first.format == "wav"
     assert first.path.endswith(".wav")
     assert first.duration_seconds == pytest.approx(0.5, abs=0.001)
+
+
+# --- Retries -----------------------------------------------------------------
+
+import httpx
+from openai import APIStatusError
+
+
+def _status_error(status: int, message: str) -> APIStatusError:
+    request = httpx.Request("POST", "https://tts.example/v1/audio/speech")
+    response = httpx.Response(status, request=request, json={"error": {"message": message}})
+    return APIStatusError(message, response=response, body={"error": {"message": message}})
+
+
+IN_FLIGHT = (
+    "This request would exceed your available credits given your current "
+    "in-flight requests. Retry after in-flight requests settle, or add credits."
+)
+
+
+@pytest.fixture
+def no_backoff(monkeypatch):
+    monkeypatch.setattr(tts_service, "SPEAKER_NOTE_TTS_RETRY_BASE_DELAY", 0.0)
+    monkeypatch.setattr(tts_service, "SPEAKER_NOTE_TTS_RETRY_MAX_DELAY", 0.0)
+
+
+def test_a_provider_limiting_requests_in_flight_still_narrates_every_slide(
+    tmp_path, monkeypatch, no_backoff
+):
+    """Concurrent calls are turned away (OpenRouter's in-flight 402); one at a time they succeed."""
+    in_flight = 0
+
+    async def limited(text, *, config):
+        nonlocal in_flight
+        in_flight += 1
+        try:
+            await asyncio.sleep(0.01)
+            if in_flight > 1:
+                raise _status_error(402, IN_FLIGHT)
+            return _mp3()
+        finally:
+            in_flight -= 1
+
+    with patch.object(tts_service, "synthesize_speech", side_effect=limited):
+        deck, result = asyncio.run(
+            _run(tmp_path, monkeypatch, language="en", deck_language="English")
+        )
+
+    assert result.generated_slide_indexes == [0, 1]
+    assert result.failed_slide_indexes == []
+    assert [entry["slide_index"] for entry in result.skipped] == [2]
+    assert sorted(audio.slide_index for audio in result.audios) == [0, 1]
+
+
+def test_a_transient_failure_is_retried_with_backoff(tmp_path, monkeypatch, no_backoff):
+    calls = {"n": 0}
+
+    async def flaky(text, *, config):
+        calls["n"] += 1
+        if calls["n"] <= 3:
+            raise _status_error(503, "upstream overloaded")
+        return _mp3()
+
+    with patch.object(tts_service, "synthesize_speech", side_effect=flaky):
+        _deck, result = asyncio.run(
+            _run(tmp_path, monkeypatch, language="en", concurrency=1)
+        )
+
+    assert result.generated_slide_indexes == [0, 1]
+    assert result.failed_slide_indexes == []
+
+
+def test_an_exhausted_balance_fails_fast_and_is_reported(tmp_path, monkeypatch, no_backoff):
+    synth_calls = {"n": 0}
+
+    async def broke(text, *, config):
+        synth_calls["n"] += 1
+        raise _status_error(402, "Insufficient credits. Add more credits to continue.")
+
+    with patch.object(tts_service, "synthesize_speech", side_effect=broke):
+        _deck, result = asyncio.run(_run(tmp_path, monkeypatch, language="en"))
+
+    # One call per slide: a plain 402 is not worth asking again.
+    assert synth_calls["n"] == 2
+    assert result.generated_slide_indexes == []
+    assert result.failed_slide_indexes == [0, 1]
+    reasons = {entry["slide_index"]: entry["reason"] for entry in result.skipped}
+    assert "Insufficient credits" in reasons[0]
+
+
+def test_a_slide_that_keeps_failing_gives_up_after_the_attempt_limit(
+    tmp_path, monkeypatch, no_backoff
+):
+    monkeypatch.setattr(tts_service, "SPEAKER_NOTE_TTS_MAX_ATTEMPTS", 3)
+    calls: dict[str, int] = {}
+
+    async def second_always_fails(text, *, config):
+        calls[text] = calls.get(text, 0) + 1
+        if text.startswith("We are hiring"):
+            raise _status_error(429, "Too many requests")
+        return _mp3()
+
+    with patch.object(tts_service, "synthesize_speech", side_effect=second_always_fails):
+        _deck, result = asyncio.run(_run(tmp_path, monkeypatch, language="en"))
+
+    assert result.generated_slide_indexes == [0]
+    assert result.failed_slide_indexes == [1]
+    # One concurrent try, then the full retry budget one at a time.
+    assert calls["We are hiring eight engineers next quarter."] == 1 + 3
+
+
+def test_each_slide_is_committed_as_soon_as_it_is_read(tmp_path, monkeypatch, no_backoff):
+    """Progress and a reload see finished slides while the rest are still being read."""
+    seen_in_db: list[int] = []
+    deck_ref = {}
+
+    first_stored = {}
+
+    async def slow(text, *, config):
+        if text.startswith("We are hiring"):
+            # Once the first slide is reported done, it is already in the database,
+            # while this one is still being read.
+            first_stored.setdefault("event", asyncio.Event())
+            await asyncio.wait_for(first_stored["event"].wait(), timeout=5)
+            async with deck_ref["deck"].session_maker() as other:
+                rows = await list_speaker_note_audios(
+                    other, presentation_id=deck_ref["deck"].presentation_id, language="en"
+                )
+                seen_in_db.extend(audio.slide_index for audio in rows)
+        return _mp3()
+
+    original_deck = _Deck
+
+    class _Spy(original_deck):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            deck_ref["deck"] = self
+
+    monkeypatch.setattr(sys.modules[__name__], "_Deck", _Spy)
+    progress: list[tuple[int, int]] = []
+
+    async def on_progress(done, total):
+        progress.append((done, total))
+        first_stored.setdefault("event", asyncio.Event()).set()
+
+    with patch.object(tts_service, "synthesize_speech", side_effect=slow):
+        asyncio.run(
+            _run(tmp_path, monkeypatch, language="en", concurrency=2, on_progress=on_progress)
+        )
+
+    assert seen_in_db == [0]
+    assert progress == [(1, 2), (2, 2)]
+
+
+def test_classification_of_provider_errors():
+    classify = tts_service._is_transient_synthesis_error
+    assert classify(_status_error(402, IN_FLIGHT))
+    assert classify(_status_error(429, "slow down"))
+    assert classify(_status_error(500, "boom"))
+    assert not classify(_status_error(402, "Insufficient credits"))
+    assert not classify(_status_error(401, "bad key"))
+    assert not classify(_status_error(400, "invalid voice"))
+    assert not classify(tts_service.SpeakerNoteTTSTransportError("both refused"))
+    assert classify(RuntimeError("Speech provider returned no audio for a speaker note"))
+    assert not classify(ValueError("nope"))

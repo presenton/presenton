@@ -268,7 +268,7 @@ describe('VoiceTab: whole deck', () => {
     m.getTask.mockResolvedValue({ id: 't1', status: 'completed' })
     await vi.advanceTimersByTimeAsync(1100)
     await flushPromises()
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['tts', 'p1', 'en-US'] })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['tts', 'p1'] })
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['playback', 'p1'] })
     expect(sessionStorage.getItem('slideshows.task.tts.p1')).toBeNull()
     vi.useRealTimers()

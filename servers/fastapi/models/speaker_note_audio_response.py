@@ -64,6 +64,9 @@ class SpeakerNoteAudiosResponse(BaseModel):
     generated_slide_indexes: List[int] = []
     reused_slide_indexes: List[int] = []
     skipped: List[dict[str, Any]] = []
+    # Slides the speech provider could not read, even after retries: the ones
+    # worth asking for again. Each is also listed in `skipped` with its reason.
+    failed_slide_indexes: List[int] = []
 
     @classmethod
     def from_models(
@@ -76,6 +79,7 @@ class SpeakerNoteAudiosResponse(BaseModel):
         generated_slide_indexes: Optional[List[int]] = None,
         reused_slide_indexes: Optional[List[int]] = None,
         skipped: Optional[List[dict[str, Any]]] = None,
+        failed_slide_indexes: Optional[List[int]] = None,
     ) -> "SpeakerNoteAudiosResponse":
         durations = [
             audio.duration_seconds
@@ -94,6 +98,7 @@ class SpeakerNoteAudiosResponse(BaseModel):
             generated_slide_indexes=generated_slide_indexes or [],
             reused_slide_indexes=reused_slide_indexes or [],
             skipped=skipped or [],
+            failed_slide_indexes=failed_slide_indexes or [],
         )
 
 

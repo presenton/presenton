@@ -39,6 +39,7 @@ function fakes(opts: { slides?: FakeSlide[]; generationAvailable?: boolean; port
     languageUnsupported: ref(opts.unsupported ?? false),
     running: computed(() => narrationRunning.value),
     taskError: computed(() => narrationError.value),
+    lastFailed: ref<number[]>([]),
     stateOf,
     counts: computed(() => {
       const c = { missing: 0, ready: 0, stale: 0, translated: 0 }
@@ -275,6 +276,30 @@ describe('useNarrationAvatarPipeline', () => {
     expect(t.pipeline.error.value).toBe('TTS quota exceeded')
     expect(t.avatars.generate.mutate).not.toHaveBeenCalled()
     expect(stored()).toBeNull()
+  })
+
+  it('a voice run that completes with unread slides fails voice, and retry asks only for the missing ones', async () => {
+    const t = setup()
+    t.pipeline.start()
+    await flushPromises()
+    // The server finished, but slide 0 could not be read even after its retries.
+    t.recorded.value = new Set(['s1'])
+    t.narration.lastFailed.value = [0]
+    t.narrationRunning.value = false
+    await flushPromises()
+    expect(t.pipeline.phase.value).toBe('error')
+    expect(t.pipeline.failedPhase.value).toBe('voice')
+    expect(t.pipeline.error.value).toBe('1 slide couldn’t be narrated. Retry to record it.')
+    expect(t.avatars.generate.mutate).not.toHaveBeenCalled()
+
+    t.narration.lastFailed.value = []
+    t.pipeline.retry()
+    await flushPromises()
+    expect(t.narration.startTts.mutate).toHaveBeenCalledTimes(2)
+    expect(t.narration.startTts.mutate.mock.calls[1][0]).toEqual({})
+    t.finishTts()
+    await flushPromises()
+    expect(t.avatars.generate.mutate).toHaveBeenCalledTimes(1)
   })
 
   it('reports a rejected mutation as a failed phase', async () => {

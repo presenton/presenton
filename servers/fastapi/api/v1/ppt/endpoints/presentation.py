@@ -1919,6 +1919,7 @@ def _speaker_note_audios_response(
         generated_slide_indexes=result.generated_slide_indexes,
         reused_slide_indexes=result.reused_slide_indexes,
         skipped=result.skipped,
+        failed_slide_indexes=result.failed_slide_indexes,
     )
 
 
@@ -1962,7 +1963,7 @@ async def run_generate_speaker_note_audios_task(
                     if task is None:
                         return
                     task.message = (
-                        f"Generated speaker note audio for {completed} of {total} slides"
+                        f"Speaker note audio: {completed} of {total} slides done"
                     )
                     task.data = _speaker_note_audio_task_data(
                         presentation_id,
@@ -1988,15 +1989,36 @@ async def run_generate_speaker_note_audios_task(
             task = await sql_session.get(AsyncTaskModel, task_id)
             if task is None:
                 return
+            generated = len(result.generated_slide_indexes)
+            failed = len(result.failed_slide_indexes)
+            attempted = generated + failed
+            if failed and not generated:
+                # Nothing was read: the run failed, and says why, rather than
+                # reporting a success the deck does not show.
+                reasons = [
+                    entry["reason"]
+                    for entry in result.skipped
+                    if entry["slide_index"] in set(result.failed_slide_indexes)
+                ]
+                raise HTTPException(
+                    status_code=502,
+                    detail=reasons[0] if reasons else "Speaker note audio generation failed",
+                )
             task.status = AsyncTaskStatus.COMPLETED
-            task.message = "Speaker note audio generation completed"
+            task.message = (
+                f"Speaker note audio generated for {generated} of {attempted} slides; "
+                f"{failed} could not be read"
+                if failed
+                else "Speaker note audio generation completed"
+            )
             task.data = {
                 **_speaker_note_audio_task_data(
                     presentation_id,
                     language=result.language.code,
-                    completed=len(result.generated_slide_indexes),
-                    total=len(result.generated_slide_indexes),
+                    completed=attempted,
+                    total=attempted,
                 ),
+                "failed_slide_indexes": result.failed_slide_indexes,
                 **result.summary(),
                 "audios": _speaker_note_audios_response(
                     presentation_id, result

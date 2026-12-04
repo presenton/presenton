@@ -325,8 +325,10 @@
       "generateNotes": "Generate all notes",
       "generate": "Generate narration",
       "deleteTitle": "Delete narration?",
-      "deleteDescription": "This removes the recorded audio for this language. Speaker notes are kept."
-    }
+      "deleteDescription": "This removes the recorded audio for this language. Speaker notes are kept.",
+      "failedSlides": "Slide {slides} couldn’t be read. Generate again to retry. | Slides {slides} couldn’t be read. Generate again to retry."
+    },
+    "partial": "Narration recorded, but {failed} of {total} slide couldn’t be read. Generate again to retry it. | Narration recorded, but {failed} of {total} slides couldn’t be read. Generate again to retry them."
   },
   "element": {
     "list": {

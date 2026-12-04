@@ -29,6 +29,7 @@ const {
   progress,
   task,
   taskError,
+  lastFailed,
   canStart,
   generateAll,
   removeTts,
@@ -89,6 +90,9 @@ function deleteNarration() {
         <Button size="sm" :disabled="!canStart" @click="generateAll">{{ t('editorInspector.narration.deck.generate') }}</Button>
       </div>
       <p v-if="taskError" role="alert" class="text-[11px] text-danger-text">{{ taskError }}</p>
+      <p v-else-if="!running && lastFailed.length" role="alert" class="text-[11px] text-danger-text" data-testid="narration-failed">
+        {{ t('editorInspector.narration.deck.failedSlides', { slides: lastFailed.map((i) => i + 1).join(', ') }, lastFailed.length) }}
+      </p>
     </div>
 
     <Dialog v-model:open="confirmDelete">
