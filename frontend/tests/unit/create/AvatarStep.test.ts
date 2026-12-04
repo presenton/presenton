@@ -77,6 +77,7 @@ function fakes(opts: { counts?: Partial<Record<'missing' | 'ready' | 'stale' | '
       phase.value = 'voice'
     }),
     retry: vi.fn(),
+    regenerateAll: vi.fn(),
   }
   return { counts, narration, avatars, phase, running, plan, blocker, error, failedPhase, pipeline }
 }
@@ -216,12 +217,51 @@ describe('AvatarStep reads the deck when idle', () => {
     expect(detail.element.closest('.opacity-50')).toBeNull()
   })
 
-  it('voice only: no presenter video row work, and the label does not mention one', async () => {
+  it('voice only: no presenter row, and the label does not mention one', async () => {
     const f = fakes({ counts: { missing: 3, ready: 0 } })
     f.plan.value = { notes: false, voice: true, avatars: 0 }
     const { wrapper } = await mountStep(f, progress({ voiceOnly: true }))
-    expect(state(wrapper, 'avatars')).toBe('skipped')
+    expect(wrapper.find('[data-testid="pipeline-avatars"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="pipeline-voice"]').exists()).toBe(true)
     expect(button(wrapper, /^Narrate/)!.text()).toBe('Narrate 3 slides')
+  })
+
+  it('no presenter slides: the presenter row is hidden', async () => {
+    const f = fakes({ counts: { missing: 3, ready: 0 } })
+    f.avatars.placeholderSlides = computed(() => [])
+    f.plan.value = { notes: false, voice: true, avatars: 0 }
+    const { wrapper } = await mountStep(f)
+    expect(wrapper.find('[data-testid="pipeline-avatars"]').exists()).toBe(false)
+    expect(wrapper.findAll('[data-testid^="pipeline-"]')).toHaveLength(2)
+  })
+})
+
+describe('AvatarStep regenerate all', () => {
+  it('is hidden before anything is saved', async () => {
+    const { wrapper } = await mountStep(fakes(), progress(), undefined, deck(0))
+    expect(wrapper.find('[data-testid="narration-regenerate"]').exists()).toBe(false)
+  })
+
+  it('asks first, then forces the whole pipeline', async () => {
+    const f = fakes({ counts: { missing: 0, ready: 3 } })
+    f.plan.value = { notes: false, voice: false, avatars: 0 }
+    const { wrapper } = await mountStep(f, progress({}, 'done'))
+    await wrapper.get('[data-testid="narration-regenerate"]').trigger('click')
+    await flushPromises()
+    expect(f.pipeline.regenerateAll).not.toHaveBeenCalled()
+    const dialog = document.querySelector('[data-testid="narration-regenerate-dialog"]')!
+    expect(dialog.textContent).toContain('all 3 slides')
+    expect(dialog.textContent).toContain('will be lost')
+    ;(document.querySelector('[data-testid="narration-regenerate-confirm"]') as HTMLElement).click()
+    await flushPromises()
+    expect(f.pipeline.regenerateAll).toHaveBeenCalledTimes(1)
+  })
+
+  it('is hidden while running', async () => {
+    const f = fakes({ counts: { missing: 0, ready: 3 } })
+    f.running.value = true
+    const { wrapper } = await mountStep(f)
+    expect(wrapper.find('[data-testid="narration-regenerate"]').exists()).toBe(false)
   })
 })
 

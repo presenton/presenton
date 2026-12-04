@@ -623,10 +623,9 @@ def test_prepare_presentation_preserves_payload_icon_weight():
     stream_layout = presentation_endpoint._get_presentation_stream_layout(presentation)
     assert stream_layout.icon_weight == "thin"
     assert stream_layout.icon_type == "thin"
-    assert presentation.language == ""
 
 
-def test_prepare_presentation_clears_stale_language_for_reviewed_outlines():
+def test_prepare_presentation_keeps_the_deck_language():
     presentation_id = uuid.uuid4()
     template_id = str(uuid.uuid4())
     presentation = PresentationModel(
@@ -666,7 +665,8 @@ def test_prepare_presentation_clears_stale_language_for_reviewed_outlines():
         )
 
     assert response.presentation_id == presentation_id
-    assert presentation.language == ""
+    # Slides, notes and voice share the language chosen at creation.
+    assert presentation.language == "Spanish (Español)"
 
 
 def test_prepare_presentation_rejects_too_many_outlines():

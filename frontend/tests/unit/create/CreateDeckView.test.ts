@@ -419,14 +419,13 @@ describe('CreateDeckView', () => {
     expect(wrapper.find(panel('preview')).exists()).toBe(true)
   })
 
-  it('Presenter summary: the presenter photo stays editable, the deck language (chosen on step 1) is read only', async () => {
+  it('Presenter summary: the presenter photo stays editable, and the language is not there (step 1 only)', async () => {
     m.getPresentation.mockResolvedValue(deck(true))
     const { wrapper, router } = await mountView('/p/p1/create/avatar')
     await wrapper.get('[data-testid="step-presenter"]').trigger('click')
     await flushPromises()
     expect(wrapper.get('h2').text()).toBe('Presenter')
-    expect(wrapper.get('[data-testid="setup-language-value"]').text()).toContain('English')
-    expect(wrapper.get('[data-testid="setup-language"]').find('select, [role="combobox"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="setup-language"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="setup-portrait"]').exists()).toBe(true)
     expect(shown(wrapper.get(panel('avatar')))).toBe(false)
     expect(router.currentRoute.value.fullPath).toBe('/p/p1/create/presenter')
@@ -474,7 +473,7 @@ describe('CreateDeckView', () => {
     const { wrapper } = await mountView('/p/p1/create/avatar')
     await editPresenter(wrapper).trigger('click')
     await flushPromises()
-    expect(wrapper.find('[data-testid="setup-language"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="setup-voice-only"]').exists()).toBe(true)
   })
 
   it('Alt+arrows move between unlocked deck steps', async () => {
@@ -545,7 +544,7 @@ describe('imported deck', () => {
     expect(m.outlineStream).not.toHaveBeenCalled()
   })
 
-  it('Topic summary names the file and slide count, with no template card and no setup chips', async () => {
+  it('Topic summary names the file and slide count, with no template card and only the language chip', async () => {
     const { wrapper } = await mountView('/p/p1/create/topic')
     expect(wrapper.get('[data-testid="step-topic"]').text()).toContain('Q3 review.pptx · 3 slides')
     const summary = wrapper.get('[data-testid="summary-topic"]')
@@ -553,7 +552,10 @@ describe('imported deck', () => {
     expect(summary.text()).toContain('Q3 review.pptx')
     expect(summary.text()).toContain('3 slides')
     expect(wrapper.find('[data-testid="summary-look"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="setup-chips"]').exists()).toBe(false)
+    // The language was chosen on step 1 (slides keep the PowerPoint's, notes and voice use it); nothing else applies.
+    expect(wrapper.get('[data-testid="chip-language-fixed"]').text()).toBe('English')
+    expect(wrapper.find('[data-testid="chip-length-fixed"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="chip-style-fixed"]').exists()).toBe(false)
     expect(wrapper.findComponent(OutlineStep).exists()).toBe(false)
     expect(m.outlineStream).not.toHaveBeenCalled()
   })

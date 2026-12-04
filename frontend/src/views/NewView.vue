@@ -37,6 +37,7 @@ import BrandLogo from '@/components/shell/BrandLogo.vue'
 import { type WizardStepItem, type WizardStepKey } from '@/components/create/wizard/progress'
 import { useFooterNotice } from '@/components/create/wizard/stepFooter'
 import { presenterSummary } from '@/components/create/setupSummary'
+import { useVoiceName } from '@/composables/useVoiceName'
 import { describeError } from '@/components/create/wizard/errorCopy'
 import { useNewDraft } from '@/components/create/wizard/useNewDraft'
 import { animateFlagKey, clampMediaCount, DEFAULT_VIDEOS, effectiveVideos, isVideoShare, mediaCountForRequest, rememberVideoShare, shareCount, type CreateOptions } from '@/components/create/options'
@@ -143,6 +144,7 @@ if (!Number.parseInt(options.value.videos, 10)) options.value = { ...options.val
 // A draft saved while "Auto" was a language: the deck now always has a real one (slides, notes and voice share it).
 if (isAutoLanguage(options.value.language)) options.value = { ...options.value, language: defaultLanguage(locale.value) }
 /** The languages the voice speaks: the Language picker marks the others as slides only. */
+const voiceName = useVoiceName(() => options.value.voice)
 const voices = useQuery({ queryKey: ['tts-languages'], queryFn: listTtsLanguages, staleTime: Infinity })
 watch(
   () => files.value.length > 0,
@@ -247,7 +249,7 @@ const items = computed<WizardStepItem[]>(() => {
   })
   return [
     mine('topic', t('views.new.steps.topic'), [topic, isTemplate.value ? pptx.file.value?.name : !isImport.value && chosen.value?.name].filter(Boolean).join(' · '), complete.value),
-    mine('presenter', t('views.new.steps.presenter'), presenterSummary(hasPhoto.value, wantsPresenter.value), false),
+    mine('presenter', t('views.new.steps.presenter'), presenterSummary(hasPhoto.value, wantsPresenter.value, voiceName.value), false),
     locked('outline', t('views.new.steps.outline')),
     locked('preview', t('views.new.steps.preview')),
     locked('avatar', t('views.new.steps.narration')),

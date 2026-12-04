@@ -71,6 +71,8 @@ export function useNarrationAvatarPipeline(
   languageOk: ComputedRef<boolean>
   start(): void
   retry(): void
+  /** Redoes everything, even what is saved and current: every slide's notes, voice and presenter video. */
+  regenerateAll(): void
 } {
   const qc = useQueryClient()
   const key = () => pipelineKey(id.value)
@@ -88,6 +90,11 @@ export function useNarrationAvatarPipeline(
   let run = 0
   /** Presenter video rendering is never started twice within one pipeline run. */
   let avatarsStarted = false
+  /**
+   * This run redoes saved work too (Regenerate all). Not stored: after a reload the run carries on as a
+   * normal one, which still redoes everything, since new notes make the audio stale and new audio the videos.
+   */
+  let force = false
 
   function persist(p: PipelinePhase, confirmed = true) {
     try {
@@ -168,9 +175,9 @@ export function useNarrationAvatarPipeline(
     const mine = run
     waiting.value = false
     if (p === 'notes') {
-      if (!needsNotes.value) return enter('voice')
+      if (!force && !needsNotes.value) return enter('voice')
       setPhase('notes')
-      narration.generateNotes.mutate(undefined, {
+      narration.generateNotes.mutate(force ? { regenerate: true } : undefined, {
         onSuccess: () => {
           if (mine === run) enter('voice', { notesRan: true })
         },
@@ -181,7 +188,7 @@ export function useNarrationAvatarPipeline(
       return
     }
     if (p === 'voice') {
-      if (!opts.notesRan && !needsVoice.value && !narration.running.value) return enter('avatars')
+      if (!force && !opts.notesRan && !needsVoice.value && !narration.running.value) return enter('avatars')
       // A TTS task is already going (started elsewhere): wait for it instead of starting another.
       if (narration.running.value) {
         setPhase('voice')
@@ -190,7 +197,7 @@ export function useNarrationAvatarPipeline(
       }
       setPhase('voice', false)
       narration.startTts.mutate(
-        {},
+        force ? { regenerate: true } : {},
         {
           onSuccess: () => confirm(mine),
           onError: (e) => {
@@ -206,13 +213,17 @@ export function useNarrationAvatarPipeline(
       waiting.value = true
       return
     }
-    if (avatarsStarted || plan.value.avatars === 0) return setPhase('done')
+    if (avatarsStarted) return setPhase('done')
+    if (force) {
+      // Only what a run could render at all: presenter slides, the service set up, a portrait.
+      if (!avatarsAvailable.value || !avatars.placeholderSlides.value.length || !avatars.videos.value?.portrait) return setPhase('done')
+    } else if (plan.value.avatars === 0) return setPhase('done')
     const indices = avatars.eligibleSlides.value.map((s) => s.index)
     if (!indices.length) return fail('avatars', i18n.global.t('editor.pipeline.needsNarration'))
     setPhase('avatars', false)
     avatarsStarted = true
     avatars.pendingIndices.value = indices
-    avatars.generate.mutate(false, {
+    avatars.generate.mutate(force, {
       onSuccess: () => confirm(mine),
       onError: (e) => {
         if (mine !== run) return
@@ -277,8 +288,9 @@ export function useNarrationAvatarPipeline(
     },
   )
 
-  function begin(from: WorkPhase) {
+  function begin(from: WorkPhase, forced = false) {
     run++
+    force = forced
     failedPhase.value = null
     error.value = null
     avatarsStarted = false
@@ -291,10 +303,16 @@ export function useNarrationAvatarPipeline(
     begin('notes')
   }
 
+  /** Retry is never forced: what the failed run already redid is current now, so only the rest is done again. */
   function retry() {
     const from = failedPhase.value
     if (!from || running.value || blocker.value) return
     begin(from)
+  }
+
+  function regenerateAll() {
+    if (running.value || blocker.value) return
+    begin('notes', true)
   }
 
   // Resume after a reload: follow the stored phase's task, then carry on.
@@ -316,5 +334,5 @@ export function useNarrationAvatarPipeline(
 
   if (getCurrentScope()) onScopeDispose(() => run++)
 
-  return { phase, failedPhase, error, running, plan, blocker, languageOk, start, retry }
+  return { phase, failedPhase, error, running, plan, blocker, languageOk, start, retry, regenerateAll }
 }

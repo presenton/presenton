@@ -469,12 +469,29 @@ describe('NewView', () => {
     expect(second.router.currentRoute.value.name).toBe('create')
   })
 
+  it('names the voice in the Presenter step summary: the default, then the one picked', async () => {
+    const { wrapper } = await mountView()
+    await typeTopic(wrapper)
+    await goTo(wrapper, 'presenter')
+    await flushPromises()
+    expect(wrapper.get('[data-testid="step-presenter"]').text()).toContain('Kore ·')
+    await wrapper.get('[data-testid="voice-trigger"]').trigger('click')
+    await flushPromises()
+    document.body.querySelector<HTMLElement>('[data-testid="voice-Puck"]')!.click()
+    await flushPromises()
+    expect(wrapper.get('[data-testid="step-presenter"]').text()).toContain('Puck ·')
+    expect(wrapper.get('[data-testid="step-presenter"]').text()).not.toContain('Kore')
+  })
+
   it('keeps the voice picked on the Presenter step on the new deck; the default voice is not sent', async () => {
     m.createPresentation.mockResolvedValue({ id: 'abc' })
     const first = await mountView()
     await typeTopic(first.wrapper)
     await goTo(first.wrapper, 'presenter')
-    await first.wrapper.get('[data-testid="voice-Puck"]').trigger('click')
+    await first.wrapper.get('[data-testid="voice-trigger"]').trigger('click')
+    await flushPromises()
+    document.body.querySelector<HTMLElement>('[data-testid="voice-Puck"]')!.click()
+    await flushPromises()
     await submit(first.wrapper)
     expect(m.setDeckVoice).toHaveBeenCalledWith('abc', 'Puck')
 

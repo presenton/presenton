@@ -167,6 +167,48 @@ describe('useNarrationAvatarPipeline', () => {
     expect(stored()).toBeNull()
   })
 
+  it('regenerate all redoes saved notes, voice and presenter videos', async () => {
+    const f = fakes({
+      slides: [
+        { id: 's0', index: 0, speaker_note: 'One' },
+        { id: 's1', index: 1, speaker_note: 'Two', placeholder: true },
+      ],
+    })
+    f.recorded.value = new Set(['s0', 's1'])
+    f.videos.value!.videos = [{ slide_id: 's1', source: 'heygen' }]
+    const t = setup(f)
+    t.pipeline.regenerateAll()
+    await flushPromises()
+    expect(t.narration.generateNotes.mutate).toHaveBeenCalledWith({ regenerate: true }, expect.anything())
+    expect(t.narration.startTts.mutate).toHaveBeenCalledWith({ regenerate: true }, expect.anything())
+    t.finishTts()
+    await flushPromises()
+    expect(t.avatars.pendingIndices.value).toEqual([1])
+    expect(t.avatars.generate.mutate).toHaveBeenCalledWith(true, expect.anything())
+    t.avatarsRunning.value = false
+    await flushPromises()
+    expect(t.pipeline.phase.value).toBe('done')
+  })
+
+  it('regenerate all skips presenter videos without a portrait, and retry after it is not forced', async () => {
+    const t = setup(fakes({ portrait: false, slides: [{ id: 's0', index: 0, speaker_note: 'One' }] }))
+    t.pipeline.regenerateAll()
+    await flushPromises()
+    t.narration.lastFailed.value = [0]
+    t.finishTts()
+    await flushPromises()
+    expect(t.pipeline.failedPhase.value).toBe('voice')
+    t.narration.lastFailed.value = []
+    t.recorded.value = new Set()
+    t.pipeline.retry()
+    await flushPromises()
+    expect(t.narration.startTts.mutate).toHaveBeenLastCalledWith({}, expect.anything())
+    t.finishTts()
+    await flushPromises()
+    expect(t.avatars.generate.mutate).not.toHaveBeenCalled()
+    expect(t.pipeline.phase.value).toBe('done')
+  })
+
   it('skips notes when every slide has notes', async () => {
     const t = setup(
       fakes({

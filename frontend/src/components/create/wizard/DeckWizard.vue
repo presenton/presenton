@@ -60,7 +60,8 @@ const imported = computed(() => props.presentation.source === 'pptx')
 // The narration/avatar pipeline lives here, not in the Avatar step: it keeps chaining while the user looks at
 // another step or a summary. One per deck: DeckStateProvider (our parent) is keyed on the presentation id.
 const deckAvatars = injectDeckAvatars()
-const pipeline = useNarrationAvatarPipeline(id, deck, injectDeckNarration(), deckAvatars)
+const deckNarration = injectDeckNarration()
+const pipeline = useNarrationAvatarPipeline(id, deck, deckNarration, deckAvatars)
 const pipelineRunning = pipeline.running
 const templateQuery = computed(() => (typeof route.query.template === 'string' ? route.query.template : null))
 const { progress, items, ready, template } = useDeckWizard(id, deck, {
@@ -254,15 +255,13 @@ const thumbWidth = computed(() => Math.max(160, Math.floor(thumbBoxWidth.value |
         </div>
       </article>
     </section>
-    <DeckSetupChips v-if="summary === 'topic' && !imported" :presentation="presentation" />
+    <DeckSetupChips v-if="summary === 'topic'" :presentation="presentation" :language="deckNarration.languageName.value" :imported="imported" />
     <PresenterSettings
       v-else-if="summary === 'presenter'"
       data-testid="step-presenter"
       :deck-id="id"
       :running="pipelineRunning"
-      :language-ok="pipeline.languageOk.value"
       :avatar-work="avatarWork"
-      :deck-language="presentation.language"
     />
 
     <!-- Step bodies: filled by the Outline, Preview, Narration and Export steps. They stay mounted (hidden) behind the

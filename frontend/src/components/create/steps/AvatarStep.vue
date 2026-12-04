@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowRight, Check, Languages, Loader2, RotateCcw, Settings2, Sparkles, X } from 'lucide-vue-next'
@@ -8,6 +8,7 @@ import type { Presentation } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import type { FooterAction } from '@/components/create/wizard/stepFooter'
 import WizardStepFooter from '@/components/create/wizard/WizardStepFooter.vue'
+import NarrationRegenerateDialog from '@/components/create/steps/NarrationRegenerateDialog.vue'
 import type { DeckProgress, DeckStepKey } from '@/components/create/wizard/progress'
 import type { useNarrationAvatarPipeline } from '@/composables/useNarrationAvatarPipeline'
 import { injectDeckNarration } from '@/components/editor/inspector/narration/useDeckNarration'
@@ -28,7 +29,7 @@ const props = defineProps<{ presentation: Presentation; progress: DeckProgress; 
 const emit = defineEmits<{ 'edit-setup': [] }>()
 
 // The pipeline is a plain object of refs (props don't unwrap them); it lives as long as the wizard.
-const { phase, failedPhase, error, running, plan, blocker, start, retry } = props.pipeline
+const { phase, failedPhase, error, running, plan, blocker, start, retry, regenerateAll } = props.pipeline
 
 const route = useRoute()
 const router = useRouter()
@@ -133,7 +134,6 @@ function detail(k: WorkPhase): string {
     if (st === 'partial') return t('create.narration.voicePartial', { done: voicedCount.value, count: n, language }, n)
     return t('create.narration.voicePending', { language })
   }
-  if (st === 'skipped') return placeholderSlides.value.length ? t('create.narration.videosSkippedVoiceOnly') : t('create.narration.videosSkippedNoSlides')
   const videoCount = placeholderSlides.value.length
   if (st === 'running') return t('create.narration.videosRunning', { count: videoCount }, videoCount)
   if (st === 'done') return t('create.narration.videosDone', { count: videoCount }, videoCount)
@@ -146,6 +146,7 @@ const JOBS = computed<{ key: WorkPhase; label: string }[]>(() => [
   { key: 'voice', label: t('create.narration.jobs.voice') },
   { key: 'avatars', label: t('create.narration.jobs.presenter') },
 ])
+/** Without a presenter (no presenter slides, or voice only) the Presenter row is hidden, not shown as skipped. */
 const activeJobs = computed(() => JOBS.value.filter((j) => segmentState(j.key) !== 'skipped'))
 const overall = computed(() => {
   const list = activeJobs.value
@@ -218,6 +219,16 @@ function generate() {
 }
 function retryFailed() {
   if (canGenerate.value) retry()
+}
+
+// ── Regenerate all ──
+/** Redoing everything only makes sense once something is saved; the primary covers a fresh deck. */
+const showRegenerate = computed(() => startedWork.value && !running.value && !blocker.value)
+/** Presenter videos a forced run renders again: every presenter slide, if the server and a portrait allow it. */
+const regenerateVideos = computed(() => (avatarWork.value && videos.value?.portrait ? placeholderSlides.value.length : 0))
+const confirmRegenerate = ref(false)
+function regenerate() {
+  if (canGenerate.value) regenerateAll()
 }
 const actions = computed<FooterAction[]>(() => {
   const list: FooterAction[] = []
@@ -292,18 +303,15 @@ function go(step: DeckStepKey) {
 
       <ol class="flex list-none flex-col gap-2">
         <li
-          v-for="j in JOBS"
+          v-for="j in activeJobs"
           :key="j.key"
           :data-testid="`pipeline-${j.key}`"
           :data-state="segmentState(j.key)"
           class="flex items-center gap-3 rounded-control border border-ov/[0.05] px-3.5 py-3 transition-colors duration-300"
           :class="{ 'bg-accent/[0.04]': segmentState(j.key) === 'running' }"
         >
-          <!-- Pending and skipped rows dim the icon and bar only: the detail text must stay readable. -->
-          <span
-            class="grid size-7 flex-none place-items-center"
-            :class="{ 'opacity-50': segmentState(j.key) === 'pending' || segmentState(j.key) === 'skipped' }"
-          >
+          <!-- Pending rows dim the icon and bar only: the detail text must stay readable. -->
+          <span class="grid size-7 flex-none place-items-center" :class="{ 'opacity-50': segmentState(j.key) === 'pending' }">
             <Transition name="pop" mode="out-in">
               <span v-if="segmentState(j.key) === 'done'" key="done" class="grid size-7 place-items-center rounded-full bg-accent text-tx-0b1215">
                 <Check class="size-4" stroke-width="3" role="img" :aria-label="t('create.done')" />
@@ -326,7 +334,6 @@ function go(step: DeckStepKey) {
               <span v-if="segmentState(j.key) === 'running' && percent(j.key) !== null" class="text-[12px] tabular-nums text-tx-d4dee3 max-[520px]:ml-auto">{{ percent(j.key) }}%</span>
             </div>
             <div
-              v-if="segmentState(j.key) !== 'skipped'"
               class="h-1 overflow-hidden rounded-full bg-ov/[0.06]"
               :class="{ 'opacity-60': segmentState(j.key) === 'pending' }"
             >
@@ -345,6 +352,13 @@ function go(step: DeckStepKey) {
         </li>
       </ol>
     </section>
+    <!-- Just under the card, like the Outline step's "Regenerate slides from outline…"; always behind a confirmation. -->
+    <div v-if="showRegenerate" class="-mt-2 flex justify-end">
+      <Button type="button" size="sm" variant="outline" class="max-[559px]:h-11" data-testid="narration-regenerate" @click="confirmRegenerate = true">
+        <RotateCcw class="size-3.5" aria-hidden="true" />{{ t('create.narration.regenerate.button') }}
+      </Button>
+    </div>
+    <NarrationRegenerateDialog v-model:open="confirmRegenerate" :slides="total" :videos="regenerateVideos" @confirm="regenerate" />
     <p v-if="showSkip" class="text-[12px] leading-[1.6] text-tx-a9b8c0" data-testid="skip-reason">{{ t('create.narration.skipReason') }}</p>
   </div>
 

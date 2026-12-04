@@ -39,7 +39,9 @@ export function useDeckNarration(presentationId: Ref<string>, presentation: Ref<
   // Notes for the whole deck
   const refreshPresentation = () => qc.invalidateQueries({ queryKey: presentationKeys.one(presentationId.value) })
   const generateNotes = useMutation({
-    mutationFn: () => generateSpeakerNotes(presentationId.value),
+    /** `regenerate` rewrites every slide's notes, not only the empty ones. */
+    mutationFn: (body?: { regenerate?: boolean }) =>
+      body ? generateSpeakerNotes(presentationId.value, body) : generateSpeakerNotes(presentationId.value),
     onSuccess: refreshPresentation,
     onError: failToast,
   })
