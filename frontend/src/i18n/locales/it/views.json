@@ -22,6 +22,7 @@
     "documentCount": "{count} documento | {count} documenti",
     "topicTitle": "Di cosa parla?",
     "topicHint": "Un prompt, dei documenti, o entrambi.",
+    "settingsTitle": "Lingua e durata",
     "lookTitle": "Scegli un aspetto",
     "lookPlaceholder": "Scegli un modello per le tue diapositive.",
     "filesLost": "Aggiungi di nuovo i documenti; i file non vengono conservati dopo un ricaricamento.",
@@ -78,7 +79,8 @@
     "templateFailed": "Non è stato possibile avviare il template",
     "designProgress": "{done} slide di {total} lette",
     "presenterDesignFailed": "Non è stato possibile creare le slide del presentatore: il presentatore va in un angolo delle tue slide.",
-    "presenterSlidesFailed": "Alcune slide del presentatore non sono state aggiunte. Puoi aggiungere un presentatore a qualsiasi slide nell’editor."
+    "presenterSlidesFailed": "Alcune slide del presentatore non sono state aggiunte. Puoi aggiungere un presentatore a qualsiasi slide nell’editor.",
+    "voiceSaveFailed": "La voce scelta non è stata salvata: la presentazione usa la voce predefinita."
   },
   "presentation": {
     "loading": "Caricamento della presentazione",

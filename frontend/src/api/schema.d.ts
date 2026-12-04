@@ -930,6 +930,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ppt/presentation/speaker-notes/tts/voices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Speaker Note Audio Voices
+         * @description Voices the configured speech model can narrate a deck with.
+         */
+        get: operations["list_speaker_note_audio_voices_api_v1_ppt_presentation_speaker_notes_tts_voices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ppt/presentation/speaker-notes/tts/voices/{voice}/sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Speaker Note Voice Sample
+         * @description A short Italian reading by one voice, made on first request and cached.
+         */
+        get: operations["get_speaker_note_voice_sample_api_v1_ppt_presentation_speaker_notes_tts_voices__voice__sample_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ppt/presentation/{id}/narration/voice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Presentation Narration Voice
+         * @description The voice chosen for a deck; null when it uses the default voice.
+         */
+        get: operations["get_presentation_narration_voice_api_v1_ppt_presentation__id__narration_voice_get"];
+        /**
+         * Update Presentation Narration Voice
+         * @description Choose the voice a deck is narrated with when a request names none.
+         */
+        put: operations["update_presentation_narration_voice_api_v1_ppt_presentation__id__narration_voice_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ppt/presentation/{id}/speaker-notes/tts": {
         parameters: {
             query?: never;
@@ -3136,6 +3200,19 @@ export interface components {
          * @enum {string}
          */
         DataLabelPosition: "base" | "mid" | "top" | "outside";
+        /**
+         * DeckVoiceRequest
+         * @description The voice a deck is narrated with; null goes back to the default.
+         */
+        DeckVoiceRequest: {
+            /** Voice */
+            voice?: string | null;
+        };
+        /** DeckVoiceResponse */
+        DeckVoiceResponse: {
+            /** Voice */
+            voice?: string | null;
+        };
         /** DecomposedFileInfo */
         DecomposedFileInfo: {
             /** Name */
@@ -3975,6 +4052,45 @@ export interface components {
             bottom: number;
             /** Left */
             left: number;
+        };
+        /**
+         * Paragraph
+         * @description Properties of one line of a text element's runs split on "
+         *     ".
+         *
+         *         A line with `continues` is a soft line break inside the previous paragraph.
+         */
+        Paragraph: {
+            alignment?: components["schemas"]["HorizontalAlignment"] | null;
+            /** Indent */
+            indent?: number | null;
+            /** First Line */
+            first_line?: number | null;
+            /** Space Before */
+            space_before?: number | null;
+            /** Space After */
+            space_after?: number | null;
+            bullet?: components["schemas"]["ParagraphBullet"] | null;
+            /** Continues */
+            continues?: boolean | null;
+        };
+        /**
+         * ParagraphBullet
+         * @description The marker drawn before a paragraph: a glyph, or an automatic number.
+         */
+        ParagraphBullet: {
+            /** Char */
+            char?: string | null;
+            /** Number */
+            number?: ("arabic-period" | "arabic-paren" | "alpha-lower-period" | "alpha-upper-period" | "roman-lower-period" | "roman-upper-period") | null;
+            /** Start At */
+            start_at?: number | null;
+            /** Color */
+            color?: string | null;
+            /** Size */
+            size?: number | null;
+            /** Font Family */
+            font_family?: string | null;
         };
         /** PatchTemplateSlideLayoutItem */
         PatchTemplateSlideLayoutItem: {
@@ -5018,6 +5134,11 @@ export interface components {
             skipped: {
                 [key: string]: unknown;
             }[];
+            /**
+             * Failed Slide Indexes
+             * @default []
+             */
+            failed_slide_indexes: number[];
         };
         /**
          * SpeakerNoteUpdate
@@ -5139,6 +5260,30 @@ export interface components {
             code: string;
             /** Name */
             name: string;
+        };
+        /** TTSVoiceResponse */
+        TTSVoiceResponse: {
+            /** Id */
+            id: string;
+            /**
+             * Gender
+             * @enum {string}
+             */
+            gender: "female" | "male";
+            /** Style */
+            style: string;
+        };
+        /**
+         * TTSVoicesResponse
+         * @description The configured speech model's voices; empty when there is nothing to pick.
+         */
+        TTSVoicesResponse: {
+            /** Voices */
+            voices: components["schemas"]["TTSVoiceResponse"][];
+            /** Default */
+            default: string;
+            /** Sample Language */
+            sample_language: string;
         };
         /** Table */
         Table: {
@@ -7304,6 +7449,123 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupportedTTSLanguageResponse"][];
+                };
+            };
+        };
+    };
+    list_speaker_note_audio_voices_api_v1_ppt_presentation_speaker_notes_tts_voices_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TTSVoicesResponse"];
+                };
+            };
+        };
+    };
+    get_speaker_note_voice_sample_api_v1_ppt_presentation_speaker_notes_tts_voices__voice__sample_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voice: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_presentation_narration_voice_api_v1_ppt_presentation__id__narration_voice_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckVoiceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_presentation_narration_voice_api_v1_ppt_presentation__id__narration_voice_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeckVoiceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeckVoiceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

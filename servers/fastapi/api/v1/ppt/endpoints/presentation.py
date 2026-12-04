@@ -21,7 +21,7 @@ from fastapi import (
     Request,
     UploadFile,
 )
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy import delete, func, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -157,10 +157,14 @@ from constants.tts_languages import (
 )
 from models.speaker_notes_update_request import SpeakerNotesUpdateRequest
 from models.speaker_note_audio_response import (
+    DeckVoiceRequest,
+    DeckVoiceResponse,
     SpeakerNoteAudioRequest,
     SpeakerNoteAudioResponse,
     SpeakerNoteAudiosResponse,
     SupportedTTSLanguageResponse,
+    TTSVoiceResponse,
+    TTSVoicesResponse,
 )
 from models.slide_video_response import (
     PlaybackBubble,
@@ -191,7 +195,13 @@ from services.slide_video_service import (
 from services.speaker_note_tts_service import (
     SpeakerNoteAudioGenerationResult,
     SpeakerNoteTTSConfigurationError,
+    UnknownTTSVoiceError,
+    deck_voice,
     delete_speaker_note_audios,
+    list_tts_voices,
+    set_deck_voice,
+    validate_tts_voice,
+    voice_sample_path,
     generate_speaker_note_audios,
     get_speaker_note_tts_config,
     list_speaker_note_audios,
@@ -2064,6 +2074,92 @@ async def list_speaker_note_audio_languages():
     ]
 
 
+@PRESENTATION_ROUTER.get(
+    "/speaker-notes/tts/voices", response_model=TTSVoicesResponse
+)
+async def list_speaker_note_audio_voices():
+    """Voices the configured speech model can narrate a deck with."""
+    try:
+        voices, default = list_tts_voices()
+    except SpeakerNoteTTSConfigurationError as exc:
+        raise _speaker_note_audio_http_error(exc)
+    return TTSVoicesResponse(
+        voices=[
+            TTSVoiceResponse(id=voice.id, gender=voice.gender, style=voice.style)
+            for voice in voices
+        ],
+        default=default,
+        sample_language="it",
+    )
+
+
+_AUDIO_MEDIA_TYPES = {
+    "mp3": "audio/mpeg",
+    "wav": "audio/wav",
+    "ogg": "audio/ogg",
+    "flac": "audio/flac",
+    "webm": "audio/webm",
+    "m4a": "audio/mp4",
+}
+
+
+@PRESENTATION_ROUTER.get("/speaker-notes/tts/voices/{voice}/sample")
+async def get_speaker_note_voice_sample(voice: str):
+    """A short Italian reading by one voice, made on first request and cached."""
+    try:
+        path, audio_format = await voice_sample_path(voice)
+    except UnknownTTSVoiceError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except SpeakerNoteTTSConfigurationError as exc:
+        raise _speaker_note_audio_http_error(exc)
+    except Exception as exc:  # noqa: BLE001 - the provider's own failure
+        logger.warning("[speaker-notes.tts] voice sample %s failed: %s", voice, exc)
+        raise HTTPException(
+            status_code=502, detail="The speech provider could not read the sample"
+        )
+    return FileResponse(
+        path,
+        media_type=_AUDIO_MEDIA_TYPES.get(audio_format, "application/octet-stream"),
+        headers={"Cache-Control": "private, max-age=86400"},
+    )
+
+
+@PRESENTATION_ROUTER.get("/{id}/narration/voice", response_model=DeckVoiceResponse)
+async def get_presentation_narration_voice(
+    id: uuid.UUID,
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    """The voice chosen for a deck; null when it uses the default voice."""
+    presentation = await sql_session.get(PresentationModel, id)
+    if not presentation:
+        raise HTTPException(status_code=404, detail="Presentation not found")
+    return DeckVoiceResponse(voice=deck_voice(presentation))
+
+
+@PRESENTATION_ROUTER.put("/{id}/narration/voice", response_model=DeckVoiceResponse)
+async def update_presentation_narration_voice(
+    id: uuid.UUID,
+    request: DeckVoiceRequest,
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    """Choose the voice a deck is narrated with when a request names none."""
+    presentation = await sql_session.get(PresentationModel, id)
+    if not presentation:
+        raise HTTPException(status_code=404, detail="Presentation not found")
+    voice = (request.voice or "").strip() or None
+    if voice:
+        try:
+            voice = validate_tts_voice(voice)
+        except UnknownTTSVoiceError as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
+        except SpeakerNoteTTSConfigurationError as exc:
+            raise _speaker_note_audio_http_error(exc)
+    set_deck_voice(presentation, voice)
+    sql_session.add(presentation)
+    await sql_session.commit()
+    return DeckVoiceResponse(voice=deck_voice(presentation))
+
+
 @PRESENTATION_ROUTER.post(
     "/{id}/speaker-notes/tts", response_model=SpeakerNoteAudiosResponse
 )
@@ -2137,7 +2233,7 @@ async def generate_presentation_speaker_note_audio_async(
     _validate_speaker_note_slide_indexes(slides, request.slide_indexes)
     try:
         language = resolve_tts_language(request.language)
-        get_speaker_note_tts_config(request.voice)
+        get_speaker_note_tts_config(request.voice or deck_voice(presentation))
     except (UnsupportedTTSLanguageError, SpeakerNoteTTSConfigurationError) as exc:
         raise _speaker_note_audio_http_error(exc)
 
@@ -2715,7 +2811,7 @@ async def generate_presentation_video_async(
         if not ffmpeg_available():
             raise PresentationVideoConfigurationError(MISSING_FFMPEG_MESSAGE)
         if options.generate_missing_audio:
-            get_speaker_note_tts_config(request.voice)
+            get_speaker_note_tts_config(request.voice or deck_voice(presentation))
     except (
         UnsupportedTTSLanguageError,
         SpeakerNoteTTSConfigurationError,

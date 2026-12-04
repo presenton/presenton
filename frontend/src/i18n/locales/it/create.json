@@ -110,14 +110,7 @@
     "tooMany": "Puoi allegare fino a {max} file.",
     "dropToAttach": "Rilascia per allegare",
     "words": "{count} parola | {count} parole",
-    "forNext": "per il prossimo: Relatore",
-    "startingPoint": "Serve uno spunto?",
-    "starters": {
-      "qbr": "Revisione trimestrale per la direzione: risultati, rischi e piano del prossimo trimestre",
-      "pitch": "Presentazione per un round seed: problema, prodotto, mercato, trazione e richiesta",
-      "onboarding": "Guida di benvenuto per i nuovi assunti: la nostra missione, come lavoriamo e i primi 30 giorni",
-      "lecture": "Lezione sulle energie rinnovabili per studenti delle superiori, con esempi semplici"
-    }
+    "forNext": "per il prossimo: Relatore"
   },
   "presenter": {
     "title": "Relatore",
@@ -130,6 +123,49 @@
     "voiceOnlyNote": "Solo voce: nessun video del relatore verrà generato. Per aggiungere un relatore in seguito, sceglilo qui sopra prima di creare la scaletta.",
     "pickerUsed": "Questa foto viene usata nelle diapositive con il relatore.",
     "pickerAdd": "Aggiungi una foto per continuare con un relatore, oppure scegli solo voce."
+  },
+  "voice": {
+    "title": "Voce",
+    "hint": "Chi legge la narrazione. Premi play per ascoltare un’anteprima.",
+    "filter": "Filtra le voci",
+    "filters": {
+      "all": "Tutte",
+      "female": "Femminili",
+      "male": "Maschili"
+    },
+    "genders": {
+      "female": "Femminile",
+      "male": "Maschile"
+    },
+    "play": "Ascolta un’anteprima di {voice}",
+    "stop": "Ferma l’anteprima di {voice}",
+    "sampleFailed": "Non è stato possibile riprodurre l’anteprima. Riprova tra poco.",
+    "styles": {
+      "bright": "Brillante",
+      "upbeat": "Vivace",
+      "informative": "Informativa",
+      "firm": "Decisa",
+      "excitable": "Energica",
+      "youthful": "Giovanile",
+      "breezy": "Fresca",
+      "easyGoing": "Rilassata",
+      "breathy": "Soffiata",
+      "clear": "Chiara",
+      "smooth": "Morbida",
+      "gravelly": "Roca",
+      "soft": "Dolce",
+      "even": "Equilibrata",
+      "mature": "Matura",
+      "forward": "Diretta",
+      "friendly": "Cordiale",
+      "casual": "Informale",
+      "gentle": "Gentile",
+      "lively": "Allegra",
+      "knowledgeable": "Autorevole",
+      "warm": "Calda"
+    },
+    "locked": "La voce non si può cambiare dopo che la narrazione è stata registrata.",
+    "saveFailed": "Non è stato possibile salvare la voce. Riprova."
   },
   "presenterStep": {
     "languageHint": "Scelta nel passaggio Argomento: diapositive, note e voce la usano tutte",

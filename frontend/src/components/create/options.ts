@@ -19,6 +19,8 @@ export interface CreateOptions {
   includeTitleSlide: boolean
   includeTableOfContents: boolean
   webSearch: boolean
+  /** The narration voice, saved on the deck once it exists: '' is the speech provider's default. */
+  voice: string
   /** Plan every slide's entrance motion once the deck is generated (handed to the editor, see `animateFlagKey`). */
   animate: boolean
 }

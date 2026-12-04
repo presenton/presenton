@@ -110,14 +110,7 @@
     "tooMany": "You can attach up to {max} files.",
     "dropToAttach": "Drop to attach",
     "words": "{count} word | {count} words",
-    "forNext": "for next: Presenter",
-    "startingPoint": "Need a starting point?",
-    "starters": {
-      "qbr": "Quarterly business review for the leadership team: results, risks and next quarter’s plan",
-      "pitch": "Pitch deck for a seed round: problem, product, market, traction and the ask",
-      "onboarding": "Onboarding guide for new hires: our mission, how we work and the first 30 days",
-      "lecture": "Lecture on renewable energy for high school students, with simple examples"
-    }
+    "forNext": "for next: Presenter"
   },
   "presenter": {
     "title": "Presenter",
@@ -130,6 +123,49 @@
     "voiceOnlyNote": "Voice only: no presenter videos will be rendered. To add a presenter later, choose one above before you create the outline.",
     "pickerUsed": "This photo is used on the presenter slides.",
     "pickerAdd": "Add a photo to continue with a presenter, or choose voice only."
+  },
+  "voice": {
+    "title": "Voice",
+    "hint": "Who reads the narration. Press play to hear a sample (in Italian).",
+    "filter": "Filter voices",
+    "filters": {
+      "all": "All",
+      "female": "Female",
+      "male": "Male"
+    },
+    "genders": {
+      "female": "Female",
+      "male": "Male"
+    },
+    "play": "Play a sample of {voice}",
+    "stop": "Stop the sample of {voice}",
+    "sampleFailed": "The sample couldn’t be played. Try again in a moment.",
+    "styles": {
+      "bright": "Bright",
+      "upbeat": "Upbeat",
+      "informative": "Informative",
+      "firm": "Firm",
+      "excitable": "Excitable",
+      "youthful": "Youthful",
+      "breezy": "Breezy",
+      "easyGoing": "Easy-going",
+      "breathy": "Breathy",
+      "clear": "Clear",
+      "smooth": "Smooth",
+      "gravelly": "Gravelly",
+      "soft": "Soft",
+      "even": "Even",
+      "mature": "Mature",
+      "forward": "Forward",
+      "friendly": "Friendly",
+      "casual": "Casual",
+      "gentle": "Gentle",
+      "lively": "Lively",
+      "knowledgeable": "Knowledgeable",
+      "warm": "Warm"
+    },
+    "locked": "The voice is fixed once the narration is recorded.",
+    "saveFailed": "The voice couldn’t be saved. Try again."
   },
   "presenterStep": {
     "languageHint": "Chosen on the Topic step: the slides, notes and voice all use it",

@@ -76,3 +76,33 @@ export function useTts(id: Ref<string>, language: Ref<string>) {
     enabled: () => Boolean(id.value && language.value),
   })
 }
+
+export type TtsVoices = components['schemas']['TTSVoicesResponse']
+export type TtsVoice = components['schemas']['TTSVoiceResponse']
+
+/** The configured speech model's voices; `voices` is empty when there is nothing to pick. */
+export function listTtsVoices(): Promise<TtsVoices> {
+  return unwrap(api.GET('/api/v1/ppt/presentation/speaker-notes/tts/voices'))
+}
+
+/** Same-origin URL of a voice's short (Italian) sample: made on first request, then cached by the server. */
+export function voiceSampleUrl(voice: string): string {
+  return `/api/v1/ppt/presentation/speaker-notes/tts/voices/${encodeURIComponent(voice)}/sample`
+}
+
+export const deckVoiceKey = (id: string) => ['deck-voice', id] as const
+
+/** The voice chosen for a deck; `voice` is null when it uses the default one. */
+export function getDeckVoice(id: string): Promise<components['schemas']['DeckVoiceResponse']> {
+  return unwrap(api.GET('/api/v1/ppt/presentation/{id}/narration/voice', { params: { path: { id } } }))
+}
+
+/** The voice a deck is narrated with whenever a request names none (null: the default voice). */
+export function setDeckVoice(id: string, voice: string | null): Promise<components['schemas']['DeckVoiceResponse']> {
+  return unwrap(
+    api.PUT('/api/v1/ppt/presentation/{id}/narration/voice', {
+      params: { path: { id } },
+      body: { voice },
+    }),
+  )
+}

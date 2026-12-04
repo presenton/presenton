@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { Check, Languages, TriangleAlert, UserRound } from 'lucide-vue-next'
+import { deckVoiceKey, getDeckVoice, setDeckVoice } from '@/api/tts'
+import VoicePicker from '@/components/create/VoicePicker.vue'
 import { injectDeckNarration } from '@/components/editor/inspector/narration/useDeckNarration'
 import PortraitHero from '@/components/editor/inspector/video/PortraitHero.vue'
 import { injectDeckAvatars } from '@/components/editor/inspector/video/useDeckAvatars'
@@ -12,7 +15,7 @@ const { t } = useI18n()
  * was chosen once on the Topic step and the slides, notes and voice all use it, so it is not chosen again here. Generation
  * (Narration step, step 5) only reads them. Without presenter slides the deck is narrated by voice only, and says so. Locked while a narration run is going, because it uses both.
  */
-const props = defineProps<{ running: boolean; languageOk: boolean; avatarWork: boolean; deckLanguage?: string | null }>()
+const props = defineProps<{ deckId: string; running: boolean; languageOk: boolean; avatarWork: boolean; deckLanguage?: string | null }>()
 
 const narration = injectDeckNarration()
 const avatars = injectDeckAvatars()
@@ -24,6 +27,20 @@ const languageOk = computed(() => props.languageOk)
 /** The deck's language as chosen on step 1; the narration language's name for older decks without one. */
 const shownLanguage = computed(() => props.deckLanguage?.trim() || languageName.value)
 const avatarWork = computed(() => props.avatarWork)
+
+// The narration voice, as picked on the new-deck Presenter step. Fixed once narration is recorded: a new voice would
+// leave the recorded slides looking current to the Narration step, read by the old one.
+const qc = useQueryClient()
+const deckVoice = useQuery({ queryKey: () => deckVoiceKey(props.deckId), queryFn: () => getDeckVoice(props.deckId) })
+const saveVoice = useMutation({
+  mutationFn: (voice: string) => setDeckVoice(props.deckId, voice || null),
+  onSuccess: (data) => qc.setQueryData(deckVoiceKey(props.deckId), data),
+})
+const recorded = computed(() => (narration.tts.value?.audios?.length ?? 0) > 0)
+const voice = computed({
+  get: () => saveVoice.variables.value ?? deckVoice.data.value?.voice ?? '',
+  set: (v: string) => saveVoice.mutate(v),
+})
 </script>
 
 <template>
@@ -54,6 +71,12 @@ const avatarWork = computed(() => props.avatarWork)
       >
         <TriangleAlert class="mt-px size-3.5 flex-none" aria-hidden="true" />{{ t('create.presenterStep.languageUnsupported', { language: shownLanguage }) }}
       </p>
+
+      <section v-if="deckVoice.isSuccess.value" class="rounded-card border border-ov/[0.06] bg-ov/[0.015] px-4 py-3" data-testid="setup-voice">
+        <VoicePicker v-model="voice" :disabled="running || recorded || saveVoice.isPending.value" />
+        <p v-if="recorded" role="note" class="mt-2 text-[12px] text-muted" data-testid="setup-voice-locked">{{ t('create.voice.locked') }}</p>
+        <p v-if="saveVoice.isError.value" role="alert" class="mt-2 text-[12px] text-tx-e8a2a2">{{ t('create.voice.saveFailed') }}</p>
+      </section>
 
       <p v-if="!avatarWork" class="rounded-card border border-ov/[0.06] bg-ov/[0.015] px-4 py-3 text-[12px] text-muted" data-testid="setup-voice-only">
         {{ t('create.presenterStep.voiceOnlyReason') }}

@@ -4,22 +4,28 @@ import { computed } from 'vue'
 import { Check, Mic, UserRound } from 'lucide-vue-next'
 import GenerationOptions from './GenerationOptions.vue'
 import PresenterPicker from './PresenterPicker.vue'
+import VoicePicker from './VoicePicker.vue'
 import type { CreateOptions } from './options'
 import { rovingKeydown, rovingTab } from '@/lib/roving'
 import { importPresenterNote, presenterNote } from './setupSummary'
 const { t } = useI18n()
 
 /**
- * Step 2 of a new deck: the digital presenter, one of the product's headline features. Either a photo that becomes a
+ * Step 2 of a new deck: the narration voice (with samples), then the digital presenter, one of the product's headline
+ * features. Either a photo that becomes a
  * talking presenter on presenter slides, or no presenter at all (the deck is narrated with a voice only). Nothing is
  * rendered here: the videos are made at the Narration step. `wants` is the choice itself: it can be "presenter" before
  * a photo exists, which the parent needs to say so (step bar, footer).
  */
 const props = defineProps<{ disabled?: boolean; error?: string; photoLost?: boolean; slideCount?: number }>()
 const portrait = defineModel<File | null>({ required: true })
-/** Only the presenter video count is edited here. */
+/** Only the voice and the presenter video count are edited here. */
 const options = defineModel<CreateOptions>('options', { required: true })
 const emit = defineEmits<{ error: [message: string] }>()
+const voice = computed({
+  get: () => options.value.voice,
+  set: (v: string) => (options.value = { ...options.value, voice: v }),
+})
 
 // Choosing "digital presenter" before a photo exists must keep the picker open.
 const wantsPresenter = defineModel<boolean>('wants', { default: false })
@@ -45,6 +51,7 @@ const iconWrap = 'grid size-10 flex-none place-items-center rounded-full bg-sx-b
 
 <template>
   <div class="flex flex-col gap-5" data-testid="new-presenter-step">
+    <VoicePicker v-model="voice" :disabled="disabled" />
     <div role="radiogroup" :aria-label="t('create.presenter.title')" class="flex gap-3 max-[640px]:flex-col" @keydown="rovingKeydown">
       <button type="button" role="radio" :tabindex="rovingTab(0, withPresenter ? 0 : 1)" :aria-checked="withPresenter" :disabled="disabled" data-testid="presenter-choice-photo" :class="[card, withPresenter ? on : off]" @click="wantsPresenter = true">
         <span :class="iconWrap" aria-hidden="true"><UserRound class="size-5" /></span>

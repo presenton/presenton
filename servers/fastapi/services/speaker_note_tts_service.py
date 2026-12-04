@@ -32,6 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import select
 
 from constants.tts_languages import TTSLanguage, find_tts_language, resolve_tts_language
+from constants.tts_voices import TTS_VOICE_SAMPLE_TEXT, TTSVoice, voices_for_model
 from models.sql.presentation import PresentationModel
 from models.sql.slide import SlideModel
 from models.sql.speaker_note_audio import SpeakerNoteAudioModel
@@ -250,6 +251,87 @@ def get_speaker_note_tts_config(voice: Optional[str] = None) -> SpeakerNoteTTSCo
         transport=transport,
         instruction=(get_openai_compat_tts_instruction_env() or "").strip(),
     )
+
+
+class UnknownTTSVoiceError(ValueError):
+    """Raised when a voice is not one the configured speech model has."""
+
+
+def list_tts_voices() -> tuple[tuple[TTSVoice, ...], str]:
+    """The configured speech model's voices, and the one used when none is chosen.
+
+    An empty list means the model is not one whose voices we know: decks are
+    then read with the configured voice and there is nothing to pick.
+    """
+    config = get_speaker_note_tts_config()
+    return voices_for_model(config.model, vertex=config.vertex is not None), config.voice
+
+
+def validate_tts_voice(voice: str) -> str:
+    """The voice, checked against the configured model's list (when known)."""
+    name = (voice or "").strip()
+    voices, default = list_tts_voices()
+    if not name:
+        raise UnknownTTSVoiceError("A voice name is required")
+    if voices and name not in {entry.id for entry in voices} and name != default:
+        raise UnknownTTSVoiceError(f"Unknown voice '{name}' for this speech model")
+    return name
+
+
+def deck_voice(presentation: Optional[PresentationModel]) -> Optional[str]:
+    """The voice chosen for a deck (create wizard), if any."""
+    narration = getattr(presentation, "narration", None) or {}
+    voice = narration.get("voice") if isinstance(narration, dict) else None
+    return voice.strip() if isinstance(voice, str) and voice.strip() else None
+
+
+def set_deck_voice(presentation: PresentationModel, voice: Optional[str]) -> None:
+    narration = dict(presentation.narration or {})
+    if voice:
+        narration["voice"] = voice
+    else:
+        narration.pop("voice", None)
+    presentation.narration = narration
+
+
+def _voice_samples_directory() -> str:
+    # Shared by every user: a sample is the same sentence for everyone.
+    directory = os.path.join(
+        get_app_data_directory_env() or "/tmp/presenton", "audio", "voice-samples"
+    )
+    os.makedirs(directory, exist_ok=True)
+    return directory
+
+
+_voice_sample_locks: dict[str, asyncio.Lock] = {}
+
+
+async def voice_sample_path(voice: str) -> tuple[str, str]:
+    """A short Italian reading by one voice: (file path, format). Made once, then cached.
+
+    The file name carries the model, voice and sentence, so changing any of
+    them makes a new sample instead of playing a stale one.
+    """
+    name = validate_tts_voice(voice)
+    config = get_speaker_note_tts_config(name)
+    key = hashlib.sha256(
+        f"{config.model}|{config.voice}|{TTS_VOICE_SAMPLE_TEXT}".encode("utf-8")
+    ).hexdigest()[:24]
+    directory = _voice_samples_directory()
+    lock = _voice_sample_locks.setdefault(key, asyncio.Lock())
+    async with lock:
+        for audio_format in ("wav", "mp3", "ogg", "flac", "webm", "m4a"):
+            path = os.path.join(directory, f"{key}.{audio_format}")
+            if os.path.isfile(path) and os.path.getsize(path) > 0:
+                return path, audio_format
+        audio = await _synthesize_with_retries(TTS_VOICE_SAMPLE_TEXT, config=config)
+        audio_format = detect_audio_format(audio)
+        path = os.path.join(directory, f"{key}.{audio_format}")
+        partial = f"{path}.{uuid.uuid4().hex}.part"
+        with open(partial, "wb") as handle:
+            handle.write(audio)
+        os.replace(partial, path)
+        return path, audio_format
 
 
 def get_openrouter_tts_config(
@@ -1064,7 +1146,8 @@ async def generate_speaker_note_audios(
     `regenerate` forces every requested slide to be read again.
     """
     target_language = resolve_tts_language(language)
-    config = get_speaker_note_tts_config(voice)
+    # No voice asked for: the one chosen for the deck, else the provider default.
+    config = get_speaker_note_tts_config(voice or deck_voice(presentation))
 
     ordered_slides = list(slides)
     requested = (

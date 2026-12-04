@@ -22,7 +22,7 @@ import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import NewPresenterStep from '@/components/create/NewPresenterStep.vue'
-import NewSetupChips from '@/components/create/NewSetupChips.vue'
+import LanguagePicker from '@/components/create/LanguagePicker.vue'
 import AdvancedOptions from '@/components/create/AdvancedOptions.vue'
 import DurationPicker from '@/components/create/DurationPicker.vue'
 import { slidesForDuration } from '@/lib/duration'
@@ -41,7 +41,7 @@ import { describeError } from '@/components/create/wizard/errorCopy'
 import { useNewDraft } from '@/components/create/wizard/useNewDraft'
 import { animateFlagKey, clampMediaCount, DEFAULT_VIDEOS, effectiveVideos, isVideoShare, mediaCountForRequest, rememberVideoShare, shareCount, type CreateOptions } from '@/components/create/options'
 import { defaultLanguage, isAutoLanguage } from '@/lib/languages'
-import { listTtsLanguages } from '@/api/tts'
+import { listTtsLanguages, setDeckVoice } from '@/api/tts'
 import { baseName } from '@/lib/pptxUpload'
 import { useI18n } from 'vue-i18n'
 
@@ -133,6 +133,7 @@ const options = ref<CreateOptions>({
   includeTitleSlide: false,
   includeTableOfContents: false,
   webSearch: false,
+  voice: '',
   animate: true,
 })
 // A reload keeps the prompt and options; files can't be kept, so the composer asks for them again.
@@ -174,8 +175,8 @@ function moveToPowerPoint() {
 
 // The optional presenter photo: kept in memory, uploaded once the deck exists. No photo means no presenter slides.
 const portrait = ref<File | null>(null)
-/** "Add a digital presenter" is chosen (a photo may still be missing): see NewPresenterStep. */
-const wantsPresenter = ref(false)
+/** "Add a digital presenter" is chosen (a photo may still be missing; the default): see NewPresenterStep. */
+const wantsPresenter = ref(true)
 const hasPhoto = computed(() => portrait.value !== null)
 const photoError = ref('')
 watch(portrait, (file) => {
@@ -391,6 +392,7 @@ async function submit() {
       generation_mode: 'standard',
     })
     if (share) rememberVideoShare(created.id, share)
+    await saveVoice(created.id, o.voice)
     if (portrait.value) {
       stage.value = 'photo'
       try {
@@ -455,6 +457,17 @@ async function insertPresenterSlides(deck: Presentation, template: string, layou
   }
 }
 
+/** The voice picked on the Presenter step, kept on the deck: every narration of it (wizard, editor, MP4) uses it. */
+async function saveVoice(id: string, voice: string) {
+  if (!voice) return
+  try {
+    await setDeckVoice(id, voice)
+  } catch {
+    // The deck exists and is narrated with the default voice.
+    toast.error(t('views.new.voiceSaveFailed'))
+  }
+}
+
 /** Import slides: the deck is built from the PowerPoint as is (no outline, no template), then Preview. */
 async function submitImport() {
   const o = options.value
@@ -490,6 +503,7 @@ async function submitImport() {
       await deleteTemplate(design.template).catch(() => {})
       started = null
     }
+    await saveVoice(created.id, o.voice)
     if (portrait.value) {
       stage.value = 'photo'
       try {
@@ -563,13 +577,26 @@ watch(mode, (now, before) => {
           <span class="text-[12px] text-tx-8e9ca4">{{ t(isContent ? 'views.new.contentTopicHint' : 'views.new.topicHint') }}</span>
         </div>
         <TopicComposer ref="composer" v-model:prompt="prompt" v-model:files="files" :placeholder="isContent ? t('views.new.contentPlaceholder') : undefined" :disabled="pending" @submit="onCreate" />
-        <NewSetupChips v-model:options="options" :disabled="pending" :voices="voices.data.value" />
-        <DurationPicker v-model="options" :disabled="pending" />
         <p v-if="filesLost" role="note" class="text-[12px] text-tx-a9c4d2">{{ t('views.new.filesLost') }}</p>
         <p v-if="pptxInTopic" role="note" data-testid="pptx-hint" class="text-[12px] text-tx-a9c4d2">
           {{ t('views.new.pptxHint') }}
           <button type="button" class="underline decoration-tx-bee3f366 underline-offset-[3px] hover:text-accent max-[559px]:inline-flex max-[559px]:min-h-11 max-[559px]:items-center" :disabled="pending" @click="moveToPowerPoint">{{ t('views.new.pptxHintSwitch') }}</button>
         </p>
+      </section>
+
+      <section class="flex flex-col gap-4 border-t border-ov/[0.06] pt-5" aria-labelledby="new-settings-h" data-testid="language-duration">
+        <h3 id="new-settings-h" class="flex items-center gap-2 text-[13px] font-medium text-tx-e4ecf0">
+          <span class="grid size-5 place-items-center rounded-full bg-sx-bee3f31f text-[12px] font-semibold text-accent">2</span>
+          {{ t('views.new.settingsTitle') }}
+        </h3>
+        <div class="flex flex-col gap-2.5">
+          <span class="flex flex-wrap items-baseline justify-between gap-x-3" aria-hidden="true">
+            <span class="text-[12px] font-medium text-tx-dbe5ea">{{ t('create.chips.language') }}</span>
+            <span class="text-[12px] text-tx-8e9ca4">{{ t('create.chips.languageHint') }}</span>
+          </span>
+          <LanguagePicker v-model="options.language" :disabled="pending" :voices="voices.data.value" bare />
+        </div>
+        <DurationPicker v-model="options" :disabled="pending" />
       </section>
 
       <p v-if="isTemplate" role="note" data-testid="pptx-look" class="flex items-center gap-2 border-t border-ov/[0.06] pt-5 text-[12px] text-tx-a9c4d2">
@@ -578,7 +605,7 @@ watch(mode, (now, before) => {
       <section v-else ref="look" class="flex flex-col gap-3 border-t border-ov/[0.06] pt-5" aria-labelledby="new-look-h">
         <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h3 id="new-look-h" class="flex items-center gap-2 text-[13px] font-medium text-tx-e4ecf0">
-            <span class="grid size-5 place-items-center rounded-full bg-sx-bee3f31f text-[12px] font-semibold text-accent">2</span>
+            <span class="grid size-5 place-items-center rounded-full bg-sx-bee3f31f text-[12px] font-semibold text-accent">3</span>
             {{ t('views.new.lookTitle') }}
           </h3>
           <span class="text-[12px] text-tx-8e9ca4">{{ chosen ? chosen.name : t('views.new.lookPlaceholder') }}</span>

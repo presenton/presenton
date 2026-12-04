@@ -22,6 +22,7 @@
     "documentCount": "{count} document | {count} documents",
     "topicTitle": "What’s it about?",
     "topicHint": "A prompt, documents, or both.",
+    "settingsTitle": "Language and duration",
     "lookTitle": "Pick a look",
     "lookPlaceholder": "Choose a template for your slides.",
     "filesLost": "Re-add your documents; files aren't kept after a reload.",
@@ -78,7 +79,8 @@
     "templateFailed": "The template couldn’t be started",
     "designProgress": "{done} of {total} slides read",
     "presenterDesignFailed": "Presenter slides couldn’t be designed, so the presenter goes in a corner of your slides.",
-    "presenterSlidesFailed": "Some presenter slides couldn’t be added. You can add a presenter to any slide in the editor."
+    "presenterSlidesFailed": "Some presenter slides couldn’t be added. You can add a presenter to any slide in the editor.",
+    "voiceSaveFailed": "Your voice choice wasn’t saved, so the deck uses the default voice."
   },
   "presentation": {
     "loading": "Loading presentation",

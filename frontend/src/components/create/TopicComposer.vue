@@ -11,9 +11,6 @@ const prompt = defineModel<string>('prompt', { required: true })
 const files = defineModel<File[]>('files', { required: true })
 const emit = defineEmits<{ submit: [] }>()
 
-const STARTER_KEYS = ['qbr', 'pitch', 'onboarding', 'lecture'] as const
-const starters = computed(() => STARTER_KEYS.map((key) => t(`create.topic.starters.${key}`)))
-
 const notice = ref('')
 const dragging = ref(false)
 const accept = ALLOWED_EXTENSIONS.join(',')
@@ -48,10 +45,6 @@ function onDrop(event: DragEvent) {
 function remove(index: number) {
   files.value = files.value.filter((_, i) => i !== index)
   notice.value = ''
-}
-function useStarter(text: string) {
-  prompt.value = text
-  textarea.value?.focus()
 }
 function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
@@ -124,22 +117,5 @@ defineExpose({ focus: () => textarea.value?.focus() })
       </div>
     </div>
     <p v-if="notice" role="status" class="-mt-2 text-[12px] text-danger-text">{{ notice }}</p>
-
-    <div v-if="!prompt.trim()" class="flex flex-col gap-2.5">
-      <span class="text-[12px] text-tx-8e9ca4">{{ t('create.topic.startingPoint') }}</span>
-      <div class="flex flex-wrap gap-2">
-        <button
-          v-for="s in starters"
-          :key="s"
-          type="button"
-          :disabled="disabled"
-          class="max-w-full truncate rounded-full border border-ov/[0.07] bg-ov/[0.02] px-3 py-1.5 max-[559px]:min-h-11 text-left text-[12px] text-tx-b9c8d0 hover:border-lx-bee3f340 hover:bg-ov/[0.04] hover:text-tx-e4eef3"
-          :title="s"
-          @click="useStarter(s)"
-        >
-          {{ s.split(':')[0] }}
-        </button>
-      </div>
-    </div>
   </div>
 </template>

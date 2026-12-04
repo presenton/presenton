@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any, List, Optional
+from typing import Any, List, Literal, Optional
 import uuid
 
 from pydantic import BaseModel
@@ -114,3 +114,28 @@ class SpeakerNoteAudioRequest(BaseModel):
 class SupportedTTSLanguageResponse(BaseModel):
     code: str
     name: str
+
+
+class TTSVoiceResponse(BaseModel):
+    id: str
+    gender: Literal["female", "male"]
+    # A one-word character, as a key the client translates (e.g. "warm").
+    style: str
+
+
+class TTSVoicesResponse(BaseModel):
+    """The configured speech model's voices; empty when there is nothing to pick."""
+
+    voices: List[TTSVoiceResponse]
+    default: str
+    sample_language: str
+
+
+class DeckVoiceRequest(BaseModel):
+    """The voice a deck is narrated with; null goes back to the default."""
+
+    voice: Optional[str] = None
+
+
+class DeckVoiceResponse(BaseModel):
+    voice: Optional[str] = None

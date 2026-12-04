@@ -258,6 +258,7 @@ const thumbWidth = computed(() => Math.max(160, Math.floor(thumbBoxWidth.value |
     <PresenterSettings
       v-else-if="summary === 'presenter'"
       data-testid="step-presenter"
+      :deck-id="id"
       :running="pipelineRunning"
       :language-ok="pipeline.languageOk.value"
       :avatar-work="avatarWork"
