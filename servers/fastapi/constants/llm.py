@@ -1,4 +1,5 @@
 OPENAI_URL = "https://api.openai.com/v1"
+OPENDESIGN_GO_URL = "https://amr-link.open-design.ai/v1"
 
 # Default models
 DEFAULT_OPENAI_MODEL = "gpt-4.1"
@@ -11,6 +12,7 @@ DEFAULT_OPENROUTER_MODEL = "openai/gpt-4o"
 DEFAULT_FIREWORKS_MODEL = "accounts/fireworks/models/llama-v3p1-8b-instruct"
 DEFAULT_TOGETHER_MODEL = "openai/gpt-oss-20b"
 DEFAULT_CEREBRAS_MODEL = "llama-3.3-70b"
+DEFAULT_OPENDESIGN_GO_MODEL = "deepseek-v4.1-flash"
 DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-4-20250514"
 DEFAULT_LITELLM_MODEL = "gpt-4.1"
 DEFAULT_LMSTUDIO_MODEL = "openai/gpt-oss-20b"

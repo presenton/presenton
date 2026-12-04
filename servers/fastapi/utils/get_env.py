@@ -296,6 +296,18 @@ def get_cerebras_base_url_env():
     return _getenv("CEREBRAS_BASE_URL")
 
 
+def get_opendesign_go_api_key_env():
+    return _getenv("OPENDESIGN_GO_API_KEY")
+
+
+def get_opendesign_go_model_env():
+    return _getenv("OPENDESIGN_GO_MODEL")
+
+
+def get_opendesign_go_base_url_env():
+    return _getenv("OPENDESIGN_GO_BASE_URL")
+
+
 def get_litellm_base_url_env():
     return _getenv("LITELLM_BASE_URL")
 

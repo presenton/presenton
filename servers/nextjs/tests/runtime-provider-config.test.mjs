@@ -22,7 +22,7 @@ test.before(async () => {
     `export { readRuntimeProviderConfig } from ${JSON.stringify(
       path.resolve("lib/runtime-provider-config.ts")
     )};
-    export { IMAGE_PROVIDERS, GPT_IMAGE_2_QUALITY_OPTIONS, GPT_IMAGE_2_5_QUALITY_OPTIONS, DEFAULT_OPENAI_IMAGE_PROVIDER } from ${JSON.stringify(
+    export { IMAGE_PROVIDERS, LLM_PROVIDERS, GPT_IMAGE_2_QUALITY_OPTIONS, GPT_IMAGE_2_5_QUALITY_OPTIONS, DEFAULT_OPENAI_IMAGE_PROVIDER } from ${JSON.stringify(
       path.resolve("utils/providerConstants.ts")
     )};
     export { normalizeLLMConfig, getLLMConfigValidationError } from ${JSON.stringify(path.resolve("utils/storeHelpers.ts"))};
@@ -189,6 +189,54 @@ test("regular-user runtime configuration migrates saved GPT Image 1.5", async ()
     assert.equal(result.config.GPT_IMAGE_2_5_QUALITY, "high");
     assert.equal(result.config.OPENAI_API_KEY, "__configured__");
     assert.equal("GPT_IMAGE_1_5_QUALITY" in result.config, false);
+  } finally {
+    if (previousPath === undefined) delete process.env.USER_CONFIG_PATH;
+    else process.env.USER_CONFIG_PATH = previousPath;
+  }
+});
+
+test("OpenDesign Go provider preset validates and redacts secrets", async () => {
+  const preset = runtimeConfig.LLM_PROVIDERS.opendesign_go;
+  assert.equal(preset?.value, "opendesign_go");
+  assert.equal(preset?.url, "https://amr-link.open-design.ai/v1");
+  assert.equal(preset?.getApiKeyUrl, "https://go.open-design.ai/");
+
+  assert.equal(
+    runtimeConfig.getLLMConfigValidationError({
+      LLM: "opendesign_go",
+      DISABLE_IMAGE_GENERATION: true,
+    }),
+    "OpenDesign Go API key is required."
+  );
+
+  let updated = runtimeConfig.updateLLMConfig(
+    { LLM: "opendesign_go", DISABLE_IMAGE_GENERATION: true },
+    "opendesign_go_api_key",
+    "test-secret"
+  );
+  assert.equal(
+    runtimeConfig.getLLMConfigValidationError(updated),
+    "Select or enter an OpenDesign Go model id."
+  );
+
+  updated = runtimeConfig.updateLLMConfig(
+    updated,
+    "opendesign_go_model",
+    "deepseek-v4.1-flash"
+  );
+  assert.equal(runtimeConfig.getLLMConfigValidationError(updated), null);
+
+  const configPath = path.join(temporaryDirectory, "opendesign-go-config.json");
+  await writeFile(configPath, JSON.stringify(updated));
+  const previousPath = process.env.USER_CONFIG_PATH;
+  process.env.USER_CONFIG_PATH = configPath;
+  try {
+    const result = runtimeConfig.readRuntimeProviderConfig();
+    assert.equal(result.configured, true);
+    assert.equal(result.config.LLM, "opendesign_go");
+    assert.equal(result.config.OPENDESIGN_GO_MODEL, "deepseek-v4.1-flash");
+    assert.equal(result.config.OPENDESIGN_GO_API_KEY, "__configured__");
+    assert.doesNotMatch(JSON.stringify(result), /test-secret/);
   } finally {
     if (previousPath === undefined) delete process.env.USER_CONFIG_PATH;
     else process.env.USER_CONFIG_PATH = previousPath;

@@ -63,6 +63,11 @@ export interface LLMConfig {
   CEREBRAS_MODEL?: string;
   CEREBRAS_BASE_URL?: string;
 
+  // OpenDesign Go
+  OPENDESIGN_GO_API_KEY?: string;
+  OPENDESIGN_GO_MODEL?: string;
+  OPENDESIGN_GO_BASE_URL?: string;
+
   // LiteLLM
   LITELLM_BASE_URL?: string;
   LITELLM_API_KEY?: string;

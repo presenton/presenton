@@ -207,6 +207,13 @@ export const getLLMConfigValidationError = (
     if (!isProvided(llmConfig.CEREBRAS_MODEL)) {
       return "Select or enter a Cerebras model id.";
     }
+  } else if (llm === "opendesign_go") {
+    if (!isProvided(llmConfig.OPENDESIGN_GO_API_KEY)) {
+      return "OpenDesign Go API key is required.";
+    }
+    if (!isProvided(llmConfig.OPENDESIGN_GO_MODEL)) {
+      return "Select or enter an OpenDesign Go model id.";
+    }
   } else if (llm === "fireworks") {
     if (!isProvided(llmConfig.FIREWORKS_API_KEY)) {
       return "Fireworks API key is required.";

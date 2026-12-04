@@ -44,6 +44,9 @@ from utils.get_env import (
     get_cerebras_api_key_env,
     get_cerebras_base_url_env,
     get_cerebras_model_env,
+    get_opendesign_go_api_key_env,
+    get_opendesign_go_base_url_env,
+    get_opendesign_go_model_env,
     get_litellm_base_url_env,
     get_litellm_api_key_env,
     get_litellm_model_env,
@@ -149,6 +152,9 @@ from utils.set_env import (
     set_cerebras_api_key_env,
     set_cerebras_base_url_env,
     set_cerebras_model_env,
+    set_opendesign_go_api_key_env,
+    set_opendesign_go_base_url_env,
+    set_opendesign_go_model_env,
     set_litellm_base_url_env,
     set_litellm_api_key_env,
     set_litellm_model_env,
@@ -283,6 +289,12 @@ def get_user_config():
         CEREBRAS_API_KEY=existing_config.CEREBRAS_API_KEY or get_cerebras_api_key_env(),
         CEREBRAS_MODEL=existing_config.CEREBRAS_MODEL or get_cerebras_model_env(),
         CEREBRAS_BASE_URL=existing_config.CEREBRAS_BASE_URL or get_cerebras_base_url_env(),
+        OPENDESIGN_GO_API_KEY=existing_config.OPENDESIGN_GO_API_KEY
+        or get_opendesign_go_api_key_env(),
+        OPENDESIGN_GO_MODEL=existing_config.OPENDESIGN_GO_MODEL
+        or get_opendesign_go_model_env(),
+        OPENDESIGN_GO_BASE_URL=existing_config.OPENDESIGN_GO_BASE_URL
+        or get_opendesign_go_base_url_env(),
         LITELLM_BASE_URL=existing_config.LITELLM_BASE_URL or get_litellm_base_url_env(),
         LITELLM_API_KEY=existing_config.LITELLM_API_KEY or get_litellm_api_key_env(),
         LITELLM_MODEL=existing_config.LITELLM_MODEL or get_litellm_model_env(),
@@ -485,6 +497,12 @@ def update_env_with_user_config():
         set_cerebras_model_env(user_config.CEREBRAS_MODEL)
     if user_config.CEREBRAS_BASE_URL:
         set_cerebras_base_url_env(user_config.CEREBRAS_BASE_URL)
+    if user_config.OPENDESIGN_GO_API_KEY:
+        set_opendesign_go_api_key_env(user_config.OPENDESIGN_GO_API_KEY)
+    if user_config.OPENDESIGN_GO_MODEL:
+        set_opendesign_go_model_env(user_config.OPENDESIGN_GO_MODEL)
+    if user_config.OPENDESIGN_GO_BASE_URL:
+        set_opendesign_go_base_url_env(user_config.OPENDESIGN_GO_BASE_URL)
     if user_config.LITELLM_BASE_URL:
         set_litellm_base_url_env(user_config.LITELLM_BASE_URL)
     if user_config.LITELLM_API_KEY:

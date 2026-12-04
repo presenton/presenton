@@ -26,6 +26,7 @@ from llmai.shared import (
     VertexAIClientConfig,
 )
 
+from constants.llm import OPENDESIGN_GO_URL
 from enums.llm_provider import LLMProvider
 from utils.get_env import (
     get_azure_openai_api_key_env,
@@ -59,6 +60,8 @@ from utils.get_env import (
     get_lmstudio_base_url_env,
     get_ollama_url_env,
     get_openai_api_key_env,
+    get_opendesign_go_api_key_env,
+    get_opendesign_go_base_url_env,
     get_openrouter_api_key_env,
     get_openrouter_base_url_env,
     get_openrouter_allow_fallbacks_env,
@@ -367,6 +370,24 @@ def _get_llm_config(*, use_openai_responses_api: bool = False) -> ClientConfig:
                 api_key=api_key,
                 base_url=base_url or None,
             )
+        case LLMProvider.OPENDESIGN_GO:
+            api_key = (get_opendesign_go_api_key_env() or "").strip()
+            if not api_key:
+                raise HTTPException(
+                    status_code=400,
+                    detail="OpenDesign Go API Key is not set",
+                )
+            configured_base_url = (get_opendesign_go_base_url_env() or "").strip()
+            base_url = (
+                normalize_openai_compatible_base_url(configured_base_url)
+                if configured_base_url
+                else OPENDESIGN_GO_URL
+            )
+            return OpenAIClientConfig(
+                api_key=api_key,
+                base_url=base_url,
+                api_type=OpenAIApiType.COMPLETIONS,
+            )
         case LLMProvider.LITELLM:
             base_url = normalize_openai_compatible_base_url(
                 get_litellm_base_url_env() or ""
@@ -414,7 +435,7 @@ def _get_llm_config(*, use_openai_responses_api: bool = False) -> ClientConfig:
                 status_code=400,
                 detail=(
                     "LLM Provider must be either openai, deepseek, google, vertex, azure, "
-                    "bedrock, openrouter, fireworks, together, cerebras, "
+                    "bedrock, openrouter, fireworks, together, cerebras, opendesign_go, "
                     "anthropic, litellm, lmstudio, ollama, custom, or codex"
                 ),
             )

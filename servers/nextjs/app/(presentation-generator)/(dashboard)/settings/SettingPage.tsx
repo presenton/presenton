@@ -283,6 +283,8 @@ const SettingsPage = () => {
                   ? llmConfig.TOGETHER_MODEL
               : textProviderKey === "cerebras"
                 ? llmConfig.CEREBRAS_MODEL
+                : textProviderKey === "opendesign_go"
+                  ? llmConfig.OPENDESIGN_GO_MODEL
                 : textProviderKey === "litellm"
                     ? llmConfig.LITELLM_MODEL
                     : textProviderKey === "lmstudio"
@@ -340,6 +342,7 @@ const SettingsPage = () => {
       (llmConfig.LLM === "fireworks" && !llmConfig.FIREWORKS_MODEL) ||
       (llmConfig.LLM === "together" && !llmConfig.TOGETHER_MODEL) ||
       (llmConfig.LLM === "cerebras" && !llmConfig.CEREBRAS_MODEL) ||
+      (llmConfig.LLM === "opendesign_go" && !llmConfig.OPENDESIGN_GO_MODEL) ||
       (llmConfig.LLM === "litellm" && !llmConfig.LITELLM_MODEL) ||
       (llmConfig.LLM === "lmstudio" && !llmConfig.LMSTUDIO_MODEL) ||
       (llmConfig.LLM === "anthropic" && !llmConfig.ANTHROPIC_MODEL) ||

@@ -131,3 +131,18 @@ test("environment config carries the Firecrawl web search provider and key", () 
   assert.equal(config.WEB_SEARCH_PROVIDER, "firecrawl");
   assert.equal(config.FIRECRAWL_API_KEY, "test-firecrawl-key");
 });
+
+test("environment config accepts OpenDesign Go provider settings", () => {
+  const config = buildUserConfigFromEnv(
+    { LLM: "opendesign_go" },
+    {
+      OPENDESIGN_GO_API_KEY: "test-opendesign-go-key",
+      OPENDESIGN_GO_MODEL: "deepseek-v4.1-flash",
+      OPENDESIGN_GO_BASE_URL: "https://amr-link.open-design.ai/v1",
+    }
+  );
+  assert.equal(config.LLM, "opendesign_go");
+  assert.equal(config.OPENDESIGN_GO_API_KEY, "test-opendesign-go-key");
+  assert.equal(config.OPENDESIGN_GO_MODEL, "deepseek-v4.1-flash");
+  assert.equal(config.OPENDESIGN_GO_BASE_URL, "https://amr-link.open-design.ai/v1");
+});

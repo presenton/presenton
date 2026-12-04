@@ -13,6 +13,7 @@ class LLMProvider(Enum):
     FIREWORKS = "fireworks"
     TOGETHER = "together"
     CEREBRAS = "cerebras"
+    OPENDESIGN_GO = "opendesign_go"
     ANTHROPIC = "anthropic"
     LITELLM = "litellm"
     LMSTUDIO = "lmstudio"
