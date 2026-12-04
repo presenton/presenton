@@ -97,7 +97,7 @@ describe('ExportOptions video', () => {
   it('starts with the narration language, persists the task and shows its message', async () => {
     localStorage.setItem('slideshows.tts.lang', 'it')
     m.startVideoExport.mockResolvedValue({ id: 't1', type: 'x', status: 'pending' })
-    m.getTask.mockResolvedValue({ id: 't1', status: 'pending', message: 'Rendering slide 2', data: { completed: 1, total: 4 } })
+    m.getTask.mockResolvedValue({ id: 't1', status: 'pending', message: 'Rendering presentation video (encode): 12.3456 of 63.2', data: { phase: 'encode', completed: 12.3456, total: 63.2 } })
     const w = mountTab()
     await flushPromises()
     await w.get('[data-testid="mp4-start"]').trigger('click')
@@ -105,7 +105,16 @@ describe('ExportOptions video', () => {
     const body = m.startVideoExport.mock.calls[0][1]
     expect(body).toMatchObject({ language: 'it', resolution: '1080p', subtitles: 'soft', avatars: true, animate: false })
     expect(sessionStorage.getItem(`slideshows.task.mp4.${ID}`)).toBe('t1')
-    await vi.waitFor(() => expect(w.get('[data-testid="mp4-message"]').text()).toBe('Rendering slide 2'))
+    await vi.waitFor(() => expect(w.get('[data-testid="mp4-message"]').text()).toBe('Encoding video · 20%'))
+  })
+
+  it('shows the progress as a whole-number percentage, not the raw backend counts', async () => {
+    m.startVideoExport.mockResolvedValue({ id: 't1', type: 'x', status: 'pending' })
+    m.getTask.mockResolvedValue({ id: 't1', status: 'pending', message: 'Rendering presentation video (encode): 12.3456 of 63.2', data: { phase: 'encode', completed: 12.3456, total: 63.2 } })
+    const w = mountTab()
+    await flushPromises()
+    await w.get('[data-testid="mp4-start"]').trigger('click')
+    await vi.waitFor(() => expect(w.get('[data-testid="mp4-message"]').text()).toBe('Encoding video · 20%'))
   })
 
   it('when done, refetches the export and clears the stored task', async () => {

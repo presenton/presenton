@@ -95,9 +95,20 @@ const { task, status, error, start, clear } = useAsyncTask(taskId, {
   },
 })
 
+type VideoTaskData = { phase?: string; completed?: number; total?: number }
+const VIDEO_PHASES = ['queued', 'animation-plan', 'narration', 'render', 'animate', 'encode']
+
 function progressPercent(): number {
-  const d = task.value?.data as { completed?: number; total?: number } | null | undefined
-  return d?.total ? Math.min(100, Math.round(((d.completed ?? 0) / d.total) * 100)) : 0
+  const d = task.value?.data as VideoTaskData | null | undefined
+  return d?.total ? Math.min(100, Math.max(0, Math.round(((d.completed ?? 0) / d.total) * 100))) : 0
+}
+
+/** "Encoding video · 42%": the phase and a whole-number percentage instead of the backend's raw "12.3456 of 63.2". */
+function progressMessage(): string {
+  const d = task.value?.data as VideoTaskData | null | undefined
+  if (!d?.total) return task.value?.message || t('editor.export.video.queued')
+  const phase = d.phase && VIDEO_PHASES.includes(d.phase) ? t(`editor.export.video.phases.${d.phase}`) : t('editor.export.video.phases.working')
+  return `${phase} · ${progressPercent()}%`
 }
 
 async function run() {
@@ -166,7 +177,7 @@ onMounted(async () => {
 
     <div v-if="status === 'pending'" class="flex flex-col gap-1.5" data-testid="mp4-progress">
       <Progress :model-value="progressPercent()" />
-      <p class="text-[11px] text-muted" data-testid="mp4-message">{{ task?.message || t('editor.export.video.queued') }}</p>
+      <p class="text-[11px] text-muted" data-testid="mp4-message">{{ progressMessage() }}</p>
     </div>
     <div v-if="status === 'error'" role="alert" class="text-[11px] text-danger-text" data-testid="mp4-task-error">
       {{ error }}

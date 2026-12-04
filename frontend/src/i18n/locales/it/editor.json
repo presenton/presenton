@@ -167,6 +167,15 @@
       "renderAgain": "Genera di nuovo",
       "renderMp4": "Genera MP4",
       "queued": "In coda...",
+      "phases": {
+        "queued": "In coda",
+        "animation-plan": "Pianificazione animazioni",
+        "narration": "Generazione narrazione",
+        "render": "Rendering delle slide",
+        "animate": "Animazione delle slide",
+        "encode": "Codifica del video",
+        "working": "Rendering del video"
+      },
       "dismiss": "Chiudi",
       "downloadMp4": "Scarica MP4",
       "hideCaptions": "Nascondi sottotitoli",

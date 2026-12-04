@@ -15,7 +15,6 @@ const notice = ref('')
 const dragging = ref(false)
 const accept = ALLOWED_EXTENSIONS.join(',')
 const textarea = ref<HTMLTextAreaElement | null>(null)
-const modKey = typeof navigator !== 'undefined' && /Mac|iP(hone|ad)/.test(navigator.platform) ? '⌘' : 'Ctrl'
 const words = computed(() => (prompt.value.trim() ? prompt.value.trim().split(/\s+/).length : 0))
 
 function isAllowed(file: File): boolean {
@@ -95,18 +94,15 @@ defineExpose({ focus: () => textarea.value?.focus() })
           </button>
         </li>
       </ul>
-      <div class="flex items-center justify-between gap-3 px-3 pt-1 pb-3">
+      <div class="flex items-center gap-3 px-3 pt-1 pb-3">
+        <span v-if="words" class="text-[12px] text-tx-9aabb4 tabular-nums" aria-hidden="true">{{ t('create.topic.words', { count: words }, words) }}</span>
         <label
-          class="inline-flex h-[30px] max-[559px]:h-11 cursor-pointer items-center gap-2 rounded-button px-2.5 text-[12px] text-tx-a9b8c0 transition-colors hover:bg-ov/[0.05] hover:text-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent"
+          class="ml-auto inline-flex h-[30px] max-[559px]:h-11 cursor-pointer items-center gap-2 rounded-button px-2.5 text-[12px] text-tx-a9b8c0 transition-colors hover:bg-ov/[0.05] hover:text-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent"
         >
           <Paperclip :size="14" aria-hidden="true" />
           <span>{{ files.length ? t('create.topic.attachMore', { count: files.length, max: MAX_FILES }) : t('create.topic.attachDocs') }}</span>
           <input type="file" class="sr-only" multiple :accept="accept" :disabled="disabled" data-testid="file-input" @change="onPick" />
         </label>
-        <span class="flex items-center gap-3 text-[12px] text-tx-9aabb4 tabular-nums">
-          <span v-if="words" aria-hidden="true">{{ t('create.topic.words', { count: words }, words) }}</span>
-          <span class="flex items-center gap-1 max-[760px]:hidden"><kbd>{{ modKey }}</kbd><kbd>Enter</kbd> {{ t('create.topic.forNext') }}</span>
-        </span>
       </div>
       <div
         v-if="dragging"

@@ -167,6 +167,15 @@
       "renderAgain": "Render again",
       "renderMp4": "Render MP4",
       "queued": "Queued...",
+      "phases": {
+        "queued": "Queued",
+        "animation-plan": "Planning animations",
+        "narration": "Generating narration",
+        "render": "Rendering slides",
+        "animate": "Animating slides",
+        "encode": "Encoding video",
+        "working": "Rendering video"
+      },
       "dismiss": "Dismiss",
       "downloadMp4": "Download MP4",
       "hideCaptions": "Hide captions",

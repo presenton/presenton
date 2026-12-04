@@ -679,9 +679,10 @@ describe('NewView', () => {
 
     const ctrlEnter = (w: W) => w.get('#create-prompt').trigger('keydown', { key: 'Enter', ctrlKey: true })
 
-    it('says what the shortcut does', async () => {
+    it('shows no keyboard shortcut hint in the composer', async () => {
       const { wrapper } = await mountView()
-      expect(wrapper.get('[data-testid="dropzone"]').text()).toMatch(/Enter\s*for next: Presenter/)
+      expect(wrapper.get('[data-testid="dropzone"]').find('kbd').exists()).toBe(false)
+      expect(wrapper.get('[data-testid="dropzone"]').text()).not.toContain('for next')
     })
 
     it('Ctrl+Enter goes on to the Presenter step when it can', async () => {

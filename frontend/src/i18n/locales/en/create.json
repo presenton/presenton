@@ -109,8 +109,7 @@
     "unsupported": "Some files are not supported. Use Word, PowerPoint, spreadsheets, PDF, TXT or images.",
     "tooMany": "You can attach up to {max} files.",
     "dropToAttach": "Drop to attach",
-    "words": "{count} word | {count} words",
-    "forNext": "for next: Presenter"
+    "words": "{count} word | {count} words"
   },
   "presenter": {
     "title": "Presenter",
