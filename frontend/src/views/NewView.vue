@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, Sparkles } from 'lucide-vue-next'
+import { ArrowRight, LoaderCircle, Sparkles } from 'lucide-vue-next'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoute, useRouter } from 'vue-router'
@@ -659,7 +659,8 @@ watch(mode, (now, before) => {
             :class="pending && 'anim-working'"
             :disabled="!canSubmit"
           >
-            <Sparkles class="size-[17px]" aria-hidden="true" />
+            <LoaderCircle v-if="pending" class="size-[17px] animate-spin motion-reduce:animate-none" aria-hidden="true" />
+            <Sparkles v-else class="size-[17px]" aria-hidden="true" />
             {{ pending ? t('views.new.working') : isImport ? t('views.new.importSlides') : t('views.new.createOutline') }}
           </Button>
           <Button

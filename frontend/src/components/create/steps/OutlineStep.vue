@@ -335,6 +335,7 @@ function continueToPreview() {
         {{ t('create.outline.step.continueToPreview') }}<ArrowRight class="size-4" aria-hidden="true" />
       </Button>
       <Button v-else type="button" class="min-w-[180px] " :disabled="!canGenerate" @click="generate">
+        <LoaderCircle v-if="generating" class="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
         {{ generating ? t('create.outline.step.generating') : t('create.outline.step.generate') }}
         <ArrowRight v-if="!generating" class="size-4" aria-hidden="true" />
       </Button>

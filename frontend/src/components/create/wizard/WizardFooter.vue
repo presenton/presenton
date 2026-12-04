@@ -82,7 +82,7 @@ const hasRetry = !!getCurrentInstance()?.vnode.props?.onRetry
         </template>
       </template>
       <slot v-else name="secondary" />
-      <div class="footer-primary"><slot name="primary" /></div>
+      <div class="footer-primary" :class="busy && 'footer-primary-busy'"><slot name="primary" /></div>
     </div>
   </div>
 </template>
@@ -104,6 +104,45 @@ const hasRetry = !!getCurrentInstance()?.vnode.props?.onRetry
   background: color-mix(in srgb, var(--workspace-bg) 84%, transparent);
   backdrop-filter: blur(18px) saturate(1.3);
   -webkit-backdrop-filter: blur(18px) saturate(1.3);
+}
+/*
+ * While the step works, its disabled primary must not look dead: it stays near full strength, shows the progress
+ * cursor and carries a soft light wave sweeping across it (the step swaps its icon for a spinner). Reduced motion
+ * trades the sweep for a slow breathing glow.
+ */
+.footer-primary-busy :deep(button:disabled) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  opacity: 0.8;
+  pointer-events: auto;
+  cursor: progress;
+}
+.footer-primary-busy :deep(button:disabled)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(105deg, transparent 15%, color-mix(in srgb, white 90%, transparent) 45%, transparent 75%),
+    linear-gradient(105deg, transparent 30%, color-mix(in srgb, white 45%, transparent) 50%, transparent 70%);
+  background-repeat: no-repeat;
+  background-size: 60% 100%, 40% 100%;
+  animation: footer-busy-wave 1.8s ease-in-out infinite;
+}
+@keyframes footer-busy-wave {
+  from { background-position: -150% 0, -250% 0 }
+  to { background-position: 250% 0, 350% 0 }
+}
+@keyframes footer-busy-breathe {
+  from { opacity: 0.15 }
+  to { opacity: 0.6 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-primary-busy :deep(button:disabled)::after {
+    background: color-mix(in srgb, white 30%, transparent);
+    animation: footer-busy-breathe 1.6s ease-in-out infinite alternate;
+  }
 }
 /* Desktop: the primary sits inline. Phone: it fills the row beside Back, at a thumb-sized height. */
 .footer-primary { display: contents; }

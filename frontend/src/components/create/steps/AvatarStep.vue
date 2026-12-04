@@ -357,7 +357,8 @@ function go(step: DeckStepKey) {
         {{ t('create.narration.continueToExport') }}<ArrowRight class="size-4" aria-hidden="true" />
       </Button>
       <Button v-else type="button" class="max-w-full whitespace-nowrap" :disabled="!canGenerate" @click="generate">
-        <Sparkles class="size-4" aria-hidden="true" />{{ primaryLabel }}
+        <Loader2 v-if="running" class="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+        <Sparkles v-else class="size-4" aria-hidden="true" />{{ primaryLabel }}
       </Button>
     </template>
   </WizardStepFooter>

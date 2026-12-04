@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowRight, Pencil, Play, UserRound } from 'lucide-vue-next'
+import { ArrowRight, LoaderCircle, Pencil, Play, UserRound } from 'lucide-vue-next'
 import type { Presentation } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import AiProgress from '@/components/shell/AiProgress.vue'
@@ -171,7 +171,8 @@ function editSlides() {
   <WizardStepFooter :status="footerStatus" :error="streamError" :busy="streaming" :back-disabled="streaming" :actions="actions" @retry="retry">
     <template #primary>
       <Button type="button" data-testid="continue-narration" :disabled="!canContinue" @click="go('avatar')">
-        {{ t('create.preview.continueToNarration') }}<ArrowRight class="size-4" aria-hidden="true" />
+        <LoaderCircle v-if="streaming" class="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+        {{ t('create.preview.continueToNarration') }}<ArrowRight v-if="!streaming" class="size-4" aria-hidden="true" />
       </Button>
     </template>
   </WizardStepFooter>
