@@ -97,6 +97,8 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
         return "TOGETHER_MODEL";
       case "cerebras":
         return "CEREBRAS_MODEL";
+      case "opendesign_go":
+        return "OPENDESIGN_GO_MODEL";
       case "litellm":
         return "LITELLM_MODEL";
       case "lmstudio":
@@ -136,6 +138,8 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
         return "TOGETHER_API_KEY";
       case "cerebras":
         return "CEREBRAS_API_KEY";
+      case "opendesign_go":
+        return "OPENDESIGN_GO_API_KEY";
       case "litellm":
         return "LITELLM_API_KEY";
       case "lmstudio":
@@ -235,6 +239,8 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
         ? "TOGETHER_API_KEY"
         : llm === "cerebras"
         ? "CEREBRAS_API_KEY"
+        : llm === "opendesign_go"
+        ? "OPENDESIGN_GO_API_KEY"
         : llm === "litellm"
         ? "LITELLM_API_KEY"
         : llm === "lmstudio"
@@ -260,6 +266,7 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
     if (selectedProvider === "fireworks" && !currentApiKey) return;
     if (selectedProvider === "together" && !currentApiKey) return;
     if (selectedProvider === "cerebras" && !currentApiKey) return;
+    if (selectedProvider === "opendesign_go" && !currentApiKey) return;
     if (selectedProvider === "custom" && !currentCustomUrl) return;
     if (selectedProvider === "litellm" && !currentLitellmUrl) return;
 
@@ -306,6 +313,10 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
             ? currentFireworksUrl || selectedProviderMeta?.url || ""
             : selectedProvider === "together"
             ? currentTogetherUrl || selectedProviderMeta?.url || ""
+            : selectedProvider === "opendesign_go"
+            ? (llmConfig.OPENDESIGN_GO_BASE_URL || "").trim() ||
+              selectedProviderMeta?.url ||
+              ""
             : selectedProviderMeta?.url || "";
         response = await fetch(
           getApiUrl("/api/v1/ppt/openai/models/available"),
@@ -360,6 +371,8 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
               ? "openai/gpt-oss-20b"
               : selectedProvider === "cerebras"
               ? "llama-3.3-70b"
+              : selectedProvider === "opendesign_go"
+              ? "deepseek-v4.1-flash"
               : selectedProvider === "litellm"
               ? "gpt-4.1"
               : selectedProvider === "lmstudio"
@@ -804,6 +817,7 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
                       (selectedProvider === "fireworks" && !currentApiKey) ||
                       (selectedProvider === "together" && !currentApiKey) ||
                       (selectedProvider === "cerebras" && !currentApiKey) ||
+                      (selectedProvider === "opendesign_go" && !currentApiKey) ||
                       (selectedProvider === "custom" && !currentCustomUrl) ||
                       (selectedProvider === "litellm" && !currentLitellmUrl)
                     }

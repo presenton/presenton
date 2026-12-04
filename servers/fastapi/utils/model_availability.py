@@ -20,6 +20,8 @@ from utils.get_env import (
     get_lmstudio_model_env,
     get_openai_api_key_env,
     get_openai_model_env,
+    get_opendesign_go_api_key_env,
+    get_opendesign_go_model_env,
     get_openrouter_api_key_env,
     get_openrouter_model_env,
     get_together_api_key_env,
@@ -183,6 +185,14 @@ async def check_llm_and_image_provider_api_or_model_availability():
     elif get_llm_provider() == LLMProvider.CEREBRAS:
         if not get_cerebras_api_key_env():
             raise Exception("CEREBRAS_API_KEY must be provided")
+
+    elif get_llm_provider() == LLMProvider.OPENDESIGN_GO:
+        opendesign_go_api_key = (get_opendesign_go_api_key_env() or "").strip()
+        opendesign_go_model = (get_opendesign_go_model_env() or "").strip()
+        if not opendesign_go_api_key:
+            raise Exception("OPENDESIGN_GO_API_KEY must be provided")
+        if not opendesign_go_model:
+            raise Exception("OPENDESIGN_GO_MODEL must be provided")
 
     elif get_llm_provider() == LLMProvider.LITELLM:
         if not (get_litellm_base_url_env() or "").strip():

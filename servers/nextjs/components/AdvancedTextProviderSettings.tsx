@@ -91,6 +91,7 @@ const MODEL_FIELDS: Partial<Record<string, keyof LLMConfig>> = {
   lmstudio: "LMSTUDIO_MODEL",
   ollama: "OLLAMA_MODEL",
   openai: "OPENAI_MODEL",
+  opendesign_go: "OPENDESIGN_GO_MODEL",
   openrouter: "OPENROUTER_MODEL",
   together: "TOGETHER_MODEL",
   vertex: "VERTEX_MODEL",

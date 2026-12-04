@@ -278,6 +278,14 @@ export const LLM_PROVIDERS: Record<string, LLMProviderOption> = {
     icon: "/providers/cerebras-color.svg",
     getApiKeyUrl: "https://inference-docs.cerebras.ai",
   },
+  opendesign_go: {
+    value: "opendesign_go",
+    label: "OpenDesign Go",
+    description: "OpenDesign Go via OpenAI-compatible API",
+    url: "https://amr-link.open-design.ai/v1",
+    icon: "/providers/custom.svg",
+    getApiKeyUrl: "https://go.open-design.ai/",
+  },
   litellm: {
     value: "litellm",
     label: "LiteLLM",

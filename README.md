@@ -382,7 +382,7 @@ account setup available so an admin can finish configuration in Settings.
 | **PRESENTATION_GENERATION_MODE** | `both` (default), `standard`, `smart` | Controls the modes available in the UI and MCP server. A single-mode value hides the selector; `smart` also hides template features. See the **[presentation generation modes guide](docs/presentation-generation-modes.md)**. |
 | **PRESENTON_COMMUNITY_ENABLED** | `true` (default), `false` | Controls the cloud-backed Community gallery and design references. Set to `false` for air-gapped deployments to hide the feature and prevent community API requests. |
 | **PRESENTON_COMMUNITY_API_URL** | `https://api.presenton.ai/api/v3/community/presentations` (default) | Community API base URL. Requests use the catalog or a positive presentation ID and do not follow redirects; configure the service's final API URL. |
-| **LLM** | `openai`, `deepseek`, `google`, `vertex`, `azure`, `bedrock`, `openrouter`, `fireworks`, `together`, `cerebras`, `anthropic`, `litellm`, `lmstudio`, `ollama`, `custom`, `codex` | Selects the text LLM provider. |
+| **LLM** | `openai`, `deepseek`, `google`, `vertex`, `azure`, `bedrock`, `openrouter`, `fireworks`, `together`, `cerebras`, `opendesign_go`, `anthropic`, `litellm`, `lmstudio`, `ollama`, `custom`, `codex` | Selects the text LLM provider. |
 | **OPENAI_API_KEY** | Required for `LLM=openai` | OpenAI API key. |
 | **OPENAI_MODEL** | `gpt-4.1` (default) | OpenAI model. |
 | **DEEPSEEK_API_KEY** | Required for `LLM=deepseek` | DeepSeek API key. |
@@ -422,6 +422,9 @@ account setup available so an admin can finish configuration in Settings.
 | **CEREBRAS_API_KEY** | Required for `LLM=cerebras` | Cerebras API key. |
 | **CEREBRAS_MODEL** | `llama-3.3-70b` (default) | Cerebras model. |
 | **CEREBRAS_BASE_URL** | `https://api.cerebras.ai/v1` (default) | Cerebras base URL. |
+| **OPENDESIGN_GO_API_KEY** | Required for `LLM=opendesign_go` | [OpenDesign Go](https://go.open-design.ai/) API key. |
+| **OPENDESIGN_GO_MODEL** | `deepseek-v4.1-flash` (default) | OpenDesign Go model. |
+| **OPENDESIGN_GO_BASE_URL** | `https://amr-link.open-design.ai/v1` (default) | OpenDesign Go OpenAI-compatible base URL. |
 | **ANTHROPIC_API_KEY** | Required for `LLM=anthropic` | Anthropic API key. |
 | **ANTHROPIC_MODEL** | `claude-3-5-sonnet-20241022` (default) | Anthropic model. |
 | **CODEX_MODEL** | Required for `LLM=codex` | Exact model ID selected from the connected ChatGPT account's dynamic catalog. See [ChatGPT model discovery](docs/chatgpt-model-discovery.md). The OAuth flow uses port `1455` for its callback. |

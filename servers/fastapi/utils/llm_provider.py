@@ -13,6 +13,7 @@ from constants.llm import (
     DEFAULT_GOOGLE_MODEL,
     DEFAULT_LMSTUDIO_MODEL,
     DEFAULT_OPENAI_MODEL,
+    DEFAULT_OPENDESIGN_GO_MODEL,
     DEFAULT_OPENROUTER_MODEL,
     DEFAULT_TOGETHER_MODEL,
     DEFAULT_VERTEX_MODEL,
@@ -36,6 +37,7 @@ from utils.get_env import (
     get_openai_api_key_env,
     get_openai_model_env,
     get_cerebras_model_env,
+    get_opendesign_go_model_env,
     get_openrouter_model_env,
     get_together_model_env,
     get_vertex_model_env,
@@ -52,7 +54,7 @@ def get_llm_provider():
             detail=(
                 "Invalid LLM provider. Please select one of: "
                 "openai, deepseek, google, vertex, azure, bedrock, openrouter, "
-                "fireworks, together, cerebras, anthropic, litellm, "
+                "fireworks, together, cerebras, opendesign_go, anthropic, litellm, "
                 "lmstudio, ollama, custom, codex"
             ),
         )
@@ -96,6 +98,10 @@ def is_custom_llm_selected():
 
 def is_cerebras_selected():
     return get_llm_provider() == LLMProvider.CEREBRAS
+
+
+def is_opendesign_go_selected():
+    return get_llm_provider() == LLMProvider.OPENDESIGN_GO
 
 
 def is_openrouter_selected():
@@ -148,6 +154,8 @@ def get_model():
         return get_together_model_env() or DEFAULT_TOGETHER_MODEL
     elif selected_llm == LLMProvider.CEREBRAS:
         return get_cerebras_model_env() or DEFAULT_CEREBRAS_MODEL
+    elif selected_llm == LLMProvider.OPENDESIGN_GO:
+        return get_opendesign_go_model_env() or DEFAULT_OPENDESIGN_GO_MODEL
     elif selected_llm == LLMProvider.ANTHROPIC:
         return get_anthropic_model_env() or DEFAULT_ANTHROPIC_MODEL
     elif selected_llm == LLMProvider.OLLAMA:
@@ -169,7 +177,7 @@ def get_model():
             detail=(
                 "Invalid LLM provider. Please select one of: "
                 "openai, deepseek, google, vertex, azure, bedrock, openrouter, "
-                "fireworks, together, cerebras, anthropic, litellm, "
+                "fireworks, together, cerebras, opendesign_go, anthropic, litellm, "
                 "lmstudio, ollama, custom, codex"
             ),
         )

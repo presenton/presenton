@@ -106,6 +106,8 @@ const getSelectedTextModel = (config?: LLMConfig): string => {
       return config.TOGETHER_MODEL || "";
     case "cerebras":
       return config.CEREBRAS_MODEL || "";
+    case "opendesign_go":
+      return config.OPENDESIGN_GO_MODEL || "";
     case "litellm":
       return config.LITELLM_MODEL || "";
     case "lmstudio":
