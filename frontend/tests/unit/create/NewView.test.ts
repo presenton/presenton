@@ -169,17 +169,22 @@ describe('NewView', () => {
       expect(wrapper.find('[data-testid="chip-presenter"]').exists()).toBe(false)
     })
 
-    it('has one language for slides, notes and voice: no Auto, starting from the locale, slides-only ones marked', async () => {
+    it('has one language for slides, notes and voice: no Auto, only languages the voice speaks', async () => {
       const { wrapper } = await mountView()
       const panel = settings(wrapper)
       const labels = panel.findAll('#opt-language option').map((o) => o.text())
       expect(labels).not.toContain('Auto (English)')
-      expect(labels).toContain('Italian (Italiano)')
-      expect(labels).toContain('Quechua (Runasimi) — slides only, no voice')
+      expect(labels).toEqual(['English', 'Spanish (Español)', 'Italian (Italiano)'])
       expect(panel.text()).toContain('Slides, speaker notes and voice all use this language')
       expect(panel.find('[data-testid="language-no-voice"]').exists()).toBe(false)
-      await panel.get('#opt-language').setValue('Quechua (Runasimi)')
+    })
+
+    it('keeps a draft language the voice cannot speak selectable, marked slides only', async () => {
+      localStorage.setItem('slideshows.newDraft.v1', JSON.stringify({ prompt: 'Kept', options: { language: 'Quechua (Runasimi)' }, savedAt: Date.now() }))
+      const { wrapper } = await mountView()
       await flushPromises()
+      const labels = settings(wrapper).findAll('#opt-language option').map((o) => o.text())
+      expect(labels[0]).toBe('Quechua (Runasimi) — slides only, no voice')
       expect(wrapper.get('[data-testid="language-no-voice"]').text()).toContain('The voice doesn’t speak Quechua (Runasimi)')
     })
 

@@ -9,7 +9,8 @@ const { t } = useI18n()
 /**
  * The deck's one language, chosen here on the first create step and nowhere else: the slides, the speaker notes and
  * the voice all use it. `bare` drops the card and header: the Language chip's popover supplies its own title.
- * `voices` is the narration language list; once it is in, languages the voice can't speak are marked slides only.
+ * Only languages the voice speaks are offered; `voices` is the live narration language list and, once it is in, trims
+ * the list further. A label from an older deck or draft the voice can't speak stays selectable, with a note.
  * `hint` overrides the header line (an imported PowerPoint keeps its slides, so there it is the voice's language).
  */
 const props = defineProps<{ disabled?: boolean; bare?: boolean; voices?: readonly NarrationLanguage[] | null; hint?: string }>()
@@ -18,7 +19,8 @@ const model = defineModel<string>({ required: true })
 const speaks = (label: string) => !props.voices?.length || matchNarrationLanguage(props.voices, label) !== ''
 const options = computed(() => {
   // A label from an older draft or deck that the list no longer has stays selectable, so the select never shows blank.
-  const list = LANGUAGES.includes(model.value) ? LANGUAGES : [model.value, ...LANGUAGES]
+  const spoken = LANGUAGES.filter(speaks)
+  const list = spoken.includes(model.value) ? spoken : [model.value, ...spoken]
   return list.map((l) => ({ value: l, label: speaks(l) ? l : `${l} — ${t('create.chips.slidesOnly')}` }))
 })
 const silent = computed(() => !speaks(model.value))
