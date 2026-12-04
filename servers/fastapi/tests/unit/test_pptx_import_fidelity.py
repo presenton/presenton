@@ -489,6 +489,34 @@ def test_placeholder_without_its_own_position_gets_the_inherited_one(tmp_path):
     assert patched.placeholders[1].text_frame.text == "Body text"
 
 
+def test_picture_placeholder_without_its_own_position_gets_the_inherited_one(tmp_path):
+    from PIL import Image
+
+    from services.pptx_import.fidelity import with_placeholder_positions
+
+    image = tmp_path / "photo.png"
+    Image.new("RGB", (40, 30), "red").save(image)
+    prs = Presentation()
+    layout = prs.slide_layouts[8]  # Picture with Caption
+    slide = prs.slides.add_slide(layout)
+    picture = slide.placeholders[1].insert_picture(str(image))
+    assert picture._element.spPr.find(f"{A}xfrm") is None
+    source = tmp_path / "pic.pptx"
+    prs.save(str(source))
+
+    target = tmp_path / "pic-positioned.pptx"
+    assert with_placeholder_positions(str(source), str(target)) is True
+    patched = Presentation(str(target)).slides[0].placeholders[1]
+    assert patched._element.spPr.find(f"{A}xfrm") is not None
+    layout_picture = layout.placeholders[1]
+    assert (patched.left, patched.top, patched.width, patched.height) == (
+        layout_picture.left,
+        layout_picture.top,
+        layout_picture.width,
+        layout_picture.height,
+    )
+
+
 def test_deck_without_unpositioned_placeholders_is_not_copied(deck, tmp_path):
     from services.pptx_import.fidelity import with_placeholder_positions
 

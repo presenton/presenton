@@ -96,7 +96,9 @@ async function submit(w: W) {
     await flushPromises()
   }
 }
+/** Opens a step from the step bar. Presenter stays locked until Topic is complete, so a topic is typed first when it is. */
 async function goTo(w: W, key: 'topic' | 'presenter') {
+  if (key === 'presenter' && w.get('[data-testid="step-presenter"]').attributes('data-state') === 'locked') await typeTopic(w)
   await w.get(`[data-testid="step-${key}"]`).trigger('click')
   await flushPromises()
 }
@@ -140,7 +142,8 @@ describe('NewView', () => {
       expect(wrapper.findAll('nav[aria-label="Wizard steps"] ol > li')).toHaveLength(6)
       expect(wrapper.get('[data-testid="steps-compact"]').text()).toContain('1/6')
       expect(wrapper.get('[data-testid="step-presenter"]').text()).toContain('Presenter')
-      expect(wrapper.get('[data-testid="step-presenter"]').attributes('data-state')).toBe('available')
+      expect(wrapper.get('[data-testid="step-presenter"]').attributes('data-state')).toBe('locked')
+      expect(wrapper.get('[data-testid="step-presenter"]').attributes('title')).toBe('Finish the Topic step first')
       for (const k of ['details', 'look']) expect(wrapper.find(`[data-testid="step-${k}"]`).exists()).toBe(false)
       for (const k of ['outline', 'preview', 'avatar', 'export']) {
         const b = wrapper.get(`[data-testid="step-${k}"]`)
@@ -612,15 +615,25 @@ describe('NewView', () => {
       expect(m.createPresentation).not.toHaveBeenCalled()
     })
 
-    it('Create outline on the Presenter step is disabled while something is missing, and the footer sends you back to fix it', async () => {
+    it('Presenter stays locked until Topic is complete; clicking it takes you to the first missing thing', async () => {
       const { wrapper } = await mountView('both', {}, '/new?start=topic')
-      await goTo(wrapper, 'presenter')
-      expect(primary(wrapper).text()).toBe('Create outline')
-      expect(primary(wrapper).attributes('disabled')).toBeDefined()
-      expect(status(wrapper)).toBe('Add a topic or a document · Pick a template')
-      await wrapper.get('[data-testid="fix-topic"]').trigger('click')
+      const presenter = () => wrapper.get('[data-testid="step-presenter"]')
+      expect(presenter().attributes('data-state')).toBe('locked')
+      ;(wrapper.get('#opt-language').element as HTMLElement).focus()
+      await presenter().trigger('click')
       await flushPromises()
+      expect(wrapper.get('h2').text()).not.toBe('Who presents?')
       expect(document.activeElement?.id).toBe('create-prompt')
+      expect(status(wrapper)).toBe('Add a topic or a document · Pick a template')
+
+      await typeTopic(wrapper)
+      expect(presenter().attributes('data-state')).toBe('locked')
+      await wrapper.get('[data-testid="new-template-c1"]').trigger('click')
+      await flushPromises()
+      expect(presenter().attributes('data-state')).toBe('available')
+      await presenter().trigger('click')
+      await flushPromises()
+      expect(wrapper.get('h2').text()).toBe('Who presents?')
     })
 
     it('a document counts as a topic', async () => {
@@ -1214,15 +1227,16 @@ describe('From PowerPoint', () => {
     expect(primary(wrapper).attributes('disabled')).toBeUndefined()
   })
 
-  it('the Presenter step before any upload reads like topic mode, with no slide cap', async () => {
+  it('the Presenter step is locked until a PowerPoint is uploaded', async () => {
     const { wrapper } = await mountView('both', {}, '/new?start=pptx&mode=both')
-    await addPhoto(wrapper)
-    await goTo(wrapper, 'presenter')
-    expect(wrapper.text()).toContain('About 50% of the slides get a presenter video')
-    expect(wrapper.text()).not.toContain('of 0 slides')
-    await wrapper.get('#opt-videos').setValue('3')
+    const presenter = () => wrapper.get('[data-testid="step-presenter"]')
+    expect(presenter().attributes('data-state')).toBe('locked')
+    await presenter().trigger('click')
     await flushPromises()
-    expect(wrapper.text()).toContain('Adds 3 presenter videos at the Narration step')
+    expect(wrapper.find('[data-testid="presenter-choice-photo"]').exists()).toBe(false)
+    await uploadDeck(wrapper)
+    await chooseLanguage(wrapper)
+    expect(presenter().attributes('data-state')).toBe('available')
   })
 
   it('asks to upload the PowerPoint again after a reload', async () => {

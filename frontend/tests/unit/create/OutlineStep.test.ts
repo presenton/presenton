@@ -543,6 +543,9 @@ describe('OutlineStep on a look built from the user’s PowerPoint', () => {
     expect(status(wrapper)).toContain('2 of 5')
     expect(generateBtn(wrapper).attributes('disabled')).toBeDefined()
     expect(wrapper.find('[data-testid="new-template-modern"]').exists()).toBe(false)
+    const look = wrapper.get('[data-testid="outline-look"]').text()
+    expect(look).toContain('Your template from PowerPoint')
+    expect(look).not.toContain('No template')
   })
 
   it('generates with the built template', async () => {

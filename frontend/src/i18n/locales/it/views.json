@@ -67,6 +67,7 @@
     "pptxSummary": "{name} · {count} diapositiva | {name} · {count} diapositive",
     "pptxHint": "Vuoi mantenerne il design?",
     "pptxHintSwitch": "Parti dal PowerPoint",
+    "lockedPresenter": "Completa prima il passaggio Argomento",
     "lockedImport": "Importa prima le diapositive",
     "importSlides": "Importa diapositive",
     "importFailed": "Impossibile importare il PowerPoint",

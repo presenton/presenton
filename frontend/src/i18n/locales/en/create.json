@@ -288,6 +288,7 @@
       "pickerLabel": "Pick a template",
       "pickerHint": "This deck has no template yet. Pick one to generate its slides.",
       "noTemplateName": "No template",
+      "ownTemplateName": "Your template from PowerPoint",
       "regenerate": "Regenerate slides from outline…",
       "continueToPreview": "Continue to Preview",
       "generate": "Generate slides",

@@ -10,10 +10,10 @@ vi.mock('@/api/templateImport', async (orig) => ({ ...(await orig<object>()), ..
 const previewOf = (n: number) =>
   ({ slide_image_urls: Array.from({ length: n }, (_, i) => `/s${i}.png`), pptx_url: '/p.pptx', modified_pptx_url: '/m.pptx', fonts: {} }) as ImportPreview
 
-async function mountReady() {
+async function mountReady(variant?: 'import' | 'content' | 'template' | 'start') {
   const start = usePowerPointStart()
   await start.selectFile(new File(['x'], 'first.pptx'))
-  const wrapper = mount(PowerPointStart, { props: { start, language: 'English' }, attachTo: document.body })
+  const wrapper = mount(PowerPointStart, { props: { start, language: 'English', ...(variant && { variant }) }, attachTo: document.body })
   await flushPromises()
   return { start, wrapper }
 }
@@ -89,6 +89,17 @@ describe('PowerPointStart', () => {
     const square = await mountReady()
     await loadFirstThumb(square.wrapper, 1024, 768)
     expect(square.wrapper.get('[data-testid="pptx-fit-note"]').text()).toContain('fitted to 16:9')
+  })
+
+  it('the fit note also shows when the PowerPoint becomes the template, not when only its content is used', async () => {
+    const template = await mountReady('template')
+    await loadFirstThumb(template.wrapper, 1024, 768)
+    expect(template.wrapper.get('[data-testid="pptx-fit-note"]').text()).toContain('fitted to 16:9')
+    template.wrapper.unmount()
+
+    const content = await mountReady('content')
+    await loadFirstThumb(content.wrapper, 1024, 768)
+    expect(content.wrapper.find('[data-testid="pptx-fit-note"]').exists()).toBe(false)
   })
 
   it('the import picker is the voice language: the slides are kept as they are', async () => {

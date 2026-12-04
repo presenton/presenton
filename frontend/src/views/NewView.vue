@@ -102,7 +102,15 @@ function choose(m: StartMode) {
   if (m !== 'topic') lastPptxMode = m
   const rest: Record<string, string> = m === 'topic' ? { start: 'topic' } : { start: 'pptx', mode: m }
   if ((m === 'topic' || m === 'content') && parkedTemplate) rest.template = parkedTemplate
-  void router.push({ query: rest })
+  const navigate = () => router.push({ query: rest })
+  if (!document.startViewTransition || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    void navigate()
+    return
+  }
+  document.startViewTransition(async () => {
+    await navigate()
+    await nextTick()
+  })
 }
 function backToChoice() {
   if (pending.value) return
@@ -219,7 +227,7 @@ const slideTarget = computed(() => slidesForDuration(options.value.duration, opt
 const complete = computed(() => hasTopic.value && hasTemplate.value && hasDuration.value && !tooManyFiles.value)
 const canSubmit = computed(() => !pending.value && complete.value)
 
-// --- Two steps, free to visit in either order: Topic, then Presenter. Creating needs a topic and a template. ---
+// --- Two steps: Topic, then Presenter. Presenter stays locked until Topic is complete (a topic, a template, a duration). ---
 type NewStepKey = Extract<WizardStepKey, 'topic' | 'presenter'>
 const step = ref<NewStepKey>('topic')
 
@@ -249,7 +257,9 @@ const items = computed<WizardStepItem[]>(() => {
   })
   return [
     mine('topic', t('views.new.steps.topic'), [topic, isTemplate.value ? pptx.file.value?.name : !isImport.value && chosen.value?.name].filter(Boolean).join(' · '), complete.value),
-    mine('presenter', t('views.new.steps.presenter'), presenterSummary(hasPhoto.value, wantsPresenter.value, voiceName.value), false),
+    complete.value || step.value === 'presenter'
+      ? mine('presenter', t('views.new.steps.presenter'), presenterSummary(hasPhoto.value, wantsPresenter.value, voiceName.value), false)
+      : { ...locked('presenter', t('views.new.steps.presenter')), reason: t('views.new.lockedPresenter') },
     locked('outline', t('views.new.steps.outline')),
     locked('preview', t('views.new.steps.preview')),
     locked('avatar', t('views.new.steps.narration')),
@@ -292,7 +302,12 @@ const blockers = computed(() => {
 })
 const notice = useFooterNotice()
 /** Locked steps are closed until the outline exists; say what opens them, from wherever the user is. */
-function explainLocked() {
+function explainLocked(item: WizardStepItem) {
+  // Presenter opens once Topic is complete: take the user to the first missing thing, as Next does.
+  if (item.key === 'presenter') {
+    if (blockers.value[0]) void fixMissing(blockers.value[0].id)
+    return
+  }
   const onPresenter = step.value === 'presenter'
   if (isImport.value) notice.show(onPresenter ? t('views.new.lockedNotice.importPresenter') : t('views.new.lockedNotice.importTopic'))
   else notice.show(onPresenter ? t('views.new.lockedNotice.presenter') : t('views.new.lockedNotice.topic'))

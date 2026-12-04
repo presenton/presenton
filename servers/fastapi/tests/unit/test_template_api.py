@@ -1,5 +1,6 @@
 import asyncio
 import base64
+import os
 import uuid
 from copy import deepcopy
 from datetime import datetime, timezone
@@ -348,6 +349,109 @@ class _TemplateTaskSessionContext:
 
     async def __aexit__(self, *_args):
         return False
+
+
+def test_template_import_converts_the_copy_with_placeholder_positions(tmp_path):
+    from api.v1.ppt.endpoints.template import _convert_template_pptx
+
+    pptx_path = tmp_path / "deck.pptx"
+    pptx_path.write_bytes(b"pptx")
+    converted_paths = []
+
+    def fake_position(_source, target):
+        with open(target, "wb") as handle:
+            handle.write(b"positioned")
+        return True
+
+    async def fake_convert(path):
+        converted_paths.append(path)
+        with open(path, "rb") as handle:
+            assert handle.read() == b"positioned"
+        return PptxToJsonDocument(**RAW_LAYOUTS)
+
+    with patch(
+        "api.v1.ppt.endpoints.template.with_placeholder_positions",
+        new=fake_position,
+    ), patch(
+        "api.v1.ppt.endpoints.template.EXPORT_TASK_SERVICE.convert_pptx_to_json",
+        new=fake_convert,
+    ):
+        asyncio.run(_convert_template_pptx(str(pptx_path)))
+
+    assert len(converted_paths) == 1
+    assert converted_paths[0] != str(pptx_path)
+    # The temporary copy is removed and the original is untouched.
+    assert not os.path.exists(converted_paths[0])
+    assert pptx_path.read_bytes() == b"pptx"
+
+
+def test_template_import_falls_back_to_the_original_when_the_copy_fails(tmp_path):
+    from api.v1.ppt.endpoints.template import _convert_template_pptx
+
+    pptx_path = tmp_path / "deck.pptx"
+    pptx_path.write_bytes(b"pptx")
+    converted_paths = []
+
+    def fake_position(_source, target):
+        with open(target, "wb") as handle:
+            handle.write(b"positioned")
+        return True
+
+    async def fake_convert(path):
+        converted_paths.append(path)
+        if path != str(pptx_path):
+            raise RuntimeError("converter failed on the copy")
+        return PptxToJsonDocument(**RAW_LAYOUTS)
+
+    with patch(
+        "api.v1.ppt.endpoints.template.with_placeholder_positions",
+        new=fake_position,
+    ), patch(
+        "api.v1.ppt.endpoints.template.EXPORT_TASK_SERVICE.convert_pptx_to_json",
+        new=fake_convert,
+    ):
+        asyncio.run(_convert_template_pptx(str(pptx_path)))
+
+    assert converted_paths[-1] == str(pptx_path)
+    assert len(converted_paths) == 2
+
+
+def test_template_import_fits_a_4_3_deck_onto_the_16_9_stage(tmp_path):
+    from api.v1.ppt.endpoints.template import _prepare_template_source
+
+    pptx_path = tmp_path / "deck.pptx"
+    pptx_path.write_bytes(b"pptx")
+    with patch(
+        "api.v1.ppt.endpoints.template.resolve_app_path_to_filesystem",
+        return_value=str(pptx_path),
+    ), patch(
+        "api.v1.ppt.endpoints.template.EXPORT_TASK_SERVICE.convert_pptx_to_json",
+        new=AsyncMock(return_value=PptxToJsonDocument(**RAW_LAYOUTS)),
+    ), patch(
+        "api.v1.ppt.endpoints.template._preview_dimensions_from_pptx",
+        return_value=(1280, 960),
+    ):
+        _path, raw_layouts, _raw_json, *_rest = asyncio.run(
+            _prepare_template_source(
+                CreateTemplateRequest(
+                    pptx_url="/app_data/uploads/deck.pptx",
+                    slide_image_urls=["/app_data/images/slide-1.png"],
+                ),
+                operation="create",
+            )
+        )
+
+    elements = raw_layouts.layouts[0].model_dump(mode="json")["elements"]
+    image = next(element for element in elements if element["type"] == "image")
+    # x0.75 (960 / 1280), centred: 160 px on each side, nothing below 720.
+    assert image["position"] == {"x": 235.0, "y": 90.0}
+    assert image["size"] == {"width": 240.0, "height": 135.0}
+    band = elements[0]
+    assert band["type"] == "vector"
+    assert band["fill"]["color"] == "#FFFFFF"
+    assert {(p["x"], p["y"]) for p in band["points"]} == {
+        (0, 0), (1280, 0), (1280, 720), (0, 720)
+    }
 
 
 def test_create_template_converts_generates_and_persists(tmp_path, fake_async_session):

@@ -46,13 +46,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 <template>
   <PageHeader :title="title" :parent="parent">
     <template #center>
-      <WizardSteps :items="items" :current="current" @select="emit('select', $event)" @blocked="emit('blocked', $event)" />
+      <WizardSteps :class="{ 'wizard-opening': animateEntrance }" :items="items" :current="current" @select="emit('select', $event)" @blocked="emit('blocked', $event)" />
     </template>
   </PageHeader>
-  <section class="workspace-card">
+  <section class="workspace-card" :class="{ 'wizard-opening': animateEntrance }">
     <div class="mx-auto flex min-h-full w-full max-w-[880px] flex-col">
       <div class="relative flex-1">
-        <Transition name="step-panel" :appear="animateEntrance">
+        <Transition name="step-panel">
           <section :key="panelKey ?? current" class="flex flex-col gap-5">
             <header>
               <slot name="lead" />
@@ -74,3 +74,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     </div>
   </section>
 </template>
+
+<style scoped>
+@media (prefers-reduced-motion: no-preference) {
+  .wizard-opening {
+    animation: wizard-open 320ms var(--ease);
+  }
+}
+
+@keyframes wizard-open {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>

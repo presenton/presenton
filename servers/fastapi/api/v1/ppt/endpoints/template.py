@@ -5,6 +5,7 @@ from io import BytesIO
 import logging
 import os
 import random
+import tempfile
 import uuid
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -53,6 +54,9 @@ from api.v1.auth.context import (
     set_current_owner_is_admin,
 )
 from services.export_task_service import EXPORT_TASK_SERVICE
+from services.pptx_import.fidelity import with_placeholder_positions
+from services.pptx_import.fit import fit_slide_to_stage
+from templates.fonts_and_slides_preview import _preview_dimensions_from_pptx
 from services.template_presenter.models import (
     PresenterLayoutState,
     PresenterPhaseResult,
@@ -959,6 +963,35 @@ async def _get_template_layout_patch_lock(template_id: str) -> asyncio.Lock:
         return lock
 
 
+async def _convert_template_pptx(pptx_path: str):
+    """Convert a copy whose layout-positioned placeholders carry their position.
+
+    The converter emits a placeholder that inherits its position from the slide layout
+    (an empty ``p:spPr``) as a 0x0 element, which fails layout certification. Falls back
+    to the original file when no copy is needed or the copy fails to convert.
+    """
+    handle, positioned = tempfile.mkstemp(
+        prefix=".positioned-", suffix=".pptx", dir=os.path.dirname(pptx_path)
+    )
+    os.close(handle)
+    try:
+        if await asyncio.to_thread(with_placeholder_positions, pptx_path, positioned):
+            try:
+                return await EXPORT_TASK_SERVICE.convert_pptx_to_json(positioned)
+            except Exception:
+                LOGGER.exception(
+                    "[template.create] positioned copy failed to convert, "
+                    "converting the original pptx_path=%s",
+                    pptx_path,
+                )
+        return await EXPORT_TASK_SERVICE.convert_pptx_to_json(pptx_path)
+    finally:
+        try:
+            os.remove(positioned)
+        except OSError:
+            pass
+
+
 async def _prepare_template_source(
     request: InitTemplateRequest,
     *,
@@ -996,11 +1029,16 @@ async def _prepare_template_source(
         operation,
         pptx_path,
     )
-    pptx_json = await EXPORT_TASK_SERVICE.convert_pptx_to_json(pptx_path)
+    pptx_json = await _convert_template_pptx(pptx_path)
+    # A deck that is not 16:9 (e.g. 4:3) is converted onto its own canvas: scale every slide
+    # to fit the 1280x720 stage, centred over its background colour, like deck import does.
+    width, height = _preview_dimensions_from_pptx(pptx_path)
+    pptx_json_data = pptx_json.model_dump(mode="json")
+    for layout in pptx_json_data.get("layouts", []):
+        if isinstance(layout, dict) and isinstance(layout.get("elements"), list):
+            layout["elements"] = fit_slide_to_stage(layout["elements"], width, height)
     try:
-        raw_layouts = RawSlideLayouts.model_validate(
-            pptx_json.model_dump(mode="json")
-        )
+        raw_layouts = RawSlideLayouts.model_validate(pptx_json_data)
     except ValidationError as exc:
         LOGGER.exception(
             "[template.%s] PPTX-to-JSON export produced invalid slide "

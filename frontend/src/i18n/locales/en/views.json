@@ -67,6 +67,7 @@
     "pptxSummary": "{name} · {count} slide | {name} · {count} slides",
     "pptxHint": "Keep its design?",
     "pptxHintSwitch": "Start from the PowerPoint",
+    "lockedPresenter": "Finish the Topic step first",
     "lockedImport": "Import the slides first",
     "importSlides": "Import slides",
     "importFailed": "Couldn’t import your PowerPoint",

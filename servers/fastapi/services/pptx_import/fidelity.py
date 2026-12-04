@@ -1353,7 +1353,11 @@ def _inherited_xfrm(ph, level_chain: list):
 
 
 def _position_placeholders(package: _Package, slide_part: str) -> Optional[bytes]:
-    """The slide XML with inherited positions written into its text placeholders, or None."""
+    """The slide XML with inherited positions written into its placeholders, or None.
+
+    Covers text placeholders with text and picture placeholders holding an image (a ``p:pic``
+    with an empty ``p:spPr``, which the converter otherwise emits as a 0×0 image at 0,0).
+    """
     layout_part = package.related(slide_part, "slideLayout")
     master_part = package.related(layout_part, "slideMaster") if layout_part else None
     if not master_part:
@@ -1362,11 +1366,19 @@ def _position_placeholders(package: _Package, slide_part: str) -> Optional[bytes
     slide = etree.fromstring(package._archive.read(slide_part))  # a copy to change
     sp_tree = slide.find("p:cSld/p:spTree", NS)
     changed = False
-    for sp in sp_tree.findall("p:sp", NS) if sp_tree is not None else []:
+    shapes = (
+        [*sp_tree.findall("p:sp", NS), *sp_tree.findall("p:pic", NS)]
+        if sp_tree is not None
+        else []
+    )
+    for sp in shapes:
         ph, sp_pr = _ph(sp), sp.find("p:spPr", NS)
         if ph is None or sp_pr is None or _xfrm(sp) is not None:
             continue
-        if not "".join(sp.itertext()).strip() or sp.find("p:txBody", NS) is None:
+        if etree.QName(sp).localname == "pic":
+            if sp.find("p:blipFill/a:blip", NS) is None:
+                continue
+        elif not "".join(sp.itertext()).strip() or sp.find("p:txBody", NS) is None:
             continue
         xfrm = _inherited_xfrm(ph, level_chain)
         if xfrm is not None:

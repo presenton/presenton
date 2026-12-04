@@ -322,7 +322,7 @@ function continueToPreview() {
     >
       <TemplateCardThumb v-if="chosenTemplate" :template="chosenTemplate" :width="compact ? 84 : 170" />
       <div class="flex min-w-0 flex-col gap-1.5">
-        <span class="truncate text-[12px] font-medium text-tx-e4ecf0">{{ chosenTemplate?.name ?? t('create.outline.step.noTemplateName') }}</span>
+        <span class="truncate text-[12px] font-medium text-tx-e4ecf0">{{ chosenTemplate?.name ?? (look.own.value ? t('create.outline.step.ownTemplateName') : t('create.outline.step.noTemplateName')) }}</span>
       </div>
     </aside>
   </div>

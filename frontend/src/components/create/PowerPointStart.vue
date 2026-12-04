@@ -135,7 +135,7 @@ defineExpose({ focusDeck })
       <p v-if="keepsDesign && start.originalSlideCount.value > start.slideCount.value" role="note" data-testid="pptx-limit-note" class="text-[12px] text-tx-a9c4d2">
         {{ t('create.start.limitNote', { count: start.slideCount.value, total: start.originalSlideCount.value }) }}
       </p>
-      <p v-if="needsFit && variant === 'import'" role="note" data-testid="pptx-fit-note" class="text-[12px] text-tx-a9c4d2">{{ t('create.start.fitNote') }}</p>
+      <p v-if="needsFit && (variant === 'import' || variant === 'template')" role="note" data-testid="pptx-fit-note" class="text-[12px] text-tx-a9c4d2">{{ t('create.start.fitNote') }}</p>
       <p v-if="keepsDesign && unreplacedFonts.length" role="note" data-testid="pptx-fonts-note" class="flex items-start gap-2 rounded-control border border-ov/[0.07] bg-sx-1a2125 px-3 py-2.5 text-[12px] text-tx-a9c4d2 max-[559px]:flex-wrap">
         <TriangleAlert class="mt-px size-4 flex-none text-accent" aria-hidden="true" />
         <span class="min-w-0 flex-1">{{ t('create.start.fontsNote', { fonts: missingNames }) }}</span>

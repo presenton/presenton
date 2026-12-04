@@ -4219,7 +4219,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Sarah Johnson",
+                          "text": "Chief Executive Officer",
                           "font": {
                             "size": 18,
                             "family": "Montserrat",
@@ -4387,7 +4387,7 @@
                       },
                       "runs": [
                         {
-                          "text": "David Kim",
+                          "text": "Head of Product",
                           "font": {
                             "size": 18,
                             "family": "Montserrat",
@@ -12597,7 +12597,7 @@
     },
     {
       "id": "title_list_of_cards_with_image",
-      "description": "A clean title-led slide with equal profile cards aligned horizontally above a thin bottom accent line.",
+      "description": "A clean title-led slide with equal role cards aligned horizontally above a thin bottom accent line.",
       "components": [
         {
           "id": "background_accent",
@@ -12857,7 +12857,7 @@
                       },
                       "runs": [
                         {
-                          "text": "Sarah Johnson",
+                          "text": "Chief Executive Officer",
                           "font": {
                             "size": 18,
                             "family": "Montserrat",
@@ -13025,7 +13025,7 @@
                       },
                       "runs": [
                         {
-                          "text": "David Kim",
+                          "text": "Head of Product",
                           "font": {
                             "size": 18,
                             "family": "Montserrat",
