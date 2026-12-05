@@ -137,6 +137,8 @@ async def search_web(query: str, max_results: int | None = None) -> list[WebSear
                 results = await _search_serper(session, query, limit)
             elif provider == WebSearchProvider.FIRECRAWL:
                 results = await _search_firecrawl(session, query, limit)
+            elif provider == WebSearchProvider.WEBROUTER:
+                results = await _search_webrouter(query, limit)
             else:
                 raise HTTPException(
                     status_code=400,
@@ -376,4 +378,23 @@ async def _search_firecrawl(session: aiohttp.ClientSession, query: str, limit: i
         WebSearchResult(_clean_text(item.get("title")), str(item.get("url") or ""), _clean_text(item.get("description")))
         for item in items[:limit]
         if item.get("title") and item.get("url")
+    ]
+
+
+async def _search_webrouter(query: str, limit: int) -> list[WebSearchResult]:
+    # Imported lazily so other providers do not pay WebRouter's import cost.
+    from web_router import AsyncWebRouter
+
+    # use_environment=False keeps WebRouter on its keyless backends, so provider keys
+    # that happen to be set in the process environment are never picked up or billed.
+    async with AsyncWebRouter(use_environment=False) as router:
+        response = await router.search(query, max_results=limit, timeout=15, data_apis=False)
+    return [
+        WebSearchResult(
+            _clean_text(item.title),
+            str(item.url or ""),
+            _clean_text(item.description or item.content),
+        )
+        for item in (response.results or [])[:limit]
+        if item.title and item.url
     ]

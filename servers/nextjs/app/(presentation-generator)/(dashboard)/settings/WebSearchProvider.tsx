@@ -25,6 +25,7 @@ const EXTERNAL_WEB_SEARCH_OPTIONS = [
   "brave",
   "firecrawl",
   "keenable",
+  "webrouter",
   // "serper",
   "searxng",
 ] as const;
