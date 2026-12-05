@@ -95,6 +95,12 @@ export const WEB_SEARCH_PROVIDERS: Record<string, WebSearchProviderOption> = {
     apiKeyField: "KEENABLE_API_KEY",
     apiKeyLabel: "Keenable API key (optional)",
   },
+  webrouter: {
+    value: "webrouter",
+    label: "WebRouter",
+    description:
+      "Open-source search router that falls back across keyless backends. No API key needed.",
+  },
   // serper: {
   //   value: "serper",
   //   label: "Serper",

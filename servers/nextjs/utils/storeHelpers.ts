@@ -351,6 +351,9 @@ export const getLLMConfigValidationError = (
       case "keenable":
         // API key is optional: Keenable has a keyless public endpoint.
         break;
+      case "webrouter":
+        // No API key: WebRouter uses its keyless search backends.
+        break;
       case "auto":
         break;
       default:

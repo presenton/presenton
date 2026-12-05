@@ -440,3 +440,94 @@ def test_keenable_search_uses_key_when_configured(monkeypatch):
 
     assert captured["url"] == "https://api.keenable.ai/v1/search"
     assert captured["headers"] == {"X-API-Key": "test-keenable-key"}
+
+
+def test_explicit_webrouter_search_is_supported(monkeypatch):
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", WebSearchProvider.WEBROUTER.value)
+
+    assert web_search.resolve_external_web_search_provider() == WebSearchProvider.WEBROUTER
+    assert web_search.get_web_search_route(LLMProvider.OPENAI) == (
+        "external",
+        WebSearchProvider.WEBROUTER,
+    )
+
+
+def _fake_webrouter(captured, results):
+    class FakeResponse:
+        def __init__(self):
+            self.results = results
+
+    class FakeRouter:
+        def __init__(self, **kwargs):
+            captured["init"] = kwargs
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            captured["closed"] = True
+
+        async def search(self, query, **kwargs):
+            captured["search"] = {"query": query, **kwargs}
+            return FakeResponse()
+
+    return FakeRouter
+
+
+def test_webrouter_search_is_keyless_and_maps_results(monkeypatch):
+    import web_router
+
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", WebSearchProvider.WEBROUTER.value)
+    captured = {}
+    results = [
+        web_router.SearchResult(
+            title="Presenton",
+            url="https://example.com/presenton",
+            description="AI presentations.",
+            content="Longer page content.",
+        ),
+        web_router.SearchResult(
+            title="Content fallback",
+            url="https://example.com/content",
+            content="Only content.",
+        ),
+        web_router.SearchResult(title="", url="https://example.com/untitled"),
+    ]
+    monkeypatch.setattr(web_router, "AsyncWebRouter", _fake_webrouter(captured, results))
+
+    found = asyncio.run(web_search.search_web("presentation ai", max_results=3))
+
+    assert captured["init"] == {"use_environment": False}
+    assert captured["search"] == {
+        "query": "presentation ai",
+        "max_results": 3,
+        "timeout": 15,
+        "data_apis": False,
+    }
+    assert captured["closed"] is True
+    assert found == [
+        web_search.WebSearchResult(
+            title="Presenton",
+            url="https://example.com/presenton",
+            snippet="AI presentations.",
+        ),
+        web_search.WebSearchResult(
+            title="Content fallback",
+            url="https://example.com/content",
+            snippet="Only content.",
+        ),
+    ]
+
+
+def test_webrouter_keyless_router_ignores_provider_keys_in_environment(monkeypatch):
+    from web_router import AsyncWebRouter
+    from web_router.exceptions import ConfigurationError
+
+    monkeypatch.setenv("TAVILY_API_KEY", "tvly-env-only-test-key")
+
+    router = AsyncWebRouter(use_environment=False)
+    try:
+        with pytest.raises(ConfigurationError):
+            router.get_provider("tavily")
+    finally:
+        asyncio.run(router.aclose())
