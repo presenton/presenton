@@ -429,37 +429,57 @@ export const pullOllamaModel = async (
   const decoder = new TextDecoder();
   let buffer = "";
 
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = lines.pop() || "";
-
-      let currentEvent = "";
-      for (const line of lines) {
-        if (line.startsWith("event: ")) {
-          currentEvent = line.slice(7).trim();
-        } else if (line.startsWith("data: ")) {
-          const dataStr = line.slice(6);
-          try {
-            const data = JSON.parse(dataStr) as OllamaPullProgressEvent;
-            if (currentEvent === "error" || data.type === "error") {
-              onEvent({ type: "error", detail: data.detail || "Pull failed" });
-              return;
-            }
-            onEvent(data);
-            if (data.type === "complete") {
-              clearOllamaModelsCache(ollamaUrl);
-              return;
-            }
-          } catch {
-          }
+  // Returns true once a terminal (complete or error) event has been emitted.
+  const handleLines = (lines: string[]): boolean => {
+    let currentEvent = "";
+    for (const line of lines) {
+      if (line.startsWith("event: ")) {
+        currentEvent = line.slice(7).trim();
+      } else if (line.startsWith("data: ")) {
+        const dataStr = line.slice(6);
+        let data: OllamaPullProgressEvent;
+        try {
+          data = JSON.parse(dataStr) as OllamaPullProgressEvent;
+        } catch {
+          continue;
+        }
+        if (currentEvent === "error" || data.type === "error") {
+          onEvent({ type: "error", detail: data.detail || "Pull failed" });
+          return true;
+        }
+        onEvent(data);
+        if (data.type === "complete") {
+          clearOllamaModelsCache(ollamaUrl);
+          return true;
         }
       }
     }
+    return false;
+  };
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) {
+        buffer += decoder.decode();
+        if (buffer && handleLines(buffer.split("\n"))) return;
+        break;
+      }
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() || "";
+      if (handleLines(lines)) return;
+    }
   } finally {
     reader.releaseLock();
+  }
+
+  // The stream ended without a complete or error event, so the pull did not
+  // finish. Report it unless the user cancelled.
+  if (!signal?.aborted) {
+    onEvent({
+      type: "error",
+      detail: "Model download was interrupted before it finished",
+    });
   }
 };
