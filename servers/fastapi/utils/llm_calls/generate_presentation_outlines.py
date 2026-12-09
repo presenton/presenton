@@ -13,6 +13,7 @@ from llmai.shared import (
     WebSearchTool,
 )
 
+from enums.web_search_provider import WebSearchProvider
 from models.presentation_outline_model import PresentationOutlineModel
 from constants.presentation import MAX_NUMBER_OF_SLIDES, MAX_OUTLINE_CONTENT_WORDS
 from utils.get_dynamic_models import get_presentation_outline_model_with_n_slides
@@ -30,6 +31,8 @@ from utils.llm_utils import (
 from utils.schema_utils import prepare_schema_for_validation
 from utils.web_search import (
     build_web_search_query,
+    find_linked_urls,
+    get_linked_pages_context,
     get_web_search_route,
     get_selected_web_search_provider,
     get_web_search_context,
@@ -366,6 +369,15 @@ async def generate_ppt_outline(
             additional_context = "\n\n".join(
                 part for part in (additional_context, search_context) if part
             )
+
+        if actual_provider == WebSearchProvider.WEBROUTER and find_linked_urls(content):
+            if emit_statuses:
+                yield OutlineGenerationStatus("Reading linked pages with WebRouter")
+            linked_context = await get_linked_pages_context(content)
+            if linked_context:
+                additional_context = "\n\n".join(
+                    part for part in (additional_context, linked_context) if part
+                )
 
     try:
         if emit_statuses:

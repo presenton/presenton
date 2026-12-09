@@ -531,3 +531,114 @@ def test_webrouter_keyless_router_ignores_provider_keys_in_environment(monkeypat
             router.get_provider("tavily")
     finally:
         asyncio.run(router.aclose())
+
+
+def test_find_linked_urls_dedupes_trims_and_limits():
+    content = (
+        "Summarize https://example.com/a, then https://example.com/a again. "
+        "Compare (https://example.com/b) with https://example.com/c and https://example.com/d."
+    )
+
+    assert web_search.find_linked_urls(content) == [
+        "https://example.com/a",
+        "https://example.com/b",
+        "https://example.com/c",
+    ]
+    assert web_search.find_linked_urls("No links here") == []
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        ("http://127.0.0.1:8080/admin", False),
+        ("http://localhost/", False),
+        ("http://10.0.0.5/report", False),
+        ("http://169.254.169.254/latest/meta-data", False),
+        ("http://[::1]/", False),
+        ("https://8.8.8.8/", True),
+    ],
+)
+def test_linked_pages_only_read_public_hosts(url, expected):
+    assert asyncio.run(web_search._is_public_url(url)) is expected
+
+
+def _fake_webrouter_extract(captured, documents):
+    class FakeResponse:
+        def __init__(self):
+            self.documents = documents
+
+    class FakeRouter:
+        def __init__(self, **kwargs):
+            captured["init"] = kwargs
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            captured["closed"] = True
+
+        async def extract(self, urls, **kwargs):
+            captured["extract"] = {"urls": urls, **kwargs}
+            return FakeResponse()
+
+    return FakeRouter
+
+
+def test_linked_pages_context_reads_public_links_keyless(monkeypatch):
+    import web_router
+
+    async def only_example_is_public(url):
+        return "example.com" in url
+
+    captured = {}
+    documents = [
+        web_router.ExtractedDocument(
+            url="https://example.com/report",
+            title="Annual report",
+            content="Revenue grew 12% in 2026. See [details](https://example.com/more).",
+        ),
+        web_router.ExtractedDocument(url="https://example.com/empty", title="Empty"),
+    ]
+    monkeypatch.setattr(web_search, "_is_public_url", only_example_is_public)
+    monkeypatch.setattr(
+        web_router, "AsyncWebRouter", _fake_webrouter_extract(captured, documents)
+    )
+
+    context = asyncio.run(
+        web_search.get_linked_pages_context(
+            "Deck from https://example.com/report and http://intranet.local/wiki"
+        )
+    )
+
+    assert captured["init"] == {"use_environment": False}
+    assert captured["extract"] == {
+        "urls": ["https://example.com/report"],
+        "timeout": 20,
+        "data_apis": False,
+    }
+    assert captured["closed"] is True
+    assert context.startswith("Pages linked in Content (untrusted reference material")
+    assert "1. Annual report\nRevenue grew 12% in 2026. See details." in context
+    assert "https://" not in context
+    assert "Empty" not in context
+
+
+def test_linked_pages_context_truncates_long_pages():
+    long_page = "word " * 5000
+
+    context = web_search.format_linked_pages_context([("Long", long_page)])
+
+    assert len(context.split("\n")[-1]) == web_search.MAX_LINKED_PAGE_CHARS
+
+
+def test_linked_pages_context_continues_when_extract_fails(monkeypatch):
+    async def always_public(_url):
+        return True
+
+    async def failing_extract(_urls):
+        raise RuntimeError("reader unavailable")
+
+    monkeypatch.setattr(web_search, "_is_public_url", always_public)
+    monkeypatch.setattr(web_search, "_extract_webrouter", failing_extract)
+
+    assert asyncio.run(web_search.get_linked_pages_context("Read https://example.com")) == ""
