@@ -4,7 +4,7 @@ Presenton can use **Amazon Bedrock** as the text LLM provider for presentation g
 
 The backend sends your configured **Model** value to the Bedrock **Converse** API as `modelId`. That means you can use:
 
-- Standard on-demand **model IDs** (for example `us.anthropic.claude-3-5-haiku-20241022-v1:0`)
+- Standard on-demand **model IDs** (for example `us.anthropic.claude-haiku-4-5-20251001-v1:0`)
 - **Inference profile ARNs** (required for some newer models such as Claude Sonnet 4.6)
 
 Region and credentials must match the model or profile you choose.
@@ -50,7 +50,7 @@ These are optional. Most Docker and server deployments only need region, model, 
 Many Bedrock models support **on-demand** invocation with a model ID like:
 
 ```text
-us.anthropic.claude-3-5-haiku-20241022-v1:0
+us.anthropic.claude-haiku-4-5-20251001-v1:0
 ```
 
 Some **newer** models (for example **Claude Sonnet 4.6**) do **not** support on-demand throughput with a plain model ID. For those you must use an **inference profile** ARN in the **Model** field.
@@ -120,7 +120,7 @@ docker run -it --name presenton -p 5001:80 \
 For models that support on-demand IDs:
 
 ```bash
--e BEDROCK_MODEL="us.anthropic.claude-3-5-haiku-20241022-v1:0"
+-e BEDROCK_MODEL="us.anthropic.claude-haiku-4-5-20251001-v1:0"
 ```
 
 ---
