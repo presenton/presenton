@@ -36,6 +36,7 @@ dependencies = [
     "jsonschema>=4.26.0",
     "python-pptx>=1.0.2",
     "fonttools>=4.55.0",
+    "webrouter>=0.17.0",
 ]
 
 [tool.uv]

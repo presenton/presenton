@@ -11,3 +11,4 @@ class WebSearchProvider(Enum):
     KEENABLE = "keenable"
     SERPER = "serper"
     FIRECRAWL = "firecrawl"
+    WEBROUTER = "webrouter"
