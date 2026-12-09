@@ -1,7 +1,10 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { notify } from "@/components/ui/sonner";
 import { getHeader, getHeaderForFormData } from "@/app/(presentation-generator)/services/api/header";
-import { ApiResponseHandler } from "@/app/(presentation-generator)/services/api/api-error-handler";
+import { ApiResponseError, ApiResponseHandler } from "@/app/(presentation-generator)/services/api/api-error-handler";
+import TemplateService, {
+    type TemplatePreviewTaskResponse,
+} from "@/app/(presentation-generator)/services/api/template";
 import {
     TemplateCreationState,
     FontData,
@@ -14,9 +17,17 @@ import {
 import { getApiUrl } from "@/utils/api";
 import { MixpanelEvent, trackEvent } from "@/utils/mixpanel";
 import { bucketFileSize, sanitizeAnalyticsError } from "@/utils/analytics";
+import { pollAsyncTask } from "@/utils/pollAsyncTask";
 
 const TEMPLATE_V2_LAYOUT_BATCH_SIZE = 1;
 const MAX_PROCESSING_PROGRESS_PERCENT = 95;
+const SLIDES_PREVIEW_TIMEOUT_MESSAGE =
+    "Preparing the slide previews is taking longer than 15 minutes. Please try again with a smaller presentation.";
+
+/** Retry failed status polls only for transient failures (network, 408/429/5xx). */
+function isRetryablePollError(error: unknown): boolean {
+    return error instanceof ApiResponseError ? error.retryable : true;
+}
 
 type CreatedTemplateV2Layout = { index: number; layout: TemplateV2Layout };
 type FailedTemplateV2Layout = { index: number; error: string };
@@ -117,6 +128,10 @@ export const useTemplateCreation = () => {
     const [uploadedFonts, setUploadedFonts] = useState<UploadedFont[]>([]);
     const [slides, setSlides] = useState<ProcessedSlide[]>([]);
     const templateMetadataRef = useRef<TemplateCreationMetadata | null>(null);
+    const previewAbortRef = useRef<AbortController | null>(null);
+
+    // Stop polling the slide preview task when the component unmounts.
+    useEffect(() => () => previewAbortRef.current?.abort(), []);
 
     // Helper to update state partially
     const updateState = useCallback((updates: Partial<TemplateCreationState>) => {
@@ -125,6 +140,8 @@ export const useTemplateCreation = () => {
 
     // Reset to initial state
     const reset = useCallback(() => {
+        previewAbortRef.current?.abort();
+        previewAbortRef.current = null;
         setState(initialState);
         setUploadedFonts([]);
         setSlides([]);
@@ -260,6 +277,11 @@ export const useTemplateCreation = () => {
         pptxFile: File,
         googleFontReplacementsByOriginalName: Record<string, GoogleFontReplacement> = {}
     ): Promise<FontUploadPreviewResponse | null> => {
+        previewAbortRef.current?.abort();
+        const controller = new AbortController();
+        previewAbortRef.current = controller;
+        const { signal } = controller;
+
         updateState({ isLoading: true, error: null, step: 'font-upload' });
         const startedAt = Date.now();
         const missingFontCount = getUnsupportedFonts().length;
@@ -287,19 +309,22 @@ export const useTemplateCreation = () => {
                 }
             );
 
-            const response = await fetch(
-                getApiUrl(`/api/v1/ppt/template/fonts-upload-and-slides-preview`),
-                {
-                    method: "POST",
-                    headers: getHeaderForFormData(),
-                    body: formData,
-                }
-            );
-
-            const data = await ApiResponseHandler.handleResponse(
-                response,
-                "Failed to upload fonts and preview slides"
-            );
+            // The render can outlast a reverse proxy's request timeout (#816), so
+            // queue it as an async task and poll its status instead of waiting
+            // on one long request.
+            const queuedTask = await TemplateService.startSlidesPreview(formData, signal);
+            const task = await pollAsyncTask<TemplatePreviewTaskResponse>(queuedTask.id, {
+                getTask: (taskId, pollSignal) =>
+                    TemplateService.getAsyncTaskStatus<TemplatePreviewTaskResponse>(taskId, pollSignal),
+                signal,
+                isRetryableError: isRetryablePollError,
+                failureMessage: "Failed to upload fonts and preview slides",
+                timeoutMessage: SLIDES_PREVIEW_TIMEOUT_MESSAGE,
+            });
+            const data: FontUploadPreviewResponse | null | undefined = task.data;
+            if (!data || !Array.isArray(data.slide_image_urls)) {
+                throw new Error("The slide preview finished without returning any slides.");
+            }
 
             updateState({
                 previewData: data,
@@ -315,6 +340,8 @@ export const useTemplateCreation = () => {
 
             return data;
         } catch (error) {
+            // A reset, unmount, or newer preview request cancelled this one.
+            if (signal.aborted) return null;
             const errorMessage = error instanceof Error ? error.message : "Document preparation failed";
             updateState({ error: errorMessage, isLoading: false });
             trackEvent(MixpanelEvent.CustomTemplate_Preview_Failed, {
@@ -327,6 +354,10 @@ export const useTemplateCreation = () => {
             });
             notify.error("Document preparation failed", errorMessage);
             return null;
+        } finally {
+            if (previewAbortRef.current === controller) {
+                previewAbortRef.current = null;
+            }
         }
     }, [getUnsupportedFonts, uploadedFonts, updateState]);
 
