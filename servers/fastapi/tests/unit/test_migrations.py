@@ -1,6 +1,7 @@
 import asyncio
 from pathlib import Path
 
+import pytest
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, text
@@ -908,3 +909,128 @@ def test_upgrade_from_template_v2_theme_adds_unified_keys_and_task_payload(tmp_p
         assert "access_tokens" not in tables
     finally:
         engine.dispose()
+
+
+def _database_snapshot(database_url: str) -> dict[str, list]:
+    engine = create_engine(database_url)
+    try:
+        with engine.connect() as connection:
+            schema = connection.execute(
+                text("SELECT type, name, sql FROM sqlite_master ORDER BY type, name")
+            ).all()
+            version_nums = connection.execute(
+                text("SELECT version_num FROM alembic_version")
+            ).all()
+        return {"schema": schema, "alembic_version": version_nums}
+    finally:
+        engine.dispose()
+
+
+def _set_version(database_url: str, revision: str) -> None:
+    engine = create_engine(database_url)
+    try:
+        with engine.begin() as connection:
+            connection.execute(
+                text("UPDATE alembic_version SET version_num = :revision"),
+                {"revision": revision},
+            )
+    finally:
+        engine.dispose()
+
+
+def test_historical_orphans_are_not_current_revisions():
+    from alembic.script import ScriptDirectory
+
+    script = ScriptDirectory.from_config(_alembic_config("sqlite://"))
+    known = {revision.revision for revision in script.walk_revisions()}
+
+    assert migrations.HISTORICAL_ORPHAN_REVISIONS.isdisjoint(known)
+
+
+def test_database_from_newer_release_is_refused_without_changes(
+    tmp_path, monkeypatch
+):
+    database_url = f"sqlite:///{tmp_path / 'newer-release.db'}"
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    command.upgrade(_alembic_config(database_url), "head")
+    _set_version(database_url, "ffffeeee0001")
+    engine = create_engine(database_url)
+    try:
+        with engine.begin() as connection:
+            connection.execute(
+                text("CREATE TABLE future_feature (id INTEGER PRIMARY KEY)")
+            )
+    finally:
+        engine.dispose()
+    before = _database_snapshot(database_url)
+
+    with pytest.raises(migrations.UnknownDatabaseRevisionError) as error:
+        migrations._run_migrations()
+
+    assert error.value.revisions == ["ffffeeee0001"]
+    assert "newer Presenton" in str(error.value)
+    assert "Update Presenton" in str(error.value)
+    assert "has not been modified" in str(error.value)
+    assert _database_snapshot(database_url) == before
+
+
+def test_startup_surfaces_unknown_revision_error(tmp_path, monkeypatch):
+    database_url = f"sqlite:///{tmp_path / 'startup-newer-release.db'}"
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    monkeypatch.delenv("MIGRATE_DATABASE_ON_STARTUP", raising=False)
+    command.upgrade(_alembic_config(database_url), "head")
+    _set_version(database_url, "ffffeeee0002")
+    before = _database_snapshot(database_url)
+
+    with pytest.raises(migrations.UnknownDatabaseRevisionError):
+        asyncio.run(migrations.migrate_database_on_startup())
+
+    assert _database_snapshot(database_url) == before
+
+
+def test_historical_orphan_is_still_repaired_on_startup(tmp_path, monkeypatch):
+    database_url = f"sqlite:///{tmp_path / 'historical-orphan.db'}"
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    config = _alembic_config(database_url)
+    command.upgrade(config, migrations.REVISION_TEMPLATE_V2_THEME)
+    # f5b8d1c3a7e9 (async task payload) was folded into 026c0ba8b35c.
+    _set_version(database_url, "f5b8d1c3a7e9")
+
+    migrations._run_migrations()
+
+    engine = create_engine(database_url)
+    try:
+        with engine.connect() as connection:
+            version = connection.execute(
+                text("SELECT version_num FROM alembic_version")
+            ).scalar_one()
+            tables = {
+                row[0]
+                for row in connection.execute(
+                    text("SELECT name FROM sqlite_master WHERE type = 'table'")
+                )
+            }
+    finally:
+        engine.dispose()
+
+    assert version == migrations.REVISION_HEAD
+    assert "api_keys" in tables
+
+
+@pytest.mark.parametrize(
+    "start_revision",
+    [None, migrations.REVISION_SMART_MODE_BACKFILL, migrations.REVISION_HEAD],
+)
+def test_startup_upgrades_known_revisions_to_head(
+    tmp_path, monkeypatch, start_revision
+):
+    database_url = f"sqlite:///{tmp_path / 'known-revision.db'}"
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    if start_revision:
+        command.upgrade(_alembic_config(database_url), start_revision)
+
+    migrations._run_migrations()
+
+    assert _database_snapshot(database_url)["alembic_version"] == [
+        (migrations.REVISION_HEAD,)
+    ]
