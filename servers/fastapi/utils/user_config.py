@@ -58,7 +58,7 @@ from utils.get_env import (
     get_openrouter_require_parameters_env,
     get_openrouter_data_collection_env,
     get_openrouter_zdr_env,
-    get_gpt_image_1_5_quality_env,
+    get_gpt_image_2_5_quality_env,
     get_llm_provider_env,
     get_ollama_model_env,
     get_ollama_url_env,
@@ -81,7 +81,9 @@ from utils.get_env import (
     get_tavily_api_key_env,
     get_exa_api_key_env,
     get_brave_search_api_key_env,
+    get_keenable_api_key_env,
     get_serper_api_key_env,
+    get_firecrawl_api_key_env,
     get_codex_access_token_env,
     get_codex_refresh_token_env,
     get_codex_token_expires_env,
@@ -161,7 +163,7 @@ from utils.set_env import (
     set_openrouter_require_parameters_env,
     set_openrouter_data_collection_env,
     set_openrouter_zdr_env,
-    set_gpt_image_1_5_quality_env,
+    set_gpt_image_2_5_quality_env,
     set_llm_provider_env,
     set_ollama_model_env,
     set_ollama_url_env,
@@ -177,7 +179,9 @@ from utils.set_env import (
     set_tavily_api_key_env,
     set_exa_api_key_env,
     set_brave_search_api_key_env,
+    set_keenable_api_key_env,
     set_serper_api_key_env,
+    set_firecrawl_api_key_env,
     set_codex_access_token_env,
     set_codex_refresh_token_env,
     set_codex_token_expires_env,
@@ -312,8 +316,8 @@ def get_user_config():
         COMFYUI_URL=existing_config.COMFYUI_URL or get_comfyui_url_env(),
         COMFYUI_WORKFLOW=existing_config.COMFYUI_WORKFLOW or get_comfyui_workflow_env(),
         GPT_IMAGE_2_QUALITY=existing_config.GPT_IMAGE_2_QUALITY or get_gpt_image_2_quality_env(),
-        GPT_IMAGE_1_5_QUALITY=existing_config.GPT_IMAGE_1_5_QUALITY
-        or get_gpt_image_1_5_quality_env(),
+        GPT_IMAGE_2_5_QUALITY=existing_config.GPT_IMAGE_2_5_QUALITY
+        or get_gpt_image_2_5_quality_env(),
         DISABLE_THINKING=(
             existing_config.DISABLE_THINKING
             if existing_config.DISABLE_THINKING is not None
@@ -351,7 +355,10 @@ def get_user_config():
         EXA_API_KEY=existing_config.EXA_API_KEY or get_exa_api_key_env(),
         BRAVE_SEARCH_API_KEY=existing_config.BRAVE_SEARCH_API_KEY
         or get_brave_search_api_key_env(),
+        KEENABLE_API_KEY=existing_config.KEENABLE_API_KEY or get_keenable_api_key_env(),
         SERPER_API_KEY=existing_config.SERPER_API_KEY or get_serper_api_key_env(),
+        FIRECRAWL_API_KEY=existing_config.FIRECRAWL_API_KEY
+        or get_firecrawl_api_key_env(),
         CODEX_MODEL=existing_config.CODEX_MODEL or get_codex_model_env(),
         CODEX_ACCESS_TOKEN=existing_config.CODEX_ACCESS_TOKEN or get_codex_access_token_env(),
         CODEX_REFRESH_TOKEN=existing_config.CODEX_REFRESH_TOKEN or get_codex_refresh_token_env(),
@@ -524,8 +531,8 @@ def update_env_with_user_config():
         set_comfyui_workflow_env(user_config.COMFYUI_WORKFLOW)
     if user_config.GPT_IMAGE_2_QUALITY:
         set_gpt_image_2_quality_env(user_config.GPT_IMAGE_2_QUALITY)
-    if user_config.GPT_IMAGE_1_5_QUALITY:
-        set_gpt_image_1_5_quality_env(user_config.GPT_IMAGE_1_5_QUALITY)
+    if user_config.GPT_IMAGE_2_5_QUALITY:
+        set_gpt_image_2_5_quality_env(user_config.GPT_IMAGE_2_5_QUALITY)
     if user_config.DISABLE_THINKING is not None:
         set_disable_thinking_env(str(user_config.DISABLE_THINKING))
     if user_config.EXTENDED_REASONING is not None:
@@ -556,8 +563,12 @@ def update_env_with_user_config():
         set_exa_api_key_env(user_config.EXA_API_KEY)
     if user_config.BRAVE_SEARCH_API_KEY:
         set_brave_search_api_key_env(user_config.BRAVE_SEARCH_API_KEY)
+    if user_config.KEENABLE_API_KEY:
+        set_keenable_api_key_env(user_config.KEENABLE_API_KEY)
     if user_config.SERPER_API_KEY:
         set_serper_api_key_env(user_config.SERPER_API_KEY)
+    if user_config.FIRECRAWL_API_KEY:
+        set_firecrawl_api_key_env(user_config.FIRECRAWL_API_KEY)
     if user_config.CODEX_MODEL:
         set_codex_model_env(user_config.CODEX_MODEL)
     if user_config.CODEX_ACCESS_TOKEN:

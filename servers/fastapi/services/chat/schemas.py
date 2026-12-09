@@ -67,11 +67,21 @@ class MoveOutlineInput(StrictSchemaModel):
     model_config = ConfigDict(extra="forbid", strict=True, populate_by_name=True)
 
 
-class GetSlideAtIndexInput(StrictSchemaModel):
+class GetSlideAtIndexInput(OpenAIStrictSchemaModel):
     index: int = Field(ge=0, le=1000)
     include_full_content: bool = Field(alias="includeFullContent")
+    element_path: str | None = Field(..., alias="elementPath", min_length=1, max_length=1000)
+    component_id: str | None = Field(..., alias="componentId", min_length=1, max_length=200)
+    element_offset: int | None = Field(..., alias="elementOffset", ge=0, le=10000, description="Discovery offset; null means 0.")
+    element_limit: int | None = Field(..., alias="elementLimit", ge=1, le=50, description="Discovery page size; null means 30.")
 
     model_config = ConfigDict(extra="forbid", strict=True, populate_by_name=True)
+
+    @model_validator(mode="after")
+    def one_target(self):
+        if self.element_path and self.component_id:
+            raise ValueError("Use either elementPath or componentId, not both.")
+        return self
 
 
 class GetSmartPresentationContextInput(StrictSchemaModel):
@@ -1063,104 +1073,3 @@ class UpdateComponentInput(OpenAIStrictSchemaModel):
     )
 
     model_config = ConfigDict(extra="forbid", strict=True, populate_by_name=True)
-
-
-class ThemeTextFontInput(OpenAIStrictSchemaModel):
-    name: str | None = Field(..., min_length=1, max_length=200)
-    url: str | None = Field(..., min_length=1, max_length=2000)
-
-
-class ThemeFontsInput(OpenAIStrictSchemaModel):
-    textFont: ThemeTextFontInput | None = Field(...)
-
-
-class ThemeColorsInput(OpenAIStrictSchemaModel):
-    primary: str | None = Field(..., min_length=4, max_length=16)
-    background: str | None = Field(..., min_length=4, max_length=16)
-    card: str | None = Field(..., min_length=4, max_length=16)
-    stroke: str | None = Field(..., min_length=4, max_length=16)
-    primary_text: str | None = Field(..., min_length=4, max_length=16)
-    background_text: str | None = Field(..., min_length=4, max_length=16)
-    graph_0: str | None = Field(..., min_length=4, max_length=16)
-    graph_1: str | None = Field(..., min_length=4, max_length=16)
-    graph_2: str | None = Field(..., min_length=4, max_length=16)
-    graph_3: str | None = Field(..., min_length=4, max_length=16)
-    graph_4: str | None = Field(..., min_length=4, max_length=16)
-    graph_5: str | None = Field(..., min_length=4, max_length=16)
-    graph_6: str | None = Field(..., min_length=4, max_length=16)
-    graph_7: str | None = Field(..., min_length=4, max_length=16)
-    graph_8: str | None = Field(..., min_length=4, max_length=16)
-    graph_9: str | None = Field(..., min_length=4, max_length=16)
-
-
-class CustomThemeDataInput(OpenAIStrictSchemaModel):
-    name: str | None = Field(..., min_length=1, max_length=200)
-    description: str | None = Field(..., min_length=1, max_length=1000)
-    colors: ThemeColorsInput | None = Field(...)
-    fonts: ThemeFontsInput | None = Field(...)
-    textFont: ThemeTextFontInput | None = Field(...)
-
-
-class CustomThemeInput(OpenAIStrictSchemaModel):
-    id: str | None = Field(..., min_length=1, max_length=200)
-    name: str | None = Field(..., min_length=1, max_length=200)
-    description: str | None = Field(..., min_length=1, max_length=1000)
-    user: str | None = Field(..., min_length=1, max_length=100)
-    logo: str | None = Field(..., min_length=1, max_length=500)
-    logo_url: str | None = Field(
-        ...,
-        alias="logoUrl",
-        min_length=1,
-        max_length=2000,
-    )
-    company_name: str | None = Field(
-        ...,
-        alias="companyName",
-        min_length=1,
-        max_length=200,
-    )
-    data: CustomThemeDataInput | None = Field(...)
-    colors: ThemeColorsInput | None = Field(...)
-    fonts: ThemeFontsInput | None = Field(...)
-    textFont: ThemeTextFontInput | None = Field(...)
-
-    model_config = ConfigDict(extra="forbid", strict=True, populate_by_name=True)
-
-
-class SetPresentationThemeInput(OpenAIStrictSchemaModel):
-    theme: str | None = Field(
-        ...,
-        min_length=1,
-        max_length=200,
-        description=(
-            "Theme target requested by the user (e.g., 'dark', "
-            "'professional-dark', 'light rose', or 'another'). Optional "
-            "when customTheme is provided."
-        ),
-    )
-    custom_theme: CustomThemeInput | None = Field(
-        ...,
-        alias="customTheme",
-        description=(
-            "Optional custom theme payload. Supports minimal colors/fonts payloads or "
-            "a full theme object using only declared keys such as id, name, description, "
-            "data.colors, and data.fonts.textFont."
-        ),
-    )
-    save_custom_theme: bool | None = Field(
-        ...,
-        alias="saveCustomTheme",
-        description=(
-            "When customTheme is provided, persist it into local custom themes for reuse."
-        ),
-    )
-
-    model_config = ConfigDict(extra="forbid", strict=True, populate_by_name=True)
-
-    @model_validator(mode="after")
-    def validate_theme_request(self) -> "SetPresentationThemeInput":
-        if self.save_custom_theme is None:
-            object.__setattr__(self, "save_custom_theme", True)
-        if self.theme is None and self.custom_theme is None:
-            raise ValueError("Either 'theme' or 'customTheme' must be provided.")
-        return self

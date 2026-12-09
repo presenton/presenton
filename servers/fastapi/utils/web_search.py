@@ -14,6 +14,8 @@ from enums.web_search_provider import WebSearchProvider
 from utils.get_env import (
     get_brave_search_api_key_env,
     get_exa_api_key_env,
+    get_firecrawl_api_key_env,
+    get_keenable_api_key_env,
     get_searxng_base_url_env,
     get_serper_api_key_env,
     get_tavily_api_key_env,
@@ -21,6 +23,7 @@ from utils.get_env import (
     get_web_search_provider_env,
 )
 from utils.llm_provider import get_llm_provider
+from utils.safe_logging import safe_log, safe_log_exception
 
 LOGGER = logging.getLogger(__name__)
 DEFAULT_MAX_RESULTS = 5
@@ -108,7 +111,7 @@ async def search_web(query: str, max_results: int | None = None) -> list[WebSear
             detail="Web search is disabled unless an external provider is selected",
         )
     started_at = time.monotonic()
-    LOGGER.info(
+    safe_log(LOGGER, logging.INFO,
         "Web search started: provider=%s limit=%d query=%r",
         provider.value,
         limit,
@@ -128,15 +131,19 @@ async def search_web(query: str, max_results: int | None = None) -> list[WebSear
                 results = await _search_exa(session, query, limit)
             elif provider == WebSearchProvider.BRAVE:
                 results = await _search_brave(session, query, limit)
+            elif provider == WebSearchProvider.KEENABLE:
+                results = await _search_keenable(session, query, limit)
             elif provider == WebSearchProvider.SERPER:
                 results = await _search_serper(session, query, limit)
+            elif provider == WebSearchProvider.FIRECRAWL:
+                results = await _search_firecrawl(session, query, limit)
             else:
                 raise HTTPException(
                     status_code=400,
                     detail=f"Unsupported web search provider: {provider.value}",
                 )
     except Exception:
-        LOGGER.exception(
+        safe_log_exception(LOGGER,
             "Web search failed: provider=%s query=%r",
             provider.value,
             query[:200],
@@ -314,6 +321,32 @@ async def _search_brave(session: aiohttp.ClientSession, query: str, limit: int) 
     ]
 
 
+async def _search_keenable(session: aiohttp.ClientSession, query: str, limit: int) -> list[WebSearchResult]:
+    # KEENABLE_API_KEY is optional: without it Keenable's rate-limited keyless endpoint is used.
+    api_key = (get_keenable_api_key_env() or "").strip()
+    if api_key:
+        url = "https://api.keenable.ai/v1/search"
+        headers = {"X-API-Key": api_key}
+    else:
+        url = "https://api.keenable.ai/v1/search/public"
+        headers = {"X-Keenable-Title": "Presenton"}
+    async with session.post(
+        url,
+        json={"query": query, "max_results": limit},
+        headers=headers,
+    ) as response:
+        payload = await _json_response(response)
+    return [
+        WebSearchResult(
+            _clean_text(item.get("title")),
+            str(item.get("url") or ""),
+            _clean_text(item.get("snippet") or item.get("description")),
+        )
+        for item in payload.get("results", [])[:limit]
+        if item.get("title") and item.get("url")
+    ]
+
+
 async def _search_serper(session: aiohttp.ClientSession, query: str, limit: int) -> list[WebSearchResult]:
     api_key = _required(get_serper_api_key_env(), "SERPER_API_KEY")
     async with session.post(
@@ -326,4 +359,21 @@ async def _search_serper(session: aiohttp.ClientSession, query: str, limit: int)
         WebSearchResult(_clean_text(item.get("title")), str(item.get("link") or ""), _clean_text(item.get("snippet")))
         for item in payload.get("organic", [])[:limit]
         if item.get("title") and item.get("link")
+    ]
+
+
+async def _search_firecrawl(session: aiohttp.ClientSession, query: str, limit: int) -> list[WebSearchResult]:
+    api_key = _required(get_firecrawl_api_key_env(), "FIRECRAWL_API_KEY")
+    async with session.post(
+        "https://api.firecrawl.dev/v2/search",
+        json={"query": query, "limit": limit, "origin": "presenton"},
+        headers={"Authorization": f"Bearer {api_key}"},
+    ) as response:
+        payload = await _json_response(response)
+    data = payload.get("data")
+    items = data.get("web", []) if isinstance(data, dict) else []
+    return [
+        WebSearchResult(_clean_text(item.get("title")), str(item.get("url") or ""), _clean_text(item.get("description")))
+        for item in items[:limit]
+        if item.get("title") and item.get("url")
     ]

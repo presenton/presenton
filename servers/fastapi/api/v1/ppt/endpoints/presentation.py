@@ -41,6 +41,7 @@ from models.presentation_with_slides import (
     PresentationWithSlides,
 )
 from services.documents_loader import DocumentsLoader
+from services.provider_settings import get_provider_settings
 from services.chat.slide_ui_helpers import _normalize_generated_image_fit
 from services.temp_file_service import TEMP_FILE_SERVICE
 from services.webhook_service import WebhookService
@@ -127,6 +128,7 @@ from utils.llm_calls.generate_smart_presentation import (
 )
 from utils.get_env import is_community_enabled
 import uuid
+from utils.safe_logging import safe_log, safe_log_exception
 
 logger = logging.getLogger(__name__)
 
@@ -283,7 +285,7 @@ async def _resolve_generation_layout(
                     "Restart the service to import bundled templates."
                 ),
             )
-        logger.info(
+        safe_log(logger, logging.INFO,
             "[presentation.generate] resolved bundled template alias "
             "name=%r template_id=%s",
             template_name,
@@ -342,6 +344,16 @@ def _presentation_response_data(presentation: PresentationModel) -> dict:
     data = presentation.model_dump(exclude={"layout", "structure"})
     data["type"] = (
         "smart" if presentation.generation_mode == "smart" else "standard"
+    )
+    # Blank decks have no saved generation setup, even after slide edits.
+    data["can_regenerate"] = (
+        bool(
+            presentation.content.strip()
+            or presentation.file_paths
+            or presentation.community_design_ids
+        )
+        if presentation.generation_mode == "smart"
+        else bool(presentation.outlines and presentation.structure and presentation.layout)
     )
     return data
 
@@ -1459,6 +1471,14 @@ async def _resolve_prepare_layout(
 
 
 def build_export_cookie_header(request: Request) -> Optional[str]:
+    from api.v1.auth.desktop import desktop_cookie_header
+
+    desktop_cookie = desktop_cookie_header()
+    if desktop_cookie:
+        # Header-authenticated renderer/background calls need credentials in
+        # the isolated export browser too; account JWT cookies are preserved.
+        cookie = (request.headers.get("cookie") or "").strip()
+        return f"{cookie}; {desktop_cookie}" if cookie else desktop_cookie
     cookie_header = (request.headers.get("cookie") or "").strip()
     if cookie_header:
         return cookie_header
@@ -1592,6 +1612,33 @@ async def duplicate_presentation(
     )
 
 
+@PRESENTATION_ROUTER.post("/{id}/regenerate", status_code=204)
+async def regenerate_smart_presentation(
+    id: uuid.UUID, sql_session: AsyncSession = Depends(get_async_session)
+):
+    presentation = await sql_session.get(PresentationModel, id)
+    if not presentation:
+        raise HTTPException(404, "Presentation not found")
+    settings = await get_provider_settings(sql_session)
+    if settings.get("LLM") == "presenton":
+        raise HTTPException(400, "Presenton Cloud does not support regeneration")
+    if (
+        presentation.generation_mode != "smart"
+        or not _presentation_response_data(presentation)["can_regenerate"]
+    ):
+        raise HTTPException(400, "A generated Smart presentation is required")
+
+    # Reset only on an explicit regeneration request. SSE reconnects must
+    # continue using saved checkpoints instead of restarting generation.
+    await sql_session.execute(
+        delete(SlideModel).where(
+            SlideModel.presentation == id,
+            SlideModel.owner_id == get_current_owner_id(),
+        )
+    )
+    await sql_session.commit()
+
+
 @PRESENTATION_ROUTER.post("/{id}/export", response_model=PresentationPathAndEditPath)
 async def export_existing_presentation(
     id: uuid.UUID,
@@ -1716,7 +1763,7 @@ async def create_presentation(
     await sql_session.commit()
 
     search_route, actual_search_provider = get_web_search_route()
-    logger.info(
+    safe_log(logger, logging.INFO,
         "Created presentation: id=%s web_search_enabled=%s selected_web_search_provider=%s "
         "web_search_route=%s actual_web_search_provider=%s",
         presentation_id,
@@ -1739,8 +1786,18 @@ async def create_presentation(
     status_code=201,
 )
 async def create_blank_presentation(
+    template_id: Annotated[Optional[str], Body(embed=True)] = None,
     sql_session: AsyncSession = Depends(get_async_session),
 ):
+    template = None
+    if template_id is not None:
+        template = await _resolve_requested_template(template_id, sql_session)
+        if template is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Template not found. Please use a valid template.",
+            )
+
     presentation_id = uuid.uuid4()
     presentation = PresentationModel(
         id=presentation_id,
@@ -1750,12 +1807,12 @@ async def create_blank_presentation(
         language="English",
         title="Untitled Presentation",
         layout=None,
-        fonts=None,
+        fonts=_extract_template_fonts_from_assets(template.assets) if template else None,
         include_title_slide=False,
     )
     slide = SlideModel(
         presentation=presentation_id,
-        layout_group=BLANK_PRESENTATION_LAYOUT_GROUP,
+        layout_group=template.id if template else BLANK_PRESENTATION_LAYOUT_GROUP,
         layout=BLANK_PRESENTATION_LAYOUT_ID,
         index=0,
         content={},
@@ -2260,7 +2317,7 @@ async def stream_presentation(
         layout_count=len(layout.slides),
     )
     if structure.slides != original_structure:
-        logger.warning(
+        safe_log(logger, logging.WARNING,
             "Repairing invalid prepared presentation structure: "
             "presentation_id=%s old=%s new=%s",
             id,
@@ -2285,7 +2342,7 @@ async def stream_presentation(
             try:
                 await asset_task
             except Exception:
-                logger.exception(
+                safe_log_exception(logger,
                     "Slide asset generation failed: presentation_id=%s slide_index=%s",
                     id,
                     slide_index,
@@ -2320,7 +2377,7 @@ async def stream_presentation(
                     slide_number=i + 1,
                 )
             except HTTPException as e:
-                yield SSEErrorResponse(detail=e.detail).to_string()
+                yield SSEErrorResponse.from_exception(e).to_string()
                 return
 
             slide = SlideModel(
@@ -2472,7 +2529,6 @@ async def update_presentation(
     id: Annotated[uuid.UUID, Body()],
     n_slides: Annotated[Optional[int], Body()] = None,
     title: Annotated[Optional[str], Body()] = None,
-    theme: Annotated[Optional[dict], Body()] = None,
     slides: Annotated[Optional[List[SlideModel]], Body()] = None,
     sql_session: AsyncSession = Depends(get_async_session),
 ):
@@ -2495,8 +2551,6 @@ async def update_presentation(
         presentation_update_dict["n_slides"] = n_slides
     if title:
         presentation_update_dict["title"] = title
-    if theme or theme is None:
-        presentation_update_dict["theme"] = theme
 
     if presentation_update_dict:
         presentation.sqlmodel_update(presentation_update_dict)
@@ -2813,7 +2867,7 @@ async def generate_presentation_handler(
         print("-" * 40)
         print(f"Generated {total_outlines} outlines for the presentation")
 
-        logger.info(
+        safe_log(logger, logging.INFO,
             "[presentation.generate] loading layout template=%r presentation_id=%s",
             request.template,
             presentation_id,
@@ -2824,7 +2878,7 @@ async def generate_presentation_handler(
             template_fonts,
             template_theme,
         ) = await _resolve_generation_layout(request.template, sql_session)
-        logger.info(
+        safe_log(logger, logging.INFO,
             "[presentation.generate] layout ready template=%r slides=%d ordered=%s icon_weight=%s",
             request.template,
             len(layout_model.slides),
@@ -3236,9 +3290,11 @@ async def check_async_presentation_generation_status(
         raise HTTPException(
             status_code=404, detail="No presentation generation task found"
         )
-    response = status.model_copy(deep=True)
-    if response.data:
-        response.data = absolute_mcp_result_links(request, response.data)
+    # Return the row's field values as a plain dict (no SQLAlchemy instance
+    # state), like check_async_task_status; response_model still validates it.
+    response = status.model_dump()
+    if response.get("data"):
+        response["data"] = absolute_mcp_result_links(request, response["data"])
     return response
 
 

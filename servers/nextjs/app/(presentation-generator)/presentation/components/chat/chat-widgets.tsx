@@ -1,5 +1,6 @@
 import { Loader2 } from "lucide-react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import SmartHtmlSlide from "../../../components/SmartHtmlSlide";
 import { TemplateV2HtmlSlidePreview } from "../../../components/TemplateV2HtmlSlidePreview";
@@ -63,32 +64,34 @@ export const QuickPromptsPanel = ({
 }: {
   onPromptSelect: (prompt: string) => void;
   groups?: typeof quickPromptGroups;
-}) => (
-  <div className="flex flex-col gap-6 font-syne">
+}) => {
+  const t = useTranslations("chat");
+
+  return <div className="flex flex-col gap-6 font-syne">
     <AssistantSparkleIcon size={24} />
     <div className="flex flex-col gap-5">
       {groups.map((group) => (
         <div key={group.label} className="flex flex-col gap-2">
           <p className="text-sm font-normal tracking-[0.28px] text-[#333333]">
-            {group.label}
+            {t("promptGroups." + group.label)}
           </p>
           <div className="flex flex-wrap gap-1.5">
             {group.prompts.map((prompt) => (
               <button
                 key={prompt}
                 type="button"
-                onClick={() => onPromptSelect(prompt)}
+                onClick={() => onPromptSelect(t("presets." + prompt))}
                 className="rounded-full border border-black/[0.04] bg-black/[0.02] px-4 py-1.5 font-manrope text-xs font-normal tracking-[0.24px] text-[#333333] outline-none transition-colors hover:border-[#D9D6FE] hover:bg-[#FAFAFF] hover:text-[#7A5AF8] focus:border-[#7A5AF8] focus:outline-none focus:ring-0 focus-visible:border-[#7A5AF8] focus-visible:text-[#7A5AF8] focus-visible:outline-none focus-visible:ring-0 active:border-[#7A5AF8] active:text-[#7A5AF8]"
               >
-                {prompt}
+                {t("presets." + prompt)}
               </button>
             ))}
           </div>
         </div>
       ))}
     </div>
-  </div>
-);
+  </div>;
+};
 
 export const EditComparisonPreview = ({
   preview,

@@ -7,13 +7,13 @@ const pdfMakerPagePath = path.resolve(
   "app/(export)/pdf-maker/PdfMakerPage.tsx",
 );
 
-test("keeps PPTX export slides aligned to the viewport origin", async () => {
+test("keeps PPTX export slides aligned to the viewport origin in every locale", async () => {
   const source = await readFile(pdfMakerPagePath, "utf8");
 
   assert.match(source, /align-items:\s*flex-start\s*!important/);
   assert.match(
     source,
-    /id="presentation-slides-wrapper"[\s\S]*?className="[^"]*\bitems-start\b[^"]*"/,
+    /id="presentation-slides-wrapper"\s+dir="ltr"\s+className="[^"]*\bitems-start\b[^"]*"/,
   );
   assert.doesNotMatch(source, /align-items:\s*center\s*!important/);
 });

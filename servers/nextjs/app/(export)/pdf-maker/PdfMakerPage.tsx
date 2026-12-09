@@ -13,7 +13,7 @@ import { setPresentationData } from "@/store/slices/presentationGeneration";
 import { DashboardApi } from "@/app/(presentation-generator)/services/api/dashboard";
 import { ApiResponseHandler } from "@/app/(presentation-generator)/services/api/api-error-handler";
 import { useFontLoader } from "@/app/(presentation-generator)/hooks/useFontLoad";
-import { Theme } from "@/app/(presentation-generator)/services/api/types";
+import { applyPresentationThemeToElement } from "@/app/(presentation-generator)/presentation/utils/applyPresentationThemeDom";
 import SlideScale from "@/app/(presentation-generator)/components/PresentationRender";
 import {
   shouldRenderTemplateV2HtmlPreview,
@@ -46,7 +46,8 @@ const PDF_PRINT_STYLE = `
     /*
      * export-core measures PPTX elements in a 3000px-wide viewport. Keep the
      * 1280px slide canvas at x=0 so its clipping rectangle and child element
-     * coordinates share the same origin.
+     * coordinates share the same origin. The wrapper's direction keeps
+     * flex-start on the left for every interface locale.
      */
     align-items: flex-start !important;
     gap: 0 !important;
@@ -185,7 +186,10 @@ const PresentationPage = ({ presentation_id, exportCookie }: PresentationPagePro
       }
       if (normalizedData?.theme) {
         try {
-          applyTheme(normalizedData.theme);
+          applyPresentationThemeToElement(
+            document.getElementById("presentation-slides-wrapper"),
+            normalizedData.theme,
+          );
         } catch (themeError) {
           // Theme issues should not block export rendering.
           console.warn("Theme application skipped for pdf-maker:", themeError);
@@ -216,43 +220,6 @@ const PresentationPage = ({ presentation_id, exportCookie }: PresentationPagePro
       response,
       "Presentation not found"
     );
-  };
-
-  const applyTheme = (theme: Theme) => {
-    const element = document.getElementById("presentation-slides-wrapper");
-    if (!element) return;
-    if (!theme?.data) return;
-    if (!theme.data.colors["graph_0"]) return;
-    if (!theme.data.fonts?.textFont?.name || !theme.data.fonts?.textFont?.url) return;
-
-    const cssVariables = {
-      "--primary-color": theme.data.colors["primary"],
-      "--background-color": theme.data.colors["background"],
-      "--card-color": theme.data.colors["card"],
-      "--stroke": theme.data.colors["stroke"],
-      "--primary-text": theme.data.colors["primary_text"],
-      "--background-text": theme.data.colors["background_text"],
-      "--graph-0": theme.data.colors["graph_0"],
-      "--graph-1": theme.data.colors["graph_1"],
-      "--graph-2": theme.data.colors["graph_2"],
-      "--graph-3": theme.data.colors["graph_3"],
-      "--graph-4": theme.data.colors["graph_4"],
-      "--graph-5": theme.data.colors["graph_5"],
-      "--graph-6": theme.data.colors["graph_6"],
-      "--graph-7": theme.data.colors["graph_7"],
-      "--graph-8": theme.data.colors["graph_8"],
-      "--graph-9": theme.data.colors["graph_9"],
-    };
-
-    Object.entries(cssVariables).forEach(([key, value]) => {
-      element.style.setProperty(key, value);
-    });
-    const textFontName = theme.data.fonts.textFont.name;
-    const textFontUrl = theme.data.fonts.textFont.url;
-    useFontLoader({ [textFontName]: textFontUrl });
-    element.style.setProperty("font-family", `"${textFontName}"`);
-    element.style.setProperty("--heading-font-family", `"${textFontName}"`);
-    element.style.setProperty("--body-font-family", `"${textFontName}"`);
   };
 
   const slides = presentationData?.slides ?? [];
@@ -290,6 +257,7 @@ const PresentationPage = ({ presentation_id, exportCookie }: PresentationPagePro
           <style jsx global>{PDF_PRINT_STYLE}</style>
           <div
             id="presentation-slides-wrapper"
+            dir="ltr"
             className="relative m-0 flex w-full flex-col items-start overflow-visible p-0"
           >
             {isLoading ? (

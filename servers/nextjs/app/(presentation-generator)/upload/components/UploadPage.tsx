@@ -10,8 +10,10 @@
  */
 
 "use client";
+import { isGPTImage25Provider } from "@/utils/providerConstants";
 import React, { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useDispatch, useSelector } from "react-redux";
 import { clearOutlines, setPresentationId } from "@/store/slices/presentationGeneration";
 import { PromptInput } from "./PromptInput";
@@ -27,7 +29,9 @@ import { sanitizeAnalyticsError } from "@/utils/analytics";
 import { ConfigurationSelects } from "./ConfigurationSelects";
 import { RootState } from "@/store/store";
 import { ImagesApi } from "../../services/api/images";
-import CurrentConfig from "./CurrentConfig";
+import GenerationModeDialog from "./GenerationModeDialog";
+import GenerateUserGuide from "./GenerateUserGuide";
+import Image from "next/image";
 import { LLMConfig } from "@/types/llm_config";
 import {
   clampSlideCountValue,
@@ -122,7 +126,7 @@ const getSelectedTextModel = (config?: LLMConfig): string => {
 const getSelectedImageQuality = (config?: LLMConfig): string => {
   if (!config) return "";
   if (config.IMAGE_PROVIDER === "gpt-image-2") return config.GPT_IMAGE_2_QUALITY || "";
-  if (config.IMAGE_PROVIDER === "gpt-image-1.5") return config.GPT_IMAGE_1_5_QUALITY || "";
+  if (isGPTImage25Provider(config.IMAGE_PROVIDER)) return config.GPT_IMAGE_2_5_QUALITY || "medium";
   return "";
 };
 
@@ -150,11 +154,13 @@ const UploadPage = ({
   communityEnabled,
   presentationGenerationMode,
 }: UploadPageProps) => {
+  const t = useTranslations("upload");
   const router = useRouter();
   const pathname = usePathname();
   const dispatch = useDispatch();
   const llmConfig = useSelector((state: RootState) => state.userConfig.llm_config);
 
+  const [modeDialogOpen, setModeDialogOpen] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [communityReference, setCommunityReference] =
     useState<CommunityPresentation | null>(null);
@@ -210,7 +216,7 @@ const UploadPage = ({
         .catch((loadError) => {
           if (!active) return;
           notify.error(
-            "Could not select the community design",
+            t("notify.communityError"),
             loadError instanceof Error ? loadError.message : undefined
           );
         });
@@ -219,7 +225,7 @@ const UploadPage = ({
     return () => {
       active = false;
     };
-  }, [communityEnabled, pathname, presentationGenerationMode]);
+  }, [communityEnabled, pathname, presentationGenerationMode, t]);
 
   useEffect(() => {
     if (llmConfig?.WEB_GROUNDING !== undefined) {
@@ -359,9 +365,9 @@ const UploadPage = ({
       return true;
     } catch (error: any) {
       notify.error(
-        "Image provider unavailable",
+        t("notify.imageUnavailableTitle"),
         error?.message ||
-        `Unable to reach ${selectedProvider} right now. Please check your API key/settings and try again.`
+        t("notify.imageUnavailableBody", { provider: selectedProvider })
       );
       return false;
     }
@@ -374,13 +380,13 @@ const UploadPage = ({
   const validateConfiguration = (): boolean => {
     if (!config.language) {
       trackUploadValidationFailure("language_missing");
-      notify.warning("Language required", "Please select a language.");
+      notify.warning(t("notify.languageRequiredTitle"), t("notify.languageRequiredBody"));
       return false;
     }
 
     if (files.length > 0 && config.language === LanguageType.Auto) {
       trackUploadValidationFailure("language_auto_with_documents");
-      notify.warning("Language required", "Please choose a language before processing uploaded documents.");
+      notify.warning(t("notify.languageRequiredTitle"), t("notify.languageRequiredDocsBody"));
       return false;
     }
 
@@ -391,10 +397,10 @@ const UploadPage = ({
     ) {
       trackUploadValidationFailure("prompt_or_document_missing");
       notify.warning(
-        "Input required",
+        t("notify.inputRequiredTitle"),
         communityEnabled
-          ? "Provide a prompt, upload a document, or select a community reference."
-          : "Provide a prompt or upload a document."
+          ? t("notify.inputRequiredBody")
+          : t("notify.inputRequiredBodyNoCommunity")
       );
       return false;
     }
@@ -441,10 +447,10 @@ const UploadPage = ({
   const handleDocumentProcessing = async () => {
     setLoadingState({
       isLoading: true,
-      message: "Processing documents...",
+      message: t("loading.processingDocuments"),
       showProgress: true,
       duration: 90,
-      extra_info: files.length > 0 ? "It might take a few minutes for large documents." : "",
+      extra_info: files.length > 0 ? t("loading.processingDocumentsHint") : "",
     });
 
     let documents = [];
@@ -473,8 +479,8 @@ const UploadPage = ({
       isLoading: true,
       message:
         generationMode === "smart"
-          ? "Starting Smart presentation..."
-          : "Generating presentation outline...",
+          ? t("loading.startingSmart")
+          : t("loading.generatingOutline"),
       showProgress: true,
       duration: 40,
       extra_info: "",
@@ -534,8 +540,8 @@ const UploadPage = ({
       isLoading: true,
       message:
         generationMode === "smart"
-          ? "Starting Smart presentation..."
-          : "Preparing outline generation...",
+          ? t("loading.startingSmart")
+          : t("loading.preparingOutline"),
       showProgress: true,
       duration: 30,
     });
@@ -598,13 +604,14 @@ const UploadPage = ({
       showProgress: false,
     });
     notify.error(
-      "Generation failed",
-      error.message || "Something went wrong while starting your presentation."
+      t("notify.generationFailedTitle"),
+      error.message || t("notify.generationFailedBody")
     );
   };
 
   return (
     <Wrapper className="w-full pb-10">
+      <GenerateUserGuide mode={generationMode} communityEnabled={communityEnabled} />
       <OverlayLoader
         show={loadingState.isLoading}
         text={loadingState.message}
@@ -612,30 +619,43 @@ const UploadPage = ({
         duration={loadingState.duration}
         extra_info={loadingState.extra_info}
       />
-      <div className="mx-auto mb-8 max-w-[760px] space-y-[18px] px-4 lg:max-w-[780px] xl:max-w-[900px] min-[1600px]:max-w-[1050px] min-[1920px]:max-w-[1280px]">
-        <div className="flex min-h-[34px] w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            <CurrentConfig webSearchEnabled={config.webSearch} />
+      <GenerationModeDialog
+        open={modeDialogOpen}
+        onOpenChange={setModeDialogOpen}
+        onSelect={handleGenerationModeChange}
+        availableMode={presentationGenerationMode}
+      />
+      <div className="mx-auto max-w-[742px] space-y-[14px] px-4">
+        <div data-generate-guide="setup" className="motion-enter motion-delay-1 flex min-h-[62px] w-full flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-2">
+            <button type="button" onClick={() => setModeDialogOpen(true)} className="inline-flex items-center gap-1.5 self-start font-syne text-[13px] leading-[18px] text-[#4C4C4C] hover:text-[#7A5AF8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8]">
+              <Image src="/generate/mode-info.svg" alt="" width={16} height={16} />
+              {t("mode.label")}
+              <Image src="/generate/mode-arrow.svg" alt="" width={14} height={14} />
+            </button>
+            <div role="group" aria-label={t("mode.groupAria")} data-selection={generationMode === "standard" ? "1" : "0"} className="motion-segments inline-flex h-9 w-[188px] items-center rounded-xl border border-[#EDEEEF] bg-white p-1 font-manrope text-[13px] font-medium text-[#191919] [--motion-segment-inset:4px]">
+              <span aria-hidden="true" className="motion-segment-indicator rounded-lg bg-[#F6F6F9]" />
+              {(["smart", "standard"] as const).map((mode) => (
+                <button key={mode} type="button" aria-pressed={generationMode === mode} disabled={!isGenerationModeAvailable(presentationGenerationMode, mode)} onClick={() => handleGenerationModeChange(mode)} className={`h-7 flex-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8] disabled:cursor-not-allowed disabled:opacity-40 ${generationMode === mode ? "" : "hover:bg-[#FAFAFC]"}`}>
+                  {mode === "smart" ? t("mode.smart") : t("mode.standard")}
+                </button>
+              ))}
+            </div>
           </div>
           <ConfigurationSelects
             compact
-            mode={generationMode}
-            onModeChange={
-              presentationGenerationMode === "both"
-                ? handleGenerationModeChange
-                : undefined
-            }
             config={config}
             onConfigChange={handleConfigChange}
           />
         </div>
 
+        <div data-generate-guide="prompt" className="motion-enter motion-delay-2">
         <PromptInput
           value={config.prompt}
           variant={generationMode}
           references={
             communityEnabled && generationMode === "smart" && communityReference
-              ? [{ id: String(communityReference.id), label: communityReference.title || "Community design" }]
+              ? [{ id: String(communityReference.id), label: communityReference.title || t("communityDesign") }]
               : []
           }
           onRemoveReference={() =>
@@ -653,13 +673,15 @@ const UploadPage = ({
             />
           }
         />
+        </div>
 
       </div>
 
       {communityEnabled && generationMode === "smart" && (
-        <div className="px-4 sm:px-6">
+        <div data-generate-guide="designs" className="motion-fade motion-delay-3 mt-[92px] px-4 sm:px-6 lg:px-[81px]">
           <CommunityReferencePicker
             selectedId={communityReference?.id ?? null}
+            onUsePrompt={(prompt) => handleConfigChange("prompt", prompt)}
             onSelect={(presentation) =>
               handleCommunityReferenceChange(presentation, "community_picker")
             }

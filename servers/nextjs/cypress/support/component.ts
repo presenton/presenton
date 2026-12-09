@@ -17,6 +17,9 @@
 import './commands'
 
 import { mount } from 'cypress/react'
+import { createElement } from 'react'
+import { NextIntlClientProvider } from 'next-intl'
+import englishMessages from '../../messages/en.json'
 
 // Augment the Cypress namespace to include type definitions for
 // your custom command.
@@ -30,7 +33,16 @@ declare global {
   }
 }
 
-Cypress.Commands.add('mount', mount)
+Cypress.Commands.add('mount', (component, options) =>
+  mount(
+    createElement(NextIntlClientProvider, {
+      locale: 'en',
+      messages: englishMessages,
+      children: component,
+    }),
+    options,
+  ),
+)
 
 // Example use:
 // cy.mount(<MyComponent />)

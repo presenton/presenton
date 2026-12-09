@@ -16,6 +16,7 @@ import {
   MousePointer2,
 } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter, usePathname } from "next/navigation";
 import {
   Popover,
@@ -55,6 +56,7 @@ import { KeyboardShortcutsDialog } from "./KeyboardShortcutsDialog";
 import { sanitizeAnalyticsError } from "@/utils/analytics";
 import { v4 as uuidv4 } from "uuid";
 import StreamingGenerationMetrics from "./StreamingGenerationMetrics";
+import { PresentationGenerationApi } from "../../services/api/presentation-generation";
 
 const MAX_EXPORT_TITLE_LENGTH = 40;
 
@@ -104,12 +106,14 @@ const PresentationHeader = ({
   currentSlide?: number;
   generationMode?: "standard" | "smart";
 }) => {
+  const t = useTranslations("editor");
   const [open, setOpen] = useState(false);
   const [shortcutsDialogOpen, setShortcutsDialogOpen] = useState(false);
   const router = useRouter();
   const [isExporting, setIsExporting] = useState(false);
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [isRegenerateConfirmOpen, setIsRegenerateConfirmOpen] = useState(false);
+  const [isRegenerating, setIsRegenerating] = useState(false);
   const [draftTitle, setDraftTitle] = useState("");
   const titleInputRef = useRef<HTMLInputElement>(null);
   /** Avoid committing on blur when Save/Cancel was used (focus/click ordering) */
@@ -125,6 +129,7 @@ const PresentationHeader = ({
     generationMetrics,
   } = useSelector((state: RootState) => state.presentationGeneration);
   const { onUndo, onRedo, canUndo, canRedo } = usePresentationUndoRedo();
+  const canRegenerate = presentationData?.can_regenerate === true && !isStreaming && !isRegenerating;
 
   useEffect(() => {
     if (isEditingTitle) {
@@ -231,8 +236,8 @@ const PresentationHeader = ({
     let exportToastId: string | number | undefined;
     try {
       exportToastId = notify.loading(
-        "Exporting PPTX",
-        "Your presentation is being exported. This may take a moment."
+        t("header.exporting", { format: "PPTX" }),
+        t("header.exportHint")
       );
       setIsExporting(true);
       await trackExportLifecycle(
@@ -278,8 +283,8 @@ const PresentationHeader = ({
         exportStartedAt
       );
       notify.success(
-        "Export complete",
-        "Your PPTX file has been downloaded.",
+        t("header.exportComplete"),
+        t("header.exportDownloaded", { format: "PPTX" }),
         { id: exportToastId }
       );
     } catch (error) {
@@ -293,8 +298,8 @@ const PresentationHeader = ({
         error
       );
       notify.error(
-        "Export failed",
-        "We are having trouble exporting your presentation. Please try again.",
+        t("header.exportFailed"),
+        t("header.exportRetry"),
         exportToastId !== undefined ? { id: exportToastId } : undefined
       );
     } finally {
@@ -313,8 +318,8 @@ const PresentationHeader = ({
     let exportToastId: string | number | undefined;
     try {
       exportToastId = notify.loading(
-        "Exporting PDF",
-        "Your presentation is being exported. This may take a moment."
+        t("header.exporting", { format: "PDF" }),
+        t("header.exportHint")
       );
       setIsExporting(true);
       await trackExportLifecycle(
@@ -359,8 +364,8 @@ const PresentationHeader = ({
         exportStartedAt
       );
       notify.success(
-        "Export complete",
-        "Your PDF file has been downloaded.",
+        t("header.exportComplete"),
+        t("header.exportDownloaded", { format: "PDF" }),
         { id: exportToastId }
       );
     } catch (error) {
@@ -374,37 +379,51 @@ const PresentationHeader = ({
         error
       );
       notify.error(
-        "Export failed",
-        "We are having trouble exporting your presentation. Please try again.",
+        t("header.exportFailed"),
+        t("header.exportRetry"),
         exportToastId !== undefined ? { id: exportToastId } : undefined
       );
     } finally {
       setIsExporting(false);
     }
   };
-  const handleReGenerate = () => {
-    setIsRegenerateConfirmOpen(false);
-    dispatch(clearPresentationData());
-    dispatch(clearHistory());
-    trackEvent(MixpanelEvent.Presentation_Regenerated, {
-      pathname,
-      presentation_id,
-      slide_count: presentationData?.slides?.length || 0,
-      generation_mode: generationMode,
-    });
-    if (generationMode === "smart") {
-      trackEvent(MixpanelEvent.Smart_Mode_Generation_Started, {
+  const handleReGenerate = async () => {
+    if (!canRegenerate) return;
+    setIsRegenerating(true);
+    try {
+      if (generationMode === "smart") {
+        await PresentationGenerationApi.regenerateSmartPresentation(presentation_id);
+      }
+      setIsRegenerateConfirmOpen(false);
+      dispatch(clearPresentationData());
+      dispatch(clearHistory());
+      trackEvent(MixpanelEvent.Presentation_Regenerated, {
         pathname,
         presentation_id,
         slide_count: presentationData?.slides?.length || 0,
-        source: "regenerate",
+        generation_mode: generationMode,
       });
+      if (generationMode === "smart") {
+        trackEvent(MixpanelEvent.Smart_Mode_Generation_Started, {
+          pathname,
+          presentation_id,
+          slide_count: presentationData?.slides?.length || 0,
+          source: "regenerate",
+        });
+      }
+      router.push(
+        `/presentation?id=${presentation_id}&stream=true${
+          generationMode === "smart" ? "&type=smart" : ""
+        }`
+      );
+    } catch (error) {
+      notify.error(
+        t("header.regenerateFailed"),
+        error instanceof Error ? error.message : t("header.tryAgain")
+      );
+    } finally {
+      setIsRegenerating(false);
     }
-    router.push(
-      `/presentation?id=${presentation_id}&stream=true${
-        generationMode === "smart" ? "&type=smart" : ""
-      }`
-    );
   };
   const downloadLink = (path: string, fileName: string) => {
     const link = document.createElement("a");
@@ -453,7 +472,7 @@ const PresentationHeader = ({
     <div
       className={` rounded-[18px] max-md:mt-4 ${mobile ? "" : "bg-white"}  p-5`}
     >
-      <p className="text-sm font-medium text-[#19001F]">Export as</p>
+      <p className="text-sm font-medium text-[#19001F]">{t("header.exportAs")}</p>
       <div className="my-[18px] h-[1px] bg-[#E8E8E8]" />
       <div className="space-y-3">
         <Button
@@ -492,7 +511,7 @@ const PresentationHeader = ({
       )}
     >
       {isEditingTitle ? (
-        <div className="flex items-stretch w-[450px]  gap-0.5 rounded-[14px] border border-[#E4E2EB] bg-white pl-3.5 pr-1 py-1 shadow-[0_2px_12px_rgba(17,3,31,0.06)] ring-2 ring-[#5141e5]/15">
+        <div className="flex items-stretch w-[450px]  gap-0.5 rounded-[14px] border border-[#E4E2EB] bg-white ps-3.5 pe-1 py-1 shadow-[0_2px_12px_rgba(17,3,31,0.06)] ring-2 ring-[#5141e5]/15">
           <input
             ref={titleInputRef}
             value={draftTitle}
@@ -509,29 +528,29 @@ const PresentationHeader = ({
                 cancelTitleEdit();
               }
             }}
-            placeholder="Presentation title"
-            className="min-w-0 flex-1 bg-transparent py-2 pr-2 font-syne text-base leading-tight text-[#101323] placeholder:text-[#101323]/35 outline-none border-0 focus:ring-0"
-            aria-label="Presentation title"
+            placeholder={t("header.title")}
+            className="min-w-0 flex-1 bg-transparent py-2 pe-2 font-syne text-base leading-tight text-[#101323] placeholder:text-[#101323]/35 outline-none border-0 focus:ring-0"
+            aria-label={t("header.title")}
           />
-          <div className="flex shrink-0 items-center gap-0.5 border-l border-[#EDECEC] pl-1 ml-0.5">
-            <ToolTip content="Save · Enter">
+          <div className="flex shrink-0 items-center gap-0.5 border-s border-[#EDECEC] ps-1 ms-0.5">
+            <ToolTip content={t("header.saveHint")}>
               <button
                 type="button"
                 onMouseDown={onTitleSaveMouseDown}
                 onClick={commitTitleEdit}
                 className="flex h-8 w-8 items-center justify-center rounded-lg text-[#5141e5] hover:bg-[#5141e5]/10 transition-colors"
-                aria-label="Save title"
+                aria-label={t("header.saveTitle")}
               >
                 <Check className="h-4 w-4" strokeWidth={2.25} />
               </button>
             </ToolTip>
-            <ToolTip content="Cancel · Esc">
+            <ToolTip content={t("header.cancelHint")}>
               <button
                 type="button"
                 onMouseDown={onTitleCancelMouseDown}
                 onClick={cancelTitleEdit}
                 className="flex h-8 w-8 items-center justify-center rounded-lg text-[#101323]/55 hover:bg-[#F6F6F9] hover:text-[#101323] transition-colors"
-                aria-label="Cancel editing title"
+                aria-label={t("header.cancelTitle")}
               >
                 <X className="h-4 w-4" strokeWidth={2.25} />
               </button>
@@ -544,14 +563,14 @@ const PresentationHeader = ({
           onClick={beginTitleEdit}
           disabled={isStreaming || !presentationData}
           className={cn(
-            "group/title flex w-full min-w-0 items-center gap-2.5 rounded-[14px] px-3 py-2 text-left -mx-3 transition-colors",
+            "group/title flex w-full min-w-0 items-center gap-2.5 rounded-[14px] px-3 py-2 text-start -mx-3 transition-colors",
             "hover:bg-[#F6F6F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5141e5] focus-visible:ring-offset-2",
             "disabled:pointer-events-none disabled:opacity-100 disabled:hover:bg-transparent"
           )}
         >
           <h2 className="min-w-0 flex-1 font-syne text-lg w-[450px] leading-snug text-[#101323]">
             <MarkdownRenderer
-              content={presentationData?.title || "Presentation"}
+              content={presentationData?.title || t("header.presentation")}
               className="mb-0 min-w-0 overflow-hidden text-ellipsis line-clamp-1 text-sm text-[#101323] prose-p:my-0 prose-headings:my-0"
             />
           </h2>
@@ -579,7 +598,7 @@ const PresentationHeader = ({
             className="w-10 h-10 cursor-pointer object-contain"
           />
           {presentationData && !isStreaming && !isEditingTitle ? (
-            <ToolTip content="Rename presentation">{titleBlock}</ToolTip>
+            <ToolTip content={t("header.rename")}>{titleBlock}</ToolTip>
           ) : (
             titleBlock
           )}
@@ -599,8 +618,8 @@ const PresentationHeader = ({
             <ToolTip
               content={
                 enableHtmlSelector
-                  ? "Element selection is on"
-                  : "Click a slide element to add it to AI chat"
+                  ? t("header.selectionOn")
+                  : t("header.selectionHint")
               }
             >
               <button
@@ -626,11 +645,11 @@ const PresentationHeader = ({
                 >
                   <MousePointer2 className="h-3.5 w-3.5" strokeWidth={2} />
                 </span>
-                <span className="whitespace-nowrap">Select to edit</span>
+                <span className="whitespace-nowrap">{t("header.selectToEdit")}</span>
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "ml-0.5 h-1.5 w-1.5 rounded-full transition-colors",
+                    "ms-0.5 h-1.5 w-1.5 rounded-full transition-colors",
                     enableHtmlSelector ? "bg-[#6D5DFB]" : "bg-[#B8B8C2]"
                   )}
                 />
@@ -638,18 +657,29 @@ const PresentationHeader = ({
             </ToolTip>
           )}
           <div className="flex items-center gap-2 bg-[#F6F6F9] px-3.5 h-[38px] border border-[#EDECEC] rounded-[80px]">
-            <ToolTip content="Regenerate Presentation">
-              <button
-                type="button"
-                onClick={() => setIsRegenerateConfirmOpen(true)}
-                className="group"
-              >
-                <RotateCcw className="w-3.5 h-3.5 text-[#101323] group-hover:text-[#5141e5] duration-300" />
-              </button>
+            <ToolTip content={
+              canRegenerate
+                ? t("header.regenerateTooltip")
+                : isStreaming
+                  ? t("header.waitForGeneration")
+                  : t("header.onlyAiRegenerate")
+            }>
+              <span className="inline-flex">
+                <button
+                  type="button"
+                  aria-label={t("header.regeneratePresentation")}
+                  disabled={!canRegenerate}
+                  onClick={() => setIsRegenerateConfirmOpen(true)}
+                  className="text-[#101323] enabled:hover:text-[#5141e5] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 duration-300" />
+                </button>
+              </span>
             </ToolTip>
             <Separator orientation="vertical" className="h-4" />
-            <ToolTip content="Undo">
+            <ToolTip content={t("header.undo")}>
               <button
+                aria-label={t("header.undo")}
                 disabled={!canUndo}
                 className=" disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer group"
                 onClick={() => {
@@ -660,8 +690,9 @@ const PresentationHeader = ({
               </button>
             </ToolTip>
             <Separator orientation="vertical" className="h-4" />
-            <ToolTip content="Redo">
+            <ToolTip content={t("header.redo")}>
               <button
+                aria-label={t("header.redo")}
                 disabled={!canRedo}
                 className=" disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer group"
                 onClick={() => {
@@ -672,8 +703,9 @@ const PresentationHeader = ({
               </button>
             </ToolTip>
             <Separator orientation="vertical" className="h-4 w-[2px]" />
-            <ToolTip content="Present">
+            <ToolTip content={t("header.present")}>
               <button
+                aria-label={t("header.present")}
                 onClick={() => {
                   const to = `?id=${presentation_id}&mode=present&slide=${
                     currentSlide || 0
@@ -701,10 +733,10 @@ const PresentationHeader = ({
           </div>
 
         {generationMode === "standard" && (
-          <ToolTip content="Keyboard shortcuts (?)">
+          <ToolTip content={t("shortcuts.tooltip")}>
             <button
               type="button"
-              aria-label="Keyboard shortcuts"
+              aria-label={t("shortcuts.title")}
               aria-haspopup="dialog"
               aria-expanded={shortcutsDialogOpen}
               aria-keyshortcuts="?"
@@ -729,13 +761,15 @@ const PresentationHeader = ({
                     "linear-gradient(270deg, #D5CAFC 2.4%, #E3D2EB 27.88%, #F4DCD3 69.23%, #FDE4C2 100%)",
                 }}
                 disabled={isExporting || isStreaming === true}
+                aria-label={t("header.export")}
+                aria-busy={isExporting}
               >
                 {isExporting ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  "Export"
+                  t("header.export")
                 )}{" "}
-                <ArrowRightFromLine className="w-3.5 h-3.5" />
+                <ArrowRightFromLine aria-hidden="true" className="w-3.5 h-3.5 rtl:rotate-180" />
               </button>
             </PopoverTrigger>
             <PopoverContent
@@ -748,7 +782,7 @@ const PresentationHeader = ({
         </div>
       </div>
       <Dialog
-        open={isRegenerateConfirmOpen}
+        open={isRegenerateConfirmOpen && canRegenerate}
         onOpenChange={setIsRegenerateConfirmOpen}
       >
         <DialogContent className="w-[360px] rounded-2xl border-0 p-0 shadow-2xl sm:max-w-[360px]">
@@ -757,11 +791,10 @@ const PresentationHeader = ({
               <AlertTriangle className="h-6 w-6 text-red-500" />
             </div>
             <DialogTitle className="text-lg font-semibold text-[#191919]">
-              Regenerate Presentation?
+              {t("header.confirmRegenerate")}
             </DialogTitle>
             <DialogDescription className="text-sm leading-relaxed text-gray-500">
-              This will replace the current slides with a newly generated
-              version and clear undo history. Your current edits may be lost.
+              {t("header.regenerateWarning")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex-row border-t border-gray-100 p-0 sm:space-x-0">
@@ -769,17 +802,18 @@ const PresentationHeader = ({
               type="button"
               variant="ghost"
               onClick={() => setIsRegenerateConfirmOpen(false)}
-              className="h-auto flex-1 rounded-none rounded-bl-2xl px-4 py-3.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-700"
+              className="h-auto flex-1 rounded-none rounded-es-2xl px-4 py-3.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-700"
             >
-              Cancel
+              {t("header.cancel")}
             </Button>
             <Button
               type="button"
               variant="ghost"
               onClick={handleReGenerate}
-              className="h-auto flex-1 rounded-none rounded-br-2xl border-l border-gray-100 px-4 py-3.5 text-sm font-medium text-red-500 hover:bg-red-50 hover:text-red-600"
+              disabled={!canRegenerate}
+              className="h-auto flex-1 rounded-none rounded-ee-2xl border-s border-gray-100 px-4 py-3.5 text-sm font-medium text-red-500 hover:bg-red-50 hover:text-red-600"
             >
-              Regenerate
+              {t("header.regenerate")}
             </Button>
           </DialogFooter>
         </DialogContent>

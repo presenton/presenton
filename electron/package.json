@@ -1,8 +1,8 @@
 {
   "name": "presenton",
   "productName": "Presenton Open Source",
-  "version": "0.9.11-beta",
-  "exportVersion": "v1.0.34",
+  "version": "0.9.12-beta",
+  "exportVersion": "v1.0.51",
   "exportChromiumBuildId": "149.0.7827.196",
   "exportMacChromiumBuildIds": {
     "darwin-arm64": "1625085",
@@ -30,13 +30,16 @@
     "automation"
   ],
   "scripts": {
-    "start": "npm run copy:templates && electron . --no-sandbox",
+    "start": "npm run setup:desktop-runtime && npm run copy:templates && electron . --no-sandbox",
     "dist": "electron-builder",
     "postinstall": "electron-builder install-app-deps",
-    "dev": "npm run copy:templates && node -e \"fs.rmSync('app_dist',{recursive:true,force:true})\" && tsc && electron . --no-sandbox",
+    "dev": "npm run setup:desktop-runtime && npm run copy:templates && node -e \"fs.rmSync('app_dist',{recursive:true,force:true})\" && tsc && electron . --no-sandbox",
+    "setup:desktop-runtime": "npm run setup:export-runtime && npm run prepare:export-chromium",
     "setup:env": "npm install && cd ../servers/fastapi && uv sync && cd ../nextjs && npm install && cd ../../electron && npm run setup:export-runtime && npm run prepare:imagemagick",
     "install:pyinstaller": "cd ../servers/fastapi && echo 'pyinstaller will be installed via uv run --with when building'",
     "typecheck": "tsc --noEmit",
+    "test:export": "npm run build:ts && node --test scripts/export-runtime.test.cjs",
+    "test:security": "npm run build:ts && node --test scripts/security-dependencies.test.cjs scripts/private-storage.test.cjs scripts/find-unused-ports.test.cjs",
     "build:ts": "node -e \"fs.rmSync('app_dist',{recursive:true,force:true})\" && tsc",
     "check:main-no-undef": "node scripts/check-main-no-undef.cjs",
     "lint:main": "npm run build:ts && npm run check:main-no-undef",
@@ -74,25 +77,37 @@
   "dependencies": {
     "@llamaindex/liteparse": "^1.5.2",
     "@puppeteer/browsers": "^3.0.3",
-    "@sentry/electron": "^7.10.0",
+    "@sentry/electron": "^7.20.2",
     "@tailwindcss/cli": "^4.1.5",
     "@types/uuid": "^10.0.0",
     "dotenv": "^16.5.0",
     "electron-squirrel-startup": "^1.0.1",
     "serve-handler": "^6.1.6",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.5",
     "tailwindcss": "^4.1.5",
     "tree-kill": "^1.2.2",
     "uuid": "^13.0.0"
   },
   "devDependencies": {
     "7zip-bin": "^5.2.0",
+    "app-builder-bin": "5.0.0-alpha.12",
     "cross-env": "^7.0.3",
-    "electron": "42.2.0",
-    "electron-builder": "^26.8.1",
+    "electron": "42.11.16",
+    "electron-builder": "26.15.0",
     "typescript": "^5.8.3"
   },
   "peerDependencies": {
     "typescript": "^5.0.0"
+  },
+  "overrides": {
+    "@llamaindex/liteparse": {
+      "sharp": "^0.35.5",
+      "zod": "^4.6.6"
+    },
+    "serve-handler": {
+      "minimatch": "^3.1.5"
+    },
+    "minimatch@>=9 <11.0.1": "^11.0.3",
+    "glob@>=9 <14.0.2": "^14.0.3"
   }
 }

@@ -28,15 +28,13 @@ import React, {
   useState,
 } from "react";
 import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
+import { getLocaleDir } from "@/i18n/config";
 import { notify } from "@/components/ui/sonner";
 import { useDispatch, useSelector } from "react-redux";
 import MarkdownRenderer from "@/components/MarkDownRender";
 import { ImagesApi } from "../../services/api/images";
 import { PresentationGenerationApi } from "../../services/api/presentation-generation";
-import {
-  PRESENTON_BLANK_SLIDE_PROMPT_EVENT,
-  type BlankSlidePromptEventDetail,
-} from "../../_shared/blank-slide-prompt-event";
 import type {
   ChatConversationSummary,
   ChatHistoryMessage,
@@ -280,28 +278,18 @@ const getHistoryConversationTitle = (rows: ChatHistoryMessage[]) => {
   return title.length > 80 ? `${title.slice(0, 80).trimEnd()}…` : title;
 };
 
-const CONVERSATION_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-
-const getConversationTitle = (conversation: ChatConversationListItem) => {
+const getConversationTitle = (
+  conversation: ChatConversationListItem,
+  fallback: string,
+) => {
   if (conversation.title?.trim()) return conversation.title;
   const preview = stripBackendContextFromUserMessage(
     conversation.last_message_preview ?? "",
   )
     .replace(/\s+/g, " ")
     .trim();
-  if (!preview) return "Untitled conversation";
+  if (!preview) return fallback;
   return preview.length > 54 ? `${preview.slice(0, 54).trimEnd()}…` : preview;
-};
-
-const formatConversationDate = (value?: string | null) => {
-  if (!value) return "";
-  const timestamp = Date.parse(value);
-  if (!Number.isFinite(timestamp)) return "";
-  return CONVERSATION_DATE_FORMATTER.format(timestamp);
 };
 
 const ConversationControls = ({
@@ -326,19 +314,28 @@ const ConversationControls = ({
   onSelect: (conversationId: string) => void;
   onDelete: (conversationId: string) => void;
   onNewChat: () => void;
-}) => (
-  <div className="flex items-center gap-1.5">
+}) => {
+  const t = useTranslations("chat.history");
+  const locale = useLocale();
+  const direction = getLocaleDir(locale);
+  const dateFormatter = new Intl.DateTimeFormat(locale, {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+
+  return <div className="flex items-center gap-1.5">
     <Popover open={isOpen} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         <button
           type="button"
           disabled={isBusy}
           className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#E5E5E8] bg-white px-2.5 font-manrope text-xs font-medium text-[#55555F] shadow-sm transition-colors hover:border-[#D7D7DC] hover:bg-[#F7F7F8] hover:text-[#252529] disabled:cursor-not-allowed disabled:opacity-50"
-          aria-label="Open saved chats"
-          title="Saved chats"
+          aria-label={t("open")}
+          title={t("savedChats")}
         >
           <History className="h-3.5 w-3.5" />
-          Chats
+          {t("chats")}
           <ChevronDown className="h-3 w-3" />
         </button>
       </PopoverTrigger>
@@ -351,10 +348,10 @@ const ConversationControls = ({
         <div className="flex items-center justify-between px-2 pb-2 pt-1">
           <div>
             <p className="font-manrope text-xs font-semibold text-[#252529]">
-              Conversations
+              {t("conversations")}
             </p>
             <p className="mt-0.5 font-manrope text-[10px] text-[#98A2B3]">
-              {conversations.length} saved
+              {t("savedCount", { count: conversations.length })}
             </p>
           </div>
           <button
@@ -364,15 +361,15 @@ const ConversationControls = ({
             className="inline-flex h-7 items-center gap-1 rounded-full bg-[#F4F3FF] px-2.5 font-manrope text-[11px] font-semibold text-[#6941C6] transition-colors hover:bg-[#EBE9FE] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Plus className="h-3 w-3" />
-            New
+            {t("new")}
           </button>
         </div>
-        <div className="max-h-[320px] space-y-1 overflow-y-auto overscroll-contain pr-0.5 [scrollbar-color:#D7D9DF_transparent] [scrollbar-width:thin]">
+        <div className="max-h-[320px] space-y-1 overflow-y-auto overscroll-contain pe-0.5 [scrollbar-color:#D7D9DF_transparent] [scrollbar-width:thin]">
           {conversations.length === 0 ? (
             <div className="rounded-[8px] bg-[#FAFAFA] px-3 py-5 text-center font-manrope text-[11px] leading-4 text-[#98A2B3]">
-              No saved conversations yet.
+              {t("empty")}
               <br />
-              Start a new chat to create one.
+              {t("emptyHint")}
             </div>
           ) : (
             conversations.map((conversation) => {
@@ -380,7 +377,11 @@ const ConversationControls = ({
                 conversation.conversation_id === activeConversationId;
               const isDeleting =
                 conversation.conversation_id === deletingConversationId;
-              const updatedAt = formatConversationDate(conversation.updated_at);
+              const title = getConversationTitle(conversation, t("untitled"));
+              const timestamp = Date.parse(conversation.updated_at ?? "");
+              const updatedAt = Number.isFinite(timestamp)
+                ? dateFormatter.format(timestamp)
+                : "";
               return (
                 <div
                   key={conversation.conversation_id}
@@ -395,7 +396,7 @@ const ConversationControls = ({
                     type="button"
                     onClick={() => onSelect(conversation.conversation_id)}
                     disabled={isBusy || isDeleting}
-                    className="min-w-0 flex-1 px-2.5 py-2 text-left disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-w-0 flex-1 px-2.5 py-2 text-start disabled:cursor-not-allowed disabled:opacity-50"
                     title={conversation.conversation_id}
                     aria-current={isActive ? "true" : undefined}
                   >
@@ -405,11 +406,14 @@ const ConversationControls = ({
                         isActive ? "text-[#6941C6]" : "text-[#344054]",
                       )}
                     >
-                      {getConversationTitle(conversation)}
+                      <bdi>{title}</bdi>
                     </span>
                     <span className="mt-0.5 flex items-center gap-1.5 font-mono text-[9px] leading-3 text-[#98A2B3]">
                       <span className="truncate">
-                        ID {conversation.conversation_id.slice(0, 8)}…
+                        {t.rich("id", {
+                          id: conversation.conversation_id.slice(0, 8),
+                          identifier: (chunks) => <bdi>{chunks}</bdi>,
+                        })}
                       </span>
                       {updatedAt ? (
                         <>
@@ -425,9 +429,9 @@ const ConversationControls = ({
                         type="button"
                         disabled={isBusy || isDeleting}
                         onClick={(event) => event.stopPropagation()}
-                        className="mr-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#98A2B3] opacity-70 transition-colors hover:bg-white hover:text-[#344054] group-hover:opacity-100 data-[state=open]:bg-white data-[state=open]:opacity-100 disabled:cursor-not-allowed disabled:opacity-40"
-                        aria-label={`Conversation options for ${getConversationTitle(conversation)}`}
-                        title="Conversation options"
+                        className="me-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#98A2B3] opacity-70 transition-colors hover:bg-white hover:text-[#344054] group-hover:opacity-100 data-[state=open]:bg-white data-[state=open]:opacity-100 disabled:cursor-not-allowed disabled:opacity-40"
+                        aria-label={t("optionsFor", { title })}
+                        title={t("options")}
                       >
                         {isDeleting ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -437,7 +441,7 @@ const ConversationControls = ({
                       </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
-                      side="left"
+                      side={direction === "rtl" ? "right" : "left"}
                       align="start"
                       sideOffset={6}
                       className="z-[140] min-w-[132px] rounded-[8px] border border-[#EDEEEF] bg-white p-1 shadow-[0_8px_24px_rgba(16,24,40,0.14)]"
@@ -447,7 +451,7 @@ const ConversationControls = ({
                         className="cursor-pointer rounded-[6px] px-2 py-2 font-manrope text-xs font-medium text-[#D92D20] focus:bg-[#FEF3F2] focus:text-[#B42318]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
-                        Delete
+                        {t("delete")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -466,14 +470,14 @@ const ConversationControls = ({
         "inline-flex h-8 items-center justify-center gap-1.5 rounded-full border border-[#E5E5E8] bg-white font-manrope text-xs font-medium text-[#55555F] shadow-sm transition-colors hover:border-[#D7D7DC] hover:bg-[#F7F7F8] hover:text-[#252529] disabled:cursor-not-allowed disabled:opacity-50",
         showNewChatLabel ? "px-3" : "w-8",
       )}
-      aria-label="Start a new chat"
-      title="Start a new chat"
+      aria-label={t("startNew")}
+      title={t("startNew")}
     >
       <Plus className="h-3.5 w-3.5" />
-      {showNewChatLabel ? "New chat" : null}
+      {showNewChatLabel ? t("newChat") : null}
     </button>
-  </div>
-);
+  </div>;
+};
 
 const Chat = ({
   presentationId,
@@ -496,7 +500,10 @@ const Chat = ({
   onAgentSlideFocus,
   onChatSendingStateChange,
   onFollowModeChange,
+  blankSlidePromptRequest,
+  onBlankSlidePromptConsumed,
 }: ChatProps) => {
+  const t = useTranslations("chat");
   const dispatch = useDispatch<AppDispatch>();
   const llmConfig = useSelector(
     (state: RootState) => state.userConfig.llm_config,
@@ -520,6 +527,7 @@ const Chat = ({
     string | null
   >(null);
   const [isHistoryLoading, setIsHistoryLoading] = useState(false);
+  const [hasLoadedInitialHistory, setHasLoadedInitialHistory] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [isFollowAgentEnabled, setIsFollowAgentEnabled] = useState(true);
   const [hasChatMutationStarted, setHasChatMutationStarted] = useState(false);
@@ -550,6 +558,7 @@ const Chat = ({
   >(null);
 
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const suggestedPromptsRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -558,6 +567,7 @@ const Chat = ({
   >(
     async () => undefined,
   );
+  const handledBlankPromptRequestId = useRef<number | null>(null);
   const lastFollowedTraceRef = useRef<string | null>(null);
   const focusEventSequenceRef = useRef(0);
   const activeFocusedSlideRef = useRef<number | null>(null);
@@ -576,6 +586,33 @@ const Chat = ({
     changeCount: number;
   } | null>(null);
   const activeResourceId = resourceId ?? presentationId;
+
+  useEffect(() => {
+    const row = suggestedPromptsRef.current;
+    if (!row) return;
+
+    const handleWheel = (event: WheelEvent) => {
+      if (
+        event.defaultPrevented || event.ctrlKey || event.metaKey ||
+        Math.abs(event.deltaY) <= Math.abs(event.deltaX)
+      ) return;
+
+      const multiplier = event.deltaMode === WheelEvent.DOM_DELTA_LINE
+        ? 16
+        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? row.clientWidth : 1;
+      const nextLeft = Math.min(
+        Math.max(row.scrollLeft + event.deltaY * multiplier, 0),
+        row.scrollWidth - row.clientWidth,
+      );
+      if (nextLeft === row.scrollLeft || nextLeft < 0) return;
+
+      event.preventDefault();
+      row.scrollLeft = nextLeft;
+    };
+
+    row.addEventListener("wheel", handleWheel, { passive: false });
+    return () => row.removeEventListener("wheel", handleWheel);
+  }, [useEditorLayout, variant]);
 
   const baseAnalyticsProps = useCallback(
     () => ({
@@ -597,6 +634,7 @@ const Chat = ({
 
   useEffect(() => {
     let cancelled = false;
+    setHasLoadedInitialHistory(false);
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
     setMessages([]);
@@ -772,6 +810,7 @@ const Chat = ({
       } finally {
         if (!cancelled) {
           setIsHistoryLoading(false);
+          setHasLoadedInitialHistory(true);
         }
       }
     };
@@ -974,7 +1013,7 @@ const Chat = ({
     }
     if (variant === "template-v2") {
       contextLines.push(
-        "UI context: the user is editing a rendered TemplateV2 presentation with the v2 assistant. Use getTemplateSummary, getAvailableLayouts, getAvailableBlocks, searchSlide, getSlideAtIndex, getContentSchemaFromLayoutId, addNewSlide, addNewSlideLayout, saveSlide, updateSlide, deleteSlide, addElement, updateElement, deleteElement, addComponent, createComponent, updateComponent, deleteComponent, getPresentationTheme, setPresentationTheme, readSourceDocuments, and generateAssets. For visible edits inside an existing slide, inspect with getSlideAtIndex and use the returned componentId/elementPath exactly. Use updateElement for element toolbar-style properties and updateComponent for component move, resize, duplicate, layer order, group, and ungroup actions. When adding or creating rendered elements/components, prefer reusable template blocks over primitives: for custom new slides, search getAvailableBlocks for a title/header text block first, then requested chart/table/content blocks, adapt their component JSON, and include the final requested content instead of placeholder blocks. Keep new rendered elements/components strictly inside the 1280x720 visible slide window."
+        "UI context: the user is editing a rendered TemplateV2 presentation with the v2 assistant. Use getTemplateSummary, getAvailableLayouts, getAvailableBlocks, searchSlide, getSlideAtIndex, getContentSchemaFromLayoutId, addNewSlide, addNewSlideLayout, saveSlide, updateSlide, deleteSlide, addElement, updateElement, deleteElement, addComponent, createComponent, updateComponent, deleteComponent, readSourceDocuments, and generateAssets. For visible edits inside an existing slide, inspect with getSlideAtIndex and use the returned componentId/elementPath exactly. Use updateElement for element toolbar-style properties and updateComponent for component move, resize, duplicate, layer order, group, and ungroup actions. When adding or creating rendered elements/components, prefer reusable template blocks over primitives: for custom new slides, search getAvailableBlocks for a title/header text block first, then requested chart/table/content blocks, adapt their component JSON, and include the final requested content instead of placeholder blocks. Keep new rendered elements/components strictly inside the 1280x720 visible slide window."
       );
     }
     if (presentationType === "smart" && variant === "presentation") {
@@ -1985,52 +2024,59 @@ const Chat = ({
   });
 
   useEffect(() => {
-    if (variant !== "template-v2" || typeof window === "undefined") return;
+    if (
+      variant !== "template-v2" ||
+      !blankSlidePromptRequest ||
+      !hasLoadedInitialHistory ||
+      chatInputDisabled ||
+      isUploadingPastedImage ||
+      !activeResourceId ||
+      handledBlankPromptRequestId.current === blankSlidePromptRequest.id
+    ) {
+      return;
+    }
 
-    const handleBlankSlidePrompt = (event: Event) => {
-      const detail = (event as CustomEvent<BlankSlidePromptEventDetail>).detail;
-      const prompt = typeof detail?.prompt === "string" ? detail.prompt.trim() : "";
-      if (!prompt) return;
+    handledBlankPromptRequestId.current = blankSlidePromptRequest.id;
+    onBlankSlidePromptConsumed?.(blankSlidePromptRequest.id);
+    const detail = blankSlidePromptRequest.detail;
+    const prompt = typeof detail.prompt === "string" ? detail.prompt.trim() : "";
+    if (!prompt) return;
 
-      const target =
-        typeof detail.slideIndex === "number"
-          ? `slide ${detail.slideIndex + 1}`
-          : "the current blank slide";
-      const layoutReference =
-        typeof detail.layoutId === "string" && detail.layoutId.trim()
-          ? ` (layout id: ${detail.layoutId.trim()})`
-          : "";
-      const instruction =
-        detail.promptKind === "layout"
-          ? `Fill the existing selected ${target} using its selected layout${layoutReference} as the layout reference. Preserve the layout structure and update this slide; do not add another slide.`
-          : `Create content on the existing selected ${target}. Update this slide; do not add another slide.`;
-      if (typeof detail.slideIndex === "number") {
-        setHiddenOverlaySlideReference(detail.slideIndex);
-      }
-      void submitMessageRef.current(prompt, {
-        backendContext: instruction,
-        layoutPreview:
-          detail.promptKind === "layout" && detail.layout
-            ? {
-              layout: detail.layout,
-              layoutId: detail.layoutId,
-              slideIndex: detail.slideIndex,
-            }
-            : undefined,
-      });
-    };
-
-    window.addEventListener(
-      PRESENTON_BLANK_SLIDE_PROMPT_EVENT,
-      handleBlankSlidePrompt,
-    );
-    return () => {
-      window.removeEventListener(
-        PRESENTON_BLANK_SLIDE_PROMPT_EVENT,
-        handleBlankSlidePrompt,
-      );
-    };
-  }, [variant]);
+    const target =
+      typeof detail.slideIndex === "number"
+        ? `slide ${detail.slideIndex + 1}`
+        : "the current blank slide";
+    const layoutReference =
+      typeof detail.layoutId === "string" && detail.layoutId.trim()
+        ? ` (layout id: ${detail.layoutId.trim()})`
+        : "";
+    const instruction =
+      detail.promptKind === "layout"
+        ? `Fill the existing selected ${target} using its selected layout${layoutReference} as the layout reference. Preserve the layout structure and update this slide; do not add another slide.`
+        : `Create content on the existing selected ${target}. Update this slide; do not add another slide.`;
+    if (typeof detail.slideIndex === "number") {
+      setHiddenOverlaySlideReference(detail.slideIndex);
+    }
+    void submitMessageRef.current(prompt, {
+      backendContext: instruction,
+      layoutPreview:
+        detail.promptKind === "layout" && detail.layout
+          ? {
+            layout: detail.layout,
+            layoutId: detail.layoutId,
+            slideIndex: detail.slideIndex,
+          }
+          : undefined,
+    });
+  }, [
+    activeResourceId,
+    blankSlidePromptRequest,
+    chatInputDisabled,
+    hasLoadedInitialHistory,
+    isUploadingPastedImage,
+    onBlankSlidePromptConsumed,
+    variant,
+  ]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -2281,9 +2327,9 @@ const Chat = ({
 
         <div className="relative z-10 min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-color:#D7D9DF_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#D7D9DF] [&::-webkit-scrollbar-track]:bg-transparent">
           {isHistoryLoading && messages.length === 0 ? (
-            <div className="flex h-full items-center justify-center text-xs text-[#999999]">
-              <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-              Loading chat…
+            <div role="status" className="flex h-full items-center justify-center text-xs text-[#999999]">
+              <Loader2 aria-hidden="true" className="me-2 h-3.5 w-3.5 animate-spin" />
+              {t("loading")}
             </div>
           ) : messages.length > 0 ? (
             <div className="flex flex-col gap-0">
@@ -2407,7 +2453,7 @@ const Chat = ({
                               <span className="flex h-[14px] w-[14px] items-start justify-center pt-0.5">
                                 <span className="mt-1 h-1.5 w-1.5 rounded-full bg-[#E6E6E6]" />
                               </span>
-                              <span>Understanding</span>
+                              <span>{t("understanding")}</span>
                               <ActivityStatusIcon
                                 activity={{
                                   id: "fallback",
@@ -2496,12 +2542,8 @@ const Chat = ({
             </div>
           ) : (
             <div className="flex h-full items-center justify-center px-6 pb-4">
-              <h3 className="-translate-y-2 text-center text-[22px] font-normal leading-[1.12] tracking-[-0.66px] text-[#4A4A4A]">
-                {isOutlineVariant ? "How can I improve" : "What can I do"}
-                <br />
-                {isOutlineVariant
-                  ? "your outline today?"
-                  : "for your deck today?"}
+              <h3 className="-translate-y-2 whitespace-pre-line text-center text-[22px] font-normal leading-[1.12] tracking-[-0.66px] text-[#4A4A4A]">
+                {t(isOutlineVariant ? "emptyOutline" : "emptyDeck")}
               </h3>
             </div>
           )}
@@ -2554,7 +2596,7 @@ const Chat = ({
                             previous.filter((item) => item.id !== link.id),
                           )
                         }
-                        aria-label="Remove link"
+                        aria-label={t("removeLink")}
                       >
                         <X className="h-3 w-3" />
                       </button>
@@ -2574,7 +2616,7 @@ const Chat = ({
                             previous.filter((item) => item.id !== image.id),
                           )
                         }
-                        aria-label="Remove pasted image"
+                        aria-label={t("removeImage")}
                       >
                         <X className="h-3 w-3" />
                       </button>
@@ -2594,7 +2636,7 @@ const Chat = ({
                             previous.filter((item) => item.id !== document.id),
                           )
                         }
-                        aria-label="Remove attached document"
+                        aria-label={t("removeDocument")}
                       >
                         <X className="h-3 w-3" />
                       </button>
@@ -2625,8 +2667,8 @@ const Chat = ({
               onKeyDown={handleKeyDown}
               placeholder={
                 isOutlineVariant
-                  ? "Ask about your outline.\nType / to get Quick prompts."
-                  : "Ask anything.\nType / to get Quick prompts."
+                  ? t("outlinePromptPlaceholder")
+                  : t("deckPromptPlaceholder")
               }
               aria-invalid={Boolean(errorMessage)}
             />
@@ -2639,7 +2681,7 @@ const Chat = ({
                     onClick={() => fileInputRef.current?.click()}
                     disabled={!isTemplateV2Variant || chatInputDisabled}
                     className="inline-flex h-[14px] w-[14px] items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
-                    aria-label="Attach files"
+                    aria-label={t("attachFiles")}
                   >
                     <Plus className="h-[14px] w-[14px] text-black" />
                   </button>
@@ -2647,8 +2689,8 @@ const Chat = ({
                   <ToolTip
                     content={
                       isFollowAgentEnabled
-                        ? "Disable follow AI mode"
-                        : "Enable follow AI mode"
+                        ? t("disableFollow")
+                        : t("enableFollow")
                     }
                   >
                     <button
@@ -2660,8 +2702,8 @@ const Chat = ({
                       className="inline-flex h-[14px] w-[14px] items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
                       aria-label={
                         isFollowAgentEnabled
-                          ? "Disable follow AI mode"
-                          : "Enable follow AI mode"
+                          ? t("disableFollow")
+                          : t("enableFollow")
                       }
                     >
                       <svg
@@ -2698,7 +2740,7 @@ const Chat = ({
                       type="button"
                       disabled={chatInputDisabled}
                       className="inline-flex h-[28px] items-center gap-1.5 rounded-full border border-[#EDEEEF] bg-white px-[11px] font-syne text-xs font-medium tracking-[0.16px] text-[#191919] transition-colors hover:bg-[#FAFAFF] disabled:cursor-not-allowed disabled:opacity-40"
-                      aria-label="Open quick prompts"
+                      aria-label={t("openQuickPrompts")}
                     >
                       <Image
                         src="/ai-star.svg"
@@ -2707,7 +2749,7 @@ const Chat = ({
                         height={14}
                         className="h-[14px] w-[13px] shrink-0"
                       />
-                      Prompt
+                      {t("prompt")}
                     </button>
                   </PopoverTrigger>
                   <PopoverContent
@@ -2733,7 +2775,7 @@ const Chat = ({
                   type="button"
                   onClick={stopStreaming}
                   className="flex h-8 w-10 shrink-0 items-center justify-center rounded-full bg-[#EDEEEF] text-[#191919]"
-                  aria-label="Stop chat response"
+                  aria-label={t("stopResponse")}
                 >
                   <Square className="h-3 w-3 fill-current" />
                 </button>
@@ -2754,7 +2796,7 @@ const Chat = ({
                       ? "linear-gradient(270deg, #D5CAFC 2.4%, #E3D2EB 27.88%, #F4DCD3 69.23%, #FDE4C2 100%)"
                       : "#EDEEEF",
                   }}
-                  aria-label="Send prompt"
+                  aria-label={t("sendPrompt")}
                 >
                   <ArrowUp className="h-4 w-4" />
                 </button>
@@ -2762,7 +2804,12 @@ const Chat = ({
             </div>
           </form>
 
-          <div className="flex h-[28px] w-full gap-2 overflow-hidden">
+          <div
+            ref={suggestedPromptsRef}
+            role="group"
+            aria-label={t("suggestedPrompts")}
+            className="flex min-h-[34px] w-full min-w-0 gap-2 overflow-x-auto overflow-y-hidden px-0.5 py-0.5 [scrollbar-color:#D7D9DF_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#D7D9DF] [&::-webkit-scrollbar-track]:bg-transparent"
+          >
             {(isOutlineVariant
               ? outlineEditorQuickPrompts
               : editorQuickPrompts
@@ -2770,10 +2817,10 @@ const Chat = ({
               <button
                 key={prompt}
                 type="button"
-                onClick={() => applyPrompt(prompt)}
-                className="h-[28px] shrink-0 rounded-full border-[1.345px] border-[#F4F4F4] bg-[#F9FAFB] px-3 font-syne text-xs font-medium leading-5 tracking-[0.16px] text-[#666666] transition-colors hover:border-[#D9D6FE] hover:bg-[#FAFAFF]"
+                onClick={() => applyPrompt(t("presets." + prompt))}
+                className="h-[28px] shrink-0 whitespace-nowrap rounded-full border-[1.345px] border-[#F4F4F4] bg-[#F9FAFB] px-3 font-syne text-xs font-medium leading-5 tracking-[0.16px] text-[#666666] transition-colors hover:border-[#D9D6FE] hover:bg-[#FAFAFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7A5AF8]"
               >
-                {prompt}
+                {t("presets." + prompt)}
               </button>
             ))}
           </div>
@@ -2815,12 +2862,12 @@ const Chat = ({
                   fill="#7A5AF8"
                 />
               </svg>
-              AI Assistant
+              {t("assistant")}
             </h4>
             {isSending && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[#F4F3FF] px-2 py-0.5 text-[10px] font-medium text-[#6941C6]">
                 <Loader2 className="h-2.5 w-2.5 animate-spin" />
-                Live
+                {t("live")}
               </span>
             )}
           </div>
@@ -2851,33 +2898,31 @@ const Chat = ({
         )}
       >
         {isHistoryLoading && messages.length === 0 ? (
-          <div className="flex items-center justify-center py-8 text-sm text-[#99A1AF]">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Loading chat…
+          <div role="status" className="flex items-center justify-center py-8 text-sm text-[#99A1AF]">
+            <Loader2 aria-hidden="true" className="me-2 h-4 w-4 animate-spin" />
+            {t("loading")}
           </div>
         ) : showEditorEmptyState ? (
-          <h3 className="-translate-y-7 text-center text-[clamp(20px,1.55vw,24px)] font-normal leading-[1.08] tracking-[-0.72px] text-[#4A4A4A]">
-            What can I do
-            <br />
-            for your deck today?
+          <h3 className="-translate-y-7 whitespace-pre-line text-center text-[clamp(20px,1.55vw,24px)] font-normal leading-[1.08] tracking-[-0.72px] text-[#4A4A4A]">
+            {t("emptyDeck")}
           </h3>
         ) : messages.length === 0 ? (
           <>
             {isOutlineVariant ? (
               <div>
                 <h4 className="mb-2 text-[10px] font-normal leading-[15px] tracking-[0.367px] text-[#99A1AF]">
-                  QUICK PROMPTS
+                  {t("quickPrompts")}
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {outlineQuickPrompts.map((prompt) => (
                     <button
                       key={prompt}
                       type="button"
-                      onClick={() => applyPrompt(prompt)}
-                      className="cursor-pointer rounded-[10px] border border-[#F4F4F4] px-2.5 py-1 text-left transition-colors hover:bg-[#FAFAFA]"
+                      onClick={() => applyPrompt(t("presets." + prompt))}
+                      className="cursor-pointer rounded-[10px] border border-[#F4F4F4] px-2.5 py-1 text-start transition-colors hover:bg-[#FAFAFA]"
                     >
                       <span className="text-[11px] font-normal leading-[15px] tracking-[0.367px] text-[#364153]">
-                        {prompt}
+                        {t("presets." + prompt)}
                       </span>
                     </button>
                   ))}
@@ -2886,18 +2931,18 @@ const Chat = ({
             ) : isTemplateV2Variant ? (
               <div>
                 <h4 className="mb-2 text-[10px] font-normal leading-[15px] tracking-[0.367px] text-[#99A1AF]">
-                  QUICK PROMPTS
+                  {t("quickPrompts")}
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {templateV2QuickPrompts.map((prompt) => (
                     <button
                       key={prompt}
                       type="button"
-                      onClick={() => applyPrompt(prompt)}
-                      className="cursor-pointer rounded-[10px] border border-[#F4F4F4] px-2.5 py-1 text-left transition-colors hover:bg-[#FAFAFA]"
+                      onClick={() => applyPrompt(t("presets." + prompt))}
+                      className="cursor-pointer rounded-[10px] border border-[#F4F4F4] px-2.5 py-1 text-start transition-colors hover:bg-[#FAFAFA]"
                     >
                       <span className="text-[11px] font-normal leading-[15px] tracking-[0.367px] text-[#364153]">
-                        {prompt}
+                        {t("presets." + prompt)}
                       </span>
                     </button>
                   ))}
@@ -2907,20 +2952,20 @@ const Chat = ({
               <>
                 <div>
                   <h4 className="mb-2 text-[10px] font-normal leading-[15px] tracking-[0.367px] text-[#99A1AF]">
-                    SUGGESTIONS
+                    {t("suggestions")}
                   </h4>
                   <div className="flex flex-col gap-1.5">
                     {suggestions.map((suggestion) => (
                       <button
                         key={suggestion.id}
                         type="button"
-                        onClick={() => applyPrompt(suggestion.suggestion)}
-                        className="group flex min-h-[34px] cursor-pointer items-center justify-between gap-3 rounded-[10px] border border-[#F4F4F4] px-3 py-2 text-left transition-colors hover:bg-[#FAFAFA]"
+                        onClick={() => applyPrompt(t("presets." + suggestion.messageKey))}
+                        className="group flex min-h-[34px] cursor-pointer items-center justify-between gap-3 rounded-[10px] border border-[#F4F4F4] px-3 py-2 text-start transition-colors hover:bg-[#FAFAFA]"
                       >
                         <span className="flex min-w-0 items-center gap-3">
                           <span className="shrink-0">{suggestion.icon}</span>
                           <span className="text-xs font-normal leading-[15px] tracking-[0.367px] text-[#364153]">
-                            {suggestion.suggestion}
+                            {t("presets." + suggestion.messageKey)}
                           </span>
                         </span>
                         <ChevronRight className="h-3 w-3 shrink-0 text-[#D6D9E0] transition-colors group-hover:text-[#99A1AF]" />
@@ -2938,11 +2983,11 @@ const Chat = ({
                       <button
                         key={prompt}
                         type="button"
-                        onClick={() => applyPrompt(prompt)}
+                        onClick={() => applyPrompt(t("presets." + prompt))}
                         className="cursor-pointer rounded-[10px] border border-[#F4F4F4] px-2.5 py-1 transition-colors hover:bg-[#FAFAFA]"
                       >
                         <span className="text-xs font-normal leading-[15px] tracking-[0.367px] text-[#364153]">
-                          {prompt}
+                          {t("presets." + prompt)}
                         </span>
                       </button>
                     ))}
@@ -3024,7 +3069,7 @@ const Chat = ({
                     <div className="text-[13px] font-normal leading-6 text-[#667085]">
                       {isSending && message.role === "assistant"
                         ? message.activity?.[message.activity.length - 1]
-                          ?.label || "Working on it..."
+                          ?.label || t("working")
                         : ""}
                     </div>
                   )}
@@ -3033,14 +3078,14 @@ const Chat = ({
                       <button
                         type="button"
                         onClick={() => toggleActivityExpanded(message.id)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F8FAFC] px-2.5 py-1 text-left text-[11px] font-medium text-[#667085] transition-colors hover:bg-[#F1F5F9] hover:text-[#475467]"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#F8FAFC] px-2.5 py-1 text-start text-[11px] font-medium text-[#667085] transition-colors hover:bg-[#F1F5F9] hover:text-[#475467]"
                       >
                         {expandedActivityByMessage[message.id] ? (
                           <ChevronDown className="h-3 w-3" />
                         ) : (
                           <ChevronRight className="h-3 w-3" />
                         )}
-                        <span>Thinking</span>
+                        <span>{t("thinking")}</span>
                         {message.activity.some(
                           (item) => item.state === "running"
                         ) && (
@@ -3080,7 +3125,7 @@ const Chat = ({
         onDropCapture={handleDrop}
         className={cn(
           "overflow-x-hidden rounded-[8px] border bg-white px-2.5 py-3 transition-colors",
-          showEditorEmptyState ? "ml-[18px] mr-1" : "mx-4",
+          showEditorEmptyState ? "ms-[18px] me-1" : "mx-4",
           showEditorEmptyState ? "mb-2" : "mb-4",
           isDraggingAttachment
             ? "border-[#7A5AF8] bg-[#F7F5FF]"
@@ -3122,8 +3167,8 @@ const Chat = ({
                       )
                     }
                     className="rounded-full p-0.5 text-[#2563EB] transition-colors hover:bg-[#DBEAFE]"
-                    aria-label="Remove link"
-                    title="Remove link"
+                    aria-label={t("removeLink")}
+                    title={t("removeLink")}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -3144,8 +3189,8 @@ const Chat = ({
                       )
                     }
                     className="rounded-full p-0.5 text-[#667085] transition-colors hover:bg-[#E4E7EC]"
-                    aria-label="Remove pasted image"
-                    title="Remove pasted image"
+                    aria-label={t("removeImage")}
+                    title={t("removeImage")}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -3166,8 +3211,8 @@ const Chat = ({
                       )
                     }
                     className="rounded-full p-0.5 text-[#667085] transition-colors hover:bg-[#E4E7EC]"
-                    aria-label="Remove attached document"
-                    title="Remove attached document"
+                    aria-label={t("removeDocument")}
+                    title={t("removeDocument")}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -3176,7 +3221,7 @@ const Chat = ({
               {isUploadingPastedImage && (
                 <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#EDEEEF] bg-[#F9FAFB] px-2 py-1 text-xs font-medium text-[#667085]">
                   <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-                  Processing attachment
+                  {t("processingAttachment")}
                 </span>
               )}
             </div>
@@ -3201,12 +3246,12 @@ const Chat = ({
           onKeyDown={handleKeyDown}
           placeholder={
             isOutlineVariant
-              ? "Regenerate this outline"
+              ? t("regenerateOutlinePlaceholder")
               : showEditorEmptyState
-                ? "Ask anything.\nType / to get Quick prompts."
+                ? t("deckPromptPlaceholder")
                 : isTemplateV2Variant
-                  ? "Change slide 2 title"
-                  : "Improve slide design"
+                  ? t("changeSlideTitlePlaceholder")
+                  : t("improveSlideDesignPlaceholder")
           }
           aria-invalid={Boolean(errorMessage)}
         />
@@ -3218,11 +3263,11 @@ const Chat = ({
                 onClick={() => fileInputRef.current?.click()}
                 disabled={!isTemplateV2Variant || chatInputDisabled}
                 className="inline-flex h-[28px] items-center rounded-[64px] disabled:cursor-not-allowed disabled:opacity-50"
-                aria-label="Attach files"
+                aria-label={t("attachFiles")}
                 title={
                   isTemplateV2Variant
-                    ? "Attach files"
-                    : "Attachments are available in Template V2 chat"
+                    ? t("attachFiles")
+                    : t("attachmentsTemplateV2")
                 }
               >
                 <Plus className="h-3 w-3 text-black" />
@@ -3239,8 +3284,8 @@ const Chat = ({
               <ToolTip
                 content={
                   isFollowAgentEnabled
-                    ? "Disable follow AI mode"
-                    : "Enable follow AI mode"
+                    ? t("disableFollow")
+                    : t("enableFollow")
                 }
               >
                 <button
@@ -3252,13 +3297,13 @@ const Chat = ({
                   className="inline-flex h-[28px] items-center gap-1 rounded-[64px] text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                   aria-label={
                     isFollowAgentEnabled
-                      ? "Disable follow AI mode"
-                      : "Enable follow AI mode"
+                      ? t("disableFollow")
+                      : t("enableFollow")
                   }
                   title={
                     isFollowAgentEnabled
-                      ? "Follow AI is on: auto-jump to active slide"
-                      : "Follow AI is off"
+                      ? t("followOn")
+                      : t("followOff")
                   }
                 >
                   <svg
@@ -3320,7 +3365,7 @@ const Chat = ({
               onClick={() => inputRef.current?.focus()}
               disabled={chatInputDisabled}
               className="inline-flex h-[30px] items-center gap-1.5 rounded-[64px] border border-[#EDEEEF] bg-white px-3 text-[12px] font-medium text-[#4A4A4A] transition-colors hover:bg-[#FAFAFA] disabled:cursor-not-allowed disabled:opacity-50"
-              aria-label="Focus prompt input"
+              aria-label={t("focusPromptInput")}
             >
               <svg
                 width="13"
@@ -3338,23 +3383,23 @@ const Chat = ({
                   fill="#7A5AF8"
                 />
               </svg>
-              Prompt
+              {t("prompt")}
             </button>
           </div>
-          <div className="ml-auto mr-2 flex items-center gap-2">
+          <div className="ms-auto me-2 flex items-center gap-2">
             {isSending ? (
               <button
                 type="button"
                 onClick={stopStreaming}
                 className="flex items-center gap-1.5 whitespace-nowrap rounded-[34px] border border-[#E4E7EC] bg-white px-3 py-2 text-sm font-medium text-[#344054] transition-colors hover:bg-[#F9FAFB]"
-                aria-label="Stop chat response"
+                aria-label={t("stopResponse")}
               >
                 <Loader2
                   className="h-3 w-3 animate-spin text-[#667085]"
                   aria-hidden="true"
                 />
                 <Square className="h-3 w-3 fill-current" aria-hidden="true" />
-                Stop
+                {t("stop")}
               </button>
             ) : (
               <button
@@ -3372,7 +3417,7 @@ const Chat = ({
                   background:
                     "linear-gradient(270deg, #D5CAFC 2.4%, #E3D2EB 27.88%, #F4DCD3 69.23%, #FDE4C2 100%)",
                 }}
-                aria-label="Send prompt"
+                aria-label={t("sendPrompt")}
               >
                 <ArrowUp className="h-4 w-4 text-[#191919]" />
               </button>
@@ -3381,15 +3426,15 @@ const Chat = ({
         </div>
       </form>
       {showEditorEmptyState && (
-        <div className="mb-[109px] ml-[18px] mr-1 flex shrink-0 gap-2 overflow-x-auto hide-scrollbar">
+        <div className="mb-[109px] ms-[18px] me-1 flex shrink-0 gap-2 overflow-x-auto hide-scrollbar">
           {editorQuickPrompts.map((prompt) => (
             <button
               key={prompt}
               type="button"
-              onClick={() => applyPrompt(prompt)}
+              onClick={() => applyPrompt(t("presets." + prompt))}
               className="shrink-0 rounded-[64px] border border-[#EDEEEF] bg-white px-3 py-1.5 text-[11px] font-normal leading-4 text-[#686868] transition-colors hover:border-[#DCD8EA] hover:bg-[#FBFAFF]"
             >
-              {prompt}
+              {t("presets." + prompt)}
             </button>
           ))}
         </div>

@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { useDispatch } from "react-redux";
 import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { notify } from "@/components/ui/sonner";
 import { clearPresentationData } from "@/store/slices/presentationGeneration";
 import { PresentationGenerationApi } from "../../services/api/presentation-generation";
@@ -25,6 +26,7 @@ export const usePresentationGeneration = (
   presentationId: string | null,
   selectedTemplateId: string | null
 ) => {
+  const t = useTranslations("loading");
   const dispatch = useDispatch();
   const router = useRouter();
   const pathname = usePathname();
@@ -97,7 +99,7 @@ export const usePresentationGeneration = (
     });
 
     setLoadingState({
-      message: "Generating presentation data...",
+      message: t("presentationData"),
       isLoading: true,
       showProgress: true,
       duration: 30,
@@ -147,6 +149,7 @@ export const usePresentationGeneration = (
     router,
     selectedTemplateId,
     pathname,
+    t,
   ]);
 
   return { loadingState, handleSubmit };

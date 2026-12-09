@@ -14,7 +14,6 @@ from constants.presentation import MAX_NUMBER_OF_SLIDES
 from models.image_prompt import ImagePrompt
 from models.presentation_outline_model import PresentationOutlineModel, SlideOutlineModel
 from models.sql.image_asset import ImageAsset
-from models.sql.key_value import KeyValueSqlModel
 from models.sql.presentation import PresentationModel
 from models.sql.slide import SlideModel
 from models.sql.template_v2 import TemplateV2
@@ -45,6 +44,7 @@ from utils.process_slides import (
     process_old_and_new_slides_and_fetch_assets,
     process_slide_and_fetch_assets,
 )
+from utils.safe_logging import safe_log
 
 LOGGER = logging.getLogger(__name__)
 MAX_SCHEMA_ERRORS = 10
@@ -97,206 +97,6 @@ DEFAULT_INSERT_BOXES = {
         "size": {"width": 1024.0, "height": 410.0},
         "min_size": {"width": 420.0, "height": 160.0},
     },
-}
-THEMES_STORAGE_KEY = "presentation_custom_themes"
-CHAT_BUILTIN_THEMES: list[dict[str, Any]] = [
-    {
-        "id": "edge-yellow",
-        "name": "Edge Yellow",
-        "description": "Yellow and dark theme for professionalish and edge.",
-        "user": "system",
-        "logo": None,
-        "logo_url": None,
-        "company_name": None,
-        "data": {
-            "colors": {
-                "primary": "#f5f547",
-                "background": "#1f1f1f",
-                "card": "#424242",
-                "stroke": "#585858",
-                "primary_text": "#161616",
-                "background_text": "#f5f547",
-                "graph_0": "#ffff54",
-                "graph_1": "#f1f142",
-                "graph_2": "#dada15",
-                "graph_3": "#c1bf00",
-                "graph_4": "#a8a600",
-                "graph_5": "#908c00",
-                "graph_6": "#797400",
-                "graph_7": "#625c00",
-                "graph_8": "#4d4500",
-                "graph_9": "#382f00",
-            },
-            "fonts": {
-                "textFont": {
-                    "name": "Playfair Display",
-                    "url": "/vendor/fonts/serif/playfairdisplay/PlayfairDisplay[wght].ttf",
-                }
-            },
-        },
-    },
-    {
-        "id": "light-rose",
-        "name": "Light Rose",
-        "description": "Rose background with punchy font.",
-        "user": "system",
-        "logo": None,
-        "logo_url": None,
-        "company_name": None,
-        "data": {
-            "colors": {
-                "primary": "#030204",
-                "background": "#f69c9c",
-                "card": "#ffaeb4",
-                "stroke": "#bf6a6b",
-                "primary_text": "#bebebe",
-                "background_text": "#030202",
-                "graph_0": "#2f2c32",
-                "graph_1": "#444147",
-                "graph_2": "#5a565d",
-                "graph_3": "#706d73",
-                "graph_4": "#88848b",
-                "graph_5": "#a09da4",
-                "graph_6": "#b9b6bd",
-                "graph_7": "#d3cfd6",
-                "graph_8": "#eae6ed",
-                "graph_9": "#f7f3fb",
-            },
-            "fonts": {
-                "textFont": {
-                    "name": "Outfit",
-                    "url": "/vendor/fonts/sans_serif/outfit/Outfit[wght].ttf",
-                }
-            },
-        },
-    },
-    {
-        "id": "mint-blue",
-        "name": "Mint Blue",
-        "description": "Mint green with blue heading.",
-        "user": "system",
-        "logo": None,
-        "logo_url": None,
-        "company_name": None,
-        "data": {
-            "colors": {
-                "primary": "#3b3172",
-                "background": "#ffffff",
-                "card": "#80e7cf",
-                "stroke": "#d1d1d1",
-                "primary_text": "#ffffff",
-                "background_text": "#3b3172",
-                "graph_0": "#003d2d",
-                "graph_1": "#005341",
-                "graph_2": "#006a57",
-                "graph_3": "#00826d",
-                "graph_4": "#2b9a85",
-                "graph_5": "#4ab39d",
-                "graph_6": "#65cdb6",
-                "graph_7": "#80e7cf",
-                "graph_8": "#98ffe6",
-                "graph_9": "#a5fff4",
-            },
-            "fonts": {
-                "textFont": {
-                    "name": "Poppins",
-                    "url": "/vendor/fonts/sans_serif/poppins/Poppins-Regular.ttf",
-                }
-            },
-        },
-    },
-    {
-        "id": "professional-blue",
-        "name": "Professional Blue",
-        "description": "Clean and professional blue theme.",
-        "user": "system",
-        "logo": None,
-        "logo_url": None,
-        "company_name": None,
-        "data": {
-            "colors": {
-                "primary": "#161616",
-                "background": "#ffffff",
-                "card": "#dae6ff",
-                "stroke": "#d1d1d1",
-                "primary_text": "#eeeaea",
-                "background_text": "#000000",
-                "graph_0": "#2e2e2e",
-                "graph_1": "#424242",
-                "graph_2": "#585858",
-                "graph_3": "#6f6f6f",
-                "graph_4": "#868686",
-                "graph_5": "#9e9e9e",
-                "graph_6": "#b7b7b7",
-                "graph_7": "#d1d1d1",
-                "graph_8": "#e8e8e8",
-                "graph_9": "#f5f5f5",
-            },
-            "fonts": {
-                "textFont": {
-                    "name": "Inter",
-                    "url": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf",
-                }
-            },
-        },
-    },
-    {
-        "id": "professional-dark",
-        "name": "Professional Dark",
-        "description": "Clean and professional for dark corporate usage.",
-        "user": "system",
-        "logo": None,
-        "logo_url": None,
-        "company_name": None,
-        "data": {
-            "colors": {
-                "primary": "#eff5f1",
-                "background": "#050505",
-                "card": "#424242",
-                "stroke": "#585858",
-                "primary_text": "#050505",
-                "background_text": "#eff5f1",
-                "graph_0": "#ebf6ff",
-                "graph_1": "#dee8fa",
-                "graph_2": "#c7d2e3",
-                "graph_3": "#aeb8c9",
-                "graph_4": "#959fb0",
-                "graph_5": "#7d8797",
-                "graph_6": "#666f7f",
-                "graph_7": "#505867",
-                "graph_8": "#3a4351",
-                "graph_9": "#262e3c",
-            },
-            "fonts": {
-                "textFont": {
-                    "name": "DM Sans",
-                    "url": "/vendor/fonts/sans_serif/dmsans/DMSans[opsz,wght].ttf",
-                }
-            },
-        },
-    },
-]
-THEME_COLOR_KEYS = [
-    "primary",
-    "background",
-    "card",
-    "stroke",
-    "primary_text",
-    "background_text",
-    "graph_0",
-    "graph_1",
-    "graph_2",
-    "graph_3",
-    "graph_4",
-    "graph_5",
-    "graph_6",
-    "graph_7",
-    "graph_8",
-    "graph_9",
-]
-DEFAULT_THEME_FONT = {
-    "name": "Inter",
-    "url": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf",
 }
 
 
@@ -447,7 +247,9 @@ class PresentationChatMemoryLayer:
         return results
 
     async def get_slide_at_index(
-        self, index: int, *, include_full_content: bool = False
+        self, index: int, *, include_full_content: bool = False,
+        element_path: str | None = None, component_id: str | None = None,
+        element_offset: int = 0, element_limit: int = 30,
     ) -> dict[str, Any] | None:
         slide = await self._sql_session.scalar(
             select(SlideModel).where(
@@ -462,6 +264,24 @@ class PresentationChatMemoryLayer:
                 index,
             )
             return None
+
+        if element_path or component_id:
+            from services.chat.slide_ui_helpers import _resolve_element_path
+
+            if element_path and component_id:
+                raise ValueError("Use either elementPath or componentId, not both.")
+            ui = self._slide_ui_layout(slide)
+            if self.presentation_type == "smart" or ui is None:
+                raise ValueError("Targeted reads require a rendered UI slide; use includeFullContent=true.")
+            target: dict[str, Any] = {"slide_id": str(slide.id), "index": slide.index}
+            if element_path:
+                target.update(element_path=element_path, element=_resolve_element_path(ui, element_path))
+            else:
+                component = next((item for item in ui.get("components", []) if item.get("id") == component_id), None)
+                if component is None:
+                    raise ValueError("Component not found; read slide discovery to find its current ID.")
+                target.update(component_id=component_id, component=component)
+            return target
 
         response: dict[str, Any] = {
             "slide_id": str(slide.id),
@@ -496,6 +316,9 @@ class PresentationChatMemoryLayer:
             response["ui_summary"] = await self.get_slide_ui_elements(
                 index=slide.index,
                 include_full_json=False,
+                discovery_only=not include_full_content,
+                offset=element_offset,
+                limit=element_limit,
             )
         return response
 
@@ -1462,6 +1285,10 @@ class PresentationChatMemoryLayer:
             )
         )
 
+    async def get_template_theme(self) -> dict[str, Any] | None:
+        """Read the template-derived theme without offering theme customization."""
+        return await self._get_current_theme()
+
     async def _get_current_theme(self) -> dict[str, Any] | None:
         presentation = await self._sql_session.get(
             PresentationModel,
@@ -1533,7 +1360,8 @@ class PresentationChatMemoryLayer:
                 component.pop("size", None)
 
     async def get_slide_ui_elements(
-        self, *, index: int, include_full_json: bool = False
+        self, *, index: int, include_full_json: bool = False,
+        discovery_only: bool = False, offset: int = 0, limit: int = 30,
     ) -> dict[str, Any]:
         # Imported lazily so chat startup does not load rendered-slide helper code
         # unless the assistant actually inspects UI elements.
@@ -1581,6 +1409,21 @@ class PresentationChatMemoryLayer:
         }
         if include_full_json:
             response["ui"] = ui
+        if discovery_only:
+            page = editable[offset:offset + limit]
+            response["elements"] = [
+                {
+                    **{key: element.get(key) for key in (
+                        "path", "component_id", "type", "name", "content_editable", "geometry_editable",
+                    )},
+                    "content_preview": json.dumps(element.get("content"), ensure_ascii=False)[:160],
+                }
+                for element in page
+            ]
+            component_ids = {element.get("component_id") for element in page}
+            response["components"] = [item for item in response["components"] if item["component_id"] in component_ids]
+            response["next_offset"] = offset + limit if offset + limit < len(editable) else None
+            response["message"] = "Discovery previews only. Read elementPath or componentId for complete data before editing."
         return response
 
     async def update_slide_ui_element(
@@ -3038,172 +2881,6 @@ class PresentationChatMemoryLayer:
             updated = True
         return updated
 
-    async def set_presentation_theme(
-        self,
-        *,
-        theme_query: str | None = None,
-        custom_theme: dict[str, Any] | None = None,
-        save_custom_theme: bool = True,
-    ) -> dict[str, Any]:
-        requested_theme = (theme_query or "").strip()
-        has_custom_theme = isinstance(custom_theme, dict)
-        if not requested_theme and not has_custom_theme:
-            return {
-                "applied": False,
-                "message": "Theme query or custom theme payload is required.",
-            }
-
-        presentation = await self._sql_session.get(PresentationModel, self._presentation_id)
-        if not presentation:
-            return {
-                "applied": False,
-                "message": "Presentation not found.",
-            }
-
-        current_theme = (
-            presentation.theme if isinstance(presentation.theme, dict) else None
-        )
-        available_themes = await self._get_chat_available_themes()
-        selected_theme: dict[str, Any] | None = None
-        custom_theme_saved = False
-        selected_source = "query"
-
-        if has_custom_theme:
-            custom_theme_payload = custom_theme if isinstance(custom_theme, dict) else {}
-            selected_theme = self._build_custom_theme_from_payload(
-                custom_theme=custom_theme_payload,
-                requested_theme=requested_theme,
-                current_theme=current_theme,
-                available_themes=available_themes,
-            )
-            if not selected_theme:
-                return {
-                    "applied": False,
-                    "message": (
-                        "Invalid custom theme payload. Include colors and optional font "
-                        "details (name/url), or use a theme name/id query."
-                    ),
-                    "requested_theme": requested_theme or None,
-                }
-
-            selected_source = "custom"
-            if save_custom_theme:
-                await self._upsert_custom_theme_in_store(selected_theme)
-                custom_theme_saved = True
-        else:
-            selected_theme = self._select_theme_for_query(
-                requested_theme,
-                available_themes,
-                current_theme,
-            )
-
-        if not selected_theme:
-            return {
-                "applied": False,
-                "message": (
-                    "No matching theme found. Try a specific theme name/id, "
-                    "use 'dark'/'light'/'another', or provide customTheme."
-                ),
-                "requested_theme": requested_theme,
-                "available_themes": [
-                    {"id": str(theme.get("id") or ""), "name": str(theme.get("name") or "")}
-                    for theme in available_themes
-                ],
-            }
-
-        previous_theme = copy.deepcopy(current_theme) if current_theme else None
-        presentation.theme = copy.deepcopy(selected_theme)
-        self._sql_session.add(presentation)
-        await self._sql_session.commit()
-
-        selected_name = str(selected_theme.get("name") or "selected theme")
-        selected_id = str(selected_theme.get("id") or "")
-        previous_name = self._extract_theme_name(previous_theme)
-
-        return {
-            "applied": True,
-            "message": f"Theme changed to '{selected_name}'.",
-            "requested_theme": requested_theme or None,
-            "theme": selected_theme,
-            "theme_id": selected_id,
-            "theme_name": selected_name,
-            "theme_source": selected_source,
-            "custom_theme_saved": custom_theme_saved,
-            "previous_theme_name": previous_name,
-        }
-
-    async def get_presentation_theme_catalog(self) -> dict[str, Any]:
-        presentation = await self._sql_session.get(PresentationModel, self._presentation_id)
-        if not presentation:
-            return {
-                "found": False,
-                "message": "Presentation not found.",
-                "current_theme": None,
-                "available_themes": [],
-                "count": 0,
-            }
-
-        current_theme = (
-            copy.deepcopy(presentation.theme)
-            if isinstance(presentation.theme, dict)
-            else None
-        )
-        current_theme_id = (
-            str((current_theme or {}).get("id") or "").strip().lower()
-            if current_theme
-            else ""
-        )
-        builtin_theme_ids = {
-            str(theme.get("id") or "").strip().lower() for theme in CHAT_BUILTIN_THEMES
-        }
-
-        available_themes = await self._get_chat_available_themes()
-        catalog: list[dict[str, Any]] = []
-        for theme in available_themes:
-            theme_id = str(theme.get("id") or "").strip()
-            theme_name = str(theme.get("name") or "").strip()
-            if not theme_id and not theme_name:
-                continue
-            normalized_theme_id = theme_id.lower()
-            catalog.append(
-                {
-                    "id": theme_id,
-                    "name": theme_name or theme_id,
-                    "description": str(theme.get("description") or "").strip(),
-                    "source": (
-                        "built_in"
-                        if normalized_theme_id in builtin_theme_ids
-                        else "custom"
-                    ),
-                    "is_current": bool(
-                        current_theme_id
-                        and normalized_theme_id
-                        and normalized_theme_id == current_theme_id
-                    ),
-                }
-            )
-
-        current_theme_summary: dict[str, Any] | None = None
-        if current_theme:
-            current_theme_colors = self._extract_theme_colors(current_theme)
-            current_theme_summary = {
-                "id": str(current_theme.get("id") or "").strip(),
-                "name": str(current_theme.get("name") or "").strip(),
-                "description": str(current_theme.get("description") or "").strip(),
-                "colors": current_theme_colors,
-                "chart_colors": self._chart_palette_from_theme_colors(
-                    current_theme_colors,
-                ),
-            }
-
-        return {
-            "found": True,
-            "count": len(catalog),
-            "current_theme": current_theme_summary,
-            "available_themes": catalog,
-            "available_theme_ids": [theme["id"] for theme in catalog if theme.get("id")],
-            "message": "Theme catalog fetched successfully.",
-        }
 
     async def retrieve_context(self, query: str) -> str:
         context = await MEM0_PRESENTATION_MEMORY_SERVICE.retrieve_context(
@@ -3211,13 +2888,13 @@ class PresentationChatMemoryLayer:
             query,
         )
         if context:
-            LOGGER.info(
+            safe_log(LOGGER, logging.INFO,
                 "Chat memory semantic context hit (presentation_id=%s, chars=%d)",
                 self._presentation_id,
                 len(context),
             )
         else:
-            LOGGER.info(
+            safe_log(LOGGER, logging.INFO,
                 "Chat memory semantic context miss (presentation_id=%s)",
                 self._presentation_id,
             )
@@ -4491,457 +4168,3 @@ class PresentationChatMemoryLayer:
         if len(normalized) <= limit:
             return normalized
         return f"{normalized[:limit].rstrip()}\n[Document content truncated]"
-
-    @staticmethod
-    def _extract_theme_colors(theme: dict[str, Any]) -> dict[str, Any]:
-        data = theme.get("data")
-        colors = data.get("colors") if isinstance(data, dict) else None
-        if isinstance(colors, dict):
-            return copy.deepcopy(colors)
-        colors = theme.get("colors")
-        return copy.deepcopy(colors) if isinstance(colors, dict) else {}
-
-    @staticmethod
-    def _chart_palette_from_theme_colors(colors: dict[str, Any]) -> list[str]:
-        palette: list[str] = []
-        for index in range(10):
-            value = colors.get(f"graph_{index}")
-            if not isinstance(value, str):
-                continue
-            color = PresentationChatMemoryLayer._normalize_hex_color(value)
-            if color:
-                palette.append(color)
-        if palette:
-            return palette
-        fallback_keys = ("primary", "card", "stroke", "background_text", "primary_text")
-        fallback_palette: list[str] = []
-        for key in fallback_keys:
-            value = colors.get(key)
-            if not isinstance(value, str):
-                continue
-            color = PresentationChatMemoryLayer._normalize_hex_color(value)
-            if color:
-                fallback_palette.append(color)
-        return fallback_palette
-
-    async def _get_chat_available_themes(self) -> list[dict[str, Any]]:
-        merged_themes: list[dict[str, Any]] = [copy.deepcopy(theme) for theme in CHAT_BUILTIN_THEMES]
-        row = await self._sql_session.scalar(
-            select(KeyValueSqlModel).where(KeyValueSqlModel.key == THEMES_STORAGE_KEY)
-        )
-        if not row or not isinstance(row.value, dict):
-            return merged_themes
-
-        custom_themes = row.value.get("themes")
-        if not isinstance(custom_themes, list):
-            return merged_themes
-
-        existing_ids = {
-            str(theme.get("id") or "").strip().lower() for theme in merged_themes
-        }
-        for custom_theme in custom_themes:
-            if not isinstance(custom_theme, dict):
-                continue
-            theme_data = custom_theme.get("data")
-            colors = theme_data.get("colors") if isinstance(theme_data, dict) else None
-            if not isinstance(colors, dict) or "background" not in colors:
-                continue
-
-            custom_theme_copy = copy.deepcopy(custom_theme)
-            custom_theme_copy.setdefault("user", "local")
-            theme_id = str(custom_theme_copy.get("id") or "").strip().lower()
-            if theme_id and theme_id in existing_ids:
-                continue
-            if theme_id:
-                existing_ids.add(theme_id)
-            merged_themes.append(custom_theme_copy)
-        return merged_themes
-
-    async def _upsert_custom_theme_in_store(self, theme: dict[str, Any]) -> None:
-        row = await self._sql_session.scalar(
-            select(KeyValueSqlModel).where(KeyValueSqlModel.key == THEMES_STORAGE_KEY)
-        )
-        themes: list[dict[str, Any]] = []
-        if row and isinstance(row.value, dict):
-            raw_themes = row.value.get("themes")
-            if isinstance(raw_themes, list):
-                themes = copy.deepcopy(raw_themes)
-
-        theme_id = str(theme.get("id") or "").strip().lower()
-        replaced = False
-        if theme_id:
-            for idx, existing_theme in enumerate(themes):
-                existing_id = str(existing_theme.get("id") or "").strip().lower()
-                if existing_id == theme_id:
-                    themes[idx] = copy.deepcopy(theme)
-                    replaced = True
-                    break
-        if not replaced:
-            themes.append(copy.deepcopy(theme))
-
-        if row:
-            row.value = {"themes": themes}
-            self._sql_session.add(row)
-            return
-        self._sql_session.add(KeyValueSqlModel(key=THEMES_STORAGE_KEY, value={"themes": themes}))
-
-    @staticmethod
-    def _resolve_base_theme_for_customization(
-        current_theme: dict[str, Any] | None,
-        available_themes: list[dict[str, Any]],
-    ) -> dict[str, Any]:
-        if isinstance(current_theme, dict):
-            data = current_theme.get("data")
-            colors = data.get("colors") if isinstance(data, dict) else None
-            if isinstance(colors, dict):
-                return copy.deepcopy(current_theme)
-
-        preferred_base = PresentationChatMemoryLayer._find_theme_by_id(
-            available_themes, "professional-blue"
-        )
-        if preferred_base:
-            return copy.deepcopy(preferred_base)
-
-        if available_themes:
-            return copy.deepcopy(available_themes[0])
-
-        return {
-            "id": "professional-blue",
-            "name": "Professional Blue",
-            "description": "Fallback base theme.",
-            "user": "system",
-            "logo": None,
-            "logo_url": None,
-            "company_name": None,
-            "data": {
-                "colors": {
-                    "primary": "#161616",
-                    "background": "#ffffff",
-                    "card": "#dae6ff",
-                    "stroke": "#d1d1d1",
-                    "primary_text": "#eeeaea",
-                    "background_text": "#000000",
-                    "graph_0": "#2e2e2e",
-                    "graph_1": "#424242",
-                    "graph_2": "#585858",
-                    "graph_3": "#6f6f6f",
-                    "graph_4": "#868686",
-                    "graph_5": "#9e9e9e",
-                    "graph_6": "#b7b7b7",
-                    "graph_7": "#d1d1d1",
-                    "graph_8": "#e8e8e8",
-                    "graph_9": "#f5f5f5",
-                },
-                "fonts": {"textFont": DEFAULT_THEME_FONT},
-            },
-        }
-
-    @staticmethod
-    def _build_custom_theme_from_payload(
-        *,
-        custom_theme: dict[str, Any],
-        requested_theme: str,
-        current_theme: dict[str, Any] | None,
-        available_themes: list[dict[str, Any]],
-    ) -> dict[str, Any] | None:
-        base_theme = PresentationChatMemoryLayer._resolve_base_theme_for_customization(
-            current_theme, available_themes
-        )
-
-        payload = copy.deepcopy(custom_theme)
-        data_block = payload.get("data") if isinstance(payload.get("data"), dict) else payload
-        if not isinstance(data_block, dict):
-            return None
-
-        colors_override = PresentationChatMemoryLayer._extract_colors_from_payload(data_block)
-        if not colors_override:
-            return None
-
-        merged_colors = PresentationChatMemoryLayer._merge_theme_colors(
-            base_theme=base_theme,
-            color_overrides=colors_override,
-        )
-        if not merged_colors:
-            return None
-
-        text_font = PresentationChatMemoryLayer._extract_text_font_from_payload(
-            data_block, base_theme
-        )
-        if not text_font:
-            return None
-
-        name_candidates = [
-            payload.get("name"),
-            data_block.get("name"),
-            requested_theme,
-            "Custom Theme",
-        ]
-        theme_name = next(
-            (
-                str(candidate).strip()
-                for candidate in name_candidates
-                if isinstance(candidate, str) and str(candidate).strip()
-            ),
-            "Custom Theme",
-        )
-        theme_id = PresentationChatMemoryLayer._sanitize_theme_id(
-            str(payload.get("id") or "")
-        )
-        if not theme_id:
-            theme_id = PresentationChatMemoryLayer._sanitize_theme_id(theme_name)
-        if not theme_id:
-            theme_id = f"chat-custom-{uuid.uuid4().hex[:8]}"
-
-        description = str(
-            payload.get("description")
-            or data_block.get("description")
-            or f"Custom theme generated from chat request: {theme_name}"
-        ).strip()
-
-        theme_data = payload.get("data")
-        final_data = copy.deepcopy(theme_data) if isinstance(theme_data, dict) else {}
-        final_data["colors"] = merged_colors
-        final_data["fonts"] = {"textFont": text_font}
-
-        return {
-            "id": theme_id,
-            "name": theme_name,
-            "description": description,
-            "user": str(payload.get("user") or "local"),
-            "logo": payload.get("logo"),
-            "logo_url": payload.get("logo_url"),
-            "company_name": payload.get("company_name"),
-            "data": final_data,
-        }
-
-    @staticmethod
-    def _extract_colors_from_payload(data_block: dict[str, Any]) -> dict[str, str]:
-        raw_colors = data_block.get("colors")
-        if not isinstance(raw_colors, dict):
-            return {}
-
-        normalized_colors: dict[str, str] = {}
-        for key in THEME_COLOR_KEYS:
-            value = raw_colors.get(key)
-            if not isinstance(value, str):
-                continue
-            normalized_hex = PresentationChatMemoryLayer._normalize_hex_color(value)
-            if normalized_hex:
-                normalized_colors[key] = normalized_hex
-
-        return normalized_colors
-
-    @staticmethod
-    def _merge_theme_colors(
-        *,
-        base_theme: dict[str, Any],
-        color_overrides: dict[str, str],
-    ) -> dict[str, str] | None:
-        data = base_theme.get("data")
-        base_colors = data.get("colors") if isinstance(data, dict) else None
-        if not isinstance(base_colors, dict):
-            return None
-
-        merged: dict[str, str] = {}
-        for key in THEME_COLOR_KEYS:
-            override = color_overrides.get(key)
-            if override:
-                merged[key] = override
-                continue
-
-            base_value = base_colors.get(key)
-            if isinstance(base_value, str):
-                normalized = PresentationChatMemoryLayer._normalize_hex_color(base_value)
-                merged[key] = normalized or base_value
-                continue
-
-            # Keep resulting theme always complete for frontend variable mapping.
-            merged[key] = "#000000"
-
-        return merged
-
-    @staticmethod
-    def _extract_text_font_from_payload(
-        data_block: dict[str, Any],
-        base_theme: dict[str, Any],
-    ) -> dict[str, str] | None:
-        candidate: dict[str, Any] | None = None
-        fonts = data_block.get("fonts")
-        if isinstance(fonts, dict):
-            text_font = fonts.get("textFont")
-            if isinstance(text_font, dict):
-                candidate = text_font
-        if not candidate:
-            text_font = data_block.get("textFont")
-            if isinstance(text_font, dict):
-                candidate = text_font
-
-        if not candidate:
-            base_data = base_theme.get("data")
-            base_fonts = base_data.get("fonts") if isinstance(base_data, dict) else None
-            base_text_font = base_fonts.get("textFont") if isinstance(base_fonts, dict) else None
-            if isinstance(base_text_font, dict):
-                candidate = base_text_font
-
-        if not candidate:
-            candidate = DEFAULT_THEME_FONT
-
-        name = candidate.get("name")
-        url = candidate.get("url")
-        if not isinstance(name, str) or not name.strip():
-            return None
-        if not isinstance(url, str) or not url.strip():
-            return None
-
-        return {"name": name.strip(), "url": url.strip()}
-
-    @staticmethod
-    def _sanitize_theme_id(value: str) -> str:
-        slug = re.sub(r"[^a-z0-9]+", "-", value.strip().lower()).strip("-")
-        return slug[:64]
-
-    @staticmethod
-    def _normalize_hex_color(value: str) -> str | None:
-        normalized = value.strip().lower()
-        if not normalized:
-            return None
-        if normalized.startswith("#"):
-            normalized = normalized[1:]
-
-        if len(normalized) == 3:
-            expanded = "".join(ch * 2 for ch in normalized)
-            if re.fullmatch(r"[0-9a-f]{6}", expanded):
-                return f"#{expanded}"
-            return None
-
-        if len(normalized) != 6:
-            return None
-        if not re.fullmatch(r"[0-9a-f]{6}", normalized):
-            return None
-        return f"#{normalized}"
-
-    @staticmethod
-    def _select_theme_for_query(
-        requested_theme: str,
-        available_themes: list[dict[str, Any]],
-        current_theme: dict[str, Any] | None,
-    ) -> dict[str, Any] | None:
-        normalized_query = requested_theme.strip().lower()
-        if not normalized_query:
-            return None
-
-        # Direct exact match by id or name.
-        for theme in available_themes:
-            theme_id = str(theme.get("id") or "").strip().lower()
-            theme_name = str(theme.get("name") or "").strip().lower()
-            if normalized_query in {theme_id, theme_name}:
-                return theme
-
-        current_theme_id = str((current_theme or {}).get("id") or "").strip().lower()
-        query_tokens = [token for token in re.split(r"[\s_-]+", normalized_query) if token]
-
-        if "dark" in query_tokens or any(
-            token in normalized_query for token in ("night", "black")
-        ):
-            for preferred in ("professional-dark", "edge-yellow"):
-                theme = PresentationChatMemoryLayer._find_theme_by_id(
-                    available_themes, preferred
-                )
-                if theme:
-                    return theme
-
-        if "light" in query_tokens or any(
-            token in normalized_query for token in ("bright", "white")
-        ):
-            for preferred in ("professional-blue", "mint-blue", "light-rose"):
-                theme = PresentationChatMemoryLayer._find_theme_by_id(
-                    available_themes, preferred
-                )
-                if theme:
-                    return theme
-
-        if any(token in normalized_query for token in ("another", "different", "change")):
-            opposite = (
-                not PresentationChatMemoryLayer._is_dark_theme(current_theme)
-                if current_theme
-                else True
-            )
-            candidates = [
-                theme
-                for theme in available_themes
-                if str(theme.get("id") or "").strip().lower() != current_theme_id
-            ]
-            for theme in candidates:
-                if PresentationChatMemoryLayer._is_dark_theme(theme) == opposite:
-                    return theme
-            if candidates:
-                return candidates[0]
-
-        # Fuzzy contains match over id/name/description.
-        for theme in available_themes:
-            haystack = " ".join(
-                [
-                    str(theme.get("id") or "").strip().lower(),
-                    str(theme.get("name") or "").strip().lower(),
-                    str(theme.get("description") or "").strip().lower(),
-                ]
-            )
-            if normalized_query in haystack:
-                return theme
-            if query_tokens and all(token in haystack for token in query_tokens):
-                return theme
-
-        return None
-
-    @staticmethod
-    def _find_theme_by_id(
-        themes: list[dict[str, Any]], theme_id: str
-    ) -> dict[str, Any] | None:
-        normalized_theme_id = theme_id.strip().lower()
-        for theme in themes:
-            current_id = str(theme.get("id") or "").strip().lower()
-            if current_id == normalized_theme_id:
-                return theme
-        return None
-
-    @staticmethod
-    def _extract_theme_name(theme: dict[str, Any] | None) -> str | None:
-        if not isinstance(theme, dict):
-            return None
-        name = theme.get("name")
-        if isinstance(name, str) and name.strip():
-            return name.strip()
-        theme_id = theme.get("id")
-        if isinstance(theme_id, str) and theme_id.strip():
-            return theme_id.strip()
-        return None
-
-    @staticmethod
-    def _is_dark_theme(theme: dict[str, Any] | None) -> bool:
-        if not isinstance(theme, dict):
-            return False
-        data = theme.get("data")
-        if not isinstance(data, dict):
-            return False
-        colors = data.get("colors")
-        if not isinstance(colors, dict):
-            return False
-        background = colors.get("background")
-        if not isinstance(background, str):
-            return False
-        return PresentationChatMemoryLayer._is_dark_hex(background)
-
-    @staticmethod
-    def _is_dark_hex(hex_color: str) -> bool:
-        normalized = hex_color.strip().lstrip("#")
-        if len(normalized) != 6:
-            return False
-        try:
-            red = int(normalized[0:2], 16)
-            green = int(normalized[2:4], 16)
-            blue = int(normalized[4:6], 16)
-        except ValueError:
-            return False
-        # Relative luminance approximation.
-        luma = (0.299 * red + 0.587 * green + 0.114 * blue) / 255
-        return luma < 0.5

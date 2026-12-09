@@ -1,6 +1,8 @@
+import Image from "next/image";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { PencilIcon, X } from "lucide-react";
+import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { KeyboardEvent, ReactNode } from "react";
 
 interface PromptReference {
@@ -24,14 +26,11 @@ export function PromptInput({
   onChange,
   references = [],
   onRemoveReference,
-  variant = "standard",
   footer,
   onSubmit,
   hasAttachments = false,
 }: PromptInputProps) {
-  const isCommunityStart =
-    variant === "smart" && references.length === 0 && !value.trim();
-
+  const t = useTranslations("upload.prompt");
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
       event.preventDefault();
@@ -42,8 +41,8 @@ export function PromptInput({
   return (
     <div
       className={cn(
-        "relative flex flex-col gap-2.5 rounded-lg border border-[#DBDBDB99] bg-white px-[10px] py-3 font-syne shadow-[0_4px_7px_rgba(0,0,0,0.04)]",
-        hasAttachments ? "min-h-[215px]" : "min-h-[180px]",
+        "relative flex flex-col gap-2.5 rounded-xl border border-[#3088d599]  bg-white px-[10px] py-3 font-syne shadow-[0_4px_12px_rgba(0,0,0,0.04)]",
+        hasAttachments ? "min-h-[215px]" : "min-h-[174px]",
       )}
     >
       {references.length > 0 && (
@@ -60,7 +59,7 @@ export function PromptInput({
                   type="button"
                   onClick={() => onRemoveReference(reference.id)}
                   className="flex h-3.5 w-3.5 items-center justify-center rounded-full text-[#666666] hover:bg-[#E4E4E7] hover:text-[#191919]"
-                  aria-label={`Remove ${reference.label}`}
+                  aria-label={t("removeReferenceAria", { label: reference.label })}
                 >
                   <X className="h-2.5 w-2.5" />
                 </button>
@@ -72,27 +71,21 @@ export function PromptInput({
 
       <div className="flex min-h-0 flex-1 items-start gap-2">
         <span className="flex h-[21px] shrink-0 items-center">
-          <PencilIcon className="h-3.5 w-3.5 text-[#191919]" strokeWidth={1.75} />
+          <Image src="/generate/pencil.svg" alt="" width={14} height={14} />
         </span>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-1">
-          <p className="text-sm font-normal leading-normal text-[#333333]">
-            {isCommunityStart ? "Create from community" : "Write prompt"}
-          </p>
+          <label htmlFor="presentation-brief" className="text-sm font-normal leading-[17px] text-[#333333]">{t("label")}</label>
           <Textarea
             value={value}
-            autoFocus
-            rows={variant === "smart" ? 3 : 6}
+            id="presentation-brief"
+            rows={3}
             onChange={(event) => onChange(event.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={
-              isCommunityStart
-                ? "Choose a design, then tell AI how to turn it into your deck."
-                : "Start with your idea... we'll handle the slides"
-            }
+            placeholder={t("placeholder")}
             data-testid="prompt-input"
             className={cn(
-              "custom_scrollbar max-h-[400px] min-h-[57px] resize-y overflow-y-auto rounded-none border-none bg-transparent p-0 text-base font-normal leading-normal text-[#191919] shadow-none placeholder:text-[#999999] focus-visible:ring-0 focus-visible:ring-offset-0",
-              references.length === 0 && "min-h-[79px]",
+              "custom_scrollbar max-h-[400px] min-h-[57px] resize-none overflow-y-auto rounded-none border-none bg-transparent p-0 text-base font-normal leading-normal text-[#191919] shadow-none placeholder:text-[#999999] focus-visible:ring-0 focus-visible:ring-offset-0",
+              references.length === 0 && "min-h-[77px]",
             )}
           />
         </div>
