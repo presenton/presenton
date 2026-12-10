@@ -485,6 +485,24 @@ Docker images install the default spaCy model (`en_core_web_sm`) during build so
 | **MEM0_SPACY_MODEL**         | Optional spaCy model override (default **`en_core_web_sm`**).                                                    |
 | **MEM0_REQUIRE_SPACY_MODEL** | Keep as **true** (default). Set to false only if you intentionally want Mem0 to run without spaCy lemmatization. |
 
+#### Running without embedding model downloads
+
+Icon search and Mem0 use local [FastEmbed](https://github.com/qdrant/fastembed) models. Neither is required to generate a presentation. If a model can't be loaded (no network, a blocked Hugging Face host, or a half-downloaded cache), generation still finishes. Slides get the placeholder icon, and Mem0 turns itself off until the server restarts. Each feature tries once per process. Without `HF_HUB_OFFLINE=1`, FastEmbed retries the download for about 40 seconds before giving up.
+
+| Model | Used by | Cache location |
+| --- | --- | --- |
+| `sentence-transformers/all-MiniLM-L6-v2` | Icon search | `PRESENTON_FASTEMBED_ICON_CACHE_DIR`. If unset, the copy shipped with the app (`servers/fastapi/fastembed_cache`, also bundled in desktop builds), otherwise `<APP_DATA_DIRECTORY>/fastembed_cache` |
+| `BAAI/bge-small-en-v1.5`, `Qdrant/bm25` | Mem0 | `FASTEMBED_CACHE_PATH` (FastEmbed's default is `<system temp>/fastembed_cache`) |
+
+Docker images download all three models at build time and check that they load with networking disabled, so containers don't need to download anything at runtime. Desktop builds ship the icon model but not the Mem0 models.
+
+To run fully offline:
+
+1. On a machine with network access, fill a cache from `servers/fastapi`: `FASTEMBED_CACHE_PATH=/path/to/cache PRESENTON_FASTEMBED_ICON_CACHE_DIR=/path/to/cache uv run python scripts/warm_fastembed_cache.py`.
+2. Copy that folder to the offline host. Set `FASTEMBED_CACHE_PATH` and `PRESENTON_FASTEMBED_ICON_CACHE_DIR` to it, and set `HF_HUB_OFFLINE=1` so a missing file fails in about a second instead of retrying downloads.
+3. If Mem0 logs `NO_SUCHFILE` or `Could not load model`, the cache is incomplete, for example because files under the system temp folder were cleaned up. Delete that cache folder and fill it again, or point `FASTEMBED_CACHE_PATH` at a folder that the system doesn't clean up.
+4. To skip Mem0 entirely, set `MEM0_ENABLED=false`. Generation doesn't depend on it.
+
 #### Document parsing (LiteParse)
 
 | Variable                  | Purpose                                   |
