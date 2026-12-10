@@ -531,3 +531,108 @@ def test_webrouter_keyless_router_ignores_provider_keys_in_environment(monkeypat
             router.get_provider("tavily")
     finally:
         asyncio.run(router.aclose())
+
+
+def test_explicit_tinyfish_search_is_supported(monkeypatch):
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", WebSearchProvider.TINYFISH.value)
+
+    assert web_search.resolve_external_web_search_provider() == WebSearchProvider.TINYFISH
+    assert web_search.should_expose_external_web_search_tool() is True
+
+
+def test_tinyfish_search_requests_results_and_maps_results(monkeypatch):
+    captured = {}
+
+    class FakeResponse:
+        status = 200
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return None
+
+        async def json(self, content_type=None):
+            return {
+                "query": "presentation ai",
+                "results": [
+                    {
+                        "position": 1,
+                        "site_name": "example.com",
+                        "title": "Presenton",
+                        "url": "https://example.com/presenton",
+                        "snippet": "Open-source AI presentations.",
+                    },
+                    {
+                        "position": 2,
+                        "site_name": "example.com",
+                        "title": "Missing URL",
+                        "snippet": "Skipped.",
+                    },
+                    {
+                        "position": 3,
+                        "site_name": "example.com",
+                        "title": "Docs",
+                        "url": "https://example.com/docs",
+                    },
+                    {
+                        "position": 4,
+                        "site_name": "example.com",
+                        "title": "Over limit",
+                        "url": "https://example.com/over-limit",
+                        "snippet": "Dropped by the limit.",
+                    },
+                ],
+                "total_results": 4,
+                "page": 0,
+            }
+
+    class FakeSession:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return None
+
+        def get(self, url, params, headers):
+            captured.update(url=url, params=params, headers=headers)
+            return FakeResponse()
+
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", WebSearchProvider.TINYFISH.value)
+    monkeypatch.setenv("TINYFISH_API_KEY", "test-tinyfish-key")
+    monkeypatch.setattr(
+        web_search.aiohttp,
+        "ClientSession",
+        lambda **_kwargs: FakeSession(),
+    )
+
+    results = asyncio.run(web_search.search_web("presentation ai", max_results=3))
+
+    assert captured == {
+        "url": "https://api.search.tinyfish.ai",
+        "params": {"query": "presentation ai"},
+        "headers": {"X-API-Key": "test-tinyfish-key"},
+    }
+    assert results == [
+        web_search.WebSearchResult(
+            title="Presenton",
+            url="https://example.com/presenton",
+            snippet="Open-source AI presentations.",
+        ),
+        web_search.WebSearchResult(
+            title="Docs",
+            url="https://example.com/docs",
+            snippet="",
+        ),
+    ]
+
+
+def test_tinyfish_search_requires_api_key(monkeypatch):
+    monkeypatch.delenv("TINYFISH_API_KEY", raising=False)
+
+    class FakeSession:
+        def get(self, *_args, **_kwargs):
+            raise AssertionError("request should not be sent without an API key")
+
+    with pytest.raises(HTTPException, match="TINYFISH_API_KEY is not configured"):
+        asyncio.run(web_search._search_tinyfish(FakeSession(), "presentation ai", 3))
