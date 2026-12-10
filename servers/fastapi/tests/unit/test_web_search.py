@@ -1,5 +1,6 @@
 import asyncio
 import logging
+from urllib.parse import urlsplit
 
 import pytest
 from fastapi import HTTPException
@@ -588,7 +589,7 @@ def test_linked_pages_context_reads_public_links_keyless(monkeypatch):
     import web_router
 
     async def only_example_is_public(url):
-        return "example.com" in url
+        return urlsplit(url).hostname == "example.com"
 
     captured = {}
     documents = [
