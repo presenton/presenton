@@ -19,6 +19,7 @@ from utils.get_env import (
     get_searxng_base_url_env,
     get_serper_api_key_env,
     get_tavily_api_key_env,
+    get_tinyfish_api_key_env,
     get_web_search_max_results_env,
     get_web_search_provider_env,
 )
@@ -139,6 +140,8 @@ async def search_web(query: str, max_results: int | None = None) -> list[WebSear
                 results = await _search_firecrawl(session, query, limit)
             elif provider == WebSearchProvider.WEBROUTER:
                 results = await _search_webrouter(query, limit)
+            elif provider == WebSearchProvider.TINYFISH:
+                results = await _search_tinyfish(session, query, limit)
             else:
                 raise HTTPException(
                     status_code=400,
@@ -397,4 +400,20 @@ async def _search_webrouter(query: str, limit: int) -> list[WebSearchResult]:
         )
         for item in (response.results or [])[:limit]
         if item.title and item.url
+    ]
+
+
+async def _search_tinyfish(session: aiohttp.ClientSession, query: str, limit: int) -> list[WebSearchResult]:
+    api_key = _required(get_tinyfish_api_key_env(), "TINYFISH_API_KEY")
+    # The API has no result-count parameter, so the limit is applied to the first page of results.
+    async with session.get(
+        "https://api.search.tinyfish.ai",
+        params={"query": query},
+        headers={"X-API-Key": api_key},
+    ) as response:
+        payload = await _json_response(response)
+    return [
+        WebSearchResult(_clean_text(item.get("title")), str(item.get("url") or ""), _clean_text(item.get("snippet")))
+        for item in payload.get("results", [])[:limit]
+        if item.get("title") and item.get("url")
     ]

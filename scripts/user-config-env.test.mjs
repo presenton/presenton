@@ -131,3 +131,11 @@ test("environment config carries the Firecrawl web search provider and key", () 
   assert.equal(config.WEB_SEARCH_PROVIDER, "firecrawl");
   assert.equal(config.FIRECRAWL_API_KEY, "test-firecrawl-key");
 });
+
+test("environment config carries the TinyFish web search provider and key", () => {
+  const config = buildUserConfigFromEnv({}, {
+    WEB_SEARCH_PROVIDER: "tinyfish", TINYFISH_API_KEY: "test-tinyfish-key",
+  });
+  assert.equal(config.WEB_SEARCH_PROVIDER, "tinyfish");
+  assert.equal(config.TINYFISH_API_KEY, "test-tinyfish-key");
+});

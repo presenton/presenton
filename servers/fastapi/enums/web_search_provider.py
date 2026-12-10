@@ -12,3 +12,4 @@ class WebSearchProvider(Enum):
     SERPER = "serper"
     FIRECRAWL = "firecrawl"
     WEBROUTER = "webrouter"
+    TINYFISH = "tinyfish"
