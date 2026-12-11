@@ -1,3 +1,5 @@
+from collections.abc import Callable
+
 from fastapi import Request
 from sqlalchemy import func, select
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -11,13 +13,51 @@ from api.v1.auth.context import (
     set_current_owner_id,
     set_current_owner_is_admin,
 )
-from api.v1.auth.principal import resolve_request_principal
+from api.v1.auth.principal import AuthPrincipal, resolve_request_principal
 from api.v1.auth.users import get_jwt_strategy
 from models.sql.user import User
 from services.database import async_session_maker
 from services.presenton_cloud_proxy import maybe_proxy_presenton_cloud_request
 from utils.get_env import is_disable_auth_enabled
 from utils.user_config import update_env_with_user_config
+
+CAP_ADMIN = "admin"
+CAP_FONTS_READ = "fonts:read"
+CAP_FONTS_WRITE = "fonts:write"
+
+PathMatcher = Callable[[str], bool]
+
+
+def _exact(path: str) -> PathMatcher:
+    return lambda candidate: candidate == path
+
+
+def _prefix(prefix: str) -> PathMatcher:
+    root = prefix.rstrip("/")
+    return lambda candidate: candidate == root or candidate.startswith(prefix)
+
+
+# Single place to declare privileged routes: (HTTP method, path matcher,
+# required capability), checked in order. "*" matches any method. Routes that
+# match no row stay available to every authenticated principal, so new
+# privileged routes must be declared here instead of being inferred from a URL
+# prefix (OWASP API5:2023).
+#
+# Deliberate: font reads and any future font route are intentionally open to
+# every authenticated principal; there is no blanket POST/DELETE rule for
+# /api/v1/ppt/fonts/ anymore.
+_PRIVILEGED_ROUTES: tuple[tuple[str, PathMatcher, str], ...] = (
+    ("*", _prefix("/api/v1/admin/"), CAP_ADMIN),
+    ("*", _prefix("/api/v1/ppt/codex/auth/"), CAP_ADMIN),
+    ("*", _exact("/api/v1/ppt/ollama/models/pull"), CAP_ADMIN),
+    ("*", _exact("/api/v1/ppt/ollama/models/available"), CAP_ADMIN),
+    ("*", _exact("/api/v1/ppt/openai/models/available"), CAP_ADMIN),
+    ("*", _exact("/api/v1/ppt/images/test"), CAP_ADMIN),
+    ("*", _exact("/api/v1/ppt/openrouter/providers/available"), CAP_ADMIN),
+    ("POST", _exact("/api/v1/ppt/fonts/check"), CAP_FONTS_READ),
+    ("POST", _exact("/api/v1/ppt/fonts/upload"), CAP_FONTS_WRITE),
+    ("DELETE", _prefix("/api/v1/ppt/fonts/delete/"), CAP_FONTS_WRITE),
+)
 
 
 class UserConfigEnvUpdateMiddleware(BaseHTTPMiddleware):
@@ -51,6 +91,24 @@ class SessionAuthMiddleware(BaseHTTPMiddleware):
         if path.startswith("/app_data/"):
             return True
         return path in self._PROTECTED_NON_API_PATHS
+
+    @staticmethod
+    def _required_capability(method: str, path: str) -> str | None:
+        # Normalize one trailing slash so gated routes cannot fall through as
+        # an unlisted variant.
+        match_path = path.rstrip("/") or "/"
+        for route_method, matches, capability in _PRIVILEGED_ROUTES:
+            if route_method in (method, "*") and matches(match_path):
+                return capability
+        return None
+
+    @staticmethod
+    def _capability_allowed(capability: str | None, principal: AuthPrincipal) -> bool:
+        if capability is None or capability == CAP_FONTS_READ:
+            return True
+        # Any other capability is treated as privileged: CAP_ADMIN and
+        # CAP_FONTS_WRITE need a native admin browser session.
+        return principal.method == "jwt" and principal.is_admin
 
     async def dispatch(self, request: Request, call_next):
         denied = desktop_request_denied(request)
@@ -97,22 +155,8 @@ class SessionAuthMiddleware(BaseHTTPMiddleware):
                     status_code=401,
                     content={"detail": "Unauthorized"},
                 )
-            admin_only = (
-                path.startswith("/api/v1/admin/")
-                or path.startswith("/api/v1/ppt/codex/auth/")
-                or (
-                    path.startswith("/api/v1/ppt/fonts/")
-                    and request.method in {"POST", "DELETE"}
-                )
-                or path in {
-                    "/api/v1/ppt/ollama/models/pull",
-                    "/api/v1/ppt/ollama/models/available",
-                    "/api/v1/ppt/openai/models/available",
-                    "/api/v1/ppt/images/test",
-                    "/api/v1/ppt/openrouter/providers/available",
-                }
-            )
-            if admin_only and (principal.method != "jwt" or not principal.is_admin):
+            required_capability = self._required_capability(request.method, path)
+            if not self._capability_allowed(required_capability, principal):
                 return JSONResponse(
                     status_code=403,
                     content={"detail": "Admin browser session required"},
