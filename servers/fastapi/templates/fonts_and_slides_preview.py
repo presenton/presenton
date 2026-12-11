@@ -2,6 +2,7 @@ import asyncio
 import base64
 import contextlib
 import html
+import logging
 import mimetypes
 import os
 import re
@@ -38,7 +39,10 @@ from utils.asset_directory_utils import (
     get_uploads_directory,
     resolve_app_path_to_filesystem,
 )
-from utils.get_env import get_app_data_directory_env
+from utils.get_env import (
+    get_app_data_directory_env,
+    get_fastapi_internal_url_env,
+)
 from utils.font_uploads import (
     download_font_uploads,
     get_font_upload_url,
@@ -138,6 +142,8 @@ class _PreviewLogger:
         print(f"[fonts-preview] ERROR: {message}")
 
 
+LOGGER = logging.getLogger(__name__)
+
 PREVIEW_WIDTH = 1280
 PREVIEW_HEIGHT = 720
 EMU_PER_PIXEL = 9525
@@ -152,6 +158,14 @@ FONT_CHECK_UPLOAD_SIZE_ERROR = "File size must be less than 100MB."
 INVALID_PPTX_UPLOAD_ERROR = (
     "The uploaded PowerPoint file is corrupted or unsupported."
 )
+# The export runtime rewrites non-HTTP @font-face sources into base64 data URIs
+# and repeats the font CSS in every slide document. A large CJK font library
+# therefore turns a two dozen slide deck into gigabytes of HTML and exhausts the
+# Node heap, so app-data fonts are served over HTTP and every remaining inline
+# font is capped at this size.
+PREVIEW_INLINE_FONT_MAX_BYTES = 1024 * 1024
+PREVIEW_DEFAULT_FASTAPI_INTERNAL_URL = "http://127.0.0.1:8000"
+
 PPT_NS = {
     "p": "http://schemas.openxmlformats.org/presentationml/2006/main",
     "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
@@ -215,9 +229,236 @@ def _font_style_for_css(variant: str) -> str:
     return "normal"
 
 
-def _font_face_css_for_local_fonts(font_paths: List[str]) -> str:
+def _preview_warning(logger, message: str) -> None:
+    """Report a preview problem through the request logger and the server log."""
+    LOGGER.warning(message)
+    if logger is not None and logger is not LOGGER:
+        logger.warning(message)
+
+
+def _preview_fastapi_internal_base_url() -> str:
+    configured = (get_fastapi_internal_url_env() or "").strip().rstrip("/")
+    return configured or PREVIEW_DEFAULT_FASTAPI_INTERNAL_URL
+
+
+def _preview_app_data_http_url(relative_path: str) -> str:
+    quoted = urllib.parse.quote(relative_path.lstrip("/"), safe="/")
+    return f"{_preview_fastapi_internal_base_url()}/app_data/{quoted}"
+
+
+def _preview_http_url_for_app_data_file(font_path: str) -> Optional[str]:
+    """HTTP URL for a font stored under APP_DATA_DIRECTORY, else None."""
+    if not font_path:
+        return None
+
+    app_data_directory = get_app_data_directory_env()
+    if not app_data_directory:
+        return None
+
+    try:
+        resolved_font = os.path.realpath(font_path)
+        resolved_root = os.path.realpath(app_data_directory)
+        if (
+            os.path.commonpath(
+                [os.path.normcase(resolved_font), os.path.normcase(resolved_root)]
+            )
+            != os.path.normcase(resolved_root)
+        ):
+            return None
+    except (OSError, ValueError):
+        return None
+
+    relative_path = os.path.relpath(resolved_font, resolved_root)
+    if relative_path in (".", "..") or relative_path.startswith(f"..{os.sep}"):
+        return None
+    return _preview_app_data_http_url(relative_path.replace(os.sep, "/"))
+
+
+def _preview_http_url_for_app_data_url(url: str) -> Optional[str]:
+    """HTTP URL for a font URL served from /app_data, else None.
+
+    Absolute ``http(s)://<origin>/app_data/...`` URLs (what
+    ``absolute_fastapi_asset_url`` returns when NEXT_PUBLIC_FAST_API is set) and
+    ``file:`` URLs under APP_DATA_DIRECTORY are remapped to the loopback origin
+    so Chromium can fetch them instead of base64 encoding the font per slide.
+
+    Remote and inline font URLs (``fonts.googleapis.com``, ``data:``, ``blob:``)
+    are left untouched: they are already fetchable by the export runtime, so
+    they stay outside the inline size cap. That is a known limitation, not an
+    oversight.
+    """
+    if not url:
+        return None
+
+    parsed = urllib.parse.urlparse(url)
+    path = urllib.parse.unquote(parsed.path)
+    if parsed.scheme == "file":
+        return _preview_http_url_for_app_data_file(path)
+    if parsed.scheme in ("http", "https"):
+        if not path.startswith("/app_data/"):
+            return None
+        return _preview_app_data_http_url(path[len("/app_data/") :])
+    if parsed.scheme:
+        return None
+    if path.startswith("/app_data/"):
+        return _preview_app_data_http_url(path[len("/app_data/") :])
+    if os.path.isabs(url):
+        return _preview_http_url_for_app_data_file(url)
+    return None
+
+
+def _preview_font_size_bytes(font_path: str) -> int:
+    try:
+        return os.path.getsize(font_path)
+    except OSError:
+        return 0
+
+
+def _preview_warn_skipped_inline_font(
+    logger, font_label: str, size_bytes: int
+) -> None:
+    _preview_warning(
+        logger,
+        "Skipping inline preview font "
+        f"{font_label}: {size_bytes} bytes exceeds the "
+        f"{PREVIEW_INLINE_FONT_MAX_BYTES} byte inline limit and no HTTP URL "
+        "is available for it",
+    )
+
+
+def _preview_font_url_for_inline(font_path: str, logger=None) -> Optional[str]:
+    """Font source URL safe to inline, or None when it must be skipped."""
+    http_url = _preview_http_url_for_app_data_file(font_path)
+    if http_url:
+        return http_url
+
+    size_bytes = _preview_font_size_bytes(font_path)
+    if size_bytes > PREVIEW_INLINE_FONT_MAX_BYTES:
+        _preview_warn_skipped_inline_font(
+            logger, repr(os.path.basename(font_path)), size_bytes
+        )
+        return None
+
+    return Path(font_path).resolve().as_uri()
+
+
+def _preview_url_font_details(url: str) -> Optional[FontDetail]:
+    """Best-effort metadata for a font URL, without blocking URL-served CSS."""
+    resolved = resolve_app_path_to_filesystem(url)
+    if not resolved:
+        return None
+    try:
+        detail = get_font_details(resolved)
+    except (OSError, ValueError):
+        return None
+    return None if detail.error else detail
+
+
+def _font_face_css_for_url_fonts(
+    preview_fonts: Optional[Dict[str, str]],
+) -> Tuple[str, Set[str]]:
+    """CSS for fonts served over HTTP plus the family names it covers."""
+    rules: List[str] = []
+    covered_families: Set[str] = set()
+    seen: Set[Tuple[str, str]] = set()
+
+    for family, url in (preview_fonts or {}).items():
+        family = (family or "").strip()
+        url = (url or "").strip()
+        if not family or not url:
+            continue
+
+        http_url = _preview_http_url_for_app_data_url(url)
+        if not http_url:
+            continue
+
+        font_detail = _preview_url_font_details(url)
+        if font_detail is not None:
+            variant = _font_detail_variant(font_detail, os.path.basename(http_url))
+            family_names = {
+                family,
+                font_detail.family_name,
+                font_detail.full_name,
+                font_detail.postscript_name,
+                _actual_uploaded_font_name(font_detail, variant, http_url),
+            }
+            font_weight = _font_weight_for_css(font_detail, variant)
+            font_style = _font_style_for_css(variant)
+        else:
+            variant = _font_style_variant(family, None, [])
+            family_names = {family}
+            font_weight = 700 if "bold" in variant else 400
+            font_style = _font_style_for_css(variant)
+
+        for family_name in sorted(name for name in family_names if name):
+            key = (family_name, http_url)
+            if key in seen:
+                continue
+            seen.add(key)
+            covered_families.add(_normalized_css_font_family(family_name))
+            rules.append(
+                "@font-face { "
+                f'font-family: "{_css_string(family_name)}"; '
+                f'src: url("{_css_url_value(http_url)}"); '
+                f"font-weight: {font_weight}; "
+                f"font-style: {font_style}; "
+                "font-display: block; "
+                "}"
+            )
+
+    return "\n".join(rules), covered_families
+
+
+def _preview_font_css_and_inline_fonts(
+    preview_fonts: Optional[Dict[str, str]],
+    logger=None,
+) -> Tuple[str, Set[str], Dict[str, str]]:
+    """Split preview fonts into URL-served CSS and small inline data URIs.
+
+    Returns ``(css, covered_families, inline_fonts)``. Only fonts that cannot be
+    served over HTTP and stay under ``PREVIEW_INLINE_FONT_MAX_BYTES`` remain in
+    ``inline_fonts``; anything larger is skipped with a warning instead of being
+    base64 encoded into every slide document.
+    """
+    url_css, covered_families = _font_face_css_for_url_fonts(preview_fonts)
+    inline_fonts: Dict[str, str] = {}
+
+    for family, url in (preview_fonts or {}).items():
+        family = (family or "").strip()
+        url = (url or "").strip()
+        if not family or not url:
+            continue
+        if _preview_http_url_for_app_data_url(url):
+            # Already declared by the URL-served CSS above.
+            continue
+
+        resolved_font = resolve_app_path_to_filesystem(url)
+        if not resolved_font:
+            candidate = urllib.parse.unquote(urllib.parse.urlparse(url).path)
+            if os.path.isabs(candidate) and os.path.isfile(candidate):
+                resolved_font = candidate
+        if resolved_font:
+            size_bytes = _preview_font_size_bytes(resolved_font)
+            if size_bytes > PREVIEW_INLINE_FONT_MAX_BYTES:
+                _preview_warn_skipped_inline_font(logger, repr(family), size_bytes)
+                continue
+
+        inline_fonts[family] = url
+        covered_families.add(_normalized_css_font_family(family))
+
+    return url_css, covered_families, inline_fonts
+
+
+def _font_face_css_for_local_fonts(
+    font_paths: List[str],
+    covered_families: Optional[Set[str]] = None,
+    logger=None,
+) -> str:
     rules: List[str] = []
     seen: Set[Tuple[str, str]] = set()
+    covered = {
+        _normalized_css_font_family(family) for family in (covered_families or set())
+    }
     for font_path in font_paths:
         if not os.path.isfile(font_path):
             continue
@@ -238,10 +479,15 @@ def _font_face_css_for_local_fonts(font_paths: List[str]) -> str:
                 font_detail.postscript_name,
                 _actual_uploaded_font_name(font_detail, variant, font_path),
             )
-            if name
+            if name and _normalized_css_font_family(name) not in covered
         }
+        if not family_names:
+            continue
 
-        font_url = Path(font_path).resolve().as_uri()
+        font_url = _preview_font_url_for_inline(font_path, logger)
+        if not font_url:
+            continue
+
         font_weight = _font_weight_for_css(font_detail, variant)
         font_style = _font_style_for_css(variant)
         for family_name in sorted(family_names):
@@ -780,11 +1026,18 @@ async def render_pptx_slides_to_images(
     font_stylesheet_urls: Optional[List[str]] = None,
     preview_fonts: Optional[Dict[str, str]] = None,
 ) -> List[str]:
+    url_font_css, covered_families, inline_preview_fonts = await asyncio.to_thread(
+        _preview_font_css_and_inline_fonts,
+        preview_fonts,
+        logger,
+    )
     local_font_css = ""
     if font_paths_for_install:
         local_font_css = await asyncio.to_thread(
             _font_face_css_for_local_fonts,
             font_paths_for_install,
+            covered_families,
+            logger,
         )
         logger.info("Prepared custom font CSS for JSON preview rendering")
 
@@ -806,11 +1059,11 @@ async def render_pptx_slides_to_images(
 
     fonts: Dict[str, object] = {
         family: _preview_asset_url_to_data_uri(url)
-        for family, url in (preview_fonts or {}).items()
-        if family and url
+        for family, url in inline_preview_fonts.items()
     }
-    if local_font_css:
-        fonts["css"] = local_font_css
+    font_css = "\n".join(css for css in (url_font_css, local_font_css) if css)
+    if font_css:
+        fonts["css"] = font_css
     if font_stylesheet_urls:
         if preview_fonts:
             fonts.update(
