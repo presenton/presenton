@@ -1,3 +1,4 @@
+import logging
 import os
 
 from models.user_config import UserConfig
@@ -199,8 +200,41 @@ from utils.set_env import (
     set_openai_compat_image_model_env,
 )
 
+LOGGER = logging.getLogger(__name__)
+
+# `read_user_config_file()` deliberately degrades unreadable or malformed config
+# files to an empty dict, so the load error reported below only covers failures
+# raised while building `UserConfig` from a file that was read successfully;
+# IO and JSON errors stay silent in the store layer by design.
+#
+# `UserConfigEnvUpdateMiddleware` reloads the config on every request, so an
+# unchanged broken file would otherwise log once per request. Identical
+# failures are reported at WARNING only the first time and at DEBUG afterwards;
+# a successful load clears the cache so a new distinct failure warns again.
+_last_load_error: tuple[str, type[BaseException], str] | None = None
+
+
+def _log_user_config_load_error(user_config_path: str, error: BaseException) -> None:
+    global _last_load_error
+
+    signature = (user_config_path, type(error), str(error))
+    if signature == _last_load_error:
+        LOGGER.debug(
+            "Error while loading user config; falling back to environment defaults",
+            exc_info=error,
+        )
+        return
+
+    _last_load_error = signature
+    LOGGER.warning(
+        "Error while loading user config; falling back to environment defaults",
+        exc_info=error,
+    )
+
 
 def get_user_config():
+    global _last_load_error
+
     user_config_path = get_user_config_path_env()
 
     existing_config = UserConfig()
@@ -209,9 +243,12 @@ def get_user_config():
         if user_config_path:
             existing_config_data = read_user_config_file(user_config_path)
             existing_config = UserConfig(**existing_config_data)
-    except Exception:
-        print("Error while loading user config")
-        pass
+    except Exception as error:
+        # Fall back to environment defaults, but keep the failure visible: a
+        # silently ignored config file drops every persisted setting at once.
+        _log_user_config_load_error(user_config_path or "", error)
+    else:
+        _last_load_error = None
 
     return UserConfig(
         LLM=existing_config.LLM or get_llm_provider_env(),
