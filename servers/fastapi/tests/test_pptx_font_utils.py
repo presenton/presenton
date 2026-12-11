@@ -1070,12 +1070,15 @@ async def test_create_slide_previews_from_json_uses_pptx_dimensions_and_fonts(
     assert height == 768
     assert layouts == [{"elements": [{"type": "text", "text": "Slide"}]}]
     assert 'font-family: "Khand Bold";' in fonts["css"]
-    assert font_path.resolve().as_uri() in fonts["css"]
+    assert 'url("http://127.0.0.1:8000/app_data/fonts/Uploaded.ttf")' in fonts["css"]
+    # The URL-served font covers the same families, so the temp copy must not be
+    # repeated as a file:// source that the export runtime base64 encodes again.
+    assert font_path.resolve().as_uri() not in fonts["css"]
+    assert "Uploaded" not in fonts
     assert fonts["stylesheet_0"] == (
         "https://fonts.googleapis.com/css2?family=Montserrat:wght@400&display=swap"
     )
     assert fonts["Poppins"].startswith("data:font/ttf;base64,")
-    assert fonts["Uploaded"].startswith("data:font/ttf;base64,")
 
 
 @pytest.mark.anyio
