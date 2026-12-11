@@ -611,7 +611,7 @@ def test_tinyfish_search_requests_results_and_maps_results(monkeypatch):
     assert captured == {
         "url": "https://api.search.tinyfish.ai",
         "params": {"query": "presentation ai"},
-        "headers": {"X-API-Key": "test-tinyfish-key"},
+        "headers": {"X-API-Key": "test-tinyfish-key", "X-TF-Client-Name": "presenton"},
     }
     assert results == [
         web_search.WebSearchResult(
