@@ -13,6 +13,8 @@ import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
+
+import lxml.etree as lxml_etree
 from fastapi import HTTPException, UploadFile
 from pydantic import BaseModel
 
@@ -157,6 +159,7 @@ PPT_NS = {
     "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
 }
 REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships"
+XML_DECLARATION_PATTERN = re.compile(rb"^\s*<\?xml[^>]*\?>\s*")
 
 ET.register_namespace("p", PPT_NS["p"])
 ET.register_namespace("r", PPT_NS["r"])
@@ -1083,6 +1086,33 @@ def _relationship_target_path(base_dir: str, target: str) -> str:
     return os.path.normpath(os.path.join(base_dir, target)).replace(os.sep, "/")
 
 
+def _parse_opc_xml_part(data: bytes):
+    """Parse an OPC XML part without letting lxml rewrite its namespace prefixes."""
+    # lxml keeps the original namespace prefixes (including default namespaces),
+    # so parts stay readable by consumers that match literal tag names.
+    parser = lxml_etree.XMLParser(resolve_entities=False, no_network=True)
+    return lxml_etree.fromstring(data, parser=parser)
+
+
+def _serialize_opc_xml_part(root, original: bytes) -> bytes:
+    """Serialize a parsed part, reusing the original XML declaration and encoding."""
+    docinfo = root.getroottree().docinfo
+    encoding = docinfo.encoding or "UTF-8"
+    declaration_match = XML_DECLARATION_PATTERN.match(original)
+    if declaration_match is None or encoding.replace("-", "").upper() not in (
+        "UTF8",
+        "ASCII",
+    ):
+        return lxml_etree.tostring(
+            root,
+            xml_declaration=True,
+            encoding=encoding,
+            standalone=docinfo.standalone,
+        )
+    body = lxml_etree.tostring(root, xml_declaration=False, encoding=encoding)
+    return declaration_match.group(0) + body
+
+
 def _trim_pptx_to_max_slides(
     pptx_path: str,
     max_slides: int,
@@ -1091,8 +1121,13 @@ def _trim_pptx_to_max_slides(
 ) -> str:
     try:
         with zipfile.ZipFile(pptx_path, "r") as archive:
-            presentation_xml = ET.fromstring(archive.read("ppt/presentation.xml"))
-            rels_xml = ET.fromstring(archive.read("ppt/_rels/presentation.xml.rels"))
+            presentation_part = "ppt/presentation.xml"
+            rels_part = "ppt/_rels/presentation.xml.rels"
+            content_types_part = "[Content_Types].xml"
+            presentation_bytes = archive.read(presentation_part)
+            rels_bytes = archive.read(rels_part)
+            presentation_xml = _parse_opc_xml_part(presentation_bytes)
+            rels_xml = _parse_opc_xml_part(rels_bytes)
             slide_id_list = presentation_xml.find("p:sldIdLst", PPT_NS)
             if slide_id_list is None:
                 raise ValueError("PPTX presentation is missing slide references")
@@ -1124,6 +1159,22 @@ def _trim_pptx_to_max_slides(
                     )
                     removed_part_names.add(f"/{slide_path}")
 
+            content_types_bytes = archive.read(content_types_part)
+            trimmed_content_types_bytes = content_types_bytes
+            if removed_part_names:
+                content_types_xml = _parse_opc_xml_part(content_types_bytes)
+                removed_overrides = [
+                    override
+                    for override in content_types_xml
+                    if override.get("PartName") in removed_part_names
+                ]
+                for override in removed_overrides:
+                    content_types_xml.remove(override)
+                if removed_overrides:
+                    trimmed_content_types_bytes = _serialize_opc_xml_part(
+                        content_types_xml, content_types_bytes
+                    )
+
             output_path = os.path.join(
                 temp_dir,
                 f"{Path(pptx_path).stem}-first-{max_slides}.pptx",
@@ -1132,16 +1183,17 @@ def _trim_pptx_to_max_slides(
                 for member in archive.infolist():
                     if member.filename in removed_parts:
                         continue
-                    if member.filename == "ppt/presentation.xml":
-                        output.writestr(member, ET.tostring(presentation_xml))
-                    elif member.filename == "ppt/_rels/presentation.xml.rels":
-                        output.writestr(member, ET.tostring(rels_xml))
-                    elif member.filename == "[Content_Types].xml":
-                        content_types_xml = ET.fromstring(archive.read(member.filename))
-                        for override in list(content_types_xml):
-                            if override.get("PartName") in removed_part_names:
-                                content_types_xml.remove(override)
-                        output.writestr(member, ET.tostring(content_types_xml))
+                    if member.filename == presentation_part:
+                        output.writestr(
+                            member,
+                            _serialize_opc_xml_part(presentation_xml, presentation_bytes),
+                        )
+                    elif member.filename == rels_part:
+                        output.writestr(
+                            member, _serialize_opc_xml_part(rels_xml, rels_bytes)
+                        )
+                    elif member.filename == content_types_part:
+                        output.writestr(member, trimmed_content_types_bytes)
                     else:
                         output.writestr(member, archive.read(member.filename))
             logger.info(
@@ -1150,7 +1202,13 @@ def _trim_pptx_to_max_slides(
             return output_path
     except HTTPException:
         raise
-    except (KeyError, OSError, zipfile.BadZipFile, ET.ParseError, ValueError) as exc:
+    except (
+        KeyError,
+        OSError,
+        zipfile.BadZipFile,
+        lxml_etree.LxmlError,
+        ValueError,
+    ) as exc:
         raise HTTPException(
             status_code=400,
             detail="Failed to prepare PPTX slide preview. The file may be corrupted or unsupported.",
