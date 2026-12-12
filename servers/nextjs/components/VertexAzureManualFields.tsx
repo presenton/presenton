@@ -96,7 +96,7 @@ export default function VertexAzureManualFields({
               value={llmConfig.VERTEX_MODEL || ''}
               onChange={(e) => onPatch({ VERTEX_MODEL: e.target.value })}
               className={inputClass}
-              placeholder="e.g. gemini-2.5-flash"
+              placeholder="e.g. gemini-3.8-flash"
             />
           </div>
 

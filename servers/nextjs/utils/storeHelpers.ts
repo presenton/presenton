@@ -354,6 +354,11 @@ export const getLLMConfigValidationError = (
       case "webrouter":
         // No API key: WebRouter uses its keyless search backends.
         break;
+      case "tinyfish":
+        if (!isProvided(llmConfig.TINYFISH_API_KEY)) {
+          return "TinyFish API key is required.";
+        }
+        break;
       case "auto":
         break;
       default:

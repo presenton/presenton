@@ -101,6 +101,13 @@ export const WEB_SEARCH_PROVIDERS: Record<string, WebSearchProviderOption> = {
     description:
       "Open-source search router that falls back across keyless backends. No API key needed.",
   },
+  tinyfish: {
+    value: "tinyfish",
+    label: "TinyFish",
+    description: "TinyFish Search API for web search results.",
+    apiKeyField: "TINYFISH_API_KEY",
+    apiKeyLabel: "TinyFish API key",
+  },
   // serper: {
   //   value: "serper",
   //   label: "Serper",

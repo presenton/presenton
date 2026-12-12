@@ -1,6 +1,7 @@
 import asyncio
 import json
 import os
+import sys
 from fastembed_vectorstore import FastembedEmbeddingModel, FastembedVectorstore
 from utils.asset_directory_utils import absolute_fastapi_asset_url
 from utils.icon_weights import (
@@ -11,15 +12,54 @@ from utils.icon_weights import (
 from utils.path_helpers import get_resource_path, get_writable_path
 
 
+ICON_MODEL_CACHE_MARKER = "all-minilm-l6-v2"
+
+
+def _has_icon_model(cache_directory: str) -> bool:
+    """True when ``cache_directory`` holds a Hugging Face snapshot of the icon model."""
+    try:
+        entries = os.listdir(cache_directory)
+    except OSError:
+        return False
+    for entry in entries:
+        name = entry.lower()
+        if not name.startswith("models--") or ICON_MODEL_CACHE_MARKER not in name:
+            continue
+        snapshots = os.path.join(cache_directory, entry, "snapshots")
+        try:
+            if any(os.scandir(snapshots)):
+                return True
+        except OSError:
+            continue
+    return False
+
+
+def _bundled_icon_cache_directories() -> list[str]:
+    """Read-only caches shipped with the app (PyInstaller data dir, then cwd)."""
+    candidates = []
+    frozen_root = getattr(sys, "_MEIPASS", None)
+    if frozen_root:
+        candidates.append(os.path.join(frozen_root, "fastembed_cache"))
+    candidates.append(get_resource_path("fastembed_cache"))
+    return list(dict.fromkeys(os.path.abspath(path) for path in candidates))
+
+
 def _icon_fastembed_cache_directory() -> str:
     """ONNX weights for icon search (MiniLM). Prefer a path outside ``APP_DATA_DIRECTORY``
     in Docker: ``./app_data`` is often bind-mounted and would hide weights baked at image build.
+
+    Packaged desktop builds ship the model inside the app bundle, while
+    ``APP_DATA_DIRECTORY`` starts empty. Use the shipped copy when it has the
+    model so icon search works without downloading anything.
     """
     override = (os.getenv("PRESENTON_FASTEMBED_ICON_CACHE_DIR") or "").strip()
     if override:
         path = os.path.abspath(override)
         os.makedirs(path, exist_ok=True)
         return path
+    for bundled in _bundled_icon_cache_directories():
+        if _has_icon_model(bundled):
+            return bundled
     return get_writable_path("fastembed_cache")
 
 

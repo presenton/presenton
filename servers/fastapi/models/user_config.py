@@ -149,6 +149,7 @@ class UserConfig(BaseModel):
     KEENABLE_API_KEY: Optional[str] = None
     SERPER_API_KEY: Optional[str] = None
     FIRECRAWL_API_KEY: Optional[str] = None
+    TINYFISH_API_KEY: Optional[str] = None
 
     # Codex OAuth (ChatGPT)
     CODEX_MODEL: Optional[str] = None
