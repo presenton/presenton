@@ -550,3 +550,16 @@ def test_generate_ppt_outline_leaves_links_alone_otherwise(provider, content):
     assert linked_calls == []
     assert "Revenue grew 12%" not in prompt
     assert "Reading linked pages with WebRouter" not in statuses
+
+
+def test_outline_prompt_forbids_invented_presenter_placeholders():
+    from utils.llm_calls.generate_presentation_outlines import get_system_prompt
+
+    prompt = get_system_prompt(include_title_slide=True)
+
+    assert "Never invent them" in prompt
+    assert "'Your Name'" in prompt
+    assert "Include presenter name in first slide." not in prompt
+    assert "Do not include presenter name in any slides." in get_system_prompt(
+        include_title_slide=False
+    )

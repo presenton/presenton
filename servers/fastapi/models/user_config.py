@@ -120,6 +120,8 @@ class UserConfig(BaseModel):
     OPENAI_COMPAT_IMAGE_BASE_URL: Optional[str] = None
     OPENAI_COMPAT_IMAGE_API_KEY: Optional[str] = None
     OPENAI_COMPAT_IMAGE_MODEL: Optional[str] = None
+    # "auto" or WIDTHxHEIGHT; empty picks a size from the slide's image slot.
+    OPENAI_COMPAT_IMAGE_SIZE: Optional[str] = None
 
     # GPT Image 2 Quality
     GPT_IMAGE_2_QUALITY: Optional[str] = None

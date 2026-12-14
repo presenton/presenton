@@ -1066,7 +1066,14 @@
         "modelIdPlaceholder": "e.g. gpt-image-2, gpt-image-1",
         "noModels": "No models found. Please make sure your API key is valid and has access to models.",
         "important": "Important:",
-        "importantBody": "Choose a model your server exposes for image generation."
+        "importantBody": "Choose a model your server exposes for image generation.",
+        "imageSize": "Image size",
+        "imageSizeAutomatic": "Automatic (fit the slide)",
+        "imageSizeProvider": "Provider default (auto)",
+        "imageSizeSquare": "Square",
+        "imageSizeLandscape": "Landscape",
+        "imageSizePortrait": "Portrait",
+        "useOpenRouter": "Use OpenRouter"
       },
       "modelInput": {
         "placeholder": "Search or enter a model ID...",

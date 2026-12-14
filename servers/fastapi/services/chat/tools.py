@@ -66,6 +66,19 @@ JSON_OBJECT_STRING_FIELDS = {
     "updateComponent": ("component",),
 }
 MAX_TOOL_REPAIR_RETRIES = 1
+# Reads whose result only changes when the deck changes. Repeating one with the
+# same arguments in a turn means the model lost track of an earlier result.
+REPEATABLE_READ_TOOLS = frozenset({
+    "getSlideAtIndex",
+    "searchSlide",
+    "getTemplateSummary",
+    "getAvailableLayouts",
+    "getAvailableBlocks",
+    "getAvailableInfographics",
+    "getContentSchemaFromLayoutId",
+    "readSourceDocuments",
+})
+REPEATED_READ_NOTE_AFTER = 2
 
 
 def _normalize_tool_argument_value(value: Any) -> Any:
@@ -91,6 +104,7 @@ class ChatTools:
         self._mode = mode
         self._turn_user_message = ""
         self._generated_assets: list[dict[str, Any]] = []
+        self._read_counts: dict[tuple[str, str], int] = {}
         self._tool_handlers: dict[str, ToolHandler] = {
             "addOutline": self._add_outline,
             "updateOutline": self._update_outline,
@@ -123,6 +137,13 @@ class ChatTools:
     def set_turn_context(self, user_message: str) -> None:
         self._turn_user_message = user_message or ""
         self._generated_assets = []
+        self._read_counts = {}
+
+    def _count_read(self, tool_name: str, args: dict[str, Any]) -> int:
+        counts = self._read_counts
+        key = (tool_name, json.dumps(args, sort_keys=True, default=str))
+        counts[key] = counts.get(key, 0) + 1
+        return counts[key]
 
     def get_tool_definitions(self) -> list[Tool]:
         if self._memory.presentation_type == "smart":
@@ -504,6 +525,17 @@ class ChatTools:
                 self._remember_generated_assets(result)
 
             response = {"ok": True, "tool": tool_call.name, "result": result}
+            if tool_call.name in REPEATABLE_READ_TOOLS:
+                repeats = self._count_read(tool_call.name, parsed_args)
+                if repeats > REPEATED_READ_NOTE_AFTER:
+                    response["note"] = (
+                        f"This exact read has run {repeats} times this turn and the "
+                        "deck has not changed since. Use the paths and ids in this "
+                        "result and make the edit now instead of reading again."
+                    )
+            elif not tool_call.name.startswith(("get", "search", "read")):
+                # Any mutation can change what reads return.
+                self._read_counts = {}
             if repair_notes:
                 response["repair"] = {
                     "applied": True,

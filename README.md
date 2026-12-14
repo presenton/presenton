@@ -420,7 +420,7 @@ account setup available so an admin can finish configuration in Settings.
 | **TOGETHER_MODEL** | For example `openai/gpt-oss-20b` | Together AI model. |
 | **TOGETHER_BASE_URL** | `https://api.together.ai/v1` (default) | Together AI base URL. Model discovery requires a final HTTP(S) API base URL without a query or fragment and does not follow redirects. |
 | **CEREBRAS_API_KEY** | Required for `LLM=cerebras` | Cerebras API key. |
-| **CEREBRAS_MODEL** | `llama-3.3-70b` (default) | Cerebras model. |
+| **CEREBRAS_MODEL** | `gpt-oss-120b` (default) | Cerebras model. |
 | **CEREBRAS_BASE_URL** | `https://api.cerebras.ai/v1` (default) | Cerebras base URL. |
 | **ANTHROPIC_API_KEY** | Required for `LLM=anthropic` | Anthropic API key. |
 | **ANTHROPIC_MODEL** | `claude-sonnet-5-5` (default) | Anthropic model. |

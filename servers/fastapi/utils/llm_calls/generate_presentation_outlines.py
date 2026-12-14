@@ -99,7 +99,9 @@ def get_system_prompt(
     )
 
     title_slide_instruction = (
-        "Include presenter name in first slide."
+        "Include the presenter name and date in the first slide only when they are "
+        "given in the content, instructions or context. Never invent them or write "
+        "placeholders such as 'Your Name', '[Name]', 'Presenter Name' or '[Date]'."
         if include_title_slide
         else "Do not include presenter name in any slides."
     )
@@ -174,7 +176,7 @@ def get_system_prompt(
         f"{slide_outline_structure}\n"
         f"{content_only_rules}"
         "Slide content must not contain any presentation branding/styling information.\n"
-        "Title slide must only contain title, presenter name, date and overview.\n"
+        "Title slide must only contain title, overview, and the presenter name and date when they are known.\n"
         "Do not include URLs, hyperlinks, citations, footnotes, references, or source lists in slide outlines.\n"
         "Make sure data is consistent across all slides.\n"
         "When a web search tool is available, use it for current, factual, or external information.\n"

@@ -99,6 +99,7 @@ from utils.get_env import (
     get_openai_compat_image_base_url_env,
     get_openai_compat_image_api_key_env,
     get_openai_compat_image_model_env,
+    get_openai_compat_image_size_env,
 )
 from utils.parsers import parse_bool_or_none
 from utils.user_config_store import read_user_config_file, update_user_config_file
@@ -198,6 +199,7 @@ from utils.set_env import (
     set_openai_compat_image_base_url_env,
     set_openai_compat_image_api_key_env,
     set_openai_compat_image_model_env,
+    set_openai_compat_image_size_env,
 )
 
 LOGGER = logging.getLogger(__name__)
@@ -420,6 +422,8 @@ def get_user_config():
         or get_openai_compat_image_api_key_env(),
         OPENAI_COMPAT_IMAGE_MODEL=existing_config.OPENAI_COMPAT_IMAGE_MODEL
         or get_openai_compat_image_model_env(),
+        OPENAI_COMPAT_IMAGE_SIZE=existing_config.OPENAI_COMPAT_IMAGE_SIZE
+        or get_openai_compat_image_size_env(),
     )
 
 
@@ -638,6 +642,8 @@ def update_env_with_user_config():
         set_openai_compat_image_api_key_env(user_config.OPENAI_COMPAT_IMAGE_API_KEY)
     if user_config.OPENAI_COMPAT_IMAGE_MODEL:
         set_openai_compat_image_model_env(user_config.OPENAI_COMPAT_IMAGE_MODEL)
+    if user_config.OPENAI_COMPAT_IMAGE_SIZE:
+        set_openai_compat_image_size_env(user_config.OPENAI_COMPAT_IMAGE_SIZE)
 
 
 def save_codex_tokens_to_user_config(*, include_model: bool = False) -> None:

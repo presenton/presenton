@@ -27,5 +27,6 @@ class ImageProviderTestConfig(BaseModel):
     OPENAI_COMPAT_IMAGE_BASE_URL: str = ""
     OPENAI_COMPAT_IMAGE_API_KEY: str = Field(default="", repr=False)
     OPENAI_COMPAT_IMAGE_MODEL: str = ""
+    OPENAI_COMPAT_IMAGE_SIZE: str = ""
     GPT_IMAGE_2_QUALITY: Literal["low", "medium", "high"] = "medium"
     GPT_IMAGE_2_5_QUALITY: Literal["low", "medium", "high", "xhigh", "max", "auto"] = "medium"

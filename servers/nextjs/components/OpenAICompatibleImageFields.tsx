@@ -17,6 +17,8 @@ import { getApiErrorMessage, getApiUrl } from "@/utils/api";
 import { notify } from "@/components/ui/sonner";
 import { useTranslations } from "next-intl";
 
+const OPENROUTER_IMAGE_BASE_URL = "https://openrouter.ai/api/v1";
+
 export interface OpenAICompatibleImageFieldsProps {
   baseUrl: string;
   apiKey: string;
@@ -24,6 +26,9 @@ export interface OpenAICompatibleImageFieldsProps {
   onBaseUrlChange: (value: string) => void;
   onApiKeyChange: (value: string) => void;
   onModelChange: (value: string) => void;
+  /** Requested image size ("" = fit the slide, "auto", or WIDTHxHEIGHT). Shown when `onSizeChange` is set. */
+  size?: string;
+  onSizeChange?: (value: string) => void;
   /** Settings page: report model list state so the parent can render the yellow banner below the card (like TextProvider). */
   onModelListMetaChange?: (meta: { modelsChecked: boolean; modelCount: number }) => void;
   /**
@@ -45,6 +50,8 @@ export default function OpenAICompatibleImageFields({
   onApiKeyChange,
   onModelChange,
   onModelListMetaChange,
+  size = "",
+  onSizeChange,
   layout = "stacked",
 }: OpenAICompatibleImageFieldsProps) {
   const t = useTranslations("settings.providers");
@@ -118,6 +125,43 @@ export default function OpenAICompatibleImageFields({
     onModelListMetaChange({ modelsChecked, modelCount: models.length });
   }, [layout, modelsChecked, models.length, onModelListMetaChange]);
 
+  const sizeOptions: { value: string; label: string }[] = [
+    { value: "", label: t("openaiImage.imageSizeAutomatic") },
+    { value: "auto", label: t("openaiImage.imageSizeProvider") },
+    { value: "1024x1024", label: `${t("openaiImage.imageSizeSquare")} · 1024×1024` },
+    { value: "1536x1024", label: `${t("openaiImage.imageSizeLandscape")} · 1536×1024` },
+    { value: "1024x1536", label: `${t("openaiImage.imageSizePortrait")} · 1024×1536` },
+  ];
+  if (size && !sizeOptions.some((option) => option.value === size)) {
+    sizeOptions.push({ value: size, label: size });
+  }
+  const sizeField = onSizeChange ? (
+    <div className="w-full">
+      <label className="mb-2 block text-sm font-medium text-gray-700">{t("openaiImage.imageSize")}</label>
+      <select
+        aria-label={t("openaiImage.imageSize")}
+        value={size}
+        onChange={(e) => onSizeChange(e.target.value)}
+        className="w-full rounded-lg border border-gray-300 bg-white px-2 py-3 text-sm outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+      >
+        {sizeOptions.map((option) => (
+          <option key={option.value || "fit"} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  ) : null;
+  const openRouterShortcut = !baseUrl.trim() ? (
+    <button
+      type="button"
+      onClick={() => onBaseUrlChange(OPENROUTER_IMAGE_BASE_URL)}
+      className="mt-1 text-xs font-medium text-blue-600 hover:underline"
+    >
+      {t("openaiImage.useOpenRouter")}
+    </button>
+  ) : null;
+
   if (layout === "textProviderSettings") {
     return (
       <div className="flex shrink-0 flex-col items-end gap-4">
@@ -147,6 +191,7 @@ export default function OpenAICompatibleImageFields({
               className="mt-2 w-full rounded-lg border border-gray-300 px-2 py-3 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
               placeholder={t("openaiImage.baseUrl")}
             />
+            {openRouterShortcut}
           </div>
           {(!modelsChecked || (modelsChecked && models.length === 0)) && (
             <button
@@ -222,6 +267,7 @@ export default function OpenAICompatibleImageFields({
             </div>
           </div>
         ) : null}
+        {sizeField ? <div className="w-[222px]">{sizeField}</div> : null}
       </div>
     );
   }
@@ -248,6 +294,7 @@ export default function OpenAICompatibleImageFields({
             onChange={(e) => onBaseUrlChange(e.target.value)}
           />
         </div>
+        {openRouterShortcut}
       </div>
 
       <div className="mb-4">
@@ -360,6 +407,8 @@ export default function OpenAICompatibleImageFields({
           </div>
         </div>
       )}
+
+      {sizeField ? <div className="mb-4">{sizeField}</div> : null}
     </div>
   );
 }

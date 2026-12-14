@@ -211,6 +211,10 @@ const ImageSelectionConfig = ({ isImageGenerationDisabled, openImageProviderSele
                                                 onModelChange={(v) =>
                                                     input_field_changed(v, "openai_compat_image_model")
                                                 }
+                                                size={llmConfig.OPENAI_COMPAT_IMAGE_SIZE || ""}
+                                                onSizeChange={(v) =>
+                                                    input_field_changed(v, "openai_compat_image_size")
+                                                }
                                             />
                                         );
                                     }

@@ -413,7 +413,7 @@ const PresentonMode = ({
                                             : llmConfig.LLM === 'together'
                                                 ? 'openai/gpt-oss-20b'
                                         : llmConfig.LLM === 'cerebras'
-                                            ? 'llama-3.3-70b'
+                                            ? 'gpt-oss-120b'
                                             : llmConfig.LLM === 'litellm'
                                                 ? 'gpt-4.1'
                                             : llmConfig.LLM === 'lmstudio'
@@ -581,6 +581,13 @@ const PresentonMode = ({
                                 setLlmConfig((prev) => ({
                                     ...prev,
                                     OPENAI_COMPAT_IMAGE_MODEL: v,
+                                }))
+                            }
+                            size={llmConfig.OPENAI_COMPAT_IMAGE_SIZE || ""}
+                            onSizeChange={(v) =>
+                                setLlmConfig((prev) => ({
+                                    ...prev,
+                                    OPENAI_COMPAT_IMAGE_SIZE: v,
                                 }))
                             }
                         />
