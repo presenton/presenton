@@ -1,10 +1,15 @@
 from typing import Literal, Optional
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from utils.image_config import migrate_legacy_image_config
 
 
 class UserConfig(BaseModel):
+    # Settings are persisted as JSON by the admin settings endpoint, which accepts
+    # arbitrary values. String-typed settings must tolerate numeric input (for
+    # example WEB_SEARCH_MAX_RESULTS=8) instead of rejecting the whole config file.
+    model_config = ConfigDict(coerce_numbers_to_str=True)
+
     @model_validator(mode="before")
     @classmethod
     def migrate_image_config(cls, data):
