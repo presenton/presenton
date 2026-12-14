@@ -477,3 +477,76 @@ def test_presentation_outline_model_schema_validation_rejects_invalid_ai_payload
 
     with pytest.raises(ValidationError):
         PresentationOutlineModel.model_validate(invalid_payload)
+
+
+def _run_external_outline(provider, content, linked_context="Pages linked in Content:\n1. Report\nRevenue grew 12%"):
+    captured_kwargs = {}
+    linked_calls = []
+
+    async def fake_stream_generate_events(_client, **kwargs):
+        captured_kwargs.update(kwargs)
+        yield content_event('{"slides": [{"content": "## Current facts"}]}')
+
+    async def fake_linked_pages_context(value):
+        linked_calls.append(value)
+        return linked_context
+
+    with patch.object(outline_module, "_resolve_outline_request", return_value=_outline_resolution("external", provider)), patch.object(
+        outline_module, "generate_web_search_query", return_value="revenue report"
+    ), patch.object(
+        outline_module, "get_web_search_context", return_value="Search facts"
+    ), patch.object(
+        outline_module, "get_linked_pages_context", side_effect=fake_linked_pages_context
+    ), patch.object(
+        outline_module, "get_generate_kwargs", side_effect=lambda **kwargs: kwargs
+    ), patch.object(
+        outline_module, "stream_generate_events", side_effect=fake_stream_generate_events
+    ):
+        chunks = _collect_async_chunks(
+            outline_module.generate_ppt_outline(
+                content=content,
+                n_slides=1,
+                language="English",
+                web_search=True,
+                emit_statuses=True,
+            )
+        )
+
+    statuses = [
+        chunk.message
+        for chunk in chunks
+        if isinstance(chunk, outline_module.OutlineGenerationStatus)
+    ]
+    return str(captured_kwargs["messages"][1].content), statuses, linked_calls
+
+
+def test_generate_ppt_outline_reads_linked_pages_with_webrouter():
+    prompt, statuses, linked_calls = _run_external_outline(
+        WebSearchProvider.WEBROUTER, "Make a deck from https://example.com/report"
+    )
+
+    assert linked_calls == ["Make a deck from https://example.com/report"]
+    assert "Search facts" in prompt
+    assert "Revenue grew 12%" in prompt
+    assert statuses == [
+        "Analyzing your topic for web research",
+        "Searching with WebRouter: revenue report",
+        "Web research complete",
+        "Reading linked pages with WebRouter",
+        "Drafting your presentation outline",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("provider", "content"),
+    [
+        (WebSearchProvider.SEARXNG, "Make a deck from https://example.com/report"),
+        (WebSearchProvider.WEBROUTER, "Make a deck about revenue"),
+    ],
+)
+def test_generate_ppt_outline_leaves_links_alone_otherwise(provider, content):
+    prompt, statuses, linked_calls = _run_external_outline(provider, content)
+
+    assert linked_calls == []
+    assert "Revenue grew 12%" not in prompt
+    assert "Reading linked pages with WebRouter" not in statuses
