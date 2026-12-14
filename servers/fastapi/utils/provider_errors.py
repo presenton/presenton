@@ -57,6 +57,14 @@ def is_provider_failure(error: Exception) -> bool:
     )
 
 
+# Wording used by OpenRouter (HTTP 402), Anthropic and others when the account
+# has no prepaid credit left.
+_OUT_OF_CREDITS_MARKERS = (
+    "insufficient credits", "insufficient_credits", "payment required",
+    "credit balance is too low", "out of credits", "insufficient balance",
+)
+
+
 def normalize_provider_error(
     error: Exception, *, provider: str = "AI provider",
     operation: str = "API request", source: str = "llm",
@@ -87,6 +95,8 @@ def normalize_provider_error(
         code, detection_code, status = "provider_authentication_failed", "invalid_api_key", status or 401
     elif "insufficient_quota" in text or "quota exceeded" in text or "quota_exceeded" in text:
         code, detection_code, status = "provider_quota_exceeded", "insufficient_quota", status or 429
+    elif status == 402 or any(marker in text for marker in _OUT_OF_CREDITS_MARKERS):
+        code, detection_code, status = "provider_quota_exceeded", "insufficient_credits", status or 402
     elif any(isinstance(item, socket.gaierror) for item in chain) or any(marker in text for marker in (
         "getaddrinfo failed", "name or service not known", "nodename nor servname",
         "temporary failure in name resolution", "dns resolution failed", "cannot resolve host",

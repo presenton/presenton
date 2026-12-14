@@ -146,6 +146,11 @@ def safe_provider_error_detail(
     }
     if normalized_code in messages:
         return messages[normalized_code]
+    if normalized_code == "insufficient_credits" or status_code == 402:
+        return (
+            f"The {provider} account is out of credits. "
+            "Add credits or check billing for the account that owns this API key."
+        )
     if normalized_code == "insufficient_quota":
         return (
             f"{prefix} failed because API quota is unavailable. "

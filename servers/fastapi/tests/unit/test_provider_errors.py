@@ -31,6 +31,8 @@ from utils.sse import safe_sse_stream
     (ProviderResponseError(401, {"error": "sk-private-secret"}), "provider_authentication_failed", 401, False),
     (ProviderResponseError(403, "private ACL"), "provider_permission_denied", 403, False),
     (ProviderResponseError(429, {"error": {"code": "insufficient_quota"}}), "provider_quota_exceeded", 429, False),
+    (ProviderResponseError(402, {"error": {"code": 402, "message": "Insufficient credits"}}), "provider_quota_exceeded", 402, False),
+    (ProviderResponseError(400, {"error": {"message": "Your credit balance is too low"}}), "provider_quota_exceeded", 400, False),
     (ProviderResponseError(429, "too many requests"), "provider_rate_limited", 429, True),
     (ProviderResponseError(404, {"error": {"code": "model_not_found"}}), "provider_model_unavailable", 404, False),
     (ProviderResponseError(404, "Not Found"), "provider_endpoint_not_found", 404, False),
