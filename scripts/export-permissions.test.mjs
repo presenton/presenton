@@ -79,3 +79,23 @@ test("server startup preserves config and recovery data with owner-only modes", 
   assert.equal(JSON.parse(fs.readFileSync(backup)).OPENAI_API_KEY, "old-secret");
   assert.equal(fs.readdirSync(data).some((name) => name.endsWith(".tmp")), false);
 });
+
+test("server startup repairs custom template previews saved without proxy access", posix, (t) => {
+  const root = fixture(t);
+  const scripts = path.join(root, "scripts"); fs.mkdirSync(scripts);
+  for (const name of ["user-config-env.cjs", "presenton-terminal-banner.mjs", "export-permissions.cjs", "run-node-script.mjs"]) fs.copyFileSync(new URL(name, import.meta.url), path.join(scripts, name));
+  const data = path.join(root, "data");
+  const previews = path.join(data, "uploads", "users", "user-1", "template-previews", "session-1");
+  fs.mkdirSync(previews, { recursive: true, mode: 0o755 });
+  const slide = path.join(previews, "slide_1.png");
+  fs.writeFileSync(slide, "png", { mode: 0o600 });
+  fs.chmodSync(slide, 0o600);
+  const source = fs.readFileSync(new URL("../start.js", import.meta.url), "utf8").split("// Setup node_modules for development")[0];
+  const script = path.join(root, "startup.mjs");
+  fs.writeFileSync(script, source);
+  execFileSync(process.execPath, [script], { env: { ...process.env, APP_DATA_DIRECTORY: data } });
+  assert.equal(mode(slide), 0o640);
+  assert.equal(fs.statSync(slide).gid, exportReaderGid());
+  assert.equal(mode(previews) & 0o050, 0o050);
+  assert.equal(fs.readFileSync(slide, "utf8"), "png");
+});
