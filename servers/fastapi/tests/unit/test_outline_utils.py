@@ -44,6 +44,7 @@ def test_get_presentation_title_ignores_subtitle_presenter_and_date_lines():
         "## Quarterly Review: Regional Bakery Chain  Sales performance, seasonal product results, staffing updates.",
         "# Quarterly Review: Regional Bakery Chain<br>Sales performance and staffing updates.",
         "**Quarterly Review: Regional Bakery Chain**   Sales performance and staffing updates.",
+        "## Quarterly Review: Regional Bakery Chain ## Overview Sales grew in every store.",
     ],
 )
 def test_get_presentation_title_drops_subtitle_after_inline_line_break(content):
@@ -53,6 +54,14 @@ def test_get_presentation_title_drops_subtitle_after_inline_line_break(content):
         get_presentation_title_from_presentation_outline(outline)
         == "Quarterly Review: Regional Bakery Chain"
     )
+
+
+def test_get_presentation_title_keeps_hash_inside_words():
+    outline = PresentationOutlineModel(
+        slides=[SlideOutlineModel(content="# Learning C# Basics\nIntro")]
+    )
+
+    assert get_presentation_title_from_presentation_outline(outline) == "Learning C Basics"
 
 
 def test_get_presentation_title_uses_first_line_without_heading_and_cuts_on_words():
