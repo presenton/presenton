@@ -38,7 +38,7 @@ export type TemplateCreationStep =
 
 export interface FontUploadPreviewResponse {
   slide_image_urls: string[];
-  original_pptx_url: string;
+  pptx_url: string;
   modified_pptx_url: string;
   fonts: {
     [key: string]: string;

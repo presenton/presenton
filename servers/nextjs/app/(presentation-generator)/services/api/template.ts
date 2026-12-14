@@ -5,7 +5,7 @@ import {
     type TemplateTheme,
 } from "@/lib/template-theme";
 import { ApiResponseHandler, apiFetch } from "./api-error-handler";
-import { getHeader } from "./header";
+import { getHeader, getHeaderForFormData } from "./header";
 
 const TEMPLATE_THEME_CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -71,6 +71,18 @@ export interface TemplateCreateTaskData {
 export interface TemplateCreateTaskResponse extends AsyncTaskResponse {
     type: "template.create";
     data?: TemplateCreateTaskData | null;
+}
+
+export interface TemplatePreviewTaskData {
+    slide_image_urls: string[];
+    pptx_url: string;
+    modified_pptx_url: string;
+    fonts: Record<string, string>;
+}
+
+export interface TemplatePreviewTaskResponse extends AsyncTaskResponse {
+    type: "template.preview";
+    data?: TemplatePreviewTaskData | null;
 }
 
 export interface UpdateTemplateMetadataPayload {
@@ -214,6 +226,37 @@ class TemplateService {
             console.error("Failed to create template", error);
             throw error;
         }
+    }
+
+    /** Queues the slide preview render; poll the returned task with getAsyncTaskStatus. */
+    static async startSlidesPreview(
+        formData: FormData,
+        signal?: AbortSignal,
+    ): Promise<TemplatePreviewTaskResponse> {
+        const response = await apiFetch(
+            getApiUrl(`/api/v1/ppt/template/fonts-upload-and-slides-preview/async`),
+            {
+                method: "POST",
+                headers: getHeaderForFormData(),
+                body: formData,
+                signal,
+            },
+        );
+        return ApiResponseHandler.handleResponse(
+            response,
+            "Failed to upload fonts and preview slides",
+        );
+    }
+
+    static async getAsyncTaskStatus<T extends AsyncTaskResponse = AsyncTaskResponse>(
+        taskId: string,
+        signal?: AbortSignal,
+    ): Promise<T> {
+        const response = await apiFetch(
+            getApiUrl(`/api/v1/async-tasks/status/${encodeURIComponent(taskId)}`),
+            { signal },
+        );
+        return ApiResponseHandler.handleResponse(response, "Failed to get task status");
     }
 
     static async getRecentTemplateCreateTasks(createdAtFrom: Date): Promise<TemplateCreateTaskResponse[]> {
