@@ -38,6 +38,23 @@ def test_get_presentation_title_ignores_subtitle_presenter_and_date_lines():
     assert get_presentation_title_from_presentation_outline(outline) == "Quarterly Business Review"
 
 
+@pytest.mark.parametrize(
+    "content",
+    [
+        "## Quarterly Review: Regional Bakery Chain  Sales performance, seasonal product results, staffing updates.",
+        "# Quarterly Review: Regional Bakery Chain<br>Sales performance and staffing updates.",
+        "**Quarterly Review: Regional Bakery Chain**   Sales performance and staffing updates.",
+    ],
+)
+def test_get_presentation_title_drops_subtitle_after_inline_line_break(content):
+    outline = PresentationOutlineModel(slides=[SlideOutlineModel(content=content)])
+
+    assert (
+        get_presentation_title_from_presentation_outline(outline)
+        == "Quarterly Review: Regional Bakery Chain"
+    )
+
+
 def test_get_presentation_title_uses_first_line_without_heading_and_cuts_on_words():
     long_line = "Renewable energy investment plan " * 6
     outline = PresentationOutlineModel(
