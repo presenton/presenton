@@ -409,7 +409,7 @@ async def _search_tinyfish(session: aiohttp.ClientSession, query: str, limit: in
     async with session.get(
         "https://api.search.tinyfish.ai",
         params={"query": query},
-        headers={"X-API-Key": api_key},
+        headers={"X-API-Key": api_key, "X-TF-Client-Name": "presenton"},
     ) as response:
         payload = await _json_response(response)
     return [
