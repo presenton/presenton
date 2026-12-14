@@ -22,6 +22,12 @@ import {
   localFontOptionsFromUnknown,
   renderLocalFontFaceCss,
 } from "@/components/slide-editor/text/local-fonts";
+import {
+  findTemplateV2TextAutofitScale,
+  fitTemplateV2HtmlText,
+  TEMPLATE_V2_TEXT_AUTOFIT_ATTR,
+  templateV2TextHeightFits,
+} from "@/components/slide-editor/text/text-autofit";
 
 type JsonRecord = Record<string, unknown>;
 type RenderMode = "absolute" | "flow";
@@ -255,6 +261,9 @@ function jsonToHtml(
   const fontAssetTags = renderFontAssetTags(fonts);
   const bg = escapeCssColor(background);
   const slideRoot = renderSlideRoot(records, width, height, bg);
+  const textAutofitScript = slideRoot.includes(TEMPLATE_V2_TEXT_AUTOFIT_ATTR)
+    ? renderTextAutofitScript()
+    : "";
 
   return `<!doctype html>
 <html><head><meta charset="utf-8">${fontAssetTags}<style>
@@ -262,7 +271,15 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:${bg}}
 body{font-family:Arial,Helvetica,sans-serif}
 *,*::before,*::after{box-sizing:border-box}
 ${TEMPLATE_V2_MATH_CSS}
-</style></head><body>${slideRoot}${chartScripts}</body></html>`;
+</style></head><body>${slideRoot}${textAutofitScript}${chartScripts}</body></html>`;
+}
+
+// Standalone documents have no React host to run the fitter, so inline the
+// same shared implementation. It runs once now and again when web fonts
+// finish loading, before export-core captures the page.
+function renderTextAutofitScript(): string {
+  const call = `(${fitTemplateV2HtmlText.toString()})(document,function(check){return (${findTemplateV2TextAutofitScale.toString()})(check)},${templateV2TextHeightFits.toString()})`;
+  return `<script>(function(){function fit(){try{${call}}catch(error){}}fit();if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fit)}})();</script>`;
 }
 
 function jsonToHtmlFragment(
@@ -401,7 +418,10 @@ function renderText(item: JsonRecord, mode: RenderMode): string {
     })
     .join("");
 
-  return `<div style="${frameStyle(item, mode)}${transformStyle(item)}${fontStyle(font, {
+  // Autofit (see text-autofit.ts) shrinks the inline font sizes when the text
+  // would split a word or overflow the box. The content must stay the first
+  // child element of the marked box.
+  return `<div ${TEMPLATE_V2_TEXT_AUTOFIT_ATTR}="true" style="${frameStyle(item, mode)}${transformStyle(item)}${fontStyle(font, {
     includeLineHeight: false,
     includeTextDecoration: false,
   })}${textShadowStyle(item)}display:flex;align-items:${verticalAlign(

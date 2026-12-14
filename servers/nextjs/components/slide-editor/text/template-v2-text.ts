@@ -8,6 +8,12 @@ import {
 } from "@/components/slide-editor/text/text-runs";
 import type { TemplateV2TextEditStyle } from "@/components/slide-editor/text/template-v2-text-editing";
 import { measureMathLatex, normalizeMathLatex } from "@/lib/math";
+import {
+  findTemplateV2TextAutofitScale,
+  TEMPLATE_V2_TEXT_AUTOFIT_WIDTH_SLACK,
+  templateV2TextHeightFits,
+  type TemplateV2TextFitCheck,
+} from "@/components/slide-editor/text/text-autofit";
 
 type UnknownRecord = Record<string, any>;
 
@@ -555,13 +561,17 @@ function renderTextRun(run: TextRun, fallback: RenderTextFont): RenderTextRun {
 }
 
 export function textVisualLocalBox(
-  element: TemplateV2RawTextElement,
+  sourceElement: TemplateV2RawTextElement,
   box: TemplateV2TextBox,
   options: {
     content?: string;
     runs?: RenderTextRun[];
   } = {},
 ): TemplateV2TextBox {
+  const element =
+    options.content == null && options.runs == null
+      ? autofitRawTextElement(sourceElement, box.width, box.height)
+      : sourceElement;
   const font = rawFont(element);
   const renderRuns = options.runs ?? rawRenderTextRuns(element);
   const content =
@@ -1690,4 +1700,123 @@ function readBoolean(value: unknown): boolean | null {
 function withHash(value: string | null | undefined) {
   if (!value) return undefined;
   return value.startsWith("#") || value.startsWith("rgb") ? value : `#${value}`;
+}
+
+// --- Autofit -------------------------------------------------------------
+
+type AutofitCacheEntry = { epoch: number; scale: number };
+
+const autofitScaleCache = new WeakMap<object, Map<string, AutofitCacheEntry>>();
+let autofitFontEpoch = 0;
+let autofitFontListenerInstalled = false;
+
+function currentAutofitFontEpoch() {
+  if (
+    !autofitFontListenerInstalled &&
+    typeof document !== "undefined" &&
+    document.fonts?.addEventListener
+  ) {
+    autofitFontListenerInstalled = true;
+    // Canvas measurements change once a web font swaps in.
+    document.fonts.addEventListener("loadingdone", () => {
+      autofitFontEpoch += 1;
+    });
+  }
+  return autofitFontEpoch;
+}
+
+function withExplicitFontSize(
+  element: TemplateV2RawTextElement,
+): TemplateV2RawTextElement {
+  const font = asRecord(element.font) ?? {};
+  if (readNumber(font.size) != null) return element;
+  return { ...element, font: { ...font, size: rawFont(element).size } };
+}
+
+/**
+ * Measures `element` at `scale` the way `RawRichTextElement` lays it out and
+ * reports whether a word is wider than the box or wrapped text overflows it.
+ */
+function checkRawTextFit(
+  element: TemplateV2RawTextElement,
+  scale: number,
+  boxWidth: number,
+  height: number,
+): TemplateV2TextFitCheck {
+  const width =
+    scale < 1 ? boxWidth * TEMPLATE_V2_TEXT_AUTOFIT_WIDTH_SLACK : boxWidth;
+  const scaled = scaleRawTextMetrics(element, scale);
+  const font = rawFont(scaled);
+  const runs = rawRenderTextRuns(scaled);
+  const content = displayText(rawTextContent(scaled));
+  const layoutRuns = runs.length > 0 ? runs : [{ text: content, font }];
+  const wordsFit = layoutRuns.every(
+    (run) =>
+      run.type === "latex" ||
+      run.text
+        .split(/\s+/)
+        .every((word) => !word || measureRenderText(word, run.font) <= width + 0.5),
+  );
+  const textLineHeight = effectiveLineHeight({
+    text: content,
+    width,
+    fontSize: font.size,
+    lineHeight: font.lineHeight,
+    fallback: 1.15,
+    wrap: TEXT_RENDER_WRAP,
+  });
+  const lineHeights = layoutRenderTextRuns(layoutRuns, width, TEXT_RENDER_WRAP).map(
+    (line) => lineRenderHeight(line, textLineHeight),
+  );
+  const contentHeight = lineHeights.reduce((sum, value) => sum + value, 0);
+  const singleLineHeight =
+    lineHeights.length <= 1 ? contentHeight : (lineHeights[0] ?? 0);
+  return {
+    wordsFit,
+    heightFits: templateV2TextHeightFits(contentHeight, height, singleLineHeight),
+  };
+}
+
+/**
+ * Font scale (`(0, 1]`) at which a `text` element fits a `width` x `height`
+ * box without breaking a word or overflowing. See `text-autofit.ts`.
+ */
+export function autofitRawTextScale(
+  element: TemplateV2RawTextElement,
+  width: number,
+  height: number,
+): number {
+  if (readString(element.type) !== "text") return 1;
+  if (!(width > 0) || !(height > 0)) return 1;
+
+  const epoch = currentAutofitFontEpoch();
+  const cacheKey = `${width.toFixed(2)}x${height.toFixed(2)}`;
+  const cached = autofitScaleCache.get(element)?.get(cacheKey);
+  if (cached && cached.epoch === epoch) return cached.scale;
+
+  const source = withExplicitFontSize(element);
+  const scale = findTemplateV2TextAutofitScale((candidate) =>
+    checkRawTextFit(source, candidate, width, height),
+  );
+
+  let entries = autofitScaleCache.get(element);
+  if (!entries) {
+    entries = new Map();
+    autofitScaleCache.set(element, entries);
+  }
+  if (entries.size > 16) entries.clear();
+  entries.set(cacheKey, { epoch, scale });
+  return scale;
+}
+
+/** Returns `element` with font metrics shrunk to fit its box, if needed. */
+export function autofitRawTextElement(
+  element: TemplateV2RawTextElement,
+  width: number,
+  height: number,
+): TemplateV2RawTextElement {
+  const scale = autofitRawTextScale(element, width, height);
+  return scale < 1
+    ? scaleRawTextMetrics(withExplicitFontSize(element), scale)
+    : element;
 }
