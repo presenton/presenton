@@ -14,6 +14,7 @@ import {
   mkdirSync,
   openSync,
   readFileSync,
+  readdirSync,
   renameSync,
   unlinkSync,
   writeFileSync,
@@ -98,6 +99,20 @@ const ensureAppDataDirectories = () => {
   for (const name of ["exports", "pptx-to-html", "pptx-to-json"]) {
     ensureReadableExportFiles(join(appDataDirectory, name));
   }
+  // Custom template previews saved by 0.9.13-beta before the fix kept the
+  // export screenshots' root-only group, so nginx answered 403 for them.
+  for (const dirPath of templatePreviewDirectories()) {
+    ensureReadableExportFiles(dirPath);
+  }
+};
+
+const templatePreviewDirectories = () => {
+  const usersDirectory = join(appDataDirectory, "uploads", "users");
+  if (!existsSync(usersDirectory)) return [];
+  return readdirSync(usersDirectory, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !entry.isSymbolicLink())
+    .map((entry) => join(usersDirectory, entry.name, "template-previews"))
+    .filter((dirPath) => existsSync(dirPath));
 };
 
 ensureAppDataDirectories();
