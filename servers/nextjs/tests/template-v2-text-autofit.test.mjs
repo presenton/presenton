@@ -102,8 +102,9 @@ const sectionTitle = {
 };
 
 function scriptBodies(html) {
-  return Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g), (match) =>
-    match[1],
+  return Array.from(
+    html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script[^>]*>/gi),
+    (match) => match[1],
   );
 }
 
