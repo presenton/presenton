@@ -245,3 +245,38 @@ def test_final_synthesis_uses_same_budget_and_retry(monkeypatch):
     assert result == "Done"
     assert len(client.requests) == 2
     assert "tools" not in client.requests[0]
+
+
+def test_compacted_slide_reads_keep_element_paths():
+    discovery = {
+        "ok": True,
+        "result": {
+            "found": True,
+            "slide": {
+                "index": 4,
+                "slide_number": 5,
+                "ui_summary": {
+                    "elements": [
+                        {"path": f"components[{i}].elements[0]", "component_id": f"c{i}", "type": "text", "name": f"Heading {i}", "content_preview": "x" * 160}
+                        for i in range(3)
+                    ],
+                    "next_offset": 30,
+                },
+            },
+        },
+    }
+    messages = _messages() + [
+        AssistantMessage(tool_calls=[AssistantToolCall(id="discover", name="getSlideAtIndex", arguments='{"index":4}')]),
+        ToolResponseMessage(id="discover", content=[json.dumps(discovery) + " " * 20000]),
+        AssistantMessage(tool_calls=[AssistantToolCall(id="read", name="getSlideAtIndex", arguments='{"index":4,"elementPath":"components[1].elements[0]"}')]),
+        ToolResponseMessage(id="read", content=['{"element":{"runs":[{"text":"Current"}]}}']),
+    ]
+
+    reduced = ChatContextBudget(7000, 2048).prepare(messages, None)["messages"]
+
+    summary = str(reduced[2].content)
+    assert "components[2].elements[0]" in summary
+    assert '"slide_number": 5' in summary
+    assert '"next_offset": 30' in summary
+    assert "content_preview" not in summary
+    assert "still valid" in summary

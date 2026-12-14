@@ -2590,3 +2590,21 @@ def test_chat_save_slide_refuses_new_slide_at_max_slides():
     assert result["slide_count"] == MAX_NUMBER_OF_SLIDES
     assert result["max_slide_count"] == MAX_NUMBER_OF_SLIDES
     assert session.commit_count == 0
+
+
+def test_repeated_identical_slide_reads_get_a_stop_rereading_note():
+    slide = _slide()
+    tools, _ = _tools(slide)
+    tools.set_turn_context("Change the heading")
+
+    results = [_call(tools, "getSlideAtIndex", {"index": 0}) for _ in range(3)]
+
+    assert "note" not in results[0] and "note" not in results[1]
+    assert "3 times" in results[2]["note"]
+    assert results[2]["result"] == results[0]["result"]  # full data still returned
+
+    _call(tools, "updateElement", {"index": 0, "elementPath": "components[0].elements[0]", "text": "New"})
+    assert "note" not in _call(tools, "getSlideAtIndex", {"index": 0})
+
+    tools.set_turn_context("Next request")
+    assert "note" not in _call(tools, "getSlideAtIndex", {"index": 0})

@@ -9,6 +9,9 @@ from services.configured_llm import resolve_configured_llm
 from utils.llm_client_error_handler import handle_llm_client_exceptions
 from utils.llm_utils import generate_structured_with_schema_retries
 from utils.schema_utils import (
+    clamp_strings_to_schema_max_length,
+    remove_string_length_limits,
+    strip_code_fence_markers,
     add_field_in_schema,
     ensure_array_schemas_have_items,
     remove_fields_from_schema,
@@ -140,7 +143,7 @@ async def get_edited_slide_content(
     try:
         response_format = JSONSchemaResponse(
             name="response",
-            json_schema=response_schema,
+            json_schema=remove_string_length_limits(response_schema),
             strict=True,
         )
         messages = get_messages(
@@ -153,7 +156,7 @@ async def get_edited_slide_content(
             memory_context,
         )
 
-        return await generate_structured_with_schema_retries(
+        content = await generate_structured_with_schema_retries(
             client,
             model,
             messages=messages,
@@ -161,6 +164,9 @@ async def get_edited_slide_content(
             json_schema=response_schema,
             strict=False,
             validate_schema=True,
+        )
+        return clamp_strings_to_schema_max_length(
+            strip_code_fence_markers(content), response_schema
         )
 
     except Exception as e:

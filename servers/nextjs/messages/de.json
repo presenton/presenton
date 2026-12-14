@@ -1065,7 +1065,14 @@
         "modelIdPlaceholder": "z. B. gpt-image-2, gpt-image-1",
         "noModels": "Keine Modelle gefunden. Prüfe, ob dein API-Schlüssel gültig ist und auf Modelle zugreifen darf.",
         "important": "Wichtig:",
-        "importantBody": "Wähle ein Modell, das dein Server für die Bilderstellung bereitstellt."
+        "importantBody": "Wähle ein Modell, das dein Server für die Bilderstellung bereitstellt.",
+        "imageSize": "Bildgröße",
+        "imageSizeAutomatic": "Automatisch (an Folie anpassen)",
+        "imageSizeProvider": "Standard des Anbieters (auto)",
+        "imageSizeSquare": "Quadratisch",
+        "imageSizeLandscape": "Querformat",
+        "imageSizePortrait": "Hochformat",
+        "useOpenRouter": "OpenRouter verwenden"
       },
       "modelInput": {
         "placeholder": "Modell-ID suchen oder eingeben...",

@@ -492,9 +492,38 @@ function renderContainer(item: JsonRecord, mode: RenderMode): string {
   )};justify-content:${horizontalAlign(
     readString(alignment.horizontal)
   )};${containerOverflowStyle(item, child)}`;
+  const childMode = child && readRecordOrNull(child.position) ? "absolute" : "flow";
+  const renderedChild =
+    child && childMode === "flow" ? withContainerContentSize(item, child) : child;
   return `<div style="${style}">${
-    child ? renderItem(child, readRecordOrNull(child.position) ? "absolute" : "flow") : ""
+    renderedChild ? renderItem(renderedChild, childMode) : ""
   }</div>`;
+}
+
+// A flow child without its own width takes the container's content box, as
+// the editor's layout model does (model.ts layoutContainerChildren). Without
+// this, text in a flex container is laid out at max-content width and does
+// not wrap inside its card.
+function withContainerContentSize(container: JsonRecord, child: JsonRecord): JsonRecord {
+  const size = readRecord(child.size);
+  if (readNumber(size.width) != null) return child;
+  const box = readBox(container);
+  if (box.width == null) return child;
+  const padding = readRecord(container.padding);
+  const nextSize: JsonRecord = {
+    ...size,
+    width: Math.max(
+      1,
+      box.width - (readNumber(padding.left) ?? 0) - (readNumber(padding.right) ?? 0)
+    ),
+  };
+  if (readString(child.type) === "group" && readNumber(size.height) == null && box.height != null) {
+    nextSize.height = Math.max(
+      1,
+      box.height - (readNumber(padding.top) ?? 0) - (readNumber(padding.bottom) ?? 0)
+    );
+  }
+  return { ...child, size: nextSize };
 }
 
 function containerOverflowStyle(
@@ -3571,9 +3600,9 @@ function tableCellStyle(
   const stroke = readRecord(cell.stroke);
   const borders = readRecordOrNull(cell.borders);
   const fillColor = readString(fill.color);
-  const background = fillColor
-    ? colorWithOpacity(fillColor, readNumber(fill.opacity))
-    : "transparent";
+  // Table cell fill opacity is ignored, as in the editor's canvas renderer
+  // (TemplateV2TableElement fillColor), so exports match what users edited.
+  const background = fillColor ? normalizeCssColor(fillColor) : "transparent";
   const forceHeaderBold = header && !tableCellHasExplicitBold(cellValue);
   const borderStyle = borders
     ? tableCellBordersStyle(borders)
@@ -3656,7 +3685,7 @@ function cellText(
   const cell = readRecord(cellValue);
   const fill = readRecord(cell.color ?? cell.fill);
   const fillColor = readString(fill.color)
-    ? colorWithOpacity(readString(fill.color) ?? "", readNumber(fill.opacity))
+    ? normalizeCssColor(readString(fill.color) ?? "")
     : null;
   const forceHeaderBold = header && !tableCellHasExplicitBold(cellValue);
   const headerFontPatch = forceHeaderBold ? { bold: true } : {};

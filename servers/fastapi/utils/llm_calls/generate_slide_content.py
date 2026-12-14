@@ -12,8 +12,11 @@ from services.configured_llm import resolve_configured_llm
 from utils.llm_utils import DisconnectChecker, generate_structured_with_schema_retries
 from utils.schema_utils import (
     add_field_in_schema,
+    clamp_strings_to_schema_max_length,
     ensure_array_schemas_have_items,
     remove_fields_from_schema,
+    remove_string_length_limits,
+    strip_code_fence_markers,
 )
 
 SLIDE_CONTENT_SYSTEM_PROMPT = r"""
@@ -117,7 +120,9 @@ def get_system_prompt(
 ):
     markdown_emphasis_rules = (
         "- Strictly use markdown to emphasize important points, by bolding or "
-        "italicizing the part of text."
+        "italicizing the part of text.\n"
+        "- Bold and italic are the only markdown rendered in text fields. Never "
+        "use code fences (```), headings or links; write code as plain lines."
     )
 
     user_instructions = f"# User Instructions:\n{instructions}" if instructions else ""
@@ -244,9 +249,11 @@ async def get_slide_content_from_type_and_outline(
     client, model = resolved.client, resolved.model
 
     try:
+        # Length limits are validated (and retried) here instead of being
+        # enforced by the provider, which would stop strings mid-word.
         response_format = JSONSchemaResponse(
             name="response",
-            json_schema=response_schema,
+            json_schema=remove_string_length_limits(response_schema),
             strict=True,
         )
         messages = get_messages(
@@ -259,7 +266,7 @@ async def get_slide_content_from_type_and_outline(
             slide_number=slide_number,
         )
 
-        return await generate_structured_with_schema_retries(
+        content = await generate_structured_with_schema_retries(
             client,
             model,
             messages=messages,
@@ -268,6 +275,9 @@ async def get_slide_content_from_type_and_outline(
             strict=False,
             validate_schema=True,
             disconnect_checker=disconnect_checker,
+        )
+        return clamp_strings_to_schema_max_length(
+            strip_code_fence_markers(content), response_schema
         )
 
     except Exception as e:

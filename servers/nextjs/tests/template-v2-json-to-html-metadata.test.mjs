@@ -150,3 +150,49 @@ test("allocates unsized flex children like the Konva renderer", () => {
     /width:136\.34px;height:133\.62px;[^>]*display:flex;flex-direction:column/,
   );
 });
+
+test("table cell fills ignore opacity like the editor canvas", () => {
+  const html = renderer.templateV2UiToHtmlFragment(
+    {
+      elements: [
+        {
+          type: "table",
+          size: { width: 300, height: 80 },
+          columns: [
+            {
+              color: { color: "#1A3DB3", opacity: 0.08 },
+              runs: [{ text: "Approach", font: { color: "F6F5F4" } }],
+            },
+          ],
+          rows: [],
+        },
+      ],
+    },
+    { width: 640, height: 360 },
+  );
+
+  assert.match(html, /background:#1A3DB3/);
+  assert.doesNotMatch(html, /rgba\(26,61,179,0\.08\)/);
+});
+
+test("unsized text inside a container wraps within the container content box", () => {
+  const html = renderer.templateV2UiToHtmlFragment(
+    {
+      elements: [
+        {
+          type: "container",
+          position: { x: 40, y: 40 },
+          size: { width: 560, height: 94 },
+          padding: { top: 20, right: 27, bottom: 20, left: 27 },
+          child: {
+            type: "text",
+            runs: [{ text: "Battery storage shifts midday solar output into the evening peak. ".repeat(3) }],
+          },
+        },
+      ],
+    },
+    { width: 1280, height: 720 },
+  );
+
+  assert.match(html, /width:506px/);
+});

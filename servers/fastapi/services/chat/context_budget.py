@@ -94,14 +94,33 @@ def _receipt(message: ToolResponseMessage, tool_name: str) -> dict[str, Any]:
         payload = {}
     result = payload.get("result") if isinstance(payload, dict) else None
     receipt: dict[str, Any] = {"tool": tool_name, "ok": payload.get("ok") if isinstance(payload, dict) else None}
+    # Slide reads wrap their data as {"found": ..., "slide": {...}}.
+    if isinstance(result, dict) and isinstance(result.get("slide"), dict):
+        result = {**{k: v for k, v in result.items() if k != "slide"}, **result["slide"]}
     # Keep mutation receipts and target identifiers, without replaying large
-    # source data or replacement arguments. Read details must be fetched again.
+    # source data or replacement arguments.
     if isinstance(result, dict):
         for key in ("message", "index", "slide_number", "slide_id", "component_id", "element_path", "saved", "updated", "added", "deleted"):
             value = result.get(key)
             if isinstance(value, (str, int, bool)):
                 receipt[key] = value[:240] + "..." if key == "message" and isinstance(value, str) and len(value) > 240 else value
+        # Keep the element index of slide reads so the model can still address
+        # targets after compaction instead of re-reading the slide each round.
+        summary = result.get("ui_summary") if isinstance(result.get("ui_summary"), dict) else result
+        elements = summary.get("elements")
+        if isinstance(elements, list):
+            receipt["elements"] = [
+                {key: element.get(key) for key in _RECEIPT_ELEMENT_KEYS if element.get(key) is not None}
+                for element in elements[:_RECEIPT_MAX_ELEMENTS]
+                if isinstance(element, dict) and element.get("path")
+            ]
+            if summary.get("next_offset") is not None:
+                receipt["next_offset"] = summary["next_offset"]
     return receipt
+
+
+_RECEIPT_ELEMENT_KEYS = ("path", "component_id", "type", "name")
+_RECEIPT_MAX_ELEMENTS = 50
 
 
 def _compact_one(messages: list[Message]) -> bool:
@@ -136,7 +155,9 @@ def _compact_one(messages: list[Message]) -> bool:
     receipts = [_receipt(response, calls[response.id]) for response in messages[start + 1:end]]
     messages[start:end] = [AssistantMessage(content=[
         "Earlier tool results (already executed; do not repeat successful edits). "
-        "Source details omitted for space; read current targets again if needed: "
+        "Full JSON omitted for space; element paths and ids below are still valid "
+        "unless the slide was changed since. Use them directly and read a single "
+        "target by elementPath or componentId only when its full content is needed: "
         + json.dumps(receipts, ensure_ascii=False)
     ])]
     return True

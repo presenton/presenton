@@ -104,6 +104,8 @@ export interface LLMConfig {
   OPENAI_COMPAT_IMAGE_BASE_URL?: string;
   OPENAI_COMPAT_IMAGE_API_KEY?: string;
   OPENAI_COMPAT_IMAGE_MODEL?: string;
+  /** "" fits the slide, "auto" defers to the provider, or WIDTHxHEIGHT. */
+  OPENAI_COMPAT_IMAGE_SIZE?: string;
 
   // GPT Image 2 Quality
   GPT_IMAGE_2_QUALITY?: string;

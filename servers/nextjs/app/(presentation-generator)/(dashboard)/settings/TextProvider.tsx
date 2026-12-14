@@ -359,7 +359,7 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
               : selectedProvider === "together"
               ? "openai/gpt-oss-20b"
               : selectedProvider === "cerebras"
-              ? "llama-3.3-70b"
+              ? "gpt-oss-120b"
               : selectedProvider === "litellm"
               ? "gpt-4.1"
               : selectedProvider === "lmstudio"

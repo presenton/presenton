@@ -1066,7 +1066,14 @@
         "modelIdPlaceholder": "مثال: gpt-image-2, gpt-image-1",
         "noModels": "لم يُعثر على نماذج. تأكد من صحة مفتاح API ومن إمكانية الوصول إلى النماذج.",
         "important": "مهم:",
-        "importantBody": "اختر نموذجًا يوفّره خادمك لإنشاء الصور."
+        "importantBody": "اختر نموذجًا يوفّره خادمك لإنشاء الصور.",
+        "imageSize": "حجم الصورة",
+        "imageSizeAutomatic": "تلقائي (ملاءمة الشريحة)",
+        "imageSizePortrait": "عمودي",
+        "imageSizeProvider": "الافتراضي لدى المزوّد (auto)",
+        "imageSizeSquare": "مربع",
+        "imageSizeLandscape": "أفقي",
+        "useOpenRouter": "استخدام OpenRouter"
       },
       "modelInput": {
         "placeholder": "ابحث أو أدخل معرّف نموذج...",

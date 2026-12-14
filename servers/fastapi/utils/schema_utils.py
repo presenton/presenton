@@ -1,3 +1,4 @@
+import re
 from copy import deepcopy
 from typing import Any, List
 
@@ -426,3 +427,141 @@ def generate_constraint_sentences(schema: dict) -> str:
     extract_constraints_recursive(schema)
 
     return "\n".join(constraints)
+
+
+_SCHEMA_NAME_MAPS = ("properties", "patternProperties", "$defs", "definitions")
+
+
+def remove_string_length_limits(schema: dict) -> dict:
+    """Copy ``schema`` without ``minLength``/``maxLength`` keywords.
+
+    Providers that enforce strict structured output (OpenAI, OpenRouter,
+    ChatGPT, Gemini) apply ``maxLength`` by stopping the string at that many
+    characters, which cuts generated text mid-word. The limits stay in the
+    prompt and in validation, so the model is still asked to fit them.
+    """
+
+    def strip(node: Any, is_name_map: bool = False) -> Any:
+        if isinstance(node, list):
+            return [strip(item) for item in node]
+        if not isinstance(node, dict):
+            return node
+        stripped = {}
+        for key, value in node.items():
+            if (
+                not is_name_map
+                and key in ("minLength", "maxLength")
+                and isinstance(value, int)
+            ):
+                continue
+            stripped[key] = strip(
+                value, is_name_map=not is_name_map and key in _SCHEMA_NAME_MAPS
+            )
+        return stripped
+
+    return strip(deepcopy(schema))
+
+
+def truncate_text_on_word_boundary(text: str, limit: int) -> str:
+    """Shorten ``text`` to at most ``limit`` characters without splitting a word."""
+    if limit <= 0:
+        return ""
+    if len(text) <= limit:
+        return text
+    head = text[: limit + 1]
+    cut = head.rsplit(None, 1)[0] if len(head.split()) > 1 else ""
+    if not cut or len(cut) > limit:
+        cut = text[:limit]
+    return cut.rstrip(" \t\n,;:-–—") or text[:limit]
+
+
+def clamp_strings_to_schema_max_length(value: Any, schema: dict) -> Any:
+    """Return ``value`` with strings longer than their schema ``maxLength``
+    shortened on a word boundary. Other values are returned unchanged."""
+
+    def resolve(node: Any) -> Any:
+        seen = 0
+        while isinstance(node, dict) and isinstance(node.get("$ref"), str) and seen < 20:
+            try:
+                node = resolve_ref(root=schema, ref=node["$ref"])
+            except (ValueError, KeyError, AssertionError):
+                return None
+            seen += 1
+        return node
+
+    def clamp(item: Any, node: Any) -> Any:
+        node = resolve(node)
+        if not isinstance(node, dict):
+            return item
+        for combinator in ("anyOf", "oneOf"):
+            branches = node.get(combinator)
+            if isinstance(branches, list):
+                for branch in branches:
+                    branch = resolve(branch)
+                    if _value_matches_schema_type(item, branch):
+                        return clamp(item, branch)
+        if isinstance(item, str):
+            limit = node.get("maxLength")
+            if isinstance(limit, int) and len(item) > limit:
+                return truncate_text_on_word_boundary(item, limit)
+            return item
+        if isinstance(item, dict):
+            properties = node.get("properties")
+            if not isinstance(properties, dict):
+                return item
+            return {
+                key: clamp(child, properties[key]) if key in properties else child
+                for key, child in item.items()
+            }
+        if isinstance(item, list):
+            items = node.get("items")
+            if isinstance(items, dict):
+                return [clamp(child, items) for child in item]
+            prefix = node.get("prefixItems")
+            if isinstance(prefix, list):
+                return [
+                    clamp(child, prefix[index]) if index < len(prefix) else child
+                    for index, child in enumerate(item)
+                ]
+        return item
+
+    return clamp(value, schema)
+
+
+def _value_matches_schema_type(value: Any, node: Any) -> bool:
+    if not isinstance(node, dict):
+        return False
+    expected = node.get("type")
+    if expected is None:
+        return "properties" in node if isinstance(value, dict) else True
+    types = expected if isinstance(expected, list) else [expected]
+    checks = {
+        "string": lambda v: isinstance(v, str),
+        "object": lambda v: isinstance(v, dict),
+        "array": lambda v: isinstance(v, list),
+        "null": lambda v: v is None,
+        "boolean": lambda v: isinstance(v, bool),
+        "integer": lambda v: isinstance(v, int) and not isinstance(v, bool),
+        "number": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
+    }
+    return any(checks.get(name, lambda v: False)(value) for name in types)
+
+
+_CODE_FENCE_LINE = re.compile(r"^[ \t]*(?:```|~~~)[^\n`]*$\n?", re.MULTILINE)
+
+
+def strip_code_fence_markers(value: Any) -> Any:
+    """Remove Markdown code fence lines (```lang / ```) from generated text.
+
+    Slide text fields only render bold and italic, so fence markers would show
+    up literally; the code lines between them are kept.
+    """
+    if isinstance(value, str):
+        if "```" not in value and "~~~" not in value:
+            return value
+        return _CODE_FENCE_LINE.sub("", value).strip("\n")
+    if isinstance(value, dict):
+        return {key: strip_code_fence_markers(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [strip_code_fence_markers(item) for item in value]
+    return value

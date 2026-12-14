@@ -40,6 +40,7 @@ from utils.asset_directory_utils import (
     get_uploads_directory,
     resolve_app_path_to_filesystem,
 )
+from utils.export_permissions import finalize_export_permissions
 from utils.get_env import get_app_data_directory_env
 from utils.font_uploads import (
     download_font_uploads,
@@ -1970,6 +1971,13 @@ async def _persist_files_to_session(pairs: List[Tuple[str, str]]) -> List[str]:
     async def _copy_pair(dest_path: str, src_path: str) -> str:
         await asyncio.to_thread(os.makedirs, os.path.dirname(dest_path), exist_ok=True)
         await asyncio.to_thread(shutil.copy2, src_path, dest_path)
+        # copy2 keeps the source's restrictive mode (export screenshots are
+        # 0640) but not its group, so the copy would be unreadable by the
+        # proxy that serves /app_data in Docker. Give it the same group and
+        # mode as other generated artifacts.
+        await asyncio.to_thread(
+            finalize_export_permissions, dest_path, [_app_data_directory()]
+        )
         return dest_path
 
     results = await asyncio.gather(

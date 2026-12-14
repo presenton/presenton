@@ -4,7 +4,9 @@ import json
 import math
 import logging
 import os
+import re
 import secrets
+from typing import Any
 from weakref import WeakKeyDictionary
 from urllib.parse import urlparse
 
@@ -1121,9 +1123,9 @@ class ImageGenerationService:
 
         client = AsyncOpenAI(base_url=base_url, api_key=api_key)
 
-        selected_size = get_openai_compat_image_size_env() or _openai_image_size(
-            model, target_size
-        )
+        selected_size = _configured_openai_compat_image_size(
+            self._setting("OPENAI_COMPAT_IMAGE_SIZE", get_openai_compat_image_size_env)
+        ) or _openai_image_size(model, target_size)
         print(f"OpenAI-compatible image API size: {selected_size}", flush=True)
         try:
             response = await client.images.generate(
@@ -1180,3 +1182,19 @@ class ImageGenerationService:
             raise Exception("OpenAI-compatible provider returned no image data")
 
         return image_path
+
+
+_OPENAI_COMPAT_IMAGE_SIZE_PATTERN = re.compile(r"^(auto|[1-9][0-9]{1,4}x[1-9][0-9]{1,4})$")
+
+
+def _configured_openai_compat_image_size(value: Any) -> str | None:
+    """Return a valid configured image size ("auto" or WIDTHxHEIGHT), else None."""
+    size = str(value or "").strip().lower()
+    if not size:
+        return None
+    if not _OPENAI_COMPAT_IMAGE_SIZE_PATTERN.match(size):
+        logging.getLogger(__name__).warning(
+            "Ignoring invalid OPENAI_COMPAT_IMAGE_SIZE %r", value
+        )
+        return None
+    return size

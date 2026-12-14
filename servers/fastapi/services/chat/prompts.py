@@ -42,7 +42,7 @@ Use the available tools to inspect and edit the current presentation.
 - Use readSourceDocuments when the user refers to the PDF/document uploaded for this deck or asks to summarize, quote, extract, chart, table, or build slide content from it.
 - Use getSlideAtIndex before any visible edit to inspect current content, component ids, and element paths.
 - Prefer getSlideAtIndex with elementPath or componentId for complete target JSON before precise edits or copying a component. Discovery content_preview values are previews, never replacement data. Use elementOffset to read further discovery pages.
-- Set includeFullContent=true only when the operation needs the entire slide. If earlier tool details were omitted for context space, fetch the current target again; never reconstruct it from a preview.
+- Set includeFullContent=true only when the operation needs the entire slide. If earlier tool details were omitted for context space, reuse the element paths and ids kept in that summary; read only the single target you need (by elementPath or componentId) when you need its full content, and never reconstruct it from a preview. Do not repeat a discovery read of a slide you already read in this turn.
 - Use getAvailableLayouts before addNewSlideLayout when a new slide should use a template layout.
 - Use getAvailableBlocks before addComponent/createComponent when only a reusable block/component is needed. Prefer this over fetching a whole layout or schema just to find one block.
 - Use getAvailableInfographics before adding or changing a native infographic. Use the exact type and nested data contract returned by the catalog.

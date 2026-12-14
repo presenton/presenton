@@ -271,6 +271,10 @@ const ImageProvider = ({ llmConfig, setLlmConfig }: { llmConfig: LLMConfig, setL
                                                             setLlmConfig((prev: any) => ({ ...prev, OPENAI_COMPAT_IMAGE_MODEL: v }));
                                                         }}
                                                         onModelListMetaChange={setOpenaiCompatListMeta}
+                                                        size={llmConfig.OPENAI_COMPAT_IMAGE_SIZE || ""}
+                                                        onSizeChange={(v) => {
+                                                            setLlmConfig((prev: any) => ({ ...prev, OPENAI_COMPAT_IMAGE_SIZE: v }));
+                                                        }}
                                                     />
                                                 );
                                             }
