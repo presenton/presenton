@@ -252,3 +252,161 @@ def test_custom_provider_discovery_requires_admin_browser_session(monkeypatch, p
                        "server": ("127.0.0.1", 5001)})
     response = asyncio.run(SessionAuthMiddleware(app=None).dispatch(request, call_next))
     assert response.status_code == status
+
+
+def _dispatch_with_principal(monkeypatch, *, method, path, principal, call_next):
+    class Session:
+        async def scalar(self, _query):
+            return 1
+
+    class SessionContext:
+        async def __aenter__(self):
+            return Session()
+
+        async def __aexit__(self, *_args):
+            return None
+
+    async def resolve_principal(_request, _session):
+        return principal, None
+
+    async def no_cloud_proxy(*_args, **_kwargs):
+        return None
+
+    monkeypatch.setattr(middlewares, "is_disable_auth_enabled", lambda: False)
+    monkeypatch.setattr(middlewares, "async_session_maker", SessionContext)
+    monkeypatch.setattr(middlewares, "resolve_request_principal", resolve_principal)
+    monkeypatch.setattr(
+        middlewares, "maybe_proxy_presenton_cloud_request", no_cloud_proxy
+    )
+    request = Request(
+        {
+            "type": "http",
+            "method": method,
+            "scheme": "http",
+            "path": path,
+            "query_string": b"",
+            "headers": [],
+            "client": ("127.0.0.1", 1234),
+            "server": ("127.0.0.1", 5001),
+        }
+    )
+    return asyncio.run(SessionAuthMiddleware(app=None).dispatch(request, call_next))
+
+
+@pytest.mark.parametrize(
+    ("path", "username", "is_admin", "method"),
+    [
+        ("/api/v1/ppt/fonts/check", "admin", True, "api_key"),
+        ("/api/v1/ppt/fonts/check", "normal-user", False, "jwt"),
+        ("/api/v1/ppt/fonts/check/", "normal-user", False, "jwt"),
+    ],
+)
+def test_fonts_check_allows_any_authenticated_principal(
+    monkeypatch, path, username, is_admin, method
+):
+    async def call_next(request):
+        assert request.state.auth_principal.method == method
+        return Response("fonts check reached", status_code=200)
+
+    response = _dispatch_with_principal(
+        monkeypatch,
+        method="POST",
+        path=path,
+        principal=AuthPrincipal(
+            user_id=uuid.uuid4(),
+            username=username,
+            is_admin=is_admin,
+            method=method,
+        ),
+        call_next=call_next,
+    )
+
+    assert response.status_code == 200
+    assert response.body == b"fonts check reached"
+
+
+@pytest.mark.parametrize(
+    ("path", "request_method"),
+    [
+        ("/api/v1/ppt/fonts/upload", "POST"),
+        ("/api/v1/ppt/fonts/upload/", "POST"),
+        ("/api/v1/ppt/fonts/delete/x", "DELETE"),
+    ],
+)
+@pytest.mark.parametrize(
+    ("username", "is_admin", "method"),
+    [
+        ("admin-api-key", True, "api_key"),
+        ("normal-user", False, "jwt"),
+    ],
+)
+def test_fonts_write_requires_admin_browser_session(
+    monkeypatch, path, request_method, username, is_admin, method
+):
+    async def unexpected_next(_request):
+        raise AssertionError("Font mutations must not reach the route")
+
+    response = _dispatch_with_principal(
+        monkeypatch,
+        method=request_method,
+        path=path,
+        principal=AuthPrincipal(
+            user_id=uuid.uuid4(),
+            username=username,
+            is_admin=is_admin,
+            method=method,
+        ),
+        call_next=unexpected_next,
+    )
+
+    assert response.status_code == 403
+    assert json.loads(response.body) == {"detail": "Admin browser session required"}
+
+
+@pytest.mark.parametrize(
+    ("path", "request_method"),
+    [
+        ("/api/v1/ppt/fonts/upload", "POST"),
+        ("/api/v1/ppt/fonts/delete/x", "DELETE"),
+    ],
+)
+def test_fonts_write_allows_admin_browser_session(monkeypatch, path, request_method):
+    async def call_next(_request):
+        return Response("font mutation reached", status_code=200)
+
+    response = _dispatch_with_principal(
+        monkeypatch,
+        method=request_method,
+        path=path,
+        principal=AuthPrincipal(
+            user_id=uuid.uuid4(),
+            username="admin",
+            is_admin=True,
+            method="jwt",
+        ),
+        call_next=call_next,
+    )
+
+    assert response.status_code == 200
+    assert response.body == b"font mutation reached"
+
+
+def test_unlisted_fonts_routes_stay_available_to_normal_users(monkeypatch):
+    async def call_next(_request):
+        return Response("fonts list reached", status_code=200)
+
+    response = _dispatch_with_principal(
+        monkeypatch,
+        method="GET",
+        path="/api/v1/ppt/fonts/list",
+        principal=AuthPrincipal(
+            user_id=uuid.uuid4(),
+            username="normal-user",
+            is_admin=False,
+            method="jwt",
+        ),
+        call_next=call_next,
+    )
+
+    assert response.status_code == 200
+    assert response.body == b"fonts list reached"
