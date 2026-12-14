@@ -7,6 +7,9 @@ import {
 
 export const HTML_TEXT_WIDTH_ATTR = "presentonHtmlTextWidth";
 export const HTML_TEXT_HEIGHT_ATTR = "presentonHtmlTextHeight";
+// Autofit font scale computed by the Konva node (see text-autofit.ts).
+export const HTML_TEXT_FIT_SCALE_ATTR = "presentonHtmlTextFitScale";
+export const HTML_TEXT_FIT_SCALE_VAR = "--presenton-text-fit";
 
 export function shouldRenderTextElementAsHtml(element: RawElement) {
   const type = readString(element.type);

@@ -33,6 +33,8 @@ import type { Font, TextRun } from "@/components/slide-editor/types";
 import { withHash } from "@/components/slide-editor/utils/color";
 import { renderMathHtml } from "@/lib/math";
 import {
+  HTML_TEXT_FIT_SCALE_ATTR,
+  HTML_TEXT_FIT_SCALE_VAR,
   HTML_TEXT_HEIGHT_ATTR,
   HTML_TEXT_WIDTH_ATTR,
   shouldRenderTextElementAsHtml,
@@ -80,8 +82,17 @@ function StaticHtmlTextLayerComponent({
         );
         htmlElement.style.display =
           editingKey === key || !konvaNode.isVisible() ? "none" : "flex";
+        const fitScale = konvaNode.getAttr(HTML_TEXT_FIT_SCALE_ATTR);
         htmlElement.style.width = `${width}px`;
         htmlElement.style.height = `${height}px`;
+        htmlElement.style.setProperty(
+          HTML_TEXT_FIT_SCALE_VAR,
+          String(
+            typeof fitScale === "number" && fitScale > 0 && fitScale <= 1
+              ? fitScale
+              : 1,
+          ),
+        );
         htmlElement.style.opacity = String(konvaNode.getAbsoluteOpacity());
         htmlElement.style.transform = `matrix(${matrix.join(",")})`;
       });
@@ -178,11 +189,11 @@ function StaticHtmlTextElement({
               : "flex-start",
         color: withHash(baseFont.color, "#111827"),
         fontFamily: cssFontFamilyStack(baseFont.family ?? "Arial"),
-        fontSize: baseFont.size ?? 18,
+        fontSize: fitted(baseFont.size ?? 18),
         fontWeight: baseFont.bold ? 700 : 400,
         fontStyle: baseFont.italic ? "italic" : "normal",
-        lineHeight: `${rootLineHeight}px`,
-        letterSpacing: baseFont.letter_spacing ?? 0,
+        lineHeight: fitted(rootLineHeight),
+        letterSpacing: fitted(baseFont.letter_spacing ?? 0),
         textAlign: horizontal as CSSProperties["textAlign"],
         textDecoration: baseFont.underline ? "underline" : "none",
         textShadow: cssTextShadow(element),
@@ -227,11 +238,11 @@ function StaticHtmlTextRun({
   const style: CSSProperties = {
     color: withHash(font.color, "#111827"),
     fontFamily: cssFontFamilyStack(font.family ?? "Arial"),
-    fontSize: font.size ?? 18,
+    fontSize: fitted(font.size ?? 18),
     fontWeight: font.bold ? 700 : 400,
     fontStyle: font.italic ? "italic" : "normal",
     lineHeight: font.line_height ?? 1.15,
-    letterSpacing: font.letter_spacing ?? 0,
+    letterSpacing: fitted(font.letter_spacing ?? 0),
     opacity: font.opacity ?? 1,
     textDecoration: font.underline ? "underline" : "none",
   };
@@ -327,6 +338,11 @@ function hexWithOpacity(color: string, opacity: number) {
   const green = Number.parseInt(hex.slice(2, 4), 16);
   const blue = Number.parseInt(hex.slice(4, 6), 16);
   return `rgba(${red}, ${green}, ${blue}, ${opacity})`;
+}
+
+// Pixel length scaled by the autofit factor the layer sets on each element.
+function fitted(pixels: number) {
+  return `calc(${pixels}px * var(${HTML_TEXT_FIT_SCALE_VAR}, 1))`;
 }
 
 function readFiniteDimension(value: unknown, fallback: number) {
