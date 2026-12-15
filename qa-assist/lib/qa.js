@@ -19,7 +19,7 @@ import encoding from "k6/encoding";
 import exec from "k6/execution";
 import http from "k6/http";
 
-export const VERSION = "0.2.0";
+export const VERSION = "0.3.0";
 
 const E = __ENV;
 const RUN_DIR = E.QA_RUN_DIR || ".";
@@ -201,6 +201,11 @@ class QaStepFailed extends Error {
  *               screenshot against it; scripted assertions inside `fn` are what pass/fail the step.
  *   screenshot  true (default: the viewport) | false | "full" (the whole page)
  *   soft        true: a failure is recorded but the flow continues (not with run --fail-fast)
+ *   skip        a reason: the step is recorded as skipped and `fn` doesn't run; the flow goes on.
+ *               For a build-only reuse switch: `QA_REUSE_<THING>=<id>` (`qa-assist run --only <id>
+ *               --env QA_REUSE_DECK=<id>`) skips the steps that create the costly item, e.g.
+ *               `{ skip: REUSE && "reusing deck " + REUSE }`, and a `setup:` step opens it instead.
+ *               (`skip()` inside a step skips the whole flow: that's for a missing key or feature.)
  */
 export async function step(name, fn, opts = {}) {
   const s = current;
@@ -209,6 +214,10 @@ export async function step(name, fn, opts = {}) {
   s.console = [];
   s.failed = [];
   emit("step-start", { index, name, expect: opts.expect });
+  if (opts.skip) {
+    emit("step", { index, name, status: "skipped", error: String(opts.skip), ms: 0, expect: opts.expect });
+    return;
+  }
   const started = Date.now();
   let status = "passed";
   let error;

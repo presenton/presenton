@@ -34,3 +34,5 @@ requires: []
 
 ## Notes for the agent (optional)
 - Anything tricky: a modal to close first, a button that appears only after scrolling
+- Costly steps (a paid generation, a big upload): which steps create the costly item, so the script can
+  reuse it while it's being built (`QA_REUSE_<THING>=<id>`; never in the final recorded run or a QA run)
