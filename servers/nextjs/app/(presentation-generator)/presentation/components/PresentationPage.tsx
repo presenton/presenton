@@ -462,7 +462,8 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
     const theme = presentationData?.theme;
     if (!theme) return;
     const el = document.getElementById("presentation-slides-wrapper");
-    applyPresentationThemeToElement(el, theme);
+    // The wrapper holds the editor UI too; keep the deck font off it.
+    applyPresentationThemeToElement(el, theme, { applyFontFamily: false });
   }, [isPresentMode, presentationData?.theme]);
 
   const onSlideChange = (newSlide: number) => {

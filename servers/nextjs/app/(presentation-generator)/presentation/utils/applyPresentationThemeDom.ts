@@ -32,12 +32,29 @@ export function clearPresentationThemeFromElement(element: HTMLElement | null): 
 }
 
 /**
+ * Class for elements that hold slide content. It applies the deck font from
+ * `--body-font-family`; with no deck font set, the element inherits as usual.
+ */
+export const PRESENTATION_SLIDE_FONT_CLASS = "presentation-slide-font";
+
+type ApplyPresentationThemeOptions = {
+  /**
+   * Also set `font-family` on the element itself. Turn this off when the
+   * element wraps app UI (header, side panels, controls): the deck font then
+   * reaches only descendants marked with PRESENTATION_SLIDE_FONT_CLASS.
+   */
+  applyFontFamily?: boolean;
+};
+
+/**
  * Apply presentation theme CSS variables + font loading to a DOM subtree
- * (editor: #presentation-slides-wrapper, present: #presentation-mode-wrapper).
+ * (editor: #presentation-slides-wrapper, present: #presentation-mode-wrapper,
+ * export: the pdf-maker wrapper).
  */
 export function applyPresentationThemeToElement(
   element: HTMLElement | null,
   theme: unknown,
+  { applyFontFamily = true }: ApplyPresentationThemeOptions = {},
 ): void {
   if (!element) return;
   const normalizedTheme = normalizeTemplateTheme(theme);
@@ -66,7 +83,11 @@ export function applyPresentationThemeToElement(
   const textFont = normalizedTheme.fonts?.textFont;
   if (!textFont) return;
   useFontLoader({ [textFont.name]: textFont.url });
-  element.style.setProperty("font-family", `"${textFont.name}"`);
+  if (applyFontFamily) {
+    element.style.setProperty("font-family", `"${textFont.name}"`);
+  } else {
+    element.style.removeProperty("font-family");
+  }
   element.style.setProperty("--heading-font-family", `"${textFont.name}"`);
   element.style.setProperty("--body-font-family", `"${textFont.name}"`);
 }
