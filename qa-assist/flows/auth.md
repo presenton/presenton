@@ -1,14 +1,14 @@
 ---
 id: auth
 title: Sign-in rejects a wrong password, accepts the right one, and sign-out locks the app again
-tags: [auth, smoke]
-requires: [QA_USER, QA_PASSWORD]
+tags: [free, smoke, auth]
+requires: []
 ---
 
 ## Steps
 1. Open / while signed out
-2. Sign in with QA_USER and a wrong password
-3. Sign in with QA_USER / QA_PASSWORD
+2. Sign in with the QA username and a wrong password
+3. Sign in with the QA username and password
 4. Go to /settings and click Sign out
 5. Open /dashboard directly
 
@@ -22,3 +22,6 @@ requires: [QA_USER, QA_PASSWORD]
 ## Watch for
 - A wrong password that signs in anyway, or a generic "something went wrong" instead of a credentials error
 - After sign-out, any page that still shows app data
+
+## Notes for the agent
+- Login: `AUTH_USERNAME` / `AUTH_PASSWORD`, else `qa-admin` / `qa-assist-local` (see `smoke`).

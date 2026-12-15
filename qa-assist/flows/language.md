@@ -1,8 +1,8 @@
 ---
 id: language
 title: Switching the UI language works, survives a reload, and Arabic switches the layout to right-to-left
-tags: [i18n]
-requires: [QA_USER, QA_PASSWORD]
+tags: [free, i18n]
+requires: []
 ---
 
 ## Steps
@@ -23,4 +23,5 @@ requires: [QA_USER, QA_PASSWORD]
 - In Arabic: clipped or overlapping text, icons pointing the wrong way, controls that stay left-aligned
 
 ## Notes for the agent
-- Leave the UI in English at the end so other flows aren't affected.
+- Login: `AUTH_USERNAME` / `AUTH_PASSWORD`, else `qa-admin` / `qa-assist-local` (see `smoke`).
+- Leave the UI in English at the end so other flows aren't affected, even when a step fails.
