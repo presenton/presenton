@@ -155,3 +155,12 @@ and every page except /settings bounces back there; flows that need the app say 
 - Restarting the app by hand (`docker compose restart production` typed in the agent's shell) is blocked for
   unattended runs by the Hermes approval policy. `settings-restart` doesn't need that: its `restart: before`
   makes `qa-assist run` run `app.restart` itself.
+- **settings-restart is skipped when settings-persistence fails** (`after:`), and settings-persistence fails
+  as long as the Custom model ID bug is open. To still check the restart: run the pair (it saves the
+  settings), then `qa-assist run --only settings-restart --skip-start` on its own (with
+  `COMPOSE_PROJECT_NAME=presenton` from a worktree); the restart runs and app-start.log /app.log show it.
+- settings-persistence ends with a `setup:` API check that the saved config still works for the paid flows
+  (custom text model + key, Pexels + key, image generation on, `OPENAI_COMPAT_IMAGE_MODEL` and its key
+  unchanged). Saving the Pexels choice keeps the FLUX image model fields.
+- Known findings these flows hit (Dec 2026): Custom model ID box missing after reload/restart (major), and
+  `corrupt.pdf` → decompose HTTP 500 with a generic message, no file name (major).
