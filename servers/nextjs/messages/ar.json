@@ -402,7 +402,9 @@
       "unsupportedTitle": "بعض الملفات غير مدعومة",
       "unsupportedBody": "المدعوم: Word وPowerPoint والجداول الممتدة وPDF/TXT وملفات الصور.",
       "limitTitle": "تم بلوغ الحد الأقصى للملفات",
-      "limitBody": "يمكنك رفع {count} مستندات كحد أقصى.",
+      "limitBody": "يمكنك إرفاق {count, plural, one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}} كحد أقصى. {dropped, plural, one {لم يُضف ملف واحد.} two {لم يُضف ملفان.} few {لم تُضف # ملفات.} many {لم يُضف # ملفًا.} other {لم يُضف # ملف.}}",
+      "duplicateTitle": "مرفق بالفعل",
+      "duplicateBody": "تم تخطي الملفات الموجودة بالفعل في القائمة.",
       "selectedTitle": "تم اختيار الملفات",
       "selectedBody": "{count, plural, zero {لم تُضف ملفات.} one {أُضيف ملف واحد.} two {أُضيف ملفان.} few {أُضيفت # ملفات.} many {أُضيف # ملفًا.} other {أُضيف # ملف.}}"
     },

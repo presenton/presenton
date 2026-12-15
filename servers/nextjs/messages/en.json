@@ -402,7 +402,9 @@
       "unsupportedTitle": "Some files are not supported",
       "unsupportedBody": "Supported: Word, PowerPoint, spreadsheets, PDF/TXT, and image files.",
       "limitTitle": "Maximum file limit reached",
-      "limitBody": "You can upload up to {count} documents only.",
+      "limitBody": "You can attach up to {count, plural, one {# file} other {# files}}. {dropped, plural, one {# file wasn't added.} other {# files weren't added.}}",
+      "duplicateTitle": "Already attached",
+      "duplicateBody": "Files that are already in the list were skipped.",
       "selectedTitle": "Files selected",
       "selectedBody": "{count, plural, one {# file has been added.} other {# files have been added.}}"
     },

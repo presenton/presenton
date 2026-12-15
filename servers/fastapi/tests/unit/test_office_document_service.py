@@ -49,5 +49,74 @@ def test_rejects_legacy_binary_office_formats(tmp_path):
     path = tmp_path / "legacy.ppt"
     path.write_bytes(b"legacy")
 
-    with pytest.raises(OfficeDocumentError, match="external office conversion engine"):
+    with pytest.raises(OfficeDocumentError) as exc:
+        extract_office_document_text(str(path))
+
+    assert str(exc.value) == (
+        "legacy.ppt is an old PowerPoint .ppt file, which isn't supported. "
+        "Save it as .pptx (or PDF) and upload it again."
+    )
+
+
+def test_rejects_legacy_word_doc_in_plain_words(tmp_path):
+    path = tmp_path / "legacy.doc"
+    path.write_bytes(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1")
+
+    with pytest.raises(OfficeDocumentError) as exc:
+        extract_office_document_text(str(path))
+
+    message = str(exc.value)
+    assert "old Word .doc file" in message
+    assert "Save it as .docx (or PDF)" in message
+    assert "OOXML" not in message
+
+
+@pytest.mark.parametrize(
+    ("name", "content", "label"),
+    [
+        ("notes.docx", b"not a zip archive", "Word document"),
+        ("deck.pptx", b"", "PowerPoint presentation"),
+        ("sheet.xlsx", b"PK\x03\x04truncated", "Excel spreadsheet"),
+    ],
+)
+def test_rejects_damaged_office_files_with_file_name(tmp_path, name, content, label):
+    path = tmp_path / name
+    path.write_bytes(content)
+
+    with pytest.raises(OfficeDocumentError) as exc:
+        extract_office_document_text(str(path))
+
+    assert str(exc.value) == (
+        f"Couldn't read {name}: the file is damaged or isn't a valid {label}."
+    )
+
+
+def test_rejects_office_archive_missing_main_part(tmp_path):
+    path = tmp_path / "empty.docx"
+    _write_zip(path, {"docProps/app.xml": "<Properties/>"})
+
+    with pytest.raises(OfficeDocumentError, match="empty.docx: the file is damaged"):
+        extract_office_document_text(str(path))
+
+
+def test_rejects_office_archive_with_malformed_xml(tmp_path):
+    path = tmp_path / "bad.docx"
+    _write_zip(path, {"word/document.xml": "<w:document><unclosed>"})
+
+    with pytest.raises(OfficeDocumentError, match="bad.docx: the file is damaged"):
+        extract_office_document_text(str(path))
+
+
+def test_damaged_archive_with_unsupported_zip_header_is_reported_as_damaged(
+    tmp_path, monkeypatch
+):
+    path = tmp_path / "odd.xlsx"
+    _write_zip(path, {"xl/worksheets/sheet1.xml": "<worksheet/>"})
+
+    def fail_read(*_args, **_kwargs):
+        raise NotImplementedError("zip file version 19.9")
+
+    monkeypatch.setattr(zipfile.ZipFile, "read", fail_read)
+
+    with pytest.raises(OfficeDocumentError, match="odd.xlsx: the file is damaged"):
         extract_office_document_text(str(path))
