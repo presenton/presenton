@@ -115,7 +115,9 @@ def get_system_prompt(
 
     slide_outline_structure = (
         "Each slide content:\n"
-        "   - Must have a ## title.\n"
+        "   - Must have a ## title on its own first line, followed by a line break "
+        "(\\n) before the body. Put each paragraph, list item and table row on "
+        "its own line.\n"
         # "   - Must have content either in multiple bullet points or table or both.\n"
         "   - Must be in Markdown format.\n"
         "   - Don't use **bold** and __italic__ text.\n"

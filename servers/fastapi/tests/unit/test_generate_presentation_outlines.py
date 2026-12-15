@@ -93,6 +93,13 @@ def test_system_prompt_forbids_sources_in_outlines():
     assert 'Never refer to "this presentation"' in prompt
 
 
+def test_system_prompt_asks_for_line_breaks_in_slide_markdown():
+    prompt = outline_module.get_system_prompt()
+
+    assert "## title on its own first line, followed by a line break" in prompt
+    assert "each paragraph, list item and table row on its own line" in prompt
+
+
 def test_system_prompt_requires_content_only_outlines_for_visual_instructions():
     prompt = outline_module.get_system_prompt()
 
