@@ -1,0 +1,31 @@
+{
+  "cli": "qa-assist",
+  "app": {
+    "baseUrl": "http://localhost:5001",
+    "start": "docker compose up -d --build production",
+    "stop": "docker compose stop production",
+    "restart": "docker compose restart production",
+    "cwd": "..",
+    "healthPath": "/api/v1/auth/status",
+    "startTimeoutSec": 1800,
+    "logs": "docker compose logs --no-color --since 30m production"
+  },
+  "browser": {
+    "viewport": {
+      "width": 1366,
+      "height": 900
+    },
+    "executablePath": "",
+    "headed": true
+  },
+  "maskSelectors": [],
+  "ignoreRequests": [
+    "/favicon.ico"
+  ],
+  "redactEnv": [],
+  "flowTimeout": "15m",
+  "load": {
+    "vus": 5,
+    "duration": "1m"
+  }
+}
