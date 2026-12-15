@@ -851,7 +851,9 @@
       "duplicatedTitle": "تم نسخ العرض التقديمي",
       "duplicatedBody": "أُضيفت نسخة إلى لوحة التحكم.",
       "duplicateErrorTitle": "تعذّر نسخ العرض التقديمي",
-      "duplicateErrorBody": "حدث خطأ أثناء نسخ العرض التقديمي."
+      "duplicateErrorBody": "حدث خطأ أثناء نسخ العرض التقديمي.",
+      "modeSmart": "ذكي",
+      "modeStandard": "قياسي"
     },
     "legacy": {
       "title": "عروض تقديمية قديمة",

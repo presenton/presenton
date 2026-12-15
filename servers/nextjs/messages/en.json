@@ -851,7 +851,9 @@
       "duplicatedTitle": "Presentation duplicated",
       "duplicatedBody": "A copy was added to your dashboard.",
       "duplicateErrorTitle": "Could not duplicate presentation",
-      "duplicateErrorBody": "Something went wrong while duplicating the presentation."
+      "duplicateErrorBody": "Something went wrong while duplicating the presentation.",
+      "modeSmart": "Smart",
+      "modeStandard": "Standard"
     },
     "legacy": {
       "title": "Legacy Presentation",
