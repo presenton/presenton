@@ -22,6 +22,7 @@ test("plain PPTX: slide preview renders all 3 slides (no LLM)", async ({ request
   const preview = await previewTemplate(request, PPTX);
   expect(preview.slide_image_urls).toHaveLength(3);
   expect(preview.modified_pptx_url).toBeTruthy();
+  expect(preview.fonts, "an Arial-only deck needs no font assets").toEqual({});
   const pptx = await inspectPptx(await download(request, preview.modified_pptx_url));
   expect(pptx.slideCount).toBe(3);
 });

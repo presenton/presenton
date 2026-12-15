@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -26,7 +27,11 @@ const hasPatrick = (names: Iterable<string>) => [...names].some((n) => n.include
 test("custom-font PPTX: preview accepts the uploaded font and keeps it (no LLM)", async ({ request }) => {
   const preview = await previewTemplate(request, PPTX, FONT);
   expect(preview.slide_image_urls).toHaveLength(3);
-  expect(hasPatrick(Object.keys(preview.fonts)), `preview fonts: ${JSON.stringify(preview.fonts)}`).toBe(true);
+  // The uploaded file is registered under the original_font_names value and served from /app_data/fonts/.
+  // (Without the upload the server resolves the family itself, as "Patrick Hand Regular".)
+  const fontUrl = preview.fonts[FONT.originalName];
+  expect(fontUrl, `preview fonts: ${JSON.stringify(preview.fonts)}`).toMatch(/^\/app_data\/fonts\/.+\.ttf$/);
+  expect((await download(request, fontUrl)).equals(readFileSync(FONT.file)), "served font = uploaded file").toBe(true);
   const pptx = await inspectPptx(await download(request, preview.modified_pptx_url));
   expect(hasPatrick(pptx.fontNames), `modified PPTX fonts: ${[...pptx.fontNames]}`).toBe(true);
 });
