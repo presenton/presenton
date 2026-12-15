@@ -125,6 +125,41 @@ def test_normalize_font_family_name_preserves_width_tokens():
     )
 
 
+def test_normalize_font_family_name_keeps_roman_in_times_new_roman():
+    normalize = pptx_font_utils.normalize_font_family_name
+    assert normalize("Times New Roman") == "Times New Roman"
+    assert normalize("Times New Roman Bold") == "Times New Roman"
+    assert normalize("TimesNewRoman-Italic") == "Times New Roman"
+    assert normalize("Helvetica Neue Roman") == "Helvetica Neue"
+
+
+def test_system_font_substitutes_resolve_to_packaged_fonts():
+    for font_name in pptx_font_utils._SYSTEM_FONT_SUBSTITUTES:
+        assert pptx_font_utils.get_system_font_substitute(font_name), font_name
+
+
+def test_system_font_substitutes_keep_the_kind_of_font():
+    substitute = pptx_font_utils.get_system_font_substitute
+    assert substitute("Arial") == (
+        "Roboto",
+        "/vendor/fonts/sans_serif/roboto/Roboto[wdth,wght].ttf",
+    )
+    assert substitute("Helvetica Neue Light")[0] == "Roboto"
+    assert substitute("Calibri")[1].startswith("/vendor/fonts/sans_serif/")
+    assert substitute("Segoe UI")[1].startswith("/vendor/fonts/sans_serif/")
+    assert substitute("Times New Roman")[1].startswith("/vendor/fonts/serif/")
+    assert substitute("Georgia")[1].startswith("/vendor/fonts/serif/")
+    assert substitute("Cambria")[1].startswith("/vendor/fonts/serif/")
+    assert substitute("Courier New")[1].startswith("/vendor/fonts/monospace/")
+    assert substitute("Consolas")[1].startswith("/vendor/fonts/monospace/")
+    assert substitute("Chilanka") is None
+    # Catalog fonts resolve to themselves; substitutes only fill the gaps.
+    assert pptx_font_utils.resolve_font_asset_url("Open Sans") == (
+        "/vendor/fonts/sans_serif/opensans/OpenSans[wdth,wght].ttf"
+    )
+    assert pptx_font_utils.resolve_font_asset_url("Chilanka") is None
+
+
 def test_extract_font_from_eot_uses_header_font_data_offset(tmp_path):
     embedded_font = b"\x00\x01\x00\x00valid-font-data"
     header_body = b"metadata-before-font\x00\x01\x00\x00not-the-font"
@@ -1301,6 +1336,88 @@ def test_get_available_and_unavailable_fonts_for_pptx_preserves_variants_for_loc
             ["regular", "bold", "italic"],
         )
     ]
+
+
+def test_get_available_and_unavailable_fonts_for_pptx_substitutes_common_system_fonts(
+    monkeypatch,
+):
+    async def fake_to_thread(func, *args, **kwargs):
+        return func(*args, **kwargs)
+
+    monkeypatch.setattr(pptx_font_utils.asyncio, "to_thread", fake_to_thread)
+    monkeypatch.setattr(
+        pptx_font_utils,
+        "extract_raw_fonts_and_embedded_details",
+        lambda pptx_path, temp_dir: (
+            {"Arial", "Calibri", "Times New Roman", "Courier New", "Chilanka"},
+            [],
+            [],
+        ),
+    )
+    monkeypatch.setattr(
+        pptx_font_utils,
+        "extract_used_font_variants_from_pptx",
+        lambda pptx_path: {
+            "Arial": {"regular", "bold"},
+            "Calibri": {"regular"},
+            "Times New Roman": {"regular"},
+            "Courier New": {"regular"},
+            "Chilanka": {"regular"},
+        },
+    )
+
+    available_fonts, unavailable_fonts = asyncio.run(
+        pptx_font_utils.get_available_and_unavailable_fonts_for_pptx(
+            "presentation.pptx", "/tmp"
+        )
+    )
+
+    assert available_fonts == [
+        (
+            "Arial",
+            "/vendor/fonts/sans_serif/roboto/Roboto[wdth,wght].ttf",
+            ["regular", "bold"],
+        ),
+        (
+            "Calibri",
+            "/vendor/fonts/sans_serif/sourcesans3/SourceSans3[wght].ttf",
+            ["regular"],
+        ),
+        (
+            "Courier New",
+            "/vendor/fonts/monospace/cutivemono/CutiveMono-Regular.ttf",
+            ["regular"],
+        ),
+        (
+            "Times New Roman",
+            "/vendor/fonts/serif/newsreader/Newsreader[opsz,wght].ttf",
+            ["regular"],
+        ),
+    ]
+    assert unavailable_fonts == [("Chilanka", None, ["regular"])]
+
+
+@pytest.mark.anyio
+async def test_preview_fonts_serve_system_fonts_from_packaged_substitutes():
+    fonts = await fonts_and_slides_preview._build_upload_preview_font_urls(
+        raw_fonts={"Arial", "Times New Roman", "Open Sans", "Chilanka"},
+        found_embedded_fonts_with_url={},
+        font_mapping={},
+        custom_font_files=[],
+        font_upload_pairs=[],
+        original_font_names=[],
+        font_variant_mapping={},
+        variants_by_normalized_name={},
+        logger=DummyLogger(),
+    )
+
+    # Keyed by the deck's own font name so slides render with the substitute
+    # while the PPTX keeps naming the original font.
+    assert fonts == {
+        "Arial": "/vendor/fonts/sans_serif/roboto/Roboto[wdth,wght].ttf",
+        "Times New Roman": "/vendor/fonts/serif/newsreader/Newsreader[opsz,wght].ttf",
+        "Open Sans": "/vendor/fonts/sans_serif/opensans/OpenSans[wdth,wght].ttf",
+    }
 
 
 def test_get_available_and_unavailable_fonts_for_pptx_is_variant_aware(
