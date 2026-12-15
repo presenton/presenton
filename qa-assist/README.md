@@ -24,5 +24,5 @@ points at the newest) with `summary.md`, `findings.json` and all evidence. Exit 
 
 ## With an agent
 
-Say: *"Use the presenton-qa-assist skill to QA this branch."* Hermes needs `hermes skills trust` once in the repo.
+Say: *"Use the presenton-qa-assist skill to QA this branch."* Hermes needs `hermes skills trust <repo root>` once (pass the path: in a git worktree the bare command fails with "Not inside a git checkout").
 For agents without skills support: *"Read qa-assist/skill/presenton-qa-assist/SKILL.md and follow it."*

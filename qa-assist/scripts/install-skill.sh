@@ -10,5 +10,5 @@ for dir in .agents/skills .claude/skills; do
   echo "linked $dir/presenton-qa-assist -> $SRC"
 done
 if command -v hermes >/dev/null; then
-  echo "Hermes: run 'hermes skills trust' in $ROOT once (project skills load only in trusted repos)."
+  echo "Hermes: run 'hermes skills trust $ROOT' once (project skills load only in trusted repos; pass the path, as a git worktree is not detected without it)."
 fi
