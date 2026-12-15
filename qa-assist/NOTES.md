@@ -88,3 +88,29 @@ and every page except /settings bounces back there; flows that need the app say 
   because the masker matches inputs whose attributes contain "key" (keyword); that's the masker, not the app.
 - Every page logs a 404 for `GET /tailwindcss/theme` (the runtime Tailwind `@import "tailwindcss/theme"` in `lib/tailwind-browser.ts`); reported as a minor finding, ignore it when judging.
 - /admin: users table `table[aria-label="User accounts"]`.
+
+## Settings and documents (settings-persistence, settings-restart, documents-extract)
+
+- Settings provider pickers are cmdk popovers: text provider = the button after the label "Select Text
+  Provider", image provider = `button[role="combobox"]` after "Select Image Provider"; search box placeholder
+  "Search provider...", options by role `option`. Custom (OpenAI-compatible) fields: placeholders "Enter your
+  Custom LLM API Key" and "OpenAI-compatible URL"; Pexels key "Enter your Pexels API Key".
+- The "Custom model ID" box (`CreatableModelInput`) only renders after "Check models" (`modelsChecked`, reset
+  on mount), so after a reload it's gone until you click it again (finding). Model typed in the popover
+  search ("Search or enter a model ID...") is picked via the option `Use "<model>"`.
+- Advanced: `details > summary` "Advanced text-provider settings", then the checkbox labelled "Use the
+  selected model's maximum output limit" (saved as `LLM_GENERATION_PROFILE: "model_max"`).
+- `GET /api/user-config` with the admin session returns the saved config (keys included): compare only
+  non-secret fields and never `note()` a key. Header pill under "Settings" shows "Custom (<model>) · Pexels ·
+  …"; the masker blacks out key inputs in screenshots.
+- `soft: true` steps record a failure but don't fail the flow or the gate (lib/qa.js): `documents-extract`
+  collects soft failures and fails a last "every check passed" step. Copy that pattern.
+- /upload: max 8 attached files (`MAX_SUPPORTED_FILES`, toast "Maximum file limit reached"). With documents
+  attached, "Auto (English)" is refused with a "Language required" toast before any upload: pick
+  `[role="option"][data-value="English"]` in `[data-testid="language-select"]` first. Generate button:
+  role button "Generate presentation"; file input `[data-testid="file-upload-input"]`, listed files
+  `[data-testid="attached-file-item"]`.
+- Extraction via API with the browser session: multipart `files` parts built by hand (k6 object bodies can't
+  repeat a field), `/api/v1/ppt/files/decompose`, `/api/read-file`. All small fixtures take < 3 s, OCR included.
+- Restarting the app (`docker compose restart production`) is blocked for unattended runs by the Hermes
+  approval policy; settings-restart then needs a person to restart between the two runs.
