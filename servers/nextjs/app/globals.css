@@ -32,6 +32,13 @@ body {
   font-family: var(--font-manrope), var(--font-syne), sans-serif;
 }
 
+/* Deck font, scoped to slide content. Set by applyPresentationThemeToElement;
+   when the variable is unset the declaration is invalid and the element
+   inherits its parent's font. */
+.presentation-slide-font {
+  font-family: var(--body-font-family);
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;

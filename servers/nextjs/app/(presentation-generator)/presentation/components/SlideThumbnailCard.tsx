@@ -3,6 +3,7 @@ import type { Slide } from "../../types/slide";
 import { useNearViewport } from "@/app/hooks/useNearViewport";
 import { V1ContentRender } from "../../components/V1ContentRender";
 import SmartHtmlSlide from "../../components/SmartHtmlSlide";
+import { PRESENTATION_SLIDE_FONT_CLASS } from "../utils/applyPresentationThemeDom";
 import {
   shouldRenderTemplateV2HtmlPreview,
   TemplateV2HtmlSlidePreview,
@@ -79,7 +80,7 @@ const SlideThumbnailCardComponent = forwardRef<
         </p>
 
         <div
-          className={`relative h-[62px] w-[110px] shrink-0 overflow-hidden rounded-[4px] bg-white transition-[border-color,box-shadow] duration-200 ${
+          className={`${PRESENTATION_SLIDE_FONT_CLASS} relative h-[62px] w-[110px] shrink-0 overflow-hidden rounded-[4px] bg-white transition-[border-color,box-shadow] duration-200 ${
             selected
               ? "border-2 border-[#7A5AF8] shadow-[0_0_0_3px_rgba(122,90,248,0.16)]"
               : "border border-[#EDEEEF]"
