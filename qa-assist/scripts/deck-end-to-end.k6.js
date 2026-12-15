@@ -54,8 +54,9 @@ const textKeyInput = (page) => page.getByPlaceholder("Enter your Custom LLM API 
 const customUrlInput = (page) => page.getByPlaceholder("OpenAI-compatible URL");
 const imageKeyInput = (page) => page.getByPlaceholder("Key for your image endpoint");
 const imageUrlInput = (page) => page.getByPlaceholder("Base URL (include /v1)");
+// The picker trigger directly follows the label (CreatableModelInput) or sits in the next div (older builds).
 const imageModelButton = (page) =>
-  page.locator('//label[normalize-space()="Select image model"]/following-sibling::div[1]//button[@role="combobox"]');
+  page.locator('//label[normalize-space()="Select image model"]/following::button[@role="combobox"][1]');
 // Shown instead of the list when the endpoint lists no models (ImageProvider.tsx:443).
 const imageModelInput = (page) => page.getByPlaceholder("e.g. gpt-image-2, gpt-image-1");
 // Header pill: "<text provider> (<model>) · <image provider> · <web search>".
@@ -285,8 +286,20 @@ export default flow("A user sets up an OpenAI-compatible text model and a FLUX.2
       note(`image model typed into the "Image model id" box (endpoint listed no models): ${IMAGE_MODEL}`);
     } else {
       await imageModelButton(page).click();
-      await page.getByPlaceholder("Search models...").fill(IMAGE_MODEL.split("/").pop());
-      const picked = await clickOption(page, IMAGE_MODEL).catch(() => false);
+      // Newer builds take any model id ("Use “<id>”"); older ones only search the endpoint's list.
+      const freeText = page.getByPlaceholder("Search or enter a model ID...");
+      const listOnly = page.getByPlaceholder("Search models...");
+      for (let end = Date.now() + 15000; Date.now() < end; await page.waitForTimeout(250)) {
+        if ((await freeText.isVisible().catch(() => false)) || (await listOnly.isVisible().catch(() => false))) break;
+      }
+      let picked = false;
+      if (await freeText.isVisible().catch(() => false)) {
+        await freeText.fill(IMAGE_MODEL);
+        picked = await clickOption(page, IMAGE_MODEL, `Use “${IMAGE_MODEL}”`).catch(() => false);
+      } else {
+        await listOnly.fill(IMAGE_MODEL.split("/").pop());
+        picked = await clickOption(page, IMAGE_MODEL).catch(() => false);
+      }
       if (!picked) {
         // The list has no free-text entry: a model the endpoint doesn't list can't be picked here.
         await page.keyboard.press("Escape");
