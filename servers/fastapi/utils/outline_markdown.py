@@ -50,7 +50,16 @@ _INLINE_BREAK_SPLIT = re.compile(r"\s{2,}|<br\s*/?>|\s(?=#{1,6}\s)", re.IGNORECA
 _TABLE_SEPARATOR = re.compile(r"\|(?:\s*:?-{3,}:?\s*\|)+")
 _BULLET = re.compile(r"(?:^|(?<=\s))([-*+•])\s+(?=\S)")
 _NUMBERED_ITEM = re.compile(r"(?:^|(?<=\s))(\d{1,2})[.)]\s+(?=\S)")
-_TRAILING_SEPARATORS = re.compile(r"[\s\-–—:;,|]+$")
+_TRAILING_SEPARATOR_CHARS = frozenset("-–—:;,|")
+
+
+def _strip_trailing_separators(text: str) -> str:
+    """Drop trailing whitespace and separator punctuation in linear time (a
+    `[...]+$` regex is quadratic on long runs of whitespace)."""
+    end = len(text)
+    while end and (text[end - 1].isspace() or text[end - 1] in _TRAILING_SEPARATOR_CHARS):
+        end -= 1
+    return text[:end]
 # "With only 3 slides, this would be too long. Instead use: ## ..." -- the
 # model talking about the task instead of writing the slide.
 _SLIDE_COUNT_COMMENTARY = re.compile(
@@ -206,7 +215,7 @@ def split_heading_line(text: str) -> tuple[str, str]:
         if repeated:
             rest = f"{repeated} {rest}"
 
-    heading = _TRAILING_SEPARATORS.sub("", heading.strip())
+    heading = _strip_trailing_separators(heading.strip())
     if not heading:
         return text, ""
     return heading, re.sub(r"^[—–]\s*", "", rest.strip())

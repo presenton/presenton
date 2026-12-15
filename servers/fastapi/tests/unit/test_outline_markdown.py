@@ -55,3 +55,18 @@ def test_restore_flattened_markdown_leaves_plain_paragraphs_alone():
     content = "Revenue grew 12% this quarter, from $4.2M to $4.5M."
 
     assert restore_flattened_markdown(content) == content
+
+
+
+def test_strip_trailing_separators_is_linear_and_matches_old_behaviour():
+    import time
+
+    from utils.outline_markdown import _strip_trailing_separators
+
+    assert _strip_trailing_separators("Q4 Review — | ") == "Q4 Review"
+    assert _strip_trailing_separators("Report:\t;,-") == "Report"
+    assert _strip_trailing_separators("Plain title") == "Plain title"
+    started = time.perf_counter()
+    _strip_trailing_separators("x" + "\t" * 200_000 + "x")
+    _strip_trailing_separators("x" + " -" * 100_000)
+    assert time.perf_counter() - started < 0.5
