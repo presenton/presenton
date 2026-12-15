@@ -44,6 +44,7 @@ import CreatableModelInput from "@/components/CreatableModelInput";
 import AdvancedTextProviderSettings from "@/components/AdvancedTextProviderSettings";
 import { syncStoreAfterPresentonDisconnect } from "@/utils/storeHelpers";
 import { CodexModelCatalogProvider } from "@/components/CodexModelCatalog";
+import { shouldShowModelPicker } from "@/lib/provider-picker";
 
 interface OpenAIConfigProps {
   onInputChange: (value: string | boolean | number | string[], field: string) => void;
@@ -177,6 +178,7 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
     ];
   }, [availableModels, currentModel]);
   const providerDisplay = selectedProviderMeta?.label ?? selectedProvider;
+  const showModelPicker = shouldShowModelPicker(modelsChecked, currentModel);
   const providerApiKeyLabel =
     selectedProvider === "custom"
       ? t("text.customApiKey")
@@ -830,7 +832,7 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
           selectedProvider !== "presenton" &&
           selectedProvider !== "codex" &&
           selectedProvider !== "ollama" &&
-          modelsChecked ? (
+          showModelPicker ? (
             <div className="w-[262px]">
               <CreatableModelInput
                 value={currentModel}
