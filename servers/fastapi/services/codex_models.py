@@ -117,11 +117,6 @@ def validate_model(models: tuple[CodexModel, ...], model: str, config: dict[str,
     effort = str(config.get("LLM_REASONING_EFFORT") or "").strip().lower()
     if effort not in {"", "default"} and (effort not in SDK_REASONING_EFFORTS or effort not in metadata.supported_reasoning_levels):
         raise HTTPException(status_code=400, detail="The selected reasoning effort is not supported by this ChatGPT model and runtime.")
-    disabled = str(config.get("LLM_REASONING_MODE") or "").lower() == "disabled"
-    if disabled and metadata.supported_reasoning_levels and "none" not in metadata.supported_reasoning_levels:
-        raise HTTPException(status_code=400, detail="This ChatGPT model does not advertise a way to disable reasoning.")
-    if str(config.get("LLM_REASONING_MODE") or "").lower() == "enabled" and not any(level != "none" for level in metadata.supported_reasoning_levels):
-        raise HTTPException(status_code=400, detail="Reasoning support for this ChatGPT model is unknown.")
     if config.get("LLM_REASONING_BUDGET_TOKENS") not in (None, "", "0", 0):
         raise HTTPException(status_code=400, detail="ChatGPT uses reasoning effort, not a reasoning token budget.")
     if config.get("LLM_CONTEXT_WINDOW") not in (None, ""):

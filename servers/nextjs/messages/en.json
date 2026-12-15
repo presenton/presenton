@@ -1035,7 +1035,6 @@
         "codexSavedOutputLimit": "A model-maximum override is saved. Enter a manual limit or reset advanced settings to remove it.",
         "savedEffortUnavailable": "{effort} (saved, unavailable)",
         "codexReasoningEffortWarning": "The saved reasoning effort cannot be verified for this model. Choose a supported effort or reset advanced settings.",
-        "codexReasoningModeWarning": "A reasoning-mode override is saved. ChatGPT advertises reasoning effort levels. Reset advanced settings to use its default mode.",
         "reasoningModeOptions": {
           "modelDefault": "Model default",
           "on": "On",

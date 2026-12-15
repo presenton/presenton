@@ -1034,7 +1034,6 @@
         "codexSavedOutputLimit": "Eine Einstellung für das Modellmaximum ist gespeichert. Gib ein eigenes Limit ein oder setze die erweiterten Einstellungen zurück, um sie zu entfernen.",
         "savedEffortUnavailable": "{effort} (gespeichert, nicht verfügbar)",
         "codexReasoningEffortWarning": "Der gespeicherte Denkaufwand lässt sich für dieses Modell nicht überprüfen. Wähle eine unterstützte Stufe oder setze die erweiterten Einstellungen zurück.",
-        "codexReasoningModeWarning": "Ein abweichender Denkmodus ist gespeichert. ChatGPT unterstützt Stufen für den Denkaufwand. Setze die erweiterten Einstellungen zurück, um den Standardmodus zu verwenden.",
         "reasoningModeOptions": {
           "modelDefault": "Modellstandard",
           "on": "Ein",
