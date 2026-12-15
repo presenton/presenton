@@ -1,0 +1,26 @@
+{
+  "name": "presenton-qa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "stack:up": "bash scripts/stack-up.sh",
+    "stack:down": "bash scripts/stack-down.sh",
+    "test": "playwright test",
+    "test:api": "playwright test --project=api",
+    "test:ui": "playwright test --project=ui",
+    "typecheck": "tsc --noEmit",
+    "report": "node scripts/collect.mjs",
+    "load": "k6 run k6/smoke.js",
+    "judge": "node judge/judge.mjs",
+    "qa": "bash scripts/run-all.sh",
+    "qa:free": "bash scripts/run-all.sh --free",
+    "qa:full": "bash scripts/run-all.sh --judge --load"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.0.0",
+    "jszip": "^3.10.1",
+    "pdf-lib": "^1.17.1",
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+.env.qa
+!.env.qa.example
+.data/
+.state/
+reports/
+test-results/
+playwright-report/
