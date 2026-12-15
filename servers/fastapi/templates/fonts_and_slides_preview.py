@@ -966,6 +966,12 @@ def _font_detail_variant(font_detail: FontDetail, filename: str = "") -> str:
 
 
 def _font_variant_family_name(font_name: str, variant: str) -> str:
+    # The regular face carries the plain family name: decks, previews and
+    # exported PPTX text runs then name the real family, which is what
+    # PowerPoint matches (style comes from the b/i run attributes). Other
+    # variants keep a distinct name because each one maps to its own file.
+    if variant == "regular":
+        return font_name
     return _font_variant_display_name(font_name, variant)
 
 
@@ -978,6 +984,10 @@ def _actual_uploaded_font_name(
     variant: str,
     font_filename: str,
 ) -> str:
+    if variant == "regular" and detail.family_name:
+        family_name = normalize_font_family_name(detail.family_name)
+        if family_name:
+            return family_name
     if detail.full_name:
         return detail.full_name
     if detail.family_name:

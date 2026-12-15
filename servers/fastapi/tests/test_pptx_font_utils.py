@@ -1950,16 +1950,18 @@ async def test_uploaded_font_mapping_uses_original_variant_name_and_uploaded_act
         "Arial Bold",
         "Arial Regular",
     ]
+    # The regular face takes the plain family name; the bold file keeps a
+    # distinct name so it can map to its own font file.
     assert font_mapping == {
         "Arial Bold": "Calibri Bold",
-        "Arial Regular": "Calibri Regular",
+        "Arial Regular": "Calibri",
     }
     assert font_variant_mapping["Arial"] == {
         "bold": "Calibri Bold",
-        "regular": "Calibri Regular",
+        "regular": "Calibri",
     }
     assert font_variant_mapping["Arial Bold"] == {"bold": "Calibri Bold"}
-    assert font_variant_mapping["Arial Regular"] == {"regular": "Calibri Regular"}
+    assert font_variant_mapping["Arial Regular"] == {"regular": "Calibri"}
 
 
 @pytest.mark.anyio
@@ -2045,6 +2047,84 @@ async def test_direct_upload_keeps_different_replacement_font_family(
 
 
 @pytest.mark.anyio
+async def test_direct_upload_of_regular_face_uses_the_family_name(
+    monkeypatch,
+    tmp_path,
+):
+    # Chilanka-Regular.otf: family "Chilanka", full name "Chilanka Regular".
+    # Decks and exported PPTX runs must name the family, not "Chilanka Regular".
+    monkeypatch.setattr(
+        fonts_and_slides_preview.asyncio, "to_thread", _run_sync_in_test
+    )
+
+    def fake_get_font_details(path: str) -> pptx_font_utils.FontDetail:
+        return pptx_font_utils.FontDetail(
+            file=path,
+            size_bytes=123,
+            family_name="Chilanka",
+            full_name="Chilanka Regular",
+            postscript_name="Chilanka-Regular",
+            subfamily_name="Regular",
+            weight_class=400,
+        )
+
+    monkeypatch.setattr(
+        fonts_and_slides_preview,
+        "get_font_details",
+        fake_get_font_details,
+    )
+
+    for original_name in ("Chilanka Regular", "Chilanka"):
+        (
+            _custom_font_files,
+            font_mapping,
+            font_variant_mapping,
+        ) = await fonts_and_slides_preview._save_uploaded_fonts_to_temp(
+            [DummyUploadFile("Chilanka-Regular.otf")],
+            [original_name],
+            str(tmp_path),
+            DummyLogger(),
+        )
+
+        assert font_mapping == {original_name: "Chilanka"}
+        assert font_variant_mapping["Chilanka"] == {"regular": "Chilanka"}
+
+
+def test_replace_fonts_keeps_family_name_for_regular_upload(tmp_path):
+    pptx_path = tmp_path / "chilanka.pptx"
+    output_path = tmp_path / "chilanka-out.pptx"
+    with zipfile.ZipFile(pptx_path, "w") as archive:
+        archive.writestr(
+            "ppt/slides/slide1.xml",
+            """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"
+       xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld><p:spTree><p:sp><p:txBody><a:p>
+    <a:r><a:rPr><a:latin typeface="Chilanka"/></a:rPr><a:t>Regular</a:t></a:r>
+    <a:r><a:rPr b="1"><a:latin typeface="Chilanka"/></a:rPr><a:t>Bold</a:t></a:r>
+  </a:p></p:txBody></p:sp></p:spTree></p:cSld>
+</p:sld>
+""",
+        )
+
+    pptx_font_utils.replace_fonts_in_pptx(
+        str(pptx_path),
+        {"Chilanka Regular": "Chilanka"},
+        str(output_path),
+        font_variant_mapping={
+            "Chilanka Regular": {"regular": "Chilanka"},
+            "Chilanka": {"regular": "Chilanka"},
+        },
+    )
+
+    with zipfile.ZipFile(output_path, "r") as archive:
+        xml = archive.read("ppt/slides/slide1.xml").decode("utf-8")
+
+    assert xml.count('typeface="Chilanka"') == 2
+    assert "Chilanka Regular" not in xml
+
+
+@pytest.mark.anyio
 async def test_custom_uploads_skip_saved_font_lookup_for_exact_variant_names(
     monkeypatch,
     tmp_path,
@@ -2127,11 +2207,11 @@ async def test_custom_uploads_skip_saved_font_lookup_for_exact_variant_names(
     assert captured_candidates == []
     assert captured_replacement["font_mapping"] == {
         "Arial Bold": "Calibri Bold",
-        "Arial Regular": "Calibri Regular",
+        "Arial Regular": "Calibri",
     }
     assert captured_replacement["font_variant_mapping"]["Arial"] == {
         "bold": "Calibri Bold",
-        "regular": "Calibri Regular",
+        "regular": "Calibri",
     }
 
 
@@ -2236,15 +2316,15 @@ async def test_saved_font_uploads_are_used_for_missing_preview_fonts(
     )
 
     assert captured_candidates == ["Arial"]
-    assert captured_replacement["font_mapping"] == {"Arial": "Arial Regular"}
+    assert captured_replacement["font_mapping"] == {"Arial": "Arial"}
     assert captured_replacement["font_variant_mapping"]["Arial"] == {
-        "regular": "Arial Regular",
+        "regular": "Arial",
         "bold": "Arial Bold",
     }
     assert str(regular_path) in result[5]
     assert str(bold_path) in result[5]
     assert result[1] == {
-        "Arial Regular": "/app_data/fonts/Arial-Regular.ttf",
+        "Arial": "/app_data/fonts/Arial-Regular.ttf",
         "Arial Bold": "/app_data/fonts/Arial-Bold.ttf",
     }
 
