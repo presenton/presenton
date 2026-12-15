@@ -1,18 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronUp, Eye, EyeOff, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
+import CreatableModelInput from "@/components/CreatableModelInput";
+import { shouldShowModelPicker } from "@/lib/provider-picker";
 import { getApiErrorMessage, getApiUrl } from "@/utils/api";
 import { notify } from "@/components/ui/sonner";
 import { useTranslations } from "next-intl";
@@ -58,7 +49,6 @@ export default function OpenAICompatibleImageFields({
   const [models, setModels] = useState<string[]>([]);
   const [modelsLoading, setModelsLoading] = useState(false);
   const [modelsChecked, setModelsChecked] = useState(false);
-  const [openModelSelect, setOpenModelSelect] = useState(false);
   const [showApiKey, setShowApiKey] = useState(false);
   const skipUrlKeyResetOnce = useRef(true);
 
@@ -92,7 +82,11 @@ export default function OpenAICompatibleImageFields({
 
       if (response.ok) {
         const data = await response.json();
-        setModels(Array.isArray(data) ? data : []);
+        setModels(
+          Array.isArray(data)
+            ? data.filter((m): m is string => typeof m === "string")
+            : []
+        );
         setModelsChecked(true);
       } else {
         const message = await getApiErrorMessage(
@@ -151,6 +145,17 @@ export default function OpenAICompatibleImageFields({
         ))}
       </select>
     </div>
+  ) : null;
+  // The endpoint's list is a suggestion: any model ID can be typed (e.g. one the
+  // endpoint does not list), and a saved model shows without checking first.
+  const modelPicker = shouldShowModelPicker(modelsChecked, model) ? (
+    <CreatableModelInput
+      value={model}
+      options={models}
+      providerLabel={t("openaiImage.modelId")}
+      label={t("openaiImage.selectModel")}
+      onChange={onModelChange}
+    />
   ) : null;
   const openRouterShortcut = !baseUrl.trim() ? (
     <button
@@ -216,57 +221,7 @@ export default function OpenAICompatibleImageFields({
           )}
         </div>
 
-        {modelsChecked && models.length > 0 ? (
-          <div className="w-[222px]">
-            <div>
-              <label className="mb-3 block text-sm font-medium text-gray-700">{t("openaiImage.selectModel")}</label>
-              <div className="w-full">
-                <Popover open={openModelSelect} onOpenChange={setOpenModelSelect}>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      role="combobox"
-                      aria-expanded={openModelSelect}
-                      className="flex h-12 w-full justify-between rounded-lg border border-gray-300 px-4 py-4 outline-none transition-colors hover:border-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-                    >
-                      <span className="truncate text-sm font-medium text-gray-900">
-                        {model || "Select a model"}
-                      </span>
-                      <ChevronUp className="h-4 w-4 text-gray-500" />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="p-0" align="start" style={{ width: "var(--radix-popover-trigger-width)" }}>
-                    <Command>
-                      <CommandInput placeholder={t("openaiImage.searchModels")} />
-                      <CommandList>
-                        <CommandEmpty>No model found.</CommandEmpty>
-                        <CommandGroup>
-                          {models.map((m) => (
-                            <CommandItem
-                              key={m}
-                              value={m}
-                              onSelect={() => {
-                                onModelChange(m);
-                                setOpenModelSelect(false);
-                              }}
-                            >
-                              <Check className={cn("me-2 h-4 w-4", model === m ? "opacity-100" : "opacity-0")} />
-                              <div className="flex flex-1 flex-col space-y-1">
-                                <div className="flex items-center justify-between gap-2">
-                                  <span className="text-sm font-medium text-gray-900">{m}</span>
-                                </div>
-                              </div>
-                            </CommandItem>
-                          ))}
-                        </CommandGroup>
-                      </CommandList>
-                    </Command>
-                  </PopoverContent>
-                </Popover>
-              </div>
-            </div>
-          </div>
-        ) : null}
+        {modelPicker ? <div className="w-[222px]">{modelPicker}</div> : null}
         {sizeField ? <div className="w-[222px]">{sizeField}</div> : null}
       </div>
     );
@@ -343,70 +298,18 @@ export default function OpenAICompatibleImageFields({
         </div>
       )}
 
-      {modelsChecked && models.length === 0 && (
+      {modelPicker ? (
         <div className="mb-4">
-          <label className="mb-2 block text-sm font-medium text-gray-700">{t("openaiImage.modelId")}</label>
-          <div className="relative">
-            <input
-              type="text"
-              required
-              placeholder={t("openaiImage.modelIdPlaceholder")}
-              className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-              value={model}
-              onChange={(e) => onModelChange(e.target.value)}
-            />
-          </div>
+          {modelsChecked && models.length > 0 && (
+            <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3">
+              <p className="text-sm text-amber-800">
+                <strong>{t("openaiImage.important")}</strong> {t("openaiImage.importantBody")}
+              </p>
+            </div>
+          )}
+          {modelPicker}
         </div>
-      )}
-
-      {modelsChecked && models.length > 0 && (
-        <div className="mb-4">
-          <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3">
-            <p className="text-sm text-amber-800">
-              <strong>{t("openaiImage.important")}</strong> {t("openaiImage.importantBody")}
-            </p>
-          </div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">{t("openaiImage.selectModel")}</label>
-          <div className="w-full">
-            <Popover open={openModelSelect} onOpenChange={setOpenModelSelect}>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  role="combobox"
-                  aria-expanded={openModelSelect}
-                  className="flex h-12 w-full justify-between rounded-lg border border-gray-300 px-4 py-4 font-normal outline-none transition-colors hover:border-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-                >
-                  <span className="text-sm font-medium text-gray-900">{model || "Select a model"}</span>
-                  <ChevronUp className="h-4 w-4 text-gray-500" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="p-0" align="start" style={{ width: "var(--radix-popover-trigger-width)" }}>
-                <Command>
-                  <CommandInput placeholder={t("openaiImage.searchModels")} />
-                  <CommandList>
-                    <CommandEmpty>No model found.</CommandEmpty>
-                    <CommandGroup>
-                      {models.map((m, index) => (
-                        <CommandItem
-                          key={index}
-                          value={m}
-                          onSelect={(value) => {
-                            onModelChange(value);
-                            setOpenModelSelect(false);
-                          }}
-                        >
-                          <Check className={cn("me-2 h-4 w-4", model === m ? "opacity-100" : "opacity-0")} />
-                          <span className="text-sm font-medium text-gray-900">{m}</span>
-                        </CommandItem>
-                      ))}
-                    </CommandGroup>
-                  </CommandList>
-                </Command>
-              </PopoverContent>
-            </Popover>
-          </div>
-        </div>
-      )}
+      ) : null}
 
       {sizeField ? <div className="mb-4">{sizeField}</div> : null}
     </div>

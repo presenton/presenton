@@ -447,30 +447,12 @@ const ImageProvider = ({ llmConfig, setLlmConfig }: { llmConfig: LLMConfig, setL
                 llmConfig.IMAGE_PROVIDER === "openai_compatible" &&
                 openaiCompatListMeta.modelsChecked &&
                 openaiCompatListMeta.modelCount === 0 && (
-                    <>
-                        <div className="mb-4 rounded-lg border border-yellow-200 bg-yellow-50 p-3">
-                            <p className="text-sm text-yellow-800">
-                                {t('image.noModels')}
-                            </p>
-                        </div>
-                        <div className="flex w-full justify-end">
-                            <div className="w-[205px]">
-                                <label className="mb-2 block text-sm font-medium text-gray-700">{t('image.modelId')}</label>
-                                <input
-                                    type="text"
-                                    placeholder={t('image.modelIdPlaceholder')}
-                                    className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-                                    value={llmConfig.OPENAI_COMPAT_IMAGE_MODEL || ""}
-                                    onChange={(e) => {
-                                        setLlmConfig((prev: any) => ({
-                                            ...prev,
-                                            OPENAI_COMPAT_IMAGE_MODEL: e.target.value,
-                                        }));
-                                    }}
-                                />
-                            </div>
-                        </div>
-                    </>
+                    // The model box in OpenAICompatibleImageFields still accepts any model ID.
+                    <div className="mb-4 rounded-lg border border-yellow-200 bg-yellow-50 p-3">
+                        <p className="text-sm text-yellow-800">
+                            {t('image.noModels')}
+                        </p>
+                    </div>
                 )}
 
 
