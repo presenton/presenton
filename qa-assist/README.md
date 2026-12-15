@@ -19,8 +19,12 @@ judge** on the generated decks. An **agent** triages failures, reviews deck qual
 | Release / full | `bash qa-assist/scripts/run-all.sh --judge --load` |
 | One area | add `--only tests/api/document-*.spec.ts` |
 
-Add `--skip-build` to reuse the existing image. Each run writes `reports/runs/<date>-<sha>/` (`reports/latest`
-points at the newest) with `summary.md`, `findings.json` and all evidence. Exit code 0 means the gate is green.
+Add `--headed` to watch the UI tests in real browser windows (sets `QA_HEADED=1`; each action is slowed by
+`QA_SLOWMO` ms, default 300 when headed, 0 otherwise). Without `DISPLAY` set, run-all uses the desktop's
+Xwayland on `:0`. Add `--skip-build` to reuse the existing image. Each run writes `reports/runs/<date>-<sha>/` (`reports/latest`
+points at the newest) with `summary.md`, `findings.json` and all evidence: masked step screenshots of every UI
+test in `screens/`, slide images of every generated deck in `decks/<name>/pages/`, and `gallery.html` showing
+them all. Key and password fields are masked when a screenshot is taken. Exit code 0 means the gate is green.
 
 ## With an agent
 

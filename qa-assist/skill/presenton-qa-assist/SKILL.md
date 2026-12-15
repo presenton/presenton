@@ -21,12 +21,16 @@ All paths below are relative to the repo root unless they start with `<run dir>`
 | "quick / free / no spend" | `bash qa-assist/scripts/run-all.sh --free` |
 | "QA this branch" (default) | `bash qa-assist/scripts/run-all.sh --judge` |
 | "release QA / full" | `bash qa-assist/scripts/run-all.sh --judge --load` |
+| "watch / show me the browser" | add `--headed` (browser windows open on the desktop; see below) |
 | "only documents / templates / export…" | add `--only tests/api/document-*.spec.ts` (a Playwright file filter, relative to `qa-assist/`) |
 
 - Add `--skip-build` only when the user says the image is current, or nothing outside `qa-assist/` changed
   since the last build and `docker image inspect presenton-qa:local` succeeds (or `$QA_IMAGE` if set).
   Without it, the run rebuilds the Docker image from this checkout first.
 - `--free` sets `QA_RUN_PAID=0`: paid tests skip with a reason and there are no decks to judge.
+- `--headed` sets `QA_HEADED=1`: UI tests run in visible Chromium windows, slowed by `QA_SLOWMO` ms per
+  action (default 300). From a shell without `DISPLAY` it uses the desktop's Xwayland (`:0`, auth file
+  `/run/user/<uid>/.mutter-Xwaylandauth.*`). Combine it with any other flags.
 - If unsure about spending money on paid models, ask once. A standard run costs roughly 20 cheap
   generations, plus about 11 more for the document matrix unless `QA_RUN_DOC_MATRIX=0`.
 
@@ -76,7 +80,9 @@ In the run dir, read `summary.md` and `findings.json`. `findings.json` is
 (paths relative to the run dir), optional `detail`, and `newSinceLastRun` (set only when a previous run with
 the same paid flag exists). Note the `GATE`, the `Suggested verdict`, and every finding with
 `newSinceLastRun: true`. Other files: `run.json` (sha, branch, dirty, flags), `results.json` and `html/`
-(Playwright), `test-results/` (failure screenshots), `container.log`, `k6-summary.json`, `judge/`, `decks/`.
+(Playwright), `test-results/` (failure traces), `container.log`, `k6-summary.json`, `judge/`, `decks/`
+(`decks/<name>/pages/p-NN.png` slide images on every run), `screens/<spec>/<test>/NN-<label>.png` (masked
+step screenshots of every UI test) and `gallery.html` (all of them on one page; `summary.md` has the counts).
 
 ## 4. Triage every failed test (references/triage.md)
 
@@ -111,11 +117,13 @@ Use the `newSinceLastRun` flags. Call out regressions first. For things that got
 Copy `templates/report.md` (next to this file) to `<run dir>/report.md` and fill every section; write
 "not run" with the reason rather than deleting a section. Verdict: start from the suggested verdict and
 change it only with a stated reason (see the inconclusive rule in references/triage.md). Keep it factual,
-without praise or filler.
+without praise or filler. In `## Evidence`, pick 4–6 screenshots that show the run (failures first, then
+the login, settings, RTL and deck pages) and embed them by path relative to the run dir.
 
 ## 8. Reply to the user
 
-Reply with the verdict, the gate result, the top 3 findings, and the absolute path to `report.md`. Nothing else.
+Reply with the verdict, the gate result, the top 3 findings, and the absolute paths to `report.md` and
+`gallery.html` (in the run dir). Nothing else.
 
 ## Rules
 

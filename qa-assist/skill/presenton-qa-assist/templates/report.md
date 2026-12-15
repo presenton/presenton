@@ -5,6 +5,17 @@
 - Gate: {{GREEN | RED (n failed)}} · suggested verdict: {{from summary.md}}
 - **Verdict: {{GO | GO WITH ISSUES | NO-GO | INCONCLUSIVE}}**, because {{one sentence}}
 
+## Evidence
+
+All screenshots: [gallery.html](gallery.html) ({{n}} step screenshots, {{decks}} decks).
+
+![{{step, e.g. login error}}](screens/{{spec}}/{{test}}/{{NN-label}}.png)
+![{{step, e.g. settings after reload}}](screens/{{spec}}/{{test}}/{{NN-label}}.png)
+![{{step, e.g. ar RTL}}](screens/{{spec}}/{{test}}/{{NN-label}}.png)
+![{{deck slide}}](decks/{{name}}/pages/p-01.png)
+
+(4–6 images, failures first; paths relative to this report.)
+
 ## Gate (automated tests)
 
 {{passed}}/{{total}} passed, {{failed}} failed, {{skipped}} skipped. {{Skipped areas and why}}

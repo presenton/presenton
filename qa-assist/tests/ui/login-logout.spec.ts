@@ -24,7 +24,8 @@ test("login with wrong then right password, then sign out", async ({ page }) => 
   // Signed in: the gate goes away (dashboard, or onboarding when no provider is saved).
   await expect(signIn).toBeHidden({ timeout: 30_000 });
   await expect.poll(async () => (await page.request.get("/api/v1/auth/verify")).status()).toBe(200);
-  await page.waitForLoadState("networkidle");
+  // Evidence should show the app, not the "Loading Presenton..." splash.
+  await expect(page.getByText(en.loading.app, { exact: true })).toBeHidden({ timeout: 30_000 });
   await snap(page, "after login");
 
   await page.goto("/settings");

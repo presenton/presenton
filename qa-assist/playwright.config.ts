@@ -18,12 +18,13 @@ export default defineConfig({
   outputDir: path.join(env.runDir, "test-results"),
   // API traces would record PUT provider-settings bodies, which hold API keys.
   // QA_HEADED=1 (run-all.sh --headed) opens real browser windows; QA_SLOWMO slows each action (ms).
+  // `||`, not `??`: an empty QA_SLOWMO= in .env.qa means "default".
   use: {
     baseURL: env.baseURL,
     trace: "off",
     screenshot: "only-on-failure",
     headless: process.env.QA_HEADED !== "1",
-    launchOptions: { slowMo: Number(process.env.QA_SLOWMO ?? (process.env.QA_HEADED === "1" ? 300 : 0)) },
+    launchOptions: { slowMo: Number(process.env.QA_SLOWMO || (process.env.QA_HEADED === "1" ? 300 : 0)) },
   },
   projects: [
     // Free, no login: is the isolated container answering? Everything else waits on it.
