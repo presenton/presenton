@@ -38,8 +38,15 @@ All paths below are relative to the repo root unless they start with `<run dir>`
    runs need the `QA_*_API_KEY` values filled). To see which keys are set without showing them:
    `grep -E '^QA_[A-Z_]+_API_KEY=.+' qa-assist/.env.qa | cut -d= -f1`.
 3. The QA port is free: `ss -ltn | grep -E ':5055 '` prints nothing (use `$QA_PORT` if set). Port 1455 matters
-   only if `QA_CODEX_PORT` is set. If a port is taken by something other than the QA container
-   (`presenton-qa`), ask the user before stopping anything, or run on another port: `QA_PORT=5067 QA_CONTAINER=presenton-qa-2 bash qa-assist/scripts/run-all.sh …`.
+   only if `QA_CODEX_PORT` is set. If the port is in use, check who holds it:
+   `docker ps -a --filter name=presenton-qa --format '{{.Names}} {{.Ports}}'`.
+   - It's the QA container (`presenton-qa` on that port, e.g. left over from the last run): that's fine.
+     run-all replaces it (`docker rm -f` then `docker run`), so carry on with the default port.
+   - `docker ps` shows nothing but the port is in use: check `docker context show` and
+     `echo $DOCKER_CONTEXT`. Another Docker context (e.g. `default` vs `desktop-linux`) may hold it. Run
+     `docker context ls` and repeat the check with `DOCKER_CONTEXT=<other>`.
+   - Anything else: ask the user before stopping it, or run on another port:
+     `QA_PORT=5067 QA_CONTAINER=presenton-qa-2 bash qa-assist/scripts/run-all.sh …`.
 4. First time on this machine (no `qa-assist/node_modules`): `cd qa-assist && npm ci && npx playwright install chromium`.
 5. If the run includes `--judge`:
    - `qa-assist/judge/judge.mjs` must exist (otherwise run-all skips the judge; say so in the report);
