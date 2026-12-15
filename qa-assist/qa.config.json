@@ -1,0 +1,29 @@
+{
+  "cli": "qa-assist",
+  "app": {
+    "baseUrl": "http://localhost:5055",
+    "start": "docker compose -f qa-assist/docker-compose.qa.yml --env-file qa-assist/.env.qa up -d --build",
+    "stop": "docker compose -f qa-assist/docker-compose.qa.yml --env-file qa-assist/.env.qa stop",
+    "cwd": "..",
+    "healthPath": "/api/v1/auth/status",
+    "startTimeoutSec": 1800,
+    "logs": "docker compose -f qa-assist/docker-compose.qa.yml --env-file qa-assist/.env.qa logs --no-color --since 30m app"
+  },
+  "browser": {
+    "viewport": {
+      "width": 1366,
+      "height": 900
+    },
+    "executablePath": ""
+  },
+  "maskSelectors": [],
+  "ignoreRequests": [
+    "/favicon.ico"
+  ],
+  "redactEnv": [],
+  "flowTimeout": "10m",
+  "load": {
+    "vus": 5,
+    "duration": "1m"
+  }
+}

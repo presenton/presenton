@@ -1,0 +1,27 @@
+# Isolated Presenton stack for qa-assist runs. Separate project name, container, port and data
+# directory, so it never touches the main `docker compose` stack or ./app_data.
+# Started/stopped only through qa-assist/qa.config.json (app.start / app.stop).
+name: presenton-qa
+
+services:
+  app:
+    container_name: presenton-qa
+    image: presenton-qa:local
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    platform: ${PRESENTON_DOCKER_PLATFORM:-linux/amd64}
+    ports:
+      - "${QA_PORT:-5055}:80"
+    volumes:
+      - ./.data:/app_data
+    environment:
+      - PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
+      - PRESENTON_HOST_HTTP_PORT=${QA_PORT:-5055}
+      - MIGRATE_DATABASE_ON_STARTUP=true
+      - PRESENTATION_GENERATION_MODE=both
+      - PRESENTON_COMMUNITY_ENABLED=false
+      - DISABLE_ANONYMOUS_TRACKING=true
+      # The first admin is seeded from the QA login (qa-assist/.env.qa).
+      - AUTH_USERNAME=${QA_USER:-}
+      - AUTH_PASSWORD=${QA_PASSWORD:-}
