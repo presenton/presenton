@@ -10,6 +10,9 @@ import { AppDirectionProvider } from "@/components/AppDirectionProvider";
 import MixpanelInitializer from "./MixpanelInitializer";
 import { Toaster } from "@/components/ui/sonner";
 import TailwindBrowserRuntime from "@/components/runtime/TailwindBrowserRuntime";
+
+const TOAST_TOP_OFFSET = 76;
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://presenton.ai"),
   title: "Presenton - Open Source AI presentation generator",
@@ -77,7 +80,13 @@ export default async function RootLayout({
           </AppDirectionProvider>
         </NextIntlClientProvider>
         <TailwindBrowserRuntime />
-        <Toaster position="top-center" />
+        {/* Below the page headers (68px app bars, the Settings summary pill and the
+            header controls) so toasts don't cover them. */}
+        <Toaster
+          position="top-center"
+          offset={{ top: TOAST_TOP_OFFSET }}
+          mobileOffset={{ top: TOAST_TOP_OFFSET }}
+        />
       </body>
     </html>
   );
