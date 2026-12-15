@@ -1,0 +1,11 @@
+{
+  "recordedFrom": "manual-2026-12-15-a1af5e3f-k6-smoke",
+  "p95": {
+    "http_req_duration{expected_response:true}": 501.6005838,
+    "http_req_duration{name:/api/v1/ppt/icons/search}": 481.4527473,
+    "http_req_duration{name:/api/v1/ppt/template/all}": 658.4361303000001,
+    "http_req_duration{name:/api/v1/auth/verify}": 322.19951180000004,
+    "http_req_duration{name:/api/v1/ppt/presentation/all}": 357.63977300000005,
+    "http_req_duration": 501.6005838
+  }
+}
