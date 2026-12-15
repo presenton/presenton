@@ -72,9 +72,15 @@ def discover_models():
     return models
 
 
+# Reasoning on/off toggles belong to other providers and are hidden in the
+# ChatGPT settings, so a value left over from a previous provider must not
+# block or alter Codex requests. Codex is controlled by reasoning effort only.
+CODEX_IGNORED_FIELDS = ("LLM_REASONING_MODE", "DISABLE_THINKING", "EXTENDED_REASONING")
+
+
 def with_codex_model_fallback(config: Mapping[str, Any], process_model: str | None) -> dict[str, Any]:
-    """Resolve a missing selection for this operation without persisting it."""
-    effective = dict(config)
+    """Resolve the effective Codex config for this operation without persisting it."""
+    effective = {key: value for key, value in config.items() if key not in CODEX_IGNORED_FIELDS}
     if "CODEX_MODEL" not in effective:
         effective["CODEX_MODEL"] = process_model
     return effective

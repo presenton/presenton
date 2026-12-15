@@ -499,9 +499,6 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
             {codex && unavailableEffort && <p role="alert" className="text-sm text-amber-800">
               {t("codexReasoningEffortWarning")}
             </p>}
-            {codex && config.LLM_REASONING_MODE && <p role="alert" className="text-sm text-amber-800">
-              {t("codexReasoningModeWarning")}
-            </p>}
           </div>
         </section>
 
