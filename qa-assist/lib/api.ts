@@ -172,6 +172,74 @@ export function collectAssetUrls(node: unknown, key: "__image_url__" | "__icon_u
   return out;
 }
 
+// ---------------------------------------------------------------- templates (api/v1/ppt/endpoints/template.py)
+
+/** FontsUploadAndSlidesPreviewResponse (templates/fonts_and_slides_preview.py). */
+export type TemplatePreview = {
+  slide_image_urls: string[];
+  pptx_url: string;
+  modified_pptx_url: string;
+  /** Font family -> served font URL, for fonts found in or uploaded with the PPTX. */
+  fonts: Record<string, string>;
+};
+
+const PPTX_MIME = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+
+/**
+ * POST /template/fonts-upload-and-slides-preview/async (what the UI calls), polled
+ * at /async-tasks/status/{id}. Renders slide images; no LLM call. `font` replaces
+ * `originalName` in the PPTX with the uploaded file.
+ */
+export async function previewTemplate(
+  api: APIRequestContext,
+  pptxPath: string,
+  font?: { file: string; originalName: string },
+): Promise<TemplatePreview> {
+  const form = new FormData();
+  form.append("pptx_file", new Blob([readFileSync(pptxPath)], { type: PPTX_MIME }), "template.pptx");
+  if (font) {
+    const name = font.file.split("/").pop()!;
+    form.append("font_files", new Blob([readFileSync(font.file)], { type: "font/ttf" }), name);
+    form.append("original_font_names", font.originalName);
+  }
+  const res = await api.post("/api/v1/ppt/template/fonts-upload-and-slides-preview/async", {
+    multipart: form,
+    timeout: 2 * 60_000,
+  });
+  expect(res.status(), `template preview: ${await excerpt(res)}`).toBe(202);
+  const { id } = (await res.json()) as Task;
+  const done = await pollTask(api, `/api/v1/async-tasks/status/${id}`, { timeoutMs: 5 * 60_000 });
+  return done.data as unknown as TemplatePreview;
+}
+
+/**
+ * POST /template/async (CreateTemplateRequest), polled at /async-tasks/status/{id}.
+ * Sends modified_pptx_url and the preview fonts, like CustomTemplatePage.tsx.
+ * Calls the LLM once per slide. Returns the template id (task data template_v2_id).
+ */
+export async function createTemplate(api: APIRequestContext, preview: TemplatePreview, name: string): Promise<string> {
+  const res = await api.post("/api/v1/ppt/template/async", {
+    data: {
+      pptx_url: preview.modified_pptx_url,
+      slide_image_urls: preview.slide_image_urls,
+      fonts: preview.fonts,
+      name,
+    },
+  });
+  expect(res.status(), `template/async: ${await excerpt(res)}`).toBe(201);
+  const task = (await res.json()) as Task;
+  const templateId = task.data?.template_v2_id;
+  expect(templateId, `no template_v2_id in ${JSON.stringify(task.data)}`).toBeTruthy();
+  await pollTask(api, `/api/v1/async-tasks/status/${task.id}`, { timeoutMs: 10 * 60_000 });
+  return String(templateId);
+}
+
+/** DELETE /template/{id} -> 204. */
+export async function deleteTemplate(api: APIRequestContext, templateId: string) {
+  const res = await api.delete(`/api/v1/ppt/template/${templateId}`);
+  expect(res.status(), `DELETE template ${templateId}: ${await excerpt(res)}`).toBe(204);
+}
+
 // ---------------------------------------------------------------- documents (api/v1/ppt/endpoints/files.py)
 
 /**
