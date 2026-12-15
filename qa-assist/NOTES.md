@@ -192,3 +192,32 @@ and every page except /settings bounces back there; flows that need the app say 
   steps 4–6 and opens that deck in a `setup:` step; steps 7–12 then cost one FLUX image. Never for the
   recorded run. Don't use `--fail-fast` here: step 3 is a soft step that fails on the known Custom model
   ID bug, and `--fail-fast` ends the flow there.
+
+## Shared helper `scripts/presenton.js`
+- Not a flow (qa-assist runs only `scripts/<id>.k6.js`); every flow added after deck-end-to-end imports it:
+  sign-in + /settings providers, /upload (mode, prompt, slide count, English, attachments), /outline
+  (template card, Continue), waiting for the editor's stream to end, per-slide snaps, and custom templates.
+- **The frozen-run hash covers each flow script, not this helper.** After editing `presenton.js`, rebuild
+  (run) every flow that imports it before the recorded run, or the run is "frozen" on untested helper code.
+
+## Custom templates (template-plain, template-fonts)
+- /custom-template steps Upload → Analyze → Preview (`nav[aria-label="Template creation progress"]`,
+  `aria-current="step"`). PPTX input `input[type=file][accept=".pptx"][aria-label="PowerPoint file"]`, then
+  "Analyze PowerPoint" (POST /api/v1/ppt/fonts/check). The strings are hard-coded English, not i18n.
+- With a non-frontier text model (deepseek) a sticky "Template model warning" toast appears
+  (`.template-v2-model-warning-toast`); the helper notes, snaps and dismisses it.
+- Analyze step: one chip per font; disabled = available, enabled (orange) = missing. When every font is
+  available the page moves to Preview by itself after 900 ms, so read the chips immediately.
+- The font check counts a font as available when it is embedded in the PPTX or listed in the bundled
+  `templates/assets/fonts.json` (95 families, Patrick Hand among them); it does not look at Google Fonts or the
+  container's system fonts. template-fonts therefore uses **Chilanka** (OFL, not bundled) instead of the
+  original Patrick Hand. An uploaded font is kept (`GET /api/v1/ppt/fonts/uploaded`) and counts as available
+  from then on, so the flow deletes earlier Chilanka uploads (`DELETE /api/v1/ppt/fonts/delete/<id>`) first.
+- "Generate Template" → modal "Create Template" (name placeholder "e.g. Modern Tech Pitch Deck", prefilled
+  with the file name) → "Create" → toast "Template generation started" → /templates?tab=custom. The job is
+  `GET /api/v1/async-tasks?type=template.create` (`data.name`, `data.template_v2_id`, status
+  pending|completed|error); the template is listed in /template/all only once it has layouts.
+  "Template saved" in the spec is unreachable code in this version.
+- /upload has no template picker: custom templates are chosen on /outline (h3 "Custom", card
+  "Open <name> template"). Which template a deck used: `slides[*].layout_group` from
+  GET /api/v1/ppt/presentation/<id> (the response leaves out `layout`).
