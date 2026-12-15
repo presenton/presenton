@@ -77,3 +77,31 @@ def test_strip_code_fence_markers_keeps_code_lines():
     assert cleaned["items"] == [{"t": ""}]
     assert cleaned["n"] == 3
     assert strip_code_fence_markers("Use `inline` code") == "Use `inline` code"
+
+
+def test_drop_repeated_table_header_rows():
+    from utils.schema_utils import drop_repeated_table_header_rows
+
+    content = {
+        "title": "City Bike Stats",
+        "card": {
+            "table": {
+                "columns": ["City", "Population", "Bike-lane km"],
+                "rows": [
+                    [" city ", "**Population**", "Bike-lane  KM"],
+                    ["Amsterdam", "0.9 million", "767"],
+                ],
+            }
+        },
+        "other": {"columns": ["A", "B"], "rows": [["A", "B"]]},
+    }
+
+    cleaned = drop_repeated_table_header_rows(content)
+
+    assert cleaned["card"]["table"]["rows"] == [["Amsterdam", "0.9 million", "767"]]
+    assert cleaned["title"] == "City Bike Stats"
+    # A table whose only row equals the header is left alone rather than emptied.
+    assert cleaned["other"]["rows"] == [["A", "B"]]
+    assert drop_repeated_table_header_rows(
+        {"columns": ["City", "Share"], "rows": [["Paris", "11%"], ["City", "Share"]]}
+    )["rows"] == [["Paris", "11%"], ["City", "Share"]]

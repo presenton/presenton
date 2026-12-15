@@ -2,6 +2,7 @@ import math
 import re
 from typing import Iterable, List, Optional
 
+from utils.outline_markdown import split_heading_line
 from utils.schema_utils import truncate_text_on_word_boundary
 from models.presentation_outline_model import (
     PresentationOutlineModel,
@@ -45,12 +46,9 @@ def get_presentation_title_from_presentation_outline(
         )
 
     # Some models put the subtitle on the heading line after a Markdown line
-    # break (two or more spaces), an HTML <br>, or flatten the whole slide onto
-    # one line with the next heading inline ("## Title ## Overview ...");
-    # keep only the title part.
-    title_line = re.split(
-        r"\s{2,}|<br\s*/?>|\s#{1,6}\s", title_line.strip(), maxsplit=1
-    )[0]
+    # break or write the whole slide on one line, so the heading runs into the
+    # subtitle, the body, a table or a list; keep only the heading.
+    title_line, _ = split_heading_line(title_line)
     title = re.sub(r"[#/\\*_`]", "", title_line)
     title = " ".join(title.split())
     title = truncate_text_on_word_boundary(title, MAX_PRESENTATION_TITLE_LENGTH)

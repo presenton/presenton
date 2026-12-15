@@ -23,6 +23,13 @@ def test_slide_content_prompt_keeps_visual_commands_out_of_output_fields():
     assert "populate the requested labels, series, and values" in prompt
 
 
+def test_slide_content_prompt_forbids_invented_quotes_and_people():
+    prompt = generate_slide_content.get_system_prompt()
+
+    assert "Never invent quotes, testimonials, named people" in prompt
+    assert "use a statement and the organization or topic from the content" in prompt
+
+
 def test_slide_content_user_prompt_includes_one_indexed_slide_number():
     prompt = generate_slide_content.get_user_prompt(
         "Slide outline",
@@ -174,3 +181,62 @@ def test_slide_content_over_limit_after_retries_is_cut_on_a_word_boundary(monkey
     assert result["date_value"] == "December 14"
     assert result["body"] == "Solar is a sustainable energy source that can be"
     assert len(result["__speaker_note__"]) == 120
+
+
+def test_slide_content_drops_table_row_that_repeats_the_header(monkeypatch):
+    # Shape from a QA run: the model repeated the header as the first row.
+    async def fake_generate(*_args, **_kwargs):
+        return {
+            "comparison_table_card": {
+                "comparison_matrix_table": {
+                    "columns": ["City", "Population", "Bike-lane km", "Cycling modal share"],
+                    "rows": [
+                        ["City", "Population", "Bike-lane km", "Cycling modal share"],
+                        ["Amsterdam", "0.9 million", "767", "36%"],
+                        ["Paris", "2.1 million", "1,000", "11%"],
+                    ],
+                }
+            }
+        }
+
+    monkeypatch.setattr(generate_slide_content, "resolve_configured_llm", lambda: ResolvedLLM(object(), "test-model", None, None, {}))
+    monkeypatch.setattr(
+        generate_slide_content, "generate_structured_with_schema_retries", fake_generate
+    )
+    table_schema = {
+        "type": "object",
+        "properties": {
+            "columns": {"type": "array", "items": {"type": "string"}},
+            "rows": {
+                "type": "array",
+                "items": {"type": "array", "items": {"type": "string"}},
+            },
+        },
+        "required": ["columns", "rows"],
+    }
+
+    result = asyncio.run(
+        generate_slide_content.get_slide_content_from_type_and_outline(
+            SlideLayoutModel(
+                id="table",
+                json_schema={
+                    "type": "object",
+                    "properties": {
+                        "comparison_table_card": {
+                            "type": "object",
+                            "properties": {"comparison_matrix_table": table_schema},
+                            "required": ["comparison_matrix_table"],
+                        }
+                    },
+                    "required": ["comparison_table_card"],
+                },
+            ),
+            _outline(),
+            language="English",
+        )
+    )
+
+    assert result["comparison_table_card"]["comparison_matrix_table"]["rows"] == [
+        ["Amsterdam", "0.9 million", "767", "36%"],
+        ["Paris", "2.1 million", "1,000", "11%"],
+    ]

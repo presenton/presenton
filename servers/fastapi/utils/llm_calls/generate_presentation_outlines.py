@@ -115,7 +115,9 @@ def get_system_prompt(
 
     slide_outline_structure = (
         "Each slide content:\n"
-        "   - Must have a ## title.\n"
+        "   - Must have a ## title on its own first line, followed by a line break "
+        "(\\n) before the body. Put each paragraph, list item and table row on "
+        "its own line.\n"
         # "   - Must have content either in multiple bullet points or table or both.\n"
         "   - Must be in Markdown format.\n"
         "   - Don't use **bold** and __italic__ text.\n"
@@ -131,6 +133,9 @@ def get_system_prompt(
         "or transitions.\n"
         "Do not write phrases such as 'create a bar chart', 'add an image', 'use a table', "
         "'show this as', 'the slide should', or 'place on the left'.\n"
+        "Never comment on the task, the number of slides or the length of the content "
+        "(for example 'With only 3 slides, this would be too long. Instead use: ...'); "
+        "output only the slide content itself.\n"
         "Use visual requests only to choose content for the specified slide. For any chart "
         "request, include a compact Markdown table with labels and numeric values. Preserve "
         "supplied data; otherwise add a small relevant dataset and clearly label estimates "
