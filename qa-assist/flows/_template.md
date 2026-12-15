@@ -5,8 +5,9 @@ tags: [smoke]
 requires: []
 ---
 <!-- Copy this file to flows/<id>.md (or run `qa-assist new <id>`). Write it in plain language:
-     the agent turns it into scripts/<id>.k6.js. `requires` lists .env.qa names the flow needs
-     (e.g. [QA_USER, QA_PASSWORD]); without them the flow is skipped, not failed. -->
+     the agent turns it into scripts/<id>.k6.js. `requires` lists the .env.qa names the flow needs, as
+     your app already names them (e.g. [TEST_EMAIL, TEST_PASSWORD]); without them the flow is skipped,
+     not failed. -->
 
 ## Steps
 1. Open /some/page

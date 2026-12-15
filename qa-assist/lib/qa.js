@@ -77,7 +77,7 @@ export class QaSkip extends Error {
     this.name = "QaSkip";
   }
 }
-/** Skip the rest of this flow: `skip("needs QA_STRIPE_KEY")`. */
+/** Skip the rest of this flow: `skip("needs STRIPE_SECRET_KEY")`. */
 export function skip(reason) {
   throw new QaSkip(reason);
 }

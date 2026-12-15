@@ -16,47 +16,101 @@ Paths below are relative to this folder (`qa-assist/`). Run the CLI as `qa.confi
 
 ## Hard rules
 
-1. **Never read, print, grep or copy `.env.qa` values.** Key names only: `qa-assist doctor` lists them.
+1. **Never read, print, grep or copy `.env.qa` values**, nor the values in the app's own env files (`.env`,
+   `.env.local`…). Key names only: `qa-assist doctor` lists the `.env.qa` names. The user copies values
+   themselves; never ask them to paste secrets into the chat.
 2. Scripted checks are facts. Never weaken, delete or skip an assertion to make a run pass, and never give a
    PASS verdict when the gate failed (`qa-assist report` refuses it anyway).
 3. Don't edit `flows/*.md` unless the user asks or approves; they are the spec. If a flow is ambiguous or
    wrong, say so in the report.
 4. Don't commit `reports/` or `.env.qa`. Don't post anywhere or open issues/PRs unless asked.
-5. Only start or stop the app through `qa.config.json` (`app.start` / `app.stop`); don't touch other
-   containers, databases or the user's dev data.
+5. **Ask first** before you scan local ports (`qa-assist discover`), start or stop any app or container, or
+   point tests at a deployed URL. Never point tests at production. Once agreed, only start or stop the app
+   through `qa.config.json` (`app.start` / `app.stop`); don't touch other containers, databases or the
+   user's dev data.
 
-## A. First time in this repo (setup)
+## 0. "Start QA": the conversation
+
+QA is set up together with the user, in stages. Each stage ends at a **checkpoint**: say what you did,
+ask, and wait for their answer before the next stage.
+
+1. **Setup** (section A): where the app runs, which env variables the tests need, `qa-assist doctor`.
+2. **Flows** (section B): what to test. The user writes them, or you propose a short list, draft the
+   agreed ones and the user approves them.
+3. **Scripts** (section C): only for approved flows.
+4. **Run + report** (section D).
+
+When qa-assist isn't set up yet (or the user says "start QA" / "set up QA" on a fresh `qa-assist/`), your
+**first reply** is short: the stages and only the questions you can't answer from the repo. Look first
+(README, `package.json`, `docker-compose.yml`, `Makefile`, `.env.example`), then ask. For example:
+
+> I'll set up QA with you in 4 steps, and check with you after each one:
+> 1. **Setup:** I create `qa-assist/` with `qa.config.json` (how to reach your app), `flows/` (what to
+>    test, in plain language), `scripts/` (k6 scripts, written later), `fixtures/`, `reports/`
+>    (gitignored) and `.env.qa` (your test env, gitignored).
+> 2. **Flows:** you write them, or I suggest a short list for you to pick from.
+> 3. **Scripts:** once you've approved the flows, I write a k6 script for each.
+> 4. **Run + report:** I run them, look at every screenshot and report back.
+>
+> To start: where should I test?
+> a) a deployed URL (e.g. staging): which one, and is it OK to create test data there?
+> b) the app already running on this machine: I can look for apps on your localhost ports, OK?
+> c) I start it: I found `docker compose up -d web` and `npm run dev`. Which one?
+
+Ask only what you couldn't infer, and skip options that don't apply (no compose file, no c option for it).
+If the user just asked to set it up, run `qa-assist init` right away and ask the questions after.
+
+## A. Setup
 
 Do this when `qa.config.json` still has the template defaults or `qa-assist doctor` fails.
 
-1. Work out how the app runs (README, `package.json` scripts, `docker-compose.yml`, `Makefile`, Procfile).
-   Fill `qa.config.json`:
-   - `app.baseUrl`: where the app answers (e.g. `http://localhost:3000`);
-   - `app.start`: shell command run from the repo root when the app isn't up (e.g. `npm run dev`,
-     `docker compose up -d web`). Leave empty if the user always starts it.
-   - `app.stop`: only if `start` launches something detached (e.g. `docker compose stop web`);
-   - `app.healthPath`: a cheap page that answers when the app is ready;
-   - `app.logs`: optional command whose output is saved as the run's `app.log`
-     (e.g. `docker compose logs --no-color --since 30m web`).
-2. If flows need logins or keys: tell the user to run `cp qa-assist/.env.qa.example qa-assist/.env.qa`
-   and fill in the `QA_*` names the flows `requires`. Never ask them to paste secrets into the chat.
-3. `qa-assist doctor` until it says **ready** (warnings are fine).
-4. If `flows/` has no flows yet, ask the user what matters most (sign-in, the main paid journey,
-   settings…) and draft 2–4 flows (section B). A good first set: one smoke flow that opens the main pages,
-   then the most important journeys.
+1. **Where to test.** Fill `qa.config.json` from the user's answer:
+   - **Deployed URL** (staging, a preview): `app.baseUrl` = that URL; leave `app.start`, `app.stop` and
+     `app.logs` empty. Confirm it isn't production and whether flows may create data there (sign-ups,
+     orders); if not, keep flows read-only.
+   - **Already running locally:** if the user doesn't know the URL, offer to look, and only with their OK
+     run `qa-assist discover` (read-only: lists localhost ports that answer HTTP with the page title).
+     Show what it found and let the user pick. Set `app.baseUrl`; leave `app.start` empty.
+   - **qa-assist starts it:** name the start options you found in the repo (a docker compose service, a
+     `package.json` dev script, a Makefile target, a Procfile) and let the user pick. Then set
+     `app.start` (run from the repo root, e.g. `npm run dev`, `docker compose up -d web`), `app.stop`
+     only if `start` launches something detached (e.g. `docker compose stop web`), and optionally
+     `app.logs` (e.g. `docker compose logs --no-color --since 30m web`, saved as the run's `app.log`).
 
-## B. Writing a flow when the user describes one in chat
+   In every case set `app.healthPath` to a cheap page that answers when the app is ready.
+2. **Env.** Work out the variable **names** the tests need (test login, API keys, feature flags) from
+   the app's `.env.example`, README or config code (`process.env.X`, `os.environ`, settings files), not
+   from its real env files. Then tell the user:
 
-Copy `flows/_template.md` to `flows/<id>.md` (or `qa-assist new <id>`), fill it in from their words in
-plain language (steps, what good looks like, what to watch for), show it to them and ask for a quick OK.
-Then write its script (section C).
+   > Create `qa-assist/.env.qa` and copy into it the variables the tests need from your existing env
+   > file, keeping the names your app already uses: `TEST_EMAIL`, `TEST_PASSWORD`, `STRIPE_SECRET_KEY`.
+   > Use test accounts and test keys only. I'll only use that file and never read its values.
+
+   Use the app's own names in flows (`requires`) and scripts (`env.require("TEST_EMAIL")`); don't invent
+   a prefix or rename them. Skip this step if no flow needs secrets.
+3. `qa-assist doctor` until it says **ready** (warnings are fine). **Checkpoint:** tell the user the
+   setup is done and move on to flows.
+
+## B. Flows
+
+If the user already has flows, or describes one in chat, use theirs. Otherwise:
+
+1. **Propose** 3–6 simple flow ideas, one line each, based on what the app does (its routes, pages, main
+   features). A good first set: a smoke flow that opens the main pages, sign-in, the one journey that
+   must never break, a settings change that persists. Ask which to keep, change or add. **Checkpoint.**
+2. **Draft** the agreed flows: `qa-assist new <id>` (or copy `flows/_template.md`), filled in plain
+   language: steps, what good looks like, what to watch for, and `requires` with the app's env names.
+3. **Show** the drafts and ask the user to approve them. **Checkpoint:** don't write any script until
+   the user has approved all the flows you drafted (or told you which ones to go ahead with).
+
+A single new flow later ("add a QA flow for…"): draft it, show it, wait for an OK, then write its script.
 
 ## C. Writing or refreshing scripts
 
 `qa-assist flows` lists every flow with its script state:
 `ok` · `missing-script` · `stale` (spec changed since the script was written) · `unstamped`.
 
-For each flow that isn't `ok`:
+For each flow that isn't `ok` and that the user has approved (section B):
 1. Read the spec `flows/<id>.md` (including any `## Notes for the agent` section) and `NOTES.md`.
 2. Find selectors in the **app's source code** first: `data-testid`, ARIA roles + accessible names,
    `<label>` text, visible button text, i18n message files. Only open the app in a browser if the source
@@ -78,7 +132,7 @@ export const options = flowOptions({ timeout: "5m" });
 const report = fixture("../fixtures/report.pdf"); // files for upload: top level only
 
 export default flow("User can sign in and sign out", async ({ page }) => {
-  if (!env.has("QA_USER", "QA_PASSWORD")) skip("QA_USER / QA_PASSWORD not set");
+  if (!env.has("TEST_EMAIL", "TEST_PASSWORD")) skip("TEST_EMAIL / TEST_PASSWORD not set");
 
   await step("open sign-in", async () => {
     await page.goto(env.url("/login"));
@@ -86,13 +140,16 @@ export default flow("User can sign in and sign out", async ({ page }) => {
   }, { expect: "Email and password form, no error banner" });
 
   await step("sign in", async () => {
-    await page.getByLabel("Email").fill(env.require("QA_USER"));
-    await page.getByLabel("Password").fill(env.require("QA_PASSWORD"));
+    await page.getByLabel("Email").fill(env.require("TEST_EMAIL"));
+    await page.getByLabel("Password").fill(env.require("TEST_PASSWORD"));
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/dashboard/, { timeout: 15000 });
   }, { expect: "Dashboard with the user's name in the header, no error toast" });
 });
 ```
+
+Env names (`TEST_EMAIL` above) are examples: use the names from the app's env, as listed in the flow's
+`requires`.
 
 Runtime API (`lib/qa.js`, k6 browser underneath; the page API is close to Playwright's):
 
@@ -117,11 +174,13 @@ download events (use `artifact`); `page.waitForURL`, `getByRole/Label/Text/TestI
 `locator.count/nth/first/filter/waitFor` all work. Password and key-like inputs (and `[data-qa-mask]`,
 plus `qa.config.json` `maskSelectors`) are blacked out before every screenshot.
 
-## D. "Start doing QA" / "QA this branch"
+## D. Running QA ("start QA" once set up, "QA this branch")
 
 1. `qa-assist doctor`. Fix setup problems (section A) or tell the user what only they can do.
-2. `qa-assist flows`; write or refresh every script that isn't `ok` (section C). If the user named flows or
-   tags ("QA checkout only"), limit the run with `--only <ids>` / `--tag <tag>`.
+2. `qa-assist flows`; write or refresh every script that isn't `ok` (section C). Write scripts only for
+   flows the user approved; a flow they wrote or edited themselves counts as approved. For any other new
+   or changed flow, ask first. If the user named flows or tags ("QA checkout
+   only"), limit the run with `--only <ids>` / `--tag <tag>`.
 3. `qa-assist run` (it prints `run dir: …` first). Long suites: run it in the background and wait for it
    to finish rather than polling. Exit codes: `0` all scripted checks passed · `1` a check failed ·
    `2` usage/config · `3` the app didn't come up (read `app-start.log` in the run dir, report, stop).
