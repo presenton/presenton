@@ -22,6 +22,8 @@ interface CreatableModelInputProps {
   value: string;
   options: string[];
   providerLabel: string;
+  /** Overrides the default "<provider> model ID" label. */
+  label?: string;
   onChange: (value: string) => void;
 }
 
@@ -29,6 +31,7 @@ export default function CreatableModelInput({
   value,
   options,
   providerLabel,
+  label,
   onChange,
 }: CreatableModelInputProps) {
   const t = useTranslations("settings.providers.modelInput");
@@ -64,7 +67,7 @@ export default function CreatableModelInput({
   return (
     <div className="w-full">
       <label className="mb-2 block text-sm font-medium text-gray-700">
-        {providerLabel} model ID
+        {label ?? `${providerLabel} model ID`}
       </label>
       <Popover
         open={open}

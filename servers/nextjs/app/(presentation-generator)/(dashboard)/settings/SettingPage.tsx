@@ -418,7 +418,10 @@ const SettingsPage = ({ authDisabled = false }: { authDisabled?: boolean }) => {
           presentonSelected={llmConfig.LLM === "presenton"}
           showAccountSections={!authDisabled}
         />
-        <div className={`custom_scrollbar min-h-0 min-w-0 w-full flex-1 overflow-y-auto pb-36 pe-5 ${selectedProvider === "admin" ? "max-md:ps-4 max-md:pe-4" : ""}`}>
+        {/* The save button sits in a footer row below the scrolling content, so it
+            never covers the settings cards. */}
+        <div className="flex min-h-0 min-w-0 w-full flex-1 flex-col">
+        <div className={`custom_scrollbar min-h-0 min-w-0 w-full flex-1 overflow-y-auto pb-8 pe-5 ${selectedProvider === "admin" ? "max-md:ps-4 max-md:pe-4" : ""}`}>
           {selectedProvider !== "admin" && <div className="sticky end-0 top-0 z-40 mb-4 bg-white/90 py-[28px] backdrop-blur">
             <div className="flex  gap-3 items-center ">
               <h3 className=" text-[28px] tracking-[-0.84px] font-syne font-normal text-black flex items-center gap-2">
@@ -479,36 +482,37 @@ const SettingsPage = ({ authDisabled = false }: { authDisabled?: boolean }) => {
           )}
 
         </div>
-      </main>
 
-      {/* Fixed Bottom Button — hidden on Sign out; nothing to save there */}
-      {!["session", "admin"].includes(selectedProvider) ? (
-        <div className="fixed bottom-20 end-5 z-50 mx-auto">
-          <button
-            onClick={handleSaveConfig}
-            disabled={buttonState.isDisabled}
-            style={{
-              background:
-                "linear-gradient(270deg, #D5CAFC 2.4%, #E3D2EB 27.88%, #F4DCD3 69.23%, #FDE4C2 100%)",
-              color: "#101323",
-            }}
-            className={`motion-press group w-full font-syne font-semibold flex items-center justify-center gap-2 py-3 px-5 rounded-[58px] ${buttonState.isDisabled
-              ? "bg-gray-400 cursor-not-allowed"
-              : "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 focus:ring-4 focus:ring-blue-200"
-              } text-white`}
-          >
-            {buttonState.isLoading ? (
-              <div className="flex items-center justify-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin" />
-                {t("saving")}
-              </div>
-            ) : (
-              t("save")
-            )}
-            <ChevronRight className="motion-arrow w-4 h-4 rtl:rotate-180" />
-          </button>
+        {/* Save button — hidden on Sign out and Admin; nothing to save there */}
+        {!["session", "admin"].includes(selectedProvider) ? (
+          <div className="flex shrink-0 justify-end py-5 pe-5">
+            <button
+              onClick={handleSaveConfig}
+              disabled={buttonState.isDisabled}
+              style={{
+                background:
+                  "linear-gradient(270deg, #D5CAFC 2.4%, #E3D2EB 27.88%, #F4DCD3 69.23%, #FDE4C2 100%)",
+                color: "#101323",
+              }}
+              className={`motion-press group font-syne font-semibold flex items-center justify-center gap-2 py-3 px-5 rounded-[58px] ${buttonState.isDisabled
+                ? "bg-gray-400 cursor-not-allowed"
+                : "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 focus:ring-4 focus:ring-blue-200"
+                } text-white`}
+            >
+              {buttonState.isLoading ? (
+                <div className="flex items-center justify-center gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  {t("saving")}
+                </div>
+              ) : (
+                t("save")
+              )}
+              <ChevronRight className="motion-arrow w-4 h-4 rtl:rotate-180" />
+            </button>
+          </div>
+        ) : null}
         </div>
-      ) : null}
+      </main>
 
     </div>
   );

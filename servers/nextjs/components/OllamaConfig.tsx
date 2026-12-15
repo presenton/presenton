@@ -407,6 +407,15 @@ export default function OllamaConfig({
         </Button>
       </div>
 
+      {/* The picker needs the server's model list; until then show the saved model. */}
+      {!modelsChecked && ollamaModel && (
+        <p className="text-sm text-gray-700">
+          Selected model:{" "}
+          <span className="font-medium text-[#191919]">{ollamaModel}</span>.
+          Click Check models to change it.
+        </p>
+      )}
+
       {modelsChecked && combinedModels.length > 0 && (
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-3">

@@ -1,7 +1,7 @@
 import ImageProviderTest from '@/components/ImageProviderTest'
 import ToolTip from '@/components/ToolTip'
 import { Button } from '@/components/ui/button'
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
+import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Select, SelectItem, SelectContent, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
@@ -9,9 +9,10 @@ import { LLMConfig } from '@/types/llm_config'
 import OpenAICompatibleImageFields from '@/components/OpenAICompatibleImageFields'
 import { GPT_IMAGE_2_QUALITY_OPTIONS, GPT_IMAGE_2_5_QUALITY_OPTIONS, isGPTImage25Provider, IMAGE_PROVIDERS } from '@/utils/providerConstants'
 import { Check, ChevronUp, Eye, EyeOff } from 'lucide-react'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { MixpanelEvent, trackEvent } from '@/utils/mixpanel'
 import { useTranslations } from 'next-intl'
+import { filterOptions } from '@/lib/provider-picker'
 
 const ImageProvider = ({ llmConfig, setLlmConfig }: { llmConfig: LLMConfig, setLlmConfig: (config: any) => void }) => {
     const t = useTranslations('settings.providers')
@@ -34,6 +35,11 @@ const ImageProvider = ({ llmConfig, setLlmConfig }: { llmConfig: LLMConfig, setL
     };
     const [showApiKey, setShowApiKey] = useState(false);
     const [openImageProviderSelect, setOpenImageProviderSelect] = useState(false);
+    const [providerQuery, setProviderQuery] = useState('');
+    const filteredProviders = useMemo(
+        () => filterOptions(Object.values(IMAGE_PROVIDERS), providerQuery),
+        [providerQuery]
+    );
     const [openaiCompatListMeta, setOpenaiCompatListMeta] = useState<{
         modelsChecked: boolean
         modelCount: number
@@ -177,7 +183,10 @@ const ImageProvider = ({ llmConfig, setLlmConfig }: { llmConfig: LLMConfig, setL
                                         <div className="w-full">
                                             <Popover
                                                 open={openImageProviderSelect}
-                                                onOpenChange={setOpenImageProviderSelect}
+                                                onOpenChange={(nextOpen) => {
+                                                    setOpenImageProviderSelect(nextOpen);
+                                                    if (nextOpen) setProviderQuery('');
+                                                }}
                                             >
                                                 <PopoverTrigger asChild>
                                                     <Button
@@ -201,12 +210,19 @@ const ImageProvider = ({ llmConfig, setLlmConfig }: { llmConfig: LLMConfig, setL
                                                     align="start"
                                                     style={{ width: "300px" }}
                                                 >
-                                                    <Command>
-                                                        <CommandInput placeholder={t('common.searchProvider')} />
+                                                    {/* Filtered here rather than by cmdk (see filterOptions). */}
+                                                    <Command shouldFilter={false}>
+                                                        <CommandInput
+                                                            value={providerQuery}
+                                                            onValueChange={setProviderQuery}
+                                                            placeholder={t('common.searchProvider')}
+                                                        />
                                                         <CommandList>
-                                                            <CommandEmpty>{t('common.noProviderFound')}</CommandEmpty>
+                                                            {filteredProviders.length === 0 && (
+                                                                <div className="py-6 text-center text-sm">{t('common.noProviderFound')}</div>
+                                                            )}
                                                             <CommandGroup>
-                                                                {Object.values(IMAGE_PROVIDERS).map((provider) => (
+                                                                {filteredProviders.map((provider) => (
                                                                     <CommandItem
                                                                         key={provider.value}
                                                                         value={provider.value}
@@ -431,30 +447,12 @@ const ImageProvider = ({ llmConfig, setLlmConfig }: { llmConfig: LLMConfig, setL
                 llmConfig.IMAGE_PROVIDER === "openai_compatible" &&
                 openaiCompatListMeta.modelsChecked &&
                 openaiCompatListMeta.modelCount === 0 && (
-                    <>
-                        <div className="mb-4 rounded-lg border border-yellow-200 bg-yellow-50 p-3">
-                            <p className="text-sm text-yellow-800">
-                                {t('image.noModels')}
-                            </p>
-                        </div>
-                        <div className="flex w-full justify-end">
-                            <div className="w-[205px]">
-                                <label className="mb-2 block text-sm font-medium text-gray-700">{t('image.modelId')}</label>
-                                <input
-                                    type="text"
-                                    placeholder={t('image.modelIdPlaceholder')}
-                                    className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-                                    value={llmConfig.OPENAI_COMPAT_IMAGE_MODEL || ""}
-                                    onChange={(e) => {
-                                        setLlmConfig((prev: any) => ({
-                                            ...prev,
-                                            OPENAI_COMPAT_IMAGE_MODEL: e.target.value,
-                                        }));
-                                    }}
-                                />
-                            </div>
-                        </div>
-                    </>
+                    // The model box in OpenAICompatibleImageFields still accepts any model ID.
+                    <div className="mb-4 rounded-lg border border-yellow-200 bg-yellow-50 p-3">
+                        <p className="text-sm text-yellow-800">
+                            {t('image.noModels')}
+                        </p>
+                    </div>
                 )}
 
 
