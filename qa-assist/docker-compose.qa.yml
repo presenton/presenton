@@ -1,27 +1,33 @@
-# Isolated Presenton stack for qa-assist runs. Separate project name, container, port and data
-# directory, so it never touches the main `docker compose` stack or ./app_data.
+# Isolated Presenton stack for qa-assist runs. Its own project name, container, ports and data
+# directory, so it never touches the main `docker compose` stack, ./app_data or any other QA stack.
 # Started/stopped only through qa-assist/qa.config.json (app.start / app.stop).
-name: presenton-qa
+#
+# Uses the prebuilt local image presenton-qa:local; app.start does NOT rebuild it.
+# Rebuild explicitly when the app code changed (command in qa-assist/NOTES.md).
+name: presenton-qa-assist
 
 services:
   app:
-    container_name: presenton-qa
+    container_name: presenton-qa-assist
     image: presenton-qa:local
     build:
       context: ..
       dockerfile: Dockerfile
     platform: ${PRESENTON_DOCKER_PLATFORM:-linux/amd64}
     ports:
-      - "${QA_PORT:-5055}:80"
+      - "127.0.0.1:5057:80"
+      # ChatGPT (Codex) OAuth callback: the user signs the QA app in to ChatGPT once, by hand.
+      - "127.0.0.1:1455:1455"
     volumes:
       - ./.data:/app_data
     environment:
       - PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
-      - PRESENTON_HOST_HTTP_PORT=${QA_PORT:-5055}
+      - PRESENTON_HOST_HTTP_PORT=5057
       - MIGRATE_DATABASE_ON_STARTUP=true
       - PRESENTATION_GENERATION_MODE=both
       - PRESENTON_COMMUNITY_ENABLED=false
       - DISABLE_ANONYMOUS_TRACKING=true
-      # The first admin is seeded from the QA login (qa-assist/.env.qa).
-      - AUTH_USERNAME=${QA_USER:-}
-      - AUTH_PASSWORD=${QA_PASSWORD:-}
+      # The first admin is seeded on the first start from AUTH_USERNAME / AUTH_PASSWORD in
+      # qa-assist/.env.qa; without them, the fixed local QA login below.
+      - AUTH_USERNAME=${AUTH_USERNAME:-qa-admin}
+      - AUTH_PASSWORD=${AUTH_PASSWORD:-qa-assist-local}

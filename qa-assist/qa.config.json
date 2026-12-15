@@ -1,8 +1,8 @@
 {
   "cli": "qa-assist",
   "app": {
-    "baseUrl": "http://localhost:5055",
-    "start": "docker compose -f qa-assist/docker-compose.qa.yml --env-file qa-assist/.env.qa up -d --build",
+    "baseUrl": "http://localhost:5057",
+    "start": "docker compose -f qa-assist/docker-compose.qa.yml --env-file qa-assist/.env.qa up -d",
     "stop": "docker compose -f qa-assist/docker-compose.qa.yml --env-file qa-assist/.env.qa stop",
     "cwd": "..",
     "healthPath": "/api/v1/auth/status",
