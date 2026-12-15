@@ -45,12 +45,13 @@ export const slug = (s: string) =>
 
 const SECRET_WORDS = ["key", "token", "secret", "password"];
 const SECRET_ATTRS = ["name", "id", "placeholder", "aria-label"];
-/** Password inputs, plus inputs/textareas whose name, id, placeholder or aria-label looks like a secret. */
+/**
+ * Password inputs, plus inputs whose name, id, placeholder or aria-label looks like a secret.
+ * Inputs only: the /upload prompt textarea's placeholder mentions "key" and is useful evidence.
+ */
 export const SECRET_SELECTOR = [
   "input[type=password]",
-  ...["input", "textarea"].flatMap((tag) =>
-    SECRET_ATTRS.flatMap((a) => SECRET_WORDS.map((w) => `${tag}[${a}*="${w}" i]`)),
-  ),
+  ...SECRET_ATTRS.flatMap((a) => SECRET_WORDS.map((w) => `input[${a}*="${w}" i]`)),
 ].join(", ");
 
 /** Every element snap() paints over: SECRET_SELECTOR, plus fields whose <label> says key/token/secret/password. */
