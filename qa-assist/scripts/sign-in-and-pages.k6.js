@@ -103,7 +103,8 @@ export default flow("A wrong password is rejected, the right one signs in, every
     const status = await authStatus();
     expect(status.authenticated, "auth status after sign-in").toBe(true);
     expect(status.username, "signed-in username").toBe(env.require("AUTH_USERNAME"));
-    note(`landed on ${new URL(page.url()).pathname}, role=${status.role}`);
+    // k6 has no URL global: strip the origin by hand.
+    note(`landed on ${page.url().replace(/^https?:\/\/[^/]+/, "")}, role=${status.role}`);
   }, { expect: "The app opens on the new-presentation page (or the dashboard), not the sign-in screen" });
 
   await step("4. Open /dashboard", async () => {

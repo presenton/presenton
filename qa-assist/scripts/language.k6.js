@@ -31,7 +31,9 @@ async function pickLanguage(page, code) {
   await expect(page.locator(`html[lang="${code}"]`)).toHaveCount(1, { timeout: 20000 });
 }
 
-const htmlLangDir = (page) => page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir }));
+// "<lang> <dir>" of <html>. A string, not an object: k6 hands evaluate() objects back as Go maps whose
+// key order (and so JSON.stringify / toEqual) changes from call to call.
+const htmlLangDir = (page) => page.evaluate(() => `${document.documentElement.lang} ${document.documentElement.dir}`);
 
 // The settings screen shows this locale's strings and, for de/ar, none of the English ones.
 async function expectSettingsIn(page, code) {
@@ -73,7 +75,7 @@ export default flow("Switching the UI language works, survives a reload, and Ara
       await expect(page).toHaveURL(/\/settings/, { timeout: 20000 });
       await openPreferences(page, "en");
       await expect(picker(page)).toHaveText(LABEL.en);
-      expect(await htmlLangDir(page)).toEqual({ lang: "en", dir: "ltr" });
+      expect(await htmlLangDir(page)).toBe("en ltr");
     }, { expect: "Settings in English with Preferences → Language open, the picker showing English" });
 
     await step("2. In the language section, pick Deutsch", async () => {
@@ -81,7 +83,7 @@ export default flow("Switching the UI language works, survives a reload, and Ara
       await expect(page.locator("#locale-heading")).toHaveText(UI.de.language, { timeout: 15000 });
       await expect(picker(page)).toHaveText(LABEL.de);
       await expectSettingsIn(page, "de");
-      expect(await htmlLangDir(page)).toEqual({ lang: "de", dir: "ltr" });
+      expect(await htmlLangDir(page)).toBe("de ltr");
     }, { expect: "The settings UI is in German (Sprache, Voreinstellungen, Abmelden), no English left; the picker shows Deutsch; page language de" });
 
     await step("3. Reload the page", async () => {
@@ -98,7 +100,7 @@ export default flow("Switching the UI language works, survives a reload, and Ara
       await expect(page.locator("#locale-heading")).toHaveText(UI.ar.language, { timeout: 15000 });
       await expect(picker(page)).toHaveText(LABEL.ar);
       await expectSettingsIn(page, "ar");
-      expect(await htmlLangDir(page)).toEqual({ lang: "ar", dir: "rtl" });
+      expect(await htmlLangDir(page)).toBe("ar rtl");
       // Mirrored layout: the icon rail sits on the right edge.
       const { x, vw } = await railX(page);
       expect(x, "icon rail starts in the right half (RTL)").toBeGreaterThan(vw / 2);
@@ -109,7 +111,7 @@ export default flow("Switching the UI language works, survives a reload, and Ara
       await expect(page.locator("#locale-heading")).toHaveText(UI.en.language, { timeout: 15000 });
       await expect(picker(page)).toHaveText(LABEL.en);
       await expectSettingsIn(page, "en");
-      expect(await htmlLangDir(page)).toEqual({ lang: "en", dir: "ltr" });
+      expect(await htmlLangDir(page)).toBe("en ltr");
       const { x } = await railX(page);
       expect(x, "icon rail back on the left (LTR)").toBeLessThan(10);
     }, { expect: "Back to English, left-to-right, icon rail on the left" });
