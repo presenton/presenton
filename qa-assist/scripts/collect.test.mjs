@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -88,6 +88,49 @@ test("collect: an empty Judge or k6 section says why it did not run", () => {
   const summary = readFileSync(path.join(run, "summary.md"), "utf8");
   assert.match(summary, /## Judge\n\nNot run: judge: QA_JUDGE_BASE_URL\/API_KEY\/MODEL not set; skipping\n/);
   assert.match(summary, /## k6\n\nNot run \(--load not passed\)\.\n/);
+});
+
+test("collect: gallery.html groups step screenshots by spec and test, then deck pages; summary counts them", () => {
+  const runs = path.join(mkdtempSync(path.join(tmpdir(), "qa-collect-")), "runs");
+  const run = path.join(runs, "run-a");
+  cpSync(path.join(fixtures, "run-a"), run, { recursive: true });
+  execFileSync(process.execPath, [path.join(here, "collect.mjs"), run]);
+  const html = readFileSync(path.join(run, "gallery.html"), "utf8");
+  const summary = readFileSync(path.join(run, "summary.md"), "utf8");
+
+  // Relative paths only, so the run dir can be moved or zipped; every <img> points at a real file.
+  const srcs = [...html.matchAll(/<img src="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(srcs, [
+    "screens/sample/exports-pdf/01-start.png",
+    "screens/sample/exports-pdf/02-final-failed.png",
+    "screens/sample/exports-pptx/01-start.png",
+    "screens/sample/exports-pptx/02-after-export.png",
+    "decks/deck-x/pages/p-01.png",
+    "decks/deck-x/pages/p-02.png",
+  ]);
+  for (const s of srcs) assert.ok(existsSync(path.join(run, s)), s);
+  assert.ok(!html.includes(run), "no absolute paths in the gallery");
+
+  // Grouped spec > test, captioned with step label and the test's result.
+  assert.ok(html.indexOf("<h3>sample</h3>") < html.indexOf("<b>exports pdf</b>"));
+  assert.match(html, /<b>exports pdf<\/b> <span class="failed">FAILED<\/span>/);
+  assert.match(html, /<figcaption>02 after export · <span class="passed">passed<\/span><\/figcaption>/);
+  assert.ok(html.indexOf("<h2>Decks</h2>") < html.indexOf("<h3>deck-x (2 slides)</h3>"));
+
+  assert.match(summary, /## Screenshots\n\nGallery: `.*\/run-a\/gallery\.html` \(4 step screenshot\(s\), 1 deck\(s\), 2 slide image\(s\)\)\n/);
+  assert.match(summary, /\| sample \| exports pptx \| PASSED \| 2 \|/);
+  assert.match(summary, /\| sample \| exports pdf \| FAILED \| 2 \|/);
+});
+
+test("collect: a run without screenshots still writes a gallery that says so", () => {
+  const runs = path.join(mkdtempSync(path.join(tmpdir(), "qa-collect-")), "runs");
+  const run = path.join(runs, "run-b");
+  cpSync(path.join(fixtures, "run-b"), run, { recursive: true });
+  execFileSync(process.execPath, [path.join(here, "collect.mjs"), run]);
+  const html = readFileSync(path.join(run, "gallery.html"), "utf8");
+  assert.match(html, /No step screenshots in this run\./);
+  assert.match(html, /No decks recorded in this run\./);
+  assert.match(readFileSync(path.join(run, "summary.md"), "utf8"), /## Screenshots\n\nGallery: .*\n\nNo step screenshots\.\n/);
 });
 
 test("scrub: redacts planted keys in text artifacts and exits 0", () => {

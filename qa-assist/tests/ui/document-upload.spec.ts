@@ -5,9 +5,9 @@
  * run stops right after document processing. The old /documents-preview page no longer
  * exists; the UI goes straight from decompose to /outline or /presentation.
  */
-import { test, expect } from "@playwright/test";
 import { putSettings, readExtracted } from "../../lib/api";
 import { hasLlm } from "../../lib/env";
+import { expect, snap, test } from "../../lib/ui";
 import { fixture, fixturePath, norm } from "../../fixtures/docs";
 
 test("upload a .docx in the UI and its text is extracted for generation", async ({ page }) => {
@@ -42,6 +42,7 @@ test("upload a .docx in the UI and its text is extracted for generation", async 
   await page.getByTestId("language-select").first().click();
   await page.getByRole("option", { name: "English", exact: true }).click();
   await page.getByTestId("prompt-input").fill("Summarize the attached document.");
+  await snap(page, "upload with file attached");
 
   const uploaded = page.waitForResponse((r) => r.url().includes("/api/v1/ppt/files/upload") && r.request().method() === "POST");
   const decomposed = page.waitForResponse(
@@ -64,4 +65,5 @@ test("upload a .docx in the UI and its text is extracted for generation", async 
 
   await expect.poll(() => createCalls, { message: "UI should create the presentation next" }).toBe(1);
   await expect(page).toHaveURL(/\/upload/);
+  await snap(page, "after decompose");
 });

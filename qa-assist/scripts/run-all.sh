@@ -6,6 +6,7 @@
 #   --judge       run the LLM judge on recorded decks
 #   --load        run the k6 smoke
 #   --skip-build  reuse the existing QA image (QA_IMAGE, default presenton-qa:local)
+#   --headed      show the browser windows (QA_HEADED=1; QA_SLOWMO ms per action, default 300)
 #   --only <arg>  pass a file filter to Playwright (e.g. tests/api/document-*.spec.ts)
 #
 # Env (shell values win over qa-assist/.env.qa): QA_PORT, QA_CONTAINER, QA_IMAGE, ...
@@ -24,13 +25,20 @@ while [ $# -gt 0 ]; do
     --judge) JUDGE=1 ;;
     --load) LOAD=1 ;;
     --skip-build) export QA_SKIP_BUILD=1 ;;
+    --headed) export QA_HEADED=1 ;;
     --only)
       [ $# -ge 2 ] || { echo "--only needs a value" >&2; exit 2; }
       ONLY+=("$2"); shift ;;
-    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
     *) echo "unknown flag $1" >&2; exit 2 ;;
   esac; shift
 done
+# Headed from a shell without a display (agent, ssh): use the desktop's Xwayland on :0. Its
+# auth file name changes per login, so glob for it.
+if [ "${QA_HEADED:-}" = 1 ] && [ -z "${DISPLAY:-}" ]; then
+  export DISPLAY=:0
+  for a in /run/user/"$(id -u)"/.mutter-Xwaylandauth.*; do [ -f "$a" ] && { export XAUTHORITY="$a"; break; }; done
+fi
 [ -f .env.qa ] || { echo "qa-assist/.env.qa missing: cp .env.qa.example .env.qa and fill it in" >&2; exit 2; }
 
 # Loads .env.qa (shell values win) and resolves QA_PORT / QA_CONTAINER / QA_IMAGE defaults.
@@ -56,6 +64,19 @@ echo "run dir: $QA_RUN_DIR"
 bash scripts/stack-up.sh || { echo "stack failed to start" >&2; exit 3; }
 
 npx playwright test "${ONLY[@]}"; PW=$?
+
+# Slide PNGs for every recorded deck (gallery evidence even without --judge; judge.mjs reuses them).
+for pdf in "$QA_RUN_DIR"/decks/*/deck.pdf; do
+  [ -f "$pdf" ] || continue
+  command -v pdftoppm >/dev/null || { echo "pdftoppm missing (poppler-utils); no deck page images" >&2; break; }
+  pages="$(dirname "$pdf")/pages"; rm -rf "$pages"; mkdir -p "$pages"
+  pdftoppm -r 60 -png "$pdf" "$pages/p" || { echo "pdftoppm failed on $pdf" >&2; continue; }
+  # pdftoppm pads to the width of the last page number (p-1, p-01, p-001); normalise to p-NN.
+  for f in "$pages"/p-*.png; do
+    n="${f##*/p-}"; n="${n%.png}"; to="$pages/p-$(printf %02d "$((10#$n))").png"
+    [ "$f" = "$to" ] || mv "$f" "$to"
+  done
+done
 
 K6=0
 if [ "$LOAD" = 1 ]; then

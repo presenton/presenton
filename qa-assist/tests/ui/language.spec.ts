@@ -1,5 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
-import { acceptBeforeUnload, messages, type UiLocale } from "../../lib/ui";
+import type { Page } from "@playwright/test";
+import { acceptBeforeUnload, expect, messages, snap, test, type UiLocale } from "../../lib/ui";
 
 // Labels come from i18n/config.ts SUPPORTED_LOCALES; strings from messages/<locale>.json.
 const LOCALES: { code: UiLocale; label: string; dir: "ltr" | "rtl" }[] = [
@@ -31,6 +31,8 @@ test("UI language en -> de -> ar (RTL) -> en, each survives reload", async ({ pa
   await page.goto("/settings");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await openPreferences(page, "en");
+  await snap(page, "en");
 
   let current: UiLocale = "en";
   for (const { code, label, dir } of LOCALES) {
@@ -43,5 +45,6 @@ test("UI language en -> de -> ar (RTL) -> en, each survives reload", async ({ pa
     await expectLocale(page, code, dir);
     current = code;
     await expect(await openPreferences(page, current)).toHaveText(label);
+    await snap(page, code === "en" ? "back to en" : dir === "rtl" ? `${code} rtl` : code);
   }
 });

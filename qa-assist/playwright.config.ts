@@ -17,7 +17,14 @@ export default defineConfig({
   ],
   outputDir: path.join(env.runDir, "test-results"),
   // API traces would record PUT provider-settings bodies, which hold API keys.
-  use: { baseURL: env.baseURL, trace: "off", screenshot: "only-on-failure" },
+  // QA_HEADED=1 (run-all.sh --headed) opens real browser windows; QA_SLOWMO slows each action (ms).
+  use: {
+    baseURL: env.baseURL,
+    trace: "off",
+    screenshot: "only-on-failure",
+    headless: process.env.QA_HEADED !== "1",
+    launchOptions: { slowMo: Number(process.env.QA_SLOWMO ?? (process.env.QA_HEADED === "1" ? 300 : 0)) },
+  },
   projects: [
     // Free, no login: is the isolated container answering? Everything else waits on it.
     { name: "stack", testMatch: /stack\.spec\.ts/ },
@@ -44,7 +51,10 @@ export default defineConfig({
       name: "ui",
       testDir: "./tests/ui",
       dependencies: ["setup-providers"],
-      use: { ...devices["Desktop Chrome"], storageState: storageStatePath, trace: "retain-on-failure" },
+      // Desktop Chrome sets viewport/userAgent only, so headless and launchOptions above still apply.
+      // Evidence comes from snap() (lib/ui.ts): masked step screenshots plus a masked "final" one after
+      // every test. Playwright's own screenshot:"on" can't mask and would capture keys on /settings.
+      use: { ...devices["Desktop Chrome"], storageState: storageStatePath, trace: "retain-on-failure", screenshot: "off" },
     },
   ],
 });

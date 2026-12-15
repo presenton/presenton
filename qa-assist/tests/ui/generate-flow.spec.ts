@@ -1,8 +1,7 @@
-import { test, expect } from "@playwright/test";
 import { getPresentation } from "../../lib/api";
 import { recordDeck } from "../../lib/artifacts";
 import { hasLlm, hasPexels } from "../../lib/env";
-import { messages } from "../../lib/ui";
+import { expect, messages, snap, test } from "../../lib/ui";
 
 const en = messages("en");
 const PROMPT = "Three slides on how to brew pour-over coffee: equipment, the pour, and common mistakes.";
@@ -35,12 +34,14 @@ test("prompt -> outline -> presentation renders in the editor", async ({ page })
 
   // Template first, then the outline streams in; Continue enables when it's done.
   await page.getByRole("button", { name: en.templates.openAria.replace("{name}", TEMPLATE) }).click();
+  await snap(page, "template picked");
   const continueBtn = page.getByRole("button", { name: en.loading.outlineContinue, exact: true });
   await expect(continueBtn).toBeEnabled({ timeout: 3 * 60_000 });
   // Continue also enables after a failed stream with an empty outline, so check the items.
   await expect(page.getByText("No outlines available"), "outline stream returned nothing").toBeHidden();
   await expect.poll(() => page.getByRole("button", { name: /^Move slide \d+$/ }).count(), { message: "outline items" })
     .toBeGreaterThanOrEqual(N_SLIDES);
+  await snap(page, "outline");
   await continueBtn.click();
 
   // Editor streams slides, then drops `stream=true` from the URL when complete.
@@ -50,6 +51,7 @@ test("prompt -> outline -> presentation renders in the editor", async ({ page })
   // The model may add a slide (e.g. a title); the request is a floor, like deck.setup.ts.
   await expect.poll(() => page.locator("[data-slide-thumbnail-index]").count(), { timeout: 30_000 })
     .toBeGreaterThanOrEqual(N_SLIDES);
+  await snap(page, "presentation");
 
   const p = await getPresentation(page.request, presentationId);
   expect(p.slides.length, "slides saved for the UI-generated deck").toBeGreaterThanOrEqual(N_SLIDES);

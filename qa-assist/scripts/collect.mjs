@@ -1,4 +1,5 @@
-// Merge a run dir's Playwright results, judge output and k6 summary into findings.json + summary.md.
+// Merge a run dir's Playwright results, judge output and k6 summary into findings.json + summary.md,
+// and build gallery.html from the step screenshots (screens/) and deck pages (decks/*/pages/).
 // Usage: node scripts/collect.mjs <run dir>
 // Env: QA_K6_BASELINE overrides the baseline file (default baselines/k6-baseline.json).
 // The Finding field names are a contract with skill/presenton-qa-assist; don't rename them.
@@ -35,7 +36,7 @@ function walkSuite(suite, titles) {
     const annotations = [...(test.annotations ?? []), ...(r.annotations ?? [])]
       .filter((a) => { const k = `${a.type}\0${a.description}`; return seen.has(k) ? false : seen.add(k); });
     const error = firstLine(r.error?.message ?? r.errors?.[0]?.message);
-    tests.push({ project: test.projectName ?? "", title: [...t, spec.title].join(" > "), status, ms: r.duration ?? 0, error, annotations,
+    tests.push({ project: test.projectName ?? "", title: [...t, spec.title].join(" > "), file: spec.file ?? "", name: spec.title, status, ms: r.duration ?? 0, error, annotations,
       evidence: (r.attachments ?? []).filter((a) => a.path).map((a) => inRun(a.path)).filter(Boolean) });
   }
   for (const s of suite.suites ?? []) walkSuite(s, t);
@@ -132,6 +133,47 @@ const prevId = prev ? prev.run.runId ?? path.basename(prev.dir) : null;
 writeFileSync(path.join(runDir, "findings.json"), JSON.stringify({ runId, previousRun: prevId, gate: { status: gateFailed ? "RED" : "GREEN", failed: gateFailed },
   verdict, counts, findings }, null, 2) + "\n");
 
+// ---- Screenshots (screens/<spec>/<test-slug>/NN-<label>.png from lib/ui.ts snap) and deck pages ----
+// Same slug as lib/ui.ts; it maps a results.json test to its screens/ folder.
+const slug = (s) => String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "x";
+const dirs = (p) => (existsSync(p) ? readdirSync(p, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort() : []);
+const pngs = (p) => (existsSync(p) ? readdirSync(p).filter((f) => f.endsWith(".png")).sort((a, b) => a.localeCompare(b, "en", { numeric: true })) : []);
+const shotGroups = [];
+for (const spec of dirs(path.join(runDir, "screens"))) for (const t of dirs(path.join(runDir, "screens", spec))) {
+  const test = tests.find((x) => path.basename(x.file).replace(/\.spec\.ts$/, "") === spec && slug(x.name) === t);
+  shotGroups.push({ spec, title: test?.name ?? t, status: test?.status ?? "unknown",
+    shots: pngs(path.join(runDir, "screens", spec, t)).map((f) => ({ src: `screens/${spec}/${t}/${f}`, label: f.replace(/\.png$/, "").replace(/^(\d+)-/, "$1 ").replace(/-/g, " ") })) });
+}
+const deckGroups = dirs(path.join(runDir, "decks")).map((name) => ({ name, pages: pngs(path.join(runDir, "decks", name, "pages")).map((f) => `decks/${name}/pages/${f}`) }))
+  .filter((d) => d.pages.length);
+const shotCount = shotGroups.reduce((n, g) => n + g.shots.length, 0);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const url = (p) => p.split("/").map(encodeURIComponent).join("/");
+const fig = (src, alt, captionHtml) => `<figure><a href="${url(src)}"><img src="${url(src)}" alt="${esc(alt)}" loading="lazy"></a><figcaption>${captionHtml}</figcaption></figure>`;
+const H = [
+  "<!doctype html>", '<html lang="en"><head><meta charset="utf-8">', `<title>QA evidence ${esc(run.runId ?? path.basename(runDir))}</title>`,
+  "<style>body{font:14px system-ui,sans-serif;margin:24px;color:#222}h2{margin-top:32px;border-bottom:1px solid #ddd}h3{margin:20px 0 8px}",
+  ".grid{display:flex;flex-wrap:wrap;gap:12px}figure{margin:0;width:320px}img{width:100%;border:1px solid #ccc;background:#fafafa}",
+  "figcaption{font-size:12px;margin-top:4px}.passed,.flaky{color:#17703a}.failed{color:#b3261e;font-weight:bold}.skipped,.unknown{color:#777}",
+  ".deck figure{width:240px}</style></head><body>",
+  `<h1>QA evidence: ${esc(run.runId ?? path.basename(runDir))}</h1>`,
+  `<p>${shotCount} step screenshot(s) in ${shotGroups.length} test(s), ${deckGroups.length} deck(s). Key and password fields are masked when the screenshot is taken. Click an image for full size.</p>`,
+  "<h2>UI steps</h2>",
+  ...(shotGroups.length ? [] : ["<p>No step screenshots in this run.</p>"]),
+];
+for (const spec of [...new Set(shotGroups.map((g) => g.spec))]) {
+  H.push(`<h3>${esc(spec)}</h3>`);
+  for (const g of shotGroups.filter((x) => x.spec === spec)) {
+    H.push(`<p><b>${esc(g.title)}</b> <span class="${g.status}">${g.status.toUpperCase()}</span></p>`, '<div class="grid">',
+      ...g.shots.map((s) => fig(s.src, s.label, `${esc(s.label)} · <span class="${g.status}">${g.status}</span>`)), "</div>");
+  }
+}
+H.push("<h2>Decks</h2>", ...(deckGroups.length ? [] : ["<p>No decks recorded in this run.</p>"]));
+for (const d of deckGroups) H.push(`<h3>${esc(d.name)} (${d.pages.length} slides)</h3>`, '<div class="grid deck">',
+  ...d.pages.map((p) => fig(p, `${d.name} ${path.basename(p, ".png")}`, esc(path.basename(p, ".png")))), "</div>");
+H.push("</body></html>", "");
+writeFileSync(path.join(runDir, "gallery.html"), H.join("\n"));
+
 // Why a section has no data: flag not passed, or the tool skipped itself (first line of its log).
 const notRun = (flag, log, opt) => {
   if (!flag) return `Not run (${opt} not passed).`;
@@ -172,6 +214,10 @@ const L = [
   "", "## Findings", "",
   ...(findings.length ? findings.map((f) => `- **${f.severity}** [${f.source}] ${f.title} (${f.where})${f.newSinceLastRun ? " **NEW**" : ""}`
     + (f.detail ? `\n  - ${cell(f.detail)}` : "") + (f.evidence.length ? `\n  - evidence: ${f.evidence.map((e) => `\`${e}\``).join(", ")}` : "")) : ["None."]),
+  "", "## Screenshots", "",
+  `Gallery: \`${path.join(runDir, "gallery.html")}\` (${shotCount} step screenshot(s), ${deckGroups.length} deck(s)${deckGroups.length ? `, ${deckGroups.reduce((n, d) => n + d.pages.length, 0)} slide image(s)` : ""})`, "",
+  ...(shotGroups.length ? ["| Spec | Test | Result | Screenshots |", "|---|---|---|---|",
+    ...shotGroups.map((g) => `| ${cell(g.spec)} | ${cell(g.title)} | ${g.status.toUpperCase()} | ${g.shots.length} |`)] : ["No step screenshots."]),
   "", "## New since last run", "",
   ...(!prev ? ["No previous run with the same paid flag."]
     : findings.some((f) => f.newSinceLastRun) ? findings.filter((f) => f.newSinceLastRun).map((f) => `- **${f.severity}** ${f.title} (\`${f.id}\`)`) : ["Nothing new."]),

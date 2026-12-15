@@ -4,7 +4,7 @@
 //   --deck <name>  judge one deck only
 //   --self-test    score judge/fixtures/{good,bad}-slide.png; exits 1 if the model can't tell them apart
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -68,8 +68,16 @@ async function callJudge(images, context) {
   }
 }
 
-/** Render a PDF to <outDir>/p-NN.png at 60 DPI (cheap image tokens). Stale pages are removed first. */
+/**
+ * Render a PDF to <outDir>/p-NN.png at 60 DPI (cheap image tokens). run-all.sh already renders
+ * them for every deck; reuse those when they are at least as new as the PDF, else re-render.
+ */
 function renderPages(pdf, outDir) {
+  const existing = existsSync(outDir)
+    ? readdirSync(outDir).filter((f) => /^p-\d{2,}\.png$/.test(f)).sort((a, b) => parseInt(a.slice(2)) - parseInt(b.slice(2)))
+    : [];
+  if (existing.length && existing.every((f) => statSync(path.join(outDir, f)).mtimeMs >= statSync(pdf).mtimeMs))
+    return existing.map((f) => path.join(outDir, f));
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
   execFileSync("pdftoppm", ["-r", "60", "-png", pdf, path.join(outDir, "p")]);
