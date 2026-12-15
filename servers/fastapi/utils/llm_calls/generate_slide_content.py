@@ -50,6 +50,9 @@ You need to generate structured content json based on the schema.
 - Output fields must contain only audience-facing content and data. For chart fields,
   populate the requested labels, series, and values rather than text such as "create a
   bar chart" or "show this data as a graph".
+- Never invent quotes, testimonials, named people, job titles, or attributions that are
+  not in the slide content or user instructions. If a field asks for a quote, person, or
+  role that is not given, use a statement and the organization or topic from the content.
 
 # Math Expression Rules
 - Wrap every LaTeX expression in `<latex>` and `</latex>` inside the generated string.

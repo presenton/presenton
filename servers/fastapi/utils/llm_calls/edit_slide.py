@@ -65,6 +65,7 @@ def get_system_prompt(
     - Make sure to follow language guidelines.
     - Speaker note should be normal text, not markdown.
     - Speaker note should be simple, clear, concise and to the point.
+    - Never invent quotes, testimonials, named people, job titles or attributions that are not in the slide data or prompt.
     {memory_block}
 
     **Go through all notes and steps and make sure they are followed, including mentioned constraints**

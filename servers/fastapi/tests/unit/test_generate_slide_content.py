@@ -23,6 +23,13 @@ def test_slide_content_prompt_keeps_visual_commands_out_of_output_fields():
     assert "populate the requested labels, series, and values" in prompt
 
 
+def test_slide_content_prompt_forbids_invented_quotes_and_people():
+    prompt = generate_slide_content.get_system_prompt()
+
+    assert "Never invent quotes, testimonials, named people" in prompt
+    assert "use a statement and the organization or topic from the content" in prompt
+
+
 def test_slide_content_user_prompt_includes_one_indexed_slide_number():
     prompt = generate_slide_content.get_user_prompt(
         "Slide outline",
