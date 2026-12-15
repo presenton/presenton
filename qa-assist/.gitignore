@@ -1,3 +1,4 @@
 .env.qa
 reports/
 .data/
+!.env.qa.example
