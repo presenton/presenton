@@ -9,6 +9,8 @@ from typing import Any, List, Optional, Tuple
 
 import pdfplumber
 from fastapi import HTTPException
+from pdfplumber.utils.exceptions import PdfminerException
+from PIL import Image, UnidentifiedImageError
 
 from constants.documents import (
     IMAGE_EXTENSIONS,
@@ -24,6 +26,7 @@ from services.liteparse_service import LiteParseError, LiteParseService
 from services.office_document_service import (
     OfficeDocumentError,
     extract_office_document_text,
+    unreadable_document_message,
 )
 from services.temp_file_service import TEMP_FILE_SERVICE
 from utils.ocr_language import presentation_language_to_ocr_code
@@ -35,6 +38,46 @@ except Exception:
     DocumentServiceCls = None
 
 LOGGER = logging.getLogger(__name__)
+
+
+def _is_unreadable_pdf(file_path: str) -> bool:
+    try:
+        with pdfplumber.open(file_path) as pdf:
+            return not pdf.pages
+    except PdfminerException as exc:
+        # pdfplumber wraps every pdfminer failure; only a parse failure means
+        # the file itself is bad.
+        return not (exc.args and isinstance(exc.args[0], MemoryError))
+
+
+def _is_unreadable_image(file_path: str) -> bool:
+    try:
+        with Image.open(file_path) as image:
+            image.load()
+        return False
+    except (UnidentifiedImageError, SyntaxError, ValueError):
+        return True
+    except OSError as exc:
+        # Pillow reports truncated/corrupt image data as a bare OSError.
+        return type(exc) is OSError
+
+
+def _is_unreadable_file(file_path: str) -> bool:
+    """Whether a file that failed to parse is itself damaged or not what its
+    extension claims, as opposed to the parser failing for a server-side reason
+    (missing runtime, out of memory, timeout)."""
+    extension = Path(file_path).suffix.lower()
+    try:
+        if extension in PDF_EXTENSIONS:
+            return _is_unreadable_pdf(file_path)
+        if extension in IMAGE_EXTENSIONS:
+            return _is_unreadable_image(file_path)
+    except Exception:
+        LOGGER.exception(
+            "[DocumentsLoader] Could not check whether file is readable file=%s",
+            file_path,
+        )
+    return False
 
 
 def _unwrap_liteparse_json_line_if_stored(text: str) -> str:
@@ -293,6 +336,19 @@ class DocumentsLoader:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     def load_image(self, file_path: str, temp_dir: Optional[str] = None) -> str:
+        try:
+            return self._convert_and_parse_image(file_path, temp_dir)
+        except DocumentConversionError as exc:
+            if _is_unreadable_file(file_path):
+                raise HTTPException(
+                    status_code=400,
+                    detail=unreadable_document_message(file_path),
+                ) from exc
+            raise
+
+    def _convert_and_parse_image(
+        self, file_path: str, temp_dir: Optional[str] = None
+    ) -> str:
         if temp_dir:
             converted_path = self.document_conversion_service.convert_image_to_png(
                 file_path,
@@ -334,6 +390,11 @@ class DocumentsLoader:
                         file_path,
                     )
                     pass
+            if _is_unreadable_file(file_path):
+                raise HTTPException(
+                    status_code=400,
+                    detail=unreadable_document_message(file_path),
+                ) from exc
             raise HTTPException(
                 status_code=500,
                 detail=f"Failed to parse document {os.path.basename(file_path)}: {exc}",
