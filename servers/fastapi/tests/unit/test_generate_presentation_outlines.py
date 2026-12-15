@@ -113,6 +113,7 @@ def test_system_prompt_requires_content_only_outlines_for_visual_instructions():
     assert "otherwise add a small relevant dataset" in prompt
     assert "it must not contain the words 'create a bar chart'" in prompt
     assert "never copy production instructions into slide content" in prompt
+    assert "Never comment on the task, the number of slides" in prompt
 
 
 def test_outline_schema_describes_audience_facing_content_only():

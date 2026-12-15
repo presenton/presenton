@@ -51,6 +51,13 @@ _TABLE_SEPARATOR = re.compile(r"\|(?:\s*:?-{3,}:?\s*\|)+")
 _BULLET = re.compile(r"(?:^|(?<=\s))([-*+•])\s+(?=\S)")
 _NUMBERED_ITEM = re.compile(r"(?:^|(?<=\s))(\d{1,2})[.)]\s+(?=\S)")
 _TRAILING_SEPARATORS = re.compile(r"[\s\-–—:;,|]+$")
+# "With only 3 slides, this would be too long. Instead use: ## ..." -- the
+# model talking about the task instead of writing the slide.
+_SLIDE_COUNT_COMMENTARY = re.compile(
+    r"\s*\b(?:With|Since|Given|Because)\s+(?:there\s+(?:are|is)\s+)?(?:only|just)\s+"
+    r"\d+\s+slides?\b[^.!?\n]*[.!?]?(?:\s*Instead,?\s+use\s*:[^\n]*)?",
+    re.IGNORECASE,
+)
 
 
 def _clean_word(word: str) -> str:
@@ -203,6 +210,12 @@ def split_heading_line(text: str) -> tuple[str, str]:
     if not heading:
         return text, ""
     return heading, re.sub(r"^[—–]\s*", "", rest.strip())
+
+
+def strip_slide_count_commentary(content: str) -> str:
+    """Remove a sentence where the model comments on the number of slides."""
+    stripped = _SLIDE_COUNT_COMMENTARY.sub("", content or "").strip()
+    return stripped or content
 
 
 def _restore_table(text: str) -> Optional[list[str]]:

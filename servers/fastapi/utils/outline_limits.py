@@ -3,7 +3,10 @@ import re
 from typing import Any
 
 from constants.presentation import MAX_OUTLINE_CONTENT_WORDS
-from utils.outline_markdown import restore_flattened_markdown
+from utils.outline_markdown import (
+    restore_flattened_markdown,
+    strip_slide_count_commentary,
+)
 
 
 OUTLINE_WORD_PATTERN = re.compile(r"\S+")
@@ -70,7 +73,8 @@ def normalize_outline_payload(payload: dict[str, Any], max_slides: int) -> dict[
 
 
 def _normalize_generated_content(value: Any) -> str:
-    # Some models write each slide on a single line; give the heading, tables
-    # and lists their own lines again so the outline renders as Markdown.
-    content = normalize_outline_content(value)
+    # Drop model remarks about the slide count, and since some models write
+    # each slide on a single line, give the heading, tables and lists their own
+    # lines again so the outline renders as Markdown.
+    content = strip_slide_count_commentary(normalize_outline_content(value))
     return restore_flattened_markdown(content)

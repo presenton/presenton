@@ -79,3 +79,26 @@ def test_normalize_outline_payload_keeps_multiline_markdown_unchanged():
     assert normalize_outline_payload(payload, max_slides=10)["slides"] == [
         {"content": content}
     ]
+
+
+def test_normalize_outline_payload_drops_slide_count_commentary():
+    payload = {
+        "slides": [
+            {
+                "content": (
+                    "## 2026 Annual Summary — Quillfeather Bakery, Osterveld "
+                    "Observatory, Corrigan Tea House With only 3 slides, this would "
+                    "be too long. Instead use: ## 2026 Annual Summary"
+                )
+            },
+            {"content": "## Footprint\nWith only 3 stores, the bakery sold 24,100 loaves."},
+        ]
+    }
+
+    normalized = normalize_outline_payload(payload, max_slides=10)
+
+    assert [slide["content"] for slide in normalized["slides"]] == [
+        "## 2026 Annual Summary — Quillfeather Bakery, Osterveld Observatory, "
+        "Corrigan Tea House",
+        "## Footprint\nWith only 3 stores, the bakery sold 24,100 loaves.",
+    ]
