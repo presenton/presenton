@@ -106,8 +106,10 @@ and every page except /settings bounces back there; flows that need the app say 
 - `soft: true` steps record a failure but don't fail the flow or the gate (lib/qa.js): `documents-extract`
   collects soft failures and fails a last "every check passed" step. Copy that pattern.
 - /upload: max 8 attached files (`MAX_SUPPORTED_FILES`, toast "Maximum file limit reached"). With documents
-  attached, "Auto (English)" is refused with a "Language required" toast before any upload: pick
-  `[role="option"][data-value="English"]` in `[data-testid="language-select"]` first. Generate button:
+  attached, "Auto (English)" is refused with a "Language required" toast before any upload: open
+  `[data-testid="language-select"]`, type "English" in "Search language...", then ArrowDown until
+  `[role="option"][data-selected="true"]` has `data-value="English"` and press Enter (a mouse click on the
+  option intermittently times out). Generate button:
   role button "Generate presentation"; file input `[data-testid="file-upload-input"]`, listed files
   `[data-testid="attached-file-item"]`.
 - Extraction via API with the browser session: multipart `files` parts built by hand (k6 object bodies can't

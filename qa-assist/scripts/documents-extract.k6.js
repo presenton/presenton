@@ -1,6 +1,6 @@
 // qa-assist flow: documents-extract spec:b298085479fd
 import http from "k6/http";
-import { flow, flowOptions, step, expect, env, skip, note, api, fixture, upload } from "../lib/qa.js";
+import { flow, flowOptions, step, snap, expect, env, skip, note, api, fixture, upload } from "../lib/qa.js";
 
 // OCR (scanned PDF, png, jpg) is slow; nine single-file extractions plus a batch need room.
 export const options = flowOptions({ timeout: "20m" });
@@ -140,19 +140,43 @@ const sameFile = (returned, original) => String(returned).toLowerCase().includes
 export default flow("Every supported document format comes through as text with its marker; bad files get clear errors", async ({ page }) => {
   if (!env.has("AUTH_USERNAME", "AUTH_PASSWORD")) skip("AUTH_USERNAME / AUTH_PASSWORD not set");
 
-  await softStep("sign in, open /upload and attach all nine good fixtures", async () => {
+  // Spec mismatch: the spec wants all nine listed at once, but /upload takes at most 8 files by design
+  // (SupportingDoc.tsx MAX_SUPPORTED_FILES). Closest faithful check: the first eight together, then the
+  // ninth on its own after clearing the list; every one listed by name, none rejected, no limit hit.
+  await softStep("sign in, open /upload and attach all nine good fixtures (8 + 1)", async () => {
     await signIn(page);
     await openUpload(page);
-    await upload(page, '[data-testid="file-upload-input"]', GOOD.map((g) => FX[g.name]));
     const items = page.locator('[data-testid="attached-file-item"]');
-    await expect(items).toHaveCount(1, { atLeast: true, timeout: 15000 });
-    const listed = [];
-    for (let i = 0; i < (await items.count()); i++) listed.push((await items.nth(i).innerText()).trim());
-    note(`listed ${listed.length}: ${listed.join(", ")}`);
-    expect(await page.getByText("Maximum file limit reached").isVisible(), "'Maximum file limit reached' warning").toBe(false);
-    expect(await page.getByText("Unsupported file", { exact: false }).isVisible(), "unsupported-file warning").toBe(false);
-    for (const g of GOOD) expect(listed.includes(g.name), `${g.name} listed`).toBe(true);
-  }, { expect: "/upload with all nine files listed by name under the prompt; no rejection or limit toast", soft: true });
+    const listedNames = async () => {
+      const out = [];
+      for (let i = 0; i < (await items.count()); i++) out.push((await items.nth(i).innerText()).trim());
+      return out;
+    };
+    const noRejection = async (when) => {
+      expect(await page.getByText("Some files are not supported").isVisible(), `${when}: unsupported-file toast`).toBe(false);
+      expect(await page.getByText("Maximum file limit reached").isVisible(), `${when}: file-limit toast`).toBe(false);
+    };
+    const first = GOOD.slice(0, 8);
+    await upload(page, '[data-testid="file-upload-input"]', first.map((g) => FX[g.name]));
+    await expect(items).toHaveCount(first.length, { timeout: 15000 });
+    const listed = await listedNames();
+    note(`first batch, listed ${listed.length}: ${listed.join(", ")}`);
+    await noRejection("first eight");
+    await snap("first eight listed");
+    for (const g of first) expect(listed.includes(g.name), `${g.name} listed`).toBe(true);
+
+    for (let n = await items.count(); n > 0; n--) {
+      await page.locator('[data-testid="remove-file-button"]').first().click();
+      await expect(items).toHaveCount(n - 1, { timeout: 5000 });
+    }
+    const last = GOOD[8];
+    await upload(page, '[data-testid="file-upload-input"]', FX[last.name]);
+    await expect(items).toHaveCount(1, { timeout: 15000 });
+    const listedLast = await listedNames();
+    note(`second batch, listed: ${listedLast.join(", ")}`);
+    await noRejection(last.name);
+    expect(listedLast.includes(last.name), `${last.name} listed`).toBe(true);
+  }, { expect: `/upload with ${GOOD[8].name} listed (the other eight were listed before it, see notes); no rejection or limit toast` });
 
   for (const g of GOOD) {
     await softStep(`extract ${g.name} on its own`, async () => {
@@ -210,7 +234,13 @@ export default flow("Every supported document format comes through as text with 
     await page.getByPlaceholder("Search language...").fill("English");
     const english = page.locator('[role="option"][data-value="English"]');
     await expect(english).toBeVisible({ timeout: 10000 });
-    await english.click();
+    // A mouse click on the option sometimes times out (popover still animating); the keyboard is reliable.
+    const highlighted = page.locator('[role="option"][data-selected="true"]');
+    for (let i = 0; i < 5 && (await highlighted.getAttribute("data-value")) !== "English"; i++) {
+      await page.keyboard.press("ArrowDown");
+    }
+    expect(await highlighted.getAttribute("data-value"), "highlighted language").toBe("English");
+    await page.keyboard.press("Enter");
     await expect(page.locator('[data-testid="language-select"]')).toHaveText("English");
     await page.getByRole("button", { name: "Generate presentation" }).click();
     // Fail fast if decompose ever succeeds: /outline would start a paid model call.
