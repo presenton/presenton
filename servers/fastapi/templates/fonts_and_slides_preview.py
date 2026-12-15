@@ -34,6 +34,7 @@ from templates.pptx_font_utils import (
     normalize_font_family_name,
     normalize_font_variants,
     replace_fonts_in_pptx,
+    resolve_font_asset_url,
 )
 from utils.asset_directory_utils import (
     absolute_fastapi_asset_url,
@@ -416,7 +417,7 @@ def _font_stylesheet_links_for_slide_html(
     )
     rules: List[str] = []
     for font_name in font_names:
-        font_url = get_static_font_url(font_name)
+        font_url = resolve_font_asset_url(font_name)
         if not font_url:
             continue
         rules.append(
@@ -965,6 +966,12 @@ def _font_detail_variant(font_detail: FontDetail, filename: str = "") -> str:
 
 
 def _font_variant_family_name(font_name: str, variant: str) -> str:
+    # The regular face carries the plain family name: decks, previews and
+    # exported PPTX text runs then name the real family, which is what
+    # PowerPoint matches (style comes from the b/i run attributes). Other
+    # variants keep a distinct name because each one maps to its own file.
+    if variant == "regular":
+        return font_name
     return _font_variant_display_name(font_name, variant)
 
 
@@ -977,6 +984,10 @@ def _actual_uploaded_font_name(
     variant: str,
     font_filename: str,
 ) -> str:
+    if variant == "regular" and detail.family_name:
+        family_name = normalize_font_family_name(detail.family_name)
+        if family_name:
+            return family_name
     if detail.full_name:
         return detail.full_name
     if detail.family_name:
@@ -1351,10 +1362,12 @@ async def _build_upload_preview_font_urls(
 
     del variants_by_normalized_name
     for font in fonts_to_check:
-        static_font_url = get_static_font_url(font)
-        if static_font_url:
-            fonts[font] = static_font_url
-            logger.info(f"Added packaged font: {font} -> {static_font_url}")
+        # Common system fonts (Arial, Calibri, ...) resolve to a packaged
+        # substitute served under the original name.
+        font_url = resolve_font_asset_url(font)
+        if font_url:
+            fonts[font] = font_url
+            logger.info(f"Added packaged font: {font} -> {font_url}")
 
     logger.info(f"Found {len(fonts)} available embedded, custom, or packaged fonts")
     return fonts
