@@ -94,6 +94,13 @@ and every page except /settings bounces back there; flows that need the app say 
 ## Selectors and quirks
 
 - k6 locators have no `.or()`: poll two locators' `isVisible()` yourself (e.g. dashboard or /upload after sign-in).
+- k6 has no `URL` global (`new URL(page.url())` throws "URL is not defined"): strip the origin with a regex.
+- `page.evaluate()` hands objects back as Go maps with a random key order, so `JSON.stringify` and
+  `expect(obj).toEqual({...})` fail at random on equal values. Return a string (e.g. `` `${lang} ${dir}` ``)
+  and compare with `toBe`.
+- Language picker options: `getByRole("option", { name: "English", exact: true })` (and "Deutsch",
+  "العربية"), then assert the trigger with `toHaveText(label)`. The `language` flow ends with a `setup:` step
+  (inside `finally`) that sets `NEXT_LOCALE=en` and reloads /settings, even when a step failed.
 - Settings (`/settings`) sections are sidebar buttons by visible text: "Text Provider", "Image Provider",
   "Web Search Provider", "Preferences", "Usage Analytics", "Admin", "Sign out". No URL per section: after a
   reload the page reopens on Text Provider.
