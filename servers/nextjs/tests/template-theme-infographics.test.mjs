@@ -173,6 +173,18 @@ test("resolves the template id used when a presentation loads", () => {
   );
 });
 
+test("Smart and Cloud decks do not resolve to a template with a theme", () => {
+  for (const layoutGroup of ["smart-html", "cloud"]) {
+    assert.equal(
+      themedInserts.resolveTemplateIdFromPresentation({
+        layout: layoutGroup,
+        slides: [{ layout_group: layoutGroup, layout: layoutGroup }],
+      }),
+      "",
+    );
+  }
+});
+
 test("missing optional themes are cached as absent without logging an error", async () => {
   const originalFetch = globalThis.fetch;
   const originalWarn = console.warn;

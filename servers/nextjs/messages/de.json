@@ -852,7 +852,9 @@
       "duplicatedTitle": "Präsentation dupliziert",
       "duplicatedBody": "Eine Kopie wurde zu deinem Dashboard hinzugefügt.",
       "duplicateErrorTitle": "Präsentation konnte nicht dupliziert werden",
-      "duplicateErrorBody": "Beim Duplizieren der Präsentation ist ein Fehler aufgetreten."
+      "duplicateErrorBody": "Beim Duplizieren der Präsentation ist ein Fehler aufgetreten.",
+      "modeSmart": "Smart",
+      "modeStandard": "Standard"
     },
     "legacy": {
       "title": "Präsentation im alten Format",

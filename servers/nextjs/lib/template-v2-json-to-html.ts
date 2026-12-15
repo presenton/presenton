@@ -1,5 +1,8 @@
 import { resolveBackendAssetUrl } from "@/utils/api";
-import { markdownToPlainChartText } from "@/components/slide-editor/charts/chart-data";
+import {
+  markdownToPlainChartText,
+  singleSeriesBarsUseCategoryColors,
+} from "@/components/slide-editor/charts/chart-data";
 import {
   displayText,
   normalizeRawTextMarkdownElement,
@@ -2338,10 +2341,14 @@ function chartConfig(item: JsonRecord, height: number): JsonRecord {
     isPieLikeChart(chartKind) ||
     data.series.length > 1 ||
     Boolean(data.series[0]?.name && data.series[0].name !== "Series 1");
-  const showLegend = readOptionalBoolean(
-    item.legend ?? item.showLegend,
-    autoShowLegend
+  const barsUseCategoryColors = singleSeriesBarsUseCategoryColors(
+    isBarChart(chartKind),
+    data.series.length,
+    data.series[0] ? categoryColors(data.series[0], colors) : []
   );
+  const showLegend =
+    !barsUseCategoryColors &&
+    readOptionalBoolean(item.legend ?? item.showLegend, autoShowLegend);
   const legendPosition = chartLegendPosition(
     item.legend_position ?? item.legendPosition
   );
