@@ -1,0 +1,183 @@
+{
+ "config": {
+  "version": "1.66.0"
+ },
+ "suites": [
+  {
+   "title": "api/sample.spec.ts",
+   "file": "api/sample.spec.ts",
+   "column": 0,
+   "line": 0,
+   "specs": [],
+   "suites": [
+    {
+     "title": "export",
+     "file": "api/sample.spec.ts",
+     "line": 2,
+     "column": 6,
+     "specs": [
+      {
+       "title": "exports pptx",
+       "ok": true,
+       "tags": [],
+       "tests": [
+        {
+         "timeout": 30000,
+         "annotations": [
+          {
+           "type": "finding",
+           "description": "corrupt.pdf -> HTTP 500"
+          }
+         ],
+         "expectedStatus": "passed",
+         "projectId": "api",
+         "projectName": "api",
+         "results": [
+          {
+           "workerIndex": 0,
+           "parallelIndex": 0,
+           "status": "passed",
+           "duration": 4,
+           "errors": [],
+           "stdout": [],
+           "stderr": [],
+           "retry": 0,
+           "startTime": "2026-12-15T05:41:42.562Z",
+           "annotations": [
+            {
+             "type": "finding",
+             "description": "corrupt.pdf -> HTTP 500"
+            }
+           ],
+           "attachments": []
+          }
+         ],
+         "status": "expected"
+        }
+       ],
+       "id": "b92766bcf73bd5c029a8-4ad1cb2264c81964a0bd",
+       "file": "api/sample.spec.ts",
+       "line": 3,
+       "column": 3
+      },
+      {
+       "title": "exports pdf",
+       "ok": false,
+       "tags": [],
+       "tests": [
+        {
+         "timeout": 30000,
+         "annotations": [],
+         "expectedStatus": "passed",
+         "projectId": "api",
+         "projectName": "api",
+         "results": [
+          {
+           "workerIndex": 0,
+           "parallelIndex": 0,
+           "status": "failed",
+           "duration": 2,
+           "error": {
+            "message": "Error: pdf page count\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m3\u001b[39m"
+           },
+           "errors": [
+            {
+             "message": "Error: pdf page count\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m3\u001b[39m"
+            }
+           ],
+           "stdout": [],
+           "stderr": [],
+           "retry": 0,
+           "startTime": "2026-12-15T05:41:42.593Z",
+           "annotations": [],
+           "attachments": [
+            {
+             "name": "error-context",
+             "contentType": "text/markdown",
+             "path": "test-results/sample-export-exports-pdf-api/error-context.md"
+            }
+           ],
+           "errorLocation": {
+            "file": "/home/sudipnext/.hermes/cache/scratch/pwfx/tests/api/sample.spec.ts",
+            "column": 65,
+            "line": 7
+           }
+          }
+         ],
+         "status": "unexpected"
+        }
+       ],
+       "id": "b92766bcf73bd5c029a8-559867dc9369166993be",
+       "file": "api/sample.spec.ts",
+       "line": 7,
+       "column": 3
+      },
+      {
+       "title": "chatgpt deck",
+       "ok": true,
+       "tags": [],
+       "tests": [
+        {
+         "timeout": 30000,
+         "annotations": [
+          {
+           "type": "skip",
+           "description": "no ChatGPT login in the QA container",
+           "location": {
+            "file": "/home/sudipnext/.hermes/cache/scratch/pwfx/tests/api/sample.spec.ts",
+            "line": 8,
+            "column": 43
+           }
+          }
+         ],
+         "expectedStatus": "skipped",
+         "projectId": "api",
+         "projectName": "api",
+         "results": [
+          {
+           "workerIndex": 1,
+           "parallelIndex": 0,
+           "status": "skipped",
+           "duration": 2,
+           "errors": [],
+           "stdout": [],
+           "stderr": [],
+           "retry": 0,
+           "startTime": "2026-12-15T05:41:42.957Z",
+           "annotations": [
+            {
+             "type": "skip",
+             "description": "no ChatGPT login in the QA container",
+             "location": {
+              "file": "/home/sudipnext/.hermes/cache/scratch/pwfx/tests/api/sample.spec.ts",
+              "line": 8,
+              "column": 43
+             }
+            }
+           ],
+           "attachments": []
+          }
+         ],
+         "status": "skipped"
+        }
+       ],
+       "id": "b92766bcf73bd5c029a8-8e8c19a4bae018276a70",
+       "file": "api/sample.spec.ts",
+       "line": 8,
+       "column": 3
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "errors": [],
+ "stats": {
+  "startTime": "2026-12-15T05:41:42.105Z",
+  "duration": 884.363,
+  "expected": 1,
+  "skipped": 1,
+  "unexpected": 1,
+  "flaky": 0
+ }
+}

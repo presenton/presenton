@@ -1,0 +1,7 @@
+{
+ "recordedFrom": "fixture",
+ "p95": {
+  "http_req_duration": 700,
+  "http_req_duration{name:/api/v1/ppt/template/all}": 500
+ }
+}

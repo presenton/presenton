@@ -1,0 +1,32 @@
+{
+ "metrics": {
+  "http_req_duration": {
+   "avg": 420,
+   "med": 380,
+   "p(90)": 700,
+   "p(95)": 800,
+   "max": 1200,
+   "thresholds": {
+    "p(95)<1500": false
+   }
+  },
+  "http_req_duration{name:/api/v1/ppt/template/all}": {
+   "avg": 300,
+   "med": 280,
+   "p(90)": 600,
+   "p(95)": 650,
+   "max": 900,
+   "thresholds": {
+    "p(95)<1500": false
+   }
+  },
+  "http_req_failed": {
+   "passes": 0,
+   "fails": 120,
+   "value": 0,
+   "thresholds": {
+    "rate<0.01": false
+   }
+  }
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "runId": "20261214-090000-bbbbbbb",
+ "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+ "branch": "qa-assist-runner-report",
+ "dirty": false,
+ "startedAt": "2026-12-14T09:00:00+05:45",
+ "finishedAt": "2026-12-14T09:05:00+05:45",
+ "paid": "0",
+ "judge": 1,
+ "load": 0
+}

@@ -1,0 +1,46 @@
+{
+ "name": "deck-x",
+ "model": "fixture/vision-model",
+ "rubricVersion": 1,
+ "pages": 2,
+ "slides": [
+  {
+   "index": 1,
+   "image": "p-01.png",
+   "scores": {
+    "layout": 4,
+    "readability": 3,
+    "visual": 4,
+    "content": 5
+   },
+   "issues": [
+    {
+     "code": "LOW_CONTRAST",
+     "severity": "minor",
+     "evidence": "grey subtitle on a light grey band"
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "image": "p-02.png",
+   "scores": {
+    "layout": 2,
+    "readability": 3,
+    "visual": 4,
+    "content": 4
+   },
+   "issues": [
+    {
+     "code": "TEXT_OVERFLOW",
+     "severity": "major",
+     "evidence": "third bullet runs past the bottom edge"
+    }
+   ]
+  }
+ ],
+ "deck": {
+  "issues": [],
+  "summary": "Coherent deck with one overflowing slide."
+ }
+}

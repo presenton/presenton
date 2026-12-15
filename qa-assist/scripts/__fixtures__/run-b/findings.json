@@ -1,0 +1,36 @@
+{
+ "runId": "20261214-090000-bbbbbbb",
+ "previousRun": null,
+ "gate": {
+  "status": "GREEN",
+  "failed": 0
+ },
+ "verdict": "GO WITH ISSUES",
+ "counts": {
+  "blocker": 0,
+  "major": 1,
+  "minor": 0,
+  "info": 1
+ },
+ "findings": [
+  {
+   "id": "judge:deck-x#2:TEXT_OVERFLOW",
+   "source": "judge",
+   "severity": "major",
+   "title": "TEXT_OVERFLOW on deck-x slide 2",
+   "where": "deck-x slide 2",
+   "evidence": [
+    "decks/deck-x/pages/p-02.png"
+   ],
+   "detail": "third bullet runs past the bottom edge"
+  },
+  {
+   "id": "annotation:api > api/sample.spec.ts > export > exports pptx:corrupt.pdf -> HTTP 500",
+   "source": "annotation",
+   "severity": "info",
+   "title": "corrupt.pdf -> HTTP 500",
+   "where": "api > api/sample.spec.ts > export > exports pptx",
+   "evidence": []
+  }
+ ]
+}

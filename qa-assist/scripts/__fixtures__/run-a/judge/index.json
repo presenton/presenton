@@ -1,0 +1,13 @@
+{
+ "model": "fixture/vision-model",
+ "rubricVersion": 1,
+ "decks": [
+  {
+   "name": "deck-x",
+   "pages": 2,
+   "blockers": 0,
+   "majors": 1,
+   "minors": 1
+  }
+ ]
+}
