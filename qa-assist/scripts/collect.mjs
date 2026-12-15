@@ -132,6 +132,13 @@ const prevId = prev ? prev.run.runId ?? path.basename(prev.dir) : null;
 writeFileSync(path.join(runDir, "findings.json"), JSON.stringify({ runId, previousRun: prevId, gate: { status: gateFailed ? "RED" : "GREEN", failed: gateFailed },
   verdict, counts, findings }, null, 2) + "\n");
 
+// Why a section has no data: flag not passed, or the tool skipped itself (first line of its log).
+const notRun = (flag, log, opt) => {
+  if (!flag) return `Not run (${opt} not passed).`;
+  const p = path.join(runDir, log);
+  return existsSync(p) && firstLine(readFileSync(p, "utf8")) ? `Not run: ${cell(firstLine(readFileSync(p, "utf8")))}` : "Not run (no output).";
+};
+
 // ---- summary.md ----
 const end = run.finishedAt ? Date.parse(run.finishedAt) : Date.now();
 const secs = run.startedAt ? Math.max(0, Math.round((end - Date.parse(run.startedAt)) / 1000)) : null;
@@ -153,13 +160,15 @@ const L = [
     return `| ${t.status.toUpperCase()} | ${cell(t.project)} | ${cell(t.title)} | ${ms(t.ms)} | ${cell(note)} |`;
   }),
   "", "## Judge", "",
+  ...(judgeIndex ? [`Model: ${judgeIndex.model ?? "?"} (rubric v${judgeIndex.rubricVersion ?? "?"}), cost: ${typeof judgeIndex.cost === "number" ? `$${judgeIndex.cost.toFixed(4)}` : "n/a"}`, ""] : []),
   ...(judgeRows.length ? ["| Deck | Slides | Mean layout / read / visual / content | Blockers | Majors | Minors |", "|---|---|---|---|---|---|",
     ...judgeRows.map((r) => (r.error ? `| ${cell(r.name)} | - | judge error: ${cell(r.error)} | - | - | - |`
-      : `| ${cell(r.name)} | ${r.slides} | ${r.means} | ${r.blockers} | ${r.majors} | ${r.minors} |`))] : ["Not run."]),
+      : `| ${cell(r.name)} | ${r.slides} | ${r.means} | ${r.blockers} | ${r.majors} | ${r.minors} |`))]
+    : [judgeIndex ? "No decks to judge." : notRun(Number(run.judge), "judge.log", "--judge")]),
   "", "## k6", "",
   ...(k6Rows.length ? ["| Endpoint | p95 | Baseline | Delta |", "|---|---|---|---|",
     ...k6Rows.map((r) => `| ${cell(r.name)} | ${r.p95 == null ? "missing" : `${r.p95.toFixed(0)} ms`} | ${r.base == null ? "-" : `${r.base.toFixed(0)} ms`} | ${r.delta == null ? "-" : `${r.delta >= 0 ? "+" : ""}${r.delta.toFixed(0)}%`} |`)]
-    : [k6 ? "No http_req_duration metrics." : "Not run."]),
+    : [k6 ? "No http_req_duration metrics." : notRun(Number(run.load), "k6.log", "--load")]),
   "", "## Findings", "",
   ...(findings.length ? findings.map((f) => `- **${f.severity}** [${f.source}] ${f.title} (${f.where})${f.newSinceLastRun ? " **NEW**" : ""}`
     + (f.detail ? `\n  - ${cell(f.detail)}` : "") + (f.evidence.length ? `\n  - evidence: ${f.evidence.map((e) => `\`${e}\``).join(", ")}` : "")) : ["None."]),

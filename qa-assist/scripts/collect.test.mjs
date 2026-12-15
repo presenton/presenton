@@ -74,6 +74,20 @@ test("collect: summary.md has the header, gate, verdict and tables", () => {
   assert.match(summary, /\| deck-x \| 2 \| 3\.0 \/ 3\.0 \/ 4\.0 \/ 4\.5 \| 0 \| 1 \| 1 \|/);
   assert.match(summary, /\| http_req_duration\{name:\/api\/v1\/ppt\/template\/all\} \| 650 ms \| 500 ms \| \+30% \|/);
   assert.match(summary, /## New since last run\n\n- \*\*major\*\* test failed/);
+  assert.ok(lines.includes("Model: fixture/vision-model (rubric v1), cost: $0.0042"));
+});
+
+test("collect: an empty Judge or k6 section says why it did not run", () => {
+  const runs = path.join(mkdtempSync(path.join(tmpdir(), "qa-collect-")), "runs");
+  const run = path.join(runs, "run-skips");
+  cpSync(path.join(fixtures, "run-a"), run, { recursive: true, filter: (src) => !/judge|k6-summary/.test(path.basename(src)) });
+  const meta = JSON.parse(readFileSync(path.join(run, "run.json"), "utf8"));
+  writeFileSync(path.join(run, "run.json"), JSON.stringify({ ...meta, load: 0 }));
+  writeFileSync(path.join(run, "judge.log"), "judge: QA_JUDGE_BASE_URL/API_KEY/MODEL not set; skipping\n");
+  execFileSync(process.execPath, [path.join(here, "collect.mjs"), run]);
+  const summary = readFileSync(path.join(run, "summary.md"), "utf8");
+  assert.match(summary, /## Judge\n\nNot run: judge: QA_JUDGE_BASE_URL\/API_KEY\/MODEL not set; skipping\n/);
+  assert.match(summary, /## k6\n\nNot run \(--load not passed\)\.\n/);
 });
 
 test("scrub: redacts planted keys in text artifacts and exits 0", () => {

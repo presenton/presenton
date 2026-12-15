@@ -1,6 +1,7 @@
 {
  "model": "fixture/vision-model",
  "rubricVersion": 1,
+ "cost": 0.0042,
  "decks": [
   {
    "name": "deck-x",

@@ -62,7 +62,7 @@ if [ "$LOAD" = 1 ]; then
   if [ -f k6/smoke.js ] && command -v k6 >/dev/null; then
     k6 run --summary-export "$QA_RUN_DIR/k6-summary.json" k6/smoke.js > "$QA_RUN_DIR/k6.log" 2>&1; K6=$?
   else
-    echo "--load: k6/smoke.js or the k6 binary is missing; skipping load smoke" >&2
+    echo "--load: k6/smoke.js or the k6 binary is missing; skipping load smoke" | tee "$QA_RUN_DIR/k6.log" >&2
   fi
 fi
 
@@ -70,7 +70,7 @@ if [ "$JUDGE" = 1 ]; then
   if [ -f judge/judge.mjs ]; then
     node judge/judge.mjs > "$QA_RUN_DIR/judge.log" 2>&1 || echo "judge exited non-zero; see judge.log" >&2
   else
-    echo "--judge: judge/judge.mjs is missing; skipping" >&2
+    echo "--judge: judge/judge.mjs is missing; skipping" | tee "$QA_RUN_DIR/judge.log" >&2
   fi
 fi
 
