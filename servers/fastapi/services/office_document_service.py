@@ -15,6 +15,12 @@ _XLSX_EXTENSIONS = {".xlsx", ".xlsm"}
 _ODF_EXTENSIONS = {".odt", ".odp", ".ods"}
 _TEXT_EXTENSIONS = {".csv", ".tsv"}
 _UNSUPPORTED_LEGACY_EXTENSIONS = {".doc", ".ppt", ".xls", ".rtf"}
+_LEGACY_FORMAT_HINTS = {
+    ".doc": ("an old Word .doc file", ".docx"),
+    ".ppt": ("an old PowerPoint .ppt file", ".pptx"),
+    ".xls": ("an old Excel .xls file", ".xlsx"),
+    ".rtf": ("an RTF file", ".docx"),
+}
 
 
 def _natural_key(value: str) -> list[object]:
@@ -148,9 +154,10 @@ def extract_office_document_text(file_path: str) -> str:
             return file.read()
 
     if extension in _UNSUPPORTED_LEGACY_EXTENSIONS:
+        description, modern_extension = _LEGACY_FORMAT_HINTS[extension]
         raise OfficeDocumentError(
-            f"{extension} files require an external office conversion engine; "
-            "save the document in a modern OOXML or OpenDocument format first"
+            f"{os.path.basename(file_path)} is {description}, which isn't supported. "
+            f"Save it as {modern_extension} (or PDF) and upload it again."
         )
 
     try:

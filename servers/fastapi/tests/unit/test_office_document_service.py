@@ -49,5 +49,23 @@ def test_rejects_legacy_binary_office_formats(tmp_path):
     path = tmp_path / "legacy.ppt"
     path.write_bytes(b"legacy")
 
-    with pytest.raises(OfficeDocumentError, match="external office conversion engine"):
+    with pytest.raises(OfficeDocumentError) as exc:
         extract_office_document_text(str(path))
+
+    assert str(exc.value) == (
+        "legacy.ppt is an old PowerPoint .ppt file, which isn't supported. "
+        "Save it as .pptx (or PDF) and upload it again."
+    )
+
+
+def test_rejects_legacy_word_doc_in_plain_words(tmp_path):
+    path = tmp_path / "legacy.doc"
+    path.write_bytes(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1")
+
+    with pytest.raises(OfficeDocumentError) as exc:
+        extract_office_document_text(str(path))
+
+    message = str(exc.value)
+    assert "old Word .doc file" in message
+    assert "Save it as .docx (or PDF)" in message
+    assert "OOXML" not in message
