@@ -1,11 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { env } from "./lib/env";
-
-const here = path.dirname(fileURLToPath(import.meta.url));
-/** Logged-in admin session written by tests/auth.setup.ts. Keep in sync with lib/state.ts. */
-const storageStatePath = path.join(here, ".state", "admin.json");
+import { storageStatePath } from "./lib/state";
 
 export default defineConfig({
   testDir: "./tests",
