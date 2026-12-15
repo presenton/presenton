@@ -429,7 +429,7 @@ export default flow("A user sets up an OpenAI-compatible text model and a FLUX.2
     const clickEnd = Date.now() + 3000;
     while (Date.now() < clickEnd && !(await replace.isVisible().catch(() => false))) await page.waitForTimeout(300);
     if (!(await replace.isVisible().catch(() => false))) {
-      await page.mouse.dblclick(slotBefore.x, slotBefore.y);
+      await page.mouse.dblClick(slotBefore.x, slotBefore.y); // k6: dblClick, not Playwright's dblclick
       note("the image sits in a group: a single click selected the group, a double-click selected the image");
     }
     await expect(replace).toBeVisible({ timeout: 10000 });
