@@ -46,7 +46,9 @@ const imageModelInput = (page) => page.getByPlaceholder("e.g. gpt-image-2, gpt-i
 const summaryPill = (page) => page.locator("main h3 + p").first();
 
 // ---- editor ----
+// The editor shows one slide at a time (#slide-<index>); the side panel's thumbnails switch slides.
 const slideBox = (page, i) => page.locator(`#slide-${i}`);
+const thumb = (page, i) => page.locator(`[data-slide-thumbnail-index="${i}"]`);
 const exportButton = (page) => page.locator('button[aria-label="Export"]');
 
 async function clickOption(page, label, prefix) {
@@ -119,6 +121,7 @@ async function imageSlots(page, i) {
         const h = r.height * sy;
         if (w < 80 || h < 80) continue;
         if (/\.svg(\?|$)/i.test(src)) continue;
+        if (/\/templates\/[^/]+\/static\//.test(src)) continue; // the template's decorative frame, not a picture slot
         out.slots.push({ x: c.x + (r.x + r.width / 2) * sx, y: c.y + (r.y + r.height / 2) * sy, w, h, src, placeholder: !img });
       }
     }
@@ -128,7 +131,13 @@ async function imageSlots(page, i) {
 }
 
 async function slideCountInEditor(page) {
-  return page.evaluate(() => document.querySelectorAll('[id^="slide-"]').length);
+  return page.locator("[data-slide-thumbnail-index]").count();
+}
+
+async function goToSlide(page, i) {
+  await thumb(page, i).click();
+  await expect(slideBox(page, i)).toBeVisible({ timeout: 20000 });
+  await page.waitForTimeout(1500); // let the canvas draw its images
 }
 
 async function deckFromApi(id) {
@@ -318,21 +327,31 @@ export default flow("A user sets up an OpenAI-compatible text model and a FLUX.2
 
   await step("4. Open /upload, type the prompt, set 3 slides, pick English, and continue", async () => {
     await page.goto(env.url("/upload"));
+    // First visit shows a 3-step user guide over the page (it can take a few seconds to appear).
     const skipGuide = page.getByRole("button", { name: "Skip guide" });
-    await page.waitForTimeout(1500);
-    if (await skipGuide.isVisible().catch(() => false)) await skipGuide.click();
+    const prompt = page.getByPlaceholder("Describe your topic, audience, and key points, or attach supporting documents.");
+    await expect(prompt).toBeVisible({ timeout: 30000 });
+    const guideEnd = Date.now() + 8000;
+    while (Date.now() < guideEnd) {
+      if (await skipGuide.isVisible().catch(() => false)) {
+        await skipGuide.click();
+        await expect(skipGuide).toBeHidden({ timeout: 5000 });
+        break;
+      }
+      await page.waitForTimeout(500);
+    }
     // Standard mode: the prompt goes to the outline page first (Smart would stream the deck directly).
     const standard = page.locator('[role="group"][aria-label="Presentation mode"] button').filter({ hasText: "Standard" });
     await standard.click();
     await expect(page.locator('[role="group"][aria-label="Presentation mode"] button[aria-pressed="true"]')).toHaveText("Standard");
-    const prompt = page.getByPlaceholder("Describe your topic, audience, and key points, or attach supporting documents.");
     await prompt.fill(PROMPT);
     await expect(prompt).toHaveValue(PROMPT);
     // Slides: 3 is not a preset (5+), so type it in the popover's number box.
     await page.locator('[data-testid="slides-select"]').click();
     await page.locator("#slides-options input").fill(String(SLIDES));
     await page.locator("#slides-options input").press("Enter");
-    await expect(page.locator('[data-testid="slides-select"]')).toHaveText(`${SLIDES} slides`);
+    // Label is "{n} slides", or "Slides {n}" in the compact control on /upload.
+    await expect(page.locator('[data-testid="slides-select"]')).toHaveText(new RegExp(`^\\s*(${SLIDES} slides|Slides ${SLIDES})\\s*$`));
     // Language: exactly "English" (not "Auto (English)").
     await page.locator('[data-testid="language-select"]').click();
     await page.getByPlaceholder("Search language...").fill("English");
@@ -351,9 +370,9 @@ export default flow("A user sets up an OpenAI-compatible text model and a FLUX.2
     // The outline streams in; "Continue" is enabled once it's done.
     const cont = page.getByRole("button", { name: "Continue" });
     await expect(cont).toBeEnabled({ timeout: 300000 });
-    const items = page.locator('button[aria-label^="Move slide "]');
+    const items = page.locator('[aria-label^="Move slide "]');
     await expect(items).toHaveCount(SLIDES, { timeout: 30000 });
-    const text = await page.locator("main").first().innerText();
+    const text = await page.locator("body").innerText();
     expect(text, "outline about pour-over coffee").toMatch(TOPIC);
     const url = page.url();
     const m = url.match(/[?&]id=([^&]+)/);
@@ -373,7 +392,7 @@ export default flow("A user sets up an OpenAI-compatible text model and a FLUX.2
     expect(await page.getByText("Presentation streaming failed").isVisible().catch(() => false), "'Presentation streaming failed' toast").toBe(false);
     const someImagesFailed = await page.getByText("Some images could not be generated").isVisible().catch(() => false);
     if (someImagesFailed) note("WATCH: 'Some images could not be generated' warning shown during generation");
-    await expect(slideBox(page, 0)).toBeVisible({ timeout: 60000 });
+    await expect(thumb(page, SLIDES - 1)).toBeVisible({ timeout: 60000 });
     const deck = await deckFromApi(deckId);
     deckTitle = deck.title || "";
     slideCount = (deck.slides || []).length;
@@ -392,8 +411,7 @@ export default flow("A user sets up an OpenAI-compatible text model and a FLUX.2
     // First slide of this deck that has a picture slot.
     const seen = [];
     for (let i = 0; i < slideCount && imageSlide < 0; i++) {
-      await slideBox(page, i).scrollIntoViewIfNeeded();
-      await page.waitForTimeout(1500);
+      await goToSlide(page, i);
       const info = await imageSlots(page, i);
       seen.push(`slide ${i + 1}: stages=${info.stages} slots=${info.slots ? info.slots.length : 0} htmlImgs=${info.htmlImgs}${info.error ? " " + info.error : ""}`);
       if (info.slots && info.slots.length) {
@@ -404,9 +422,16 @@ export default flow("A user sets up an OpenAI-compatible text model and a FLUX.2
     note(`image slots: ${seen.join("; ")}`);
     if (imageSlide < 0) throw new Error("no image slot in the generated deck");
     note(`using slide ${imageSlide + 1}; its image before: ${slotBefore.placeholder ? "(gray placeholder)" : basename(slotBefore.src)}`);
-    // Click the image: it gets selected and its toolbar offers "Replace image" (the picker).
+    // Click the image: it gets selected and its toolbar offers "Replace image" (the picker). An image
+    // inside a group selects the group first ("Ungroup" toolbar); a double-click selects the image.
     await page.mouse.click(slotBefore.x, slotBefore.y);
     const replace = page.locator('button[aria-label="Replace image"]');
+    const clickEnd = Date.now() + 3000;
+    while (Date.now() < clickEnd && !(await replace.isVisible().catch(() => false))) await page.waitForTimeout(300);
+    if (!(await replace.isVisible().catch(() => false))) {
+      await page.mouse.dblclick(slotBefore.x, slotBefore.y);
+      note("the image sits in a group: a single click selected the group, a double-click selected the image");
+    }
     await expect(replace).toBeVisible({ timeout: 10000 });
     await replace.click();
     await expect(page.getByRole("dialog").getByText("Change Image")).toBeVisible({ timeout: 15000 });
@@ -468,22 +493,22 @@ export default flow("A user sets up an OpenAI-compatible text model and a FLUX.2
       await page.waitForTimeout(2000);
     }
     note(`slide ${imageSlide + 1} now shows and has saved ${name}`);
-    await page.mouse.click(5, 450); // deselect so the screenshot shows the slide, not the toolbar
+    await page.keyboard.press("Escape"); // deselect so the screenshot shows the slide, not the toolbar
   }, { expect: "The slide shows the new coffee-dripper photo in the image's box (not the old picture), fitted to it" });
 
   await step("9. Look at every slide once", async () => {
     expect(await slideCountInEditor(page), "slides in the editor").toBe(slideCount);
     for (let i = 0; i < slideCount; i++) {
-      await slideBox(page, i).scrollIntoViewIfNeeded();
-      await page.waitForTimeout(1500);
+      await goToSlide(page, i);
       await snap(`9 slide ${i + 1} of ${slideCount}`);
     }
+    await goToSlide(page, imageSlide);
     const info = await imageSlots(page, imageSlide);
     expect((info.slots || []).map((s) => basename(s.src)), `slide ${imageSlide + 1} images`).toContain(basename(generatedUrl));
   }, { expect: "3 slides, each with its text, images and icons; the slide from step 8 shows the generated photo" });
 
   await step("10. Export the deck as PDF", async () => {
-    await slideBox(page, 0).scrollIntoViewIfNeeded();
+    await goToSlide(page, 0);
     exported.pdf = await exportAs(page, "pdf", "deck");
   }, { expect: "'Export complete' – 'Your PDF file has been downloaded.'" });
 
