@@ -31,5 +31,5 @@ requires: [AUTH_USERNAME, AUTH_PASSWORD, PEXELS_API_KEY]
   https://openrouter.ai/api/v1); model `CUSTOM_MODEL` (default `deepseek/deepseek-v4.1-flash`). Treat empty
   values as unset; when neither key is set, `skip()`.
 - `note()` the URL, model and toggle state you saved: `settings-restart` checks the same values after an app
-  restart (it runs right after this flow, by id order).
+  restart (it has `after: [settings-persistence]` and `restart: before`, so it runs right after this flow).
 - Use real keys, not placeholders: Save checks the Pexels key, and later flows reuse these settings.

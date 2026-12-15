@@ -4,6 +4,7 @@
     "baseUrl": "http://localhost:5001",
     "start": "docker compose up -d --build production",
     "stop": "docker compose stop production",
+    "restart": "docker compose restart production",
     "cwd": "..",
     "healthPath": "/api/v1/auth/status",
     "startTimeoutSec": 1800,

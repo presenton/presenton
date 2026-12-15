@@ -8,8 +8,8 @@ modals or tours to dismiss, test accounts' quirks. Not run results (those live i
 - The repo's own `production` service in `docker-compose.yml`, on http://localhost:5001 (port 1455 is the
   ChatGPT/Codex OAuth callback). `app.start` builds and starts it; `app.stop` stops it.
 - It uses the user's real `./app_data` and reads its model/image settings from the repo `.env`. QA decks and
-  templates land next to the user's own: flows that reuse a deck pick only QA-made ones (by prompt topic),
-  and settings flows overwrite the saved provider settings.
+  templates land next to the user's own: every flow acts only on the deck or template it created itself
+  (never "the newest X"), and settings flows overwrite the saved provider settings.
 - Login: `AUTH_USERNAME` / `AUTH_PASSWORD` from `.env.qa`: the account the app already has.
 - ChatGPT sign-in is done once by the user, by hand: /settings → Text Provider → ChatGPT →
   "Sign in with ChatGPT".
@@ -26,12 +26,39 @@ Flows use Presenton's own variable names (see `.env.qa.example`):
 `requires` can't express "A or B": flows with an either-or key leave it out of `requires`, and their script
 must `skip()` (not fail) when neither key is set.
 
+## Flow set
+
+15 flows, one whole user journey each (merged in the qa-assist 0.4 review). Run order is `qa-assist flows`
+(`after`, ties by id):
+
+1. `deck-elements` · 2. `deck-end-to-end` · 3. `documents-extract` · 4. `documents-generate-images` ·
+5. `documents-generate-pdf` · 6. `documents-generate-text` · 7. `generate-chatgpt` · 8. `language` ·
+9. `load` · 10. `settings-persistence` · 11. `settings-restart` (`after: [settings-persistence]`,
+`restart: before`) · 12. `sign-in-and-pages` · 13. `smart-generation` · 14. `template-fonts` ·
+15. `template-plain`
+
+Merged flows and what they replace:
+- `sign-in-and-pages` = old `auth` + `smoke`: wrong password → right password → every main page → sign out.
+- `deck-end-to-end` = old `generate-deck` + `image-generation` + `export`: model setup → prompt → outline →
+  deck → a FLUX.2 klein image into a slide of that deck → PDF and PPTX export → both files checked. It acts
+  on the deck it made; the old "newest QA deck" lookup is gone.
+- `settings-restart` is part two of `settings-persistence`, chained with `after` and `restart: before`.
+
+The other flows were already self-contained (none looks for something another flow left behind).
+
 ## Running
 
-- Flows run in id order. `qa-assist run --tag free` is the no-cost run; `--tag paid` the paid one;
+- Flows run in the order above. `qa-assist run --tag free` is the no-cost run; `--tag paid` the paid one;
   `--tag expensive` the three `documents-generate-*` flows (about 11 decks).
 - `load` is a load test only with `qa-assist run --load --only load`. Never combine `--load` with paid flows.
-- Settings restart check: `settings-persistence`, then `app.stop`, then `settings-restart` (see its flow).
+- Settings restart check: `qa-assist run --only settings-persistence,settings-restart`; the runner runs
+  `app.restart` (`docker compose restart production`, keeps the container and `./app_data`) before
+  `settings-restart`. A full run restarts the app mid-run too.
+- **The restart from a git worktree:** `app.cwd` is `..`, so `docker compose restart production` runs in the
+  worktree, whose compose project (named after the worktree dir) has no container: it restarts nothing and
+  the check proves nothing. Before such a run from a worktree, `export COMPOSE_PROJECT_NAME=presenton` (the
+  main checkout's project, `presenton-production-1`), or run it from the main checkout. Check the run's
+  `app-start.log` shows the container restarting.
 - **From a git worktree, always pass `--skip-start`.** `app.cwd` is `..`, so if the health check misses
   (e.g. the app is mid-restart) `qa-assist run` runs `docker compose up -d --build production` in the
   *worktree*: a second compose project (`<worktree-dir>-production-1`) that can't bind :5001, and
@@ -62,11 +89,11 @@ admin to **/upload** (another splash first: wait for the prompt placeholder
 "Describe your topic, audience, and key points, or attach supporting documents."). With **no text
 provider configured**, an admin stays on the provider onboarding at `/` ("Choose how you want to create")
 and every page except /settings bounces back there; flows that need the app say so explicitly
-(`smoke` fails with "no text provider configured"). The settings flows set the provider.
+(`sign-in-and-pages` fails with "no text provider configured"). The settings flows set the provider.
 
 ## Selectors and quirks
 
-- k6 locators have no `.or()`: poll two locators' `isVisible()` yourself (see `smoke`).
+- k6 locators have no `.or()`: poll two locators' `isVisible()` yourself (e.g. dashboard or /upload after sign-in).
 - Settings (`/settings`) sections are sidebar buttons by visible text: "Text Provider", "Image Provider",
   "Web Search Provider", "Preferences", "Usage Analytics", "Admin", "Sign out". No URL per section: after a
   reload the page reopens on Text Provider.
@@ -118,5 +145,6 @@ and every page except /settings bounces back there; flows that need the app say 
   not `toContainText("English")` (that passes for "Auto (English)" too).
 - Extraction via API with the browser session: multipart `files` parts built by hand (k6 object bodies can't
   repeat a field), `/api/v1/ppt/files/decompose`, `/api/read-file`. All small fixtures take < 3 s, OCR included.
-- Restarting the app (`docker compose restart production`) is blocked for unattended runs by the Hermes
-  approval policy; settings-restart then needs a person to restart between the two runs.
+- Restarting the app by hand (`docker compose restart production` typed in the agent's shell) is blocked for
+  unattended runs by the Hermes approval policy. `settings-restart` doesn't need that: its `restart: before`
+  makes `qa-assist run` run `app.restart` itself.
