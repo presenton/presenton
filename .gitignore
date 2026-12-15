@@ -22,6 +22,8 @@ container.db
 .cursor
 .vscode
 .agents
+# symlink made by qa-assist/scripts/install-skill.sh
+.claude/skills/presenton-qa-assist
 skills-lock.json
 .DS_Store
 .codex

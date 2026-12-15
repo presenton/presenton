@@ -1005,6 +1005,12 @@ Prepend your server’s root URL to <code>path</code> and
 
 #
 
+### 🧪 Automated QA
+
+`qa-assist/` runs Playwright, k6 and an LLM judge against an isolated Docker build of your checkout, and ships an agent skill that writes the QA report. See [qa-assist/README.md](qa-assist/README.md).
+
+#
+
 ### 🚀 Roadmap
 
 Track the public roadmap on GitHub Projects: [https://github.com/orgs/presenton/projects/2](https://github.com/orgs/presenton/projects/2)
