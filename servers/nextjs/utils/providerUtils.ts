@@ -4,6 +4,8 @@ import {
 } from "@/utils/api";
 import { LLMConfig } from "@/types/llm_config";
 
+import { DEFAULT_OPENAI_IMAGE_PROVIDER } from "@/utils/providerConstants";
+
 const LOCALHOST_OLLAMA_URL = "http://localhost:11434";
 const DOCKER_HOST_OLLAMA_URL = "http://host.docker.internal:11434";
 const OLLAMA_MODELS_CACHE_TTL_MS = 30_000;
@@ -162,16 +164,20 @@ export const updateLLMConfig = (
     tavily_api_key: "TAVILY_API_KEY",
     exa_api_key: "EXA_API_KEY",
     brave_search_api_key: "BRAVE_SEARCH_API_KEY",
+    keenable_api_key: "KEENABLE_API_KEY",
     serper_api_key: "SERPER_API_KEY",
+    firecrawl_api_key: "FIRECRAWL_API_KEY",
+    tinyfish_api_key: "TINYFISH_API_KEY",
     comfyui_url: "COMFYUI_URL",
     comfyui_workflow: "COMFYUI_WORKFLOW",
     gpt_image_2_quality: "GPT_IMAGE_2_QUALITY",
-    gpt_image_1_5_quality: "GPT_IMAGE_1_5_QUALITY",
+    gpt_image_2_5_quality: "GPT_IMAGE_2_5_QUALITY",
     open_webui_image_url: "OPEN_WEBUI_IMAGE_URL",
     open_webui_image_api_key: "OPEN_WEBUI_IMAGE_API_KEY",
     openai_compat_image_base_url: "OPENAI_COMPAT_IMAGE_BASE_URL",
     openai_compat_image_api_key: "OPENAI_COMPAT_IMAGE_API_KEY",
     openai_compat_image_model: "OPENAI_COMPAT_IMAGE_MODEL",
+    openai_compat_image_size: "OPENAI_COMPAT_IMAGE_SIZE",
     codex_model: "CODEX_MODEL",
   };
 
@@ -198,7 +204,8 @@ export const changeProvider = (
 
   // Auto Select appropriate image provider based on the text models
   if (provider === "openai") {
-    newConfig.IMAGE_PROVIDER = "gpt-image-1.5";
+    newConfig.IMAGE_PROVIDER = DEFAULT_OPENAI_IMAGE_PROVIDER;
+    newConfig.GPT_IMAGE_2_5_QUALITY ||= "medium";
   } else if (provider === "google") {
     newConfig.IMAGE_PROVIDER = "gemini_flash";
   } else {
@@ -424,37 +431,57 @@ export const pullOllamaModel = async (
   const decoder = new TextDecoder();
   let buffer = "";
 
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = lines.pop() || "";
-
-      let currentEvent = "";
-      for (const line of lines) {
-        if (line.startsWith("event: ")) {
-          currentEvent = line.slice(7).trim();
-        } else if (line.startsWith("data: ")) {
-          const dataStr = line.slice(6);
-          try {
-            const data = JSON.parse(dataStr) as OllamaPullProgressEvent;
-            if (currentEvent === "error" || data.type === "error") {
-              onEvent({ type: "error", detail: data.detail || "Pull failed" });
-              return;
-            }
-            onEvent(data);
-            if (data.type === "complete") {
-              clearOllamaModelsCache(ollamaUrl);
-              return;
-            }
-          } catch {
-          }
+  // Returns true once a terminal (complete or error) event has been emitted.
+  const handleLines = (lines: string[]): boolean => {
+    let currentEvent = "";
+    for (const line of lines) {
+      if (line.startsWith("event: ")) {
+        currentEvent = line.slice(7).trim();
+      } else if (line.startsWith("data: ")) {
+        const dataStr = line.slice(6);
+        let data: OllamaPullProgressEvent;
+        try {
+          data = JSON.parse(dataStr) as OllamaPullProgressEvent;
+        } catch {
+          continue;
+        }
+        if (currentEvent === "error" || data.type === "error") {
+          onEvent({ type: "error", detail: data.detail || "Pull failed" });
+          return true;
+        }
+        onEvent(data);
+        if (data.type === "complete") {
+          clearOllamaModelsCache(ollamaUrl);
+          return true;
         }
       }
     }
+    return false;
+  };
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) {
+        buffer += decoder.decode();
+        if (buffer && handleLines(buffer.split("\n"))) return;
+        break;
+      }
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() || "";
+      if (handleLines(lines)) return;
+    }
   } finally {
     reader.releaseLock();
+  }
+
+  // The stream ended without a complete or error event, so the pull did not
+  // finish. Report it unless the user cancelled.
+  if (!signal?.aborted) {
+    onEvent({
+      type: "error",
+      detail: "Model download was interrupted before it finished",
+    });
   }
 };

@@ -5,6 +5,8 @@ from io import BytesIO
 import logging
 import os
 import random
+import shutil
+import tempfile
 import uuid
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -53,8 +55,15 @@ from api.v1.auth.context import (
     set_current_owner_is_admin,
 )
 from services.export_task_service import EXPORT_TASK_SERVICE
-from utils.get_env import get_presenton_public_url
+from templates.cloning import clone_builtin_template
+from utils.font_uploads import read_upload_with_size_limit
+from utils.get_env import get_presenton_public_url, get_temp_directory_env
 from utils.mcp_public_urls import is_mcp_request
+from templates.fonts_and_slides_preview import (
+    FONT_CHECK_UPLOAD_SIZE_ERROR,
+    MAX_FONT_CHECK_UPLOAD_SIZE_BYTES,
+    _selected_google_font_maps,
+)
 from templates.preview import (
     FontsUploadAndSlidesPreviewResponse,
     upload_fonts_and_slides_preview_handler,
@@ -90,6 +99,7 @@ from utils.icon_weights import (
 )
 from utils.datetime_utils import get_current_utc_datetime
 from utils.llm_client_error_handler import handle_llm_client_exceptions
+from utils.safe_logging import safe_log, safe_log_exception
 
 
 TEMPLATE_ROUTER = APIRouter(prefix="/template", tags=["Templates"])
@@ -97,6 +107,10 @@ LOGGER = logging.getLogger(__name__)
 _TEMPLATE_LAYOUT_PATCH_LOCKS: dict[str, asyncio.Lock] = {}
 _TEMPLATE_LAYOUT_PATCH_LOCKS_GUARD = asyncio.Lock()
 ASYNC_TASK_TYPE_TEMPLATE_CREATE = "template.create"
+ASYNC_TASK_TYPE_TEMPLATE_PREVIEW = "template.preview"
+# Same PPTX cap as the font-check step the preview UI runs first.
+TEMPLATE_PREVIEW_MAX_PPTX_BYTES = MAX_FONT_CHECK_UPLOAD_SIZE_BYTES
+TEMPLATE_PREVIEW_READ_CHUNK_BYTES = 1024 * 1024
 SLIDE_LAYOUT_GENERATION_MAX_TOKENS = 16000
 MCP_TEMPLATE_UPLOAD_MAX_TOTAL_BYTES = 100 * 1024 * 1024
 MCP_TEMPLATE_UPLOAD_MAX_BASE64_CHARS = (
@@ -926,8 +940,8 @@ async def _prepare_template_source(
     *,
     operation: str,
 ) -> tuple[str, RawSlideLayouts, dict[str, Any], dict[str, str]]:
-    LOGGER.info(
-        "[template.%s] request received pptx_url=%s slide_images=%d "
+    safe_log(LOGGER, logging.INFO,
+        "[template.%s] request received pptx_url=%r slide_images=%d "
         "font_count=%d has_name=%s",
         operation,
         request.pptx_url,
@@ -937,9 +951,9 @@ async def _prepare_template_source(
     )
     pptx_path = resolve_app_path_to_filesystem(request.pptx_url)
     if not pptx_path or not os.path.isfile(pptx_path):
-        LOGGER.warning(
+        safe_log(LOGGER, logging.WARNING,
             "[template.%s] rejected request; PPTX file not found "
-            "pptx_url=%s resolved_path=%s",
+            "pptx_url=%r resolved_path=%r",
             operation,
             request.pptx_url,
             pptx_path,
@@ -953,8 +967,8 @@ async def _prepare_template_source(
             ),
         )
 
-    LOGGER.info(
-        "[template.%s] converting PPTX to JSON pptx_path=%s",
+    safe_log(LOGGER, logging.INFO,
+        "[template.%s] converting PPTX to JSON pptx_path=%r",
         operation,
         pptx_path,
     )
@@ -964,9 +978,9 @@ async def _prepare_template_source(
             pptx_json.model_dump(mode="json")
         )
     except ValidationError as exc:
-        LOGGER.exception(
+        safe_log_exception(LOGGER,
             "[template.%s] PPTX-to-JSON export produced invalid slide "
-            "layout JSON pptx_path=%s",
+            "layout JSON pptx_path=%r",
             operation,
             pptx_path,
         )
@@ -974,8 +988,8 @@ async def _prepare_template_source(
             status_code=500,
             detail="PPTX-to-JSON export produced invalid slide layout JSON",
         ) from exc
-    LOGGER.info(
-        "[template.%s] PPTX-to-JSON validation complete pptx_path=%s "
+    safe_log(LOGGER, logging.INFO,
+        "[template.%s] PPTX-to-JSON validation complete pptx_path=%r "
         "slides=%d",
         operation,
         pptx_path,
@@ -1211,6 +1225,254 @@ async def upload_template_fonts_and_slides_preview(
     )
 
 
+def _template_preview_upload_root() -> str:
+    return os.path.join(
+        get_temp_directory_env() or tempfile.gettempdir(),
+        "template-preview-uploads",
+    )
+
+
+async def _read_preview_upload(
+    upload: UploadFile, *, max_bytes: int, too_large_detail: str
+) -> bytes:
+    size = getattr(upload, "size", None)
+    if size is not None and size > max_bytes:
+        raise HTTPException(status_code=413, detail=too_large_detail)
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        chunk = await upload.read(TEMPLATE_PREVIEW_READ_CHUNK_BYTES)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > max_bytes:
+            raise HTTPException(status_code=413, detail=too_large_detail)
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def _write_preview_upload(path: str, content: bytes) -> None:
+    with open(path, "wb") as file:
+        file.write(content)
+
+
+def _read_preview_upload_from_disk(path: str) -> bytes:
+    with open(path, "rb") as file:
+        return file.read()
+
+
+async def _stage_template_preview_uploads(
+    pptx_file: UploadFile,
+    font_files: Optional[list[UploadFile]],
+) -> tuple[str, str, list[str]]:
+    """Copy request uploads to a per-task directory before the request closes them.
+
+    Returns the staging directory, the PPTX filename and the font filenames, in
+    upload order. Staged files are named by index so client filenames never
+    become filesystem paths.
+    """
+    pptx_filename = os.path.basename(pptx_file.filename or "")
+    if not pptx_filename.lower().endswith(".pptx"):
+        raise HTTPException(
+            status_code=400, detail="Invalid file type. Expected PPTX file"
+        )
+    pptx_content = await _read_preview_upload(
+        pptx_file,
+        max_bytes=TEMPLATE_PREVIEW_MAX_PPTX_BYTES,
+        too_large_detail=FONT_CHECK_UPLOAD_SIZE_ERROR,
+    )
+    if not pptx_content:
+        raise HTTPException(status_code=400, detail="The PPTX file is empty")
+
+    font_contents: list[bytes] = []
+    font_filenames: list[str] = []
+    for font_file in font_files or []:
+        font_contents.append(await read_upload_with_size_limit(font_file))
+        font_filenames.append(os.path.basename(font_file.filename or "") or "font")
+
+    upload_root = _template_preview_upload_root()
+    await asyncio.to_thread(os.makedirs, upload_root, exist_ok=True)
+    upload_dir = await asyncio.to_thread(
+        tempfile.mkdtemp, prefix="preview-", dir=upload_root
+    )
+    try:
+        await asyncio.to_thread(
+            _write_preview_upload,
+            os.path.join(upload_dir, "presentation.pptx"),
+            pptx_content,
+        )
+        for index, content in enumerate(font_contents):
+            await asyncio.to_thread(
+                _write_preview_upload,
+                os.path.join(upload_dir, f"font-{index}"),
+                content,
+            )
+    except BaseException:
+        shutil.rmtree(upload_dir, ignore_errors=True)
+        raise
+    return upload_dir, pptx_filename, font_filenames
+
+
+async def _load_staged_upload(path: str, filename: str) -> UploadFile:
+    content = await asyncio.to_thread(_read_preview_upload_from_disk, path)
+    return UploadFile(file=BytesIO(content), filename=filename, size=len(content))
+
+
+async def _run_template_preview_task(
+    task_id: str,
+    owner_id=None,
+    *,
+    upload_dir: str,
+    pptx_filename: str,
+    font_filenames: list[str],
+    original_font_names: Optional[list[str]] = None,
+    google_font_original_names: Optional[list[str]] = None,
+    google_font_replacement_names: Optional[list[str]] = None,
+    google_font_names: Optional[list[str]] = None,
+    google_font_urls: Optional[list[str]] = None,
+) -> None:
+    owner_token = set_current_owner_id(owner_id)
+    admin_token = set_current_owner_is_admin(False)
+    try:
+        async with async_session_maker() as sql_session:
+            task = await sql_session.get(AsyncTaskModel, task_id)
+            if not task:
+                LOGGER.warning(
+                    "[template.preview.async] task missing task_id=%s", task_id
+                )
+                return
+
+            try:
+                task.status = AsyncTaskStatus.PENDING
+                task.message = "Rendering slide previews"
+                task.error = None
+                task.updated_at = datetime.now()
+                sql_session.add(task)
+                await sql_session.commit()
+
+                pptx_file = await _load_staged_upload(
+                    os.path.join(upload_dir, "presentation.pptx"), pptx_filename
+                )
+                font_files = [
+                    await _load_staged_upload(
+                        os.path.join(upload_dir, f"font-{index}"), filename
+                    )
+                    for index, filename in enumerate(font_filenames)
+                ]
+                preview = await upload_fonts_and_slides_preview_handler(
+                    pptx_file=pptx_file,
+                    font_files=font_files or None,
+                    original_font_names=original_font_names,
+                    google_font_original_names=google_font_original_names,
+                    google_font_replacement_names=google_font_replacement_names,
+                    google_font_names=google_font_names,
+                    google_font_urls=google_font_urls,
+                )
+
+                task.status = AsyncTaskStatus.COMPLETED
+                task.message = "Completed"
+                task.data = FontsUploadAndSlidesPreviewResponse.model_validate(
+                    preview, from_attributes=True
+                ).model_dump(mode="json")
+                task.updated_at = datetime.now()
+                sql_session.add(task)
+                await sql_session.commit()
+            except Exception as exc:
+                LOGGER.exception(
+                    "[template.preview.async] slide preview failed task_id=%s",
+                    task_id,
+                )
+                task.status = AsyncTaskStatus.ERROR
+                task.message = "Slide preview failed"
+                api_error = APIErrorModel.from_exception(
+                    exc
+                    if isinstance(exc, HTTPException)
+                    else HTTPException(status_code=500, detail="Slide preview failed")
+                )
+                task.error = api_error.model_dump(mode="json")
+                task.updated_at = datetime.now()
+                sql_session.add(task)
+                await sql_session.commit()
+    finally:
+        shutil.rmtree(upload_dir, ignore_errors=True)
+        reset_current_owner_is_admin(admin_token)
+        reset_current_owner_id(owner_token)
+
+
+@TEMPLATE_ROUTER.post(
+    "/fonts-upload-and-slides-preview/async",
+    status_code=202,
+    response_model=AsyncTaskModel,
+)
+async def upload_template_fonts_and_slides_preview_async(
+    background_tasks: BackgroundTasks,
+    pptx_file: UploadFile = File(..., description="PPTX file to preview"),
+    font_files: Optional[list[UploadFile]] = File(
+        default=None, description="Font files to upload"
+    ),
+    original_font_names: Optional[list[str]] = Form(default=None),
+    google_font_original_names: Optional[list[str]] = Form(default=None),
+    google_font_replacement_names: Optional[list[str]] = Form(default=None),
+    google_font_names: Optional[list[str]] = Form(default=None),
+    google_font_urls: Optional[list[str]] = Form(default=None),
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    """Start the slide preview as a background task.
+
+    Takes the same fields as the synchronous endpoint and returns an async task
+    to poll at GET /api/v1/async-tasks/status/{id}. When the task completes,
+    its data has the synchronous endpoint's response shape.
+    """
+    num_font_files = len(font_files or [])
+    num_original_names = len(original_font_names or [])
+    if num_font_files != num_original_names:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Both font_files and original_font_names must be provided together"
+                if not num_font_files or not num_original_names
+                else "Number of font files must match number of original font names"
+            ),
+        )
+    _selected_google_font_maps(
+        google_font_original_names,
+        google_font_replacement_names,
+        google_font_names,
+        google_font_urls,
+    )
+
+    upload_dir, pptx_filename, font_filenames = (
+        await _stage_template_preview_uploads(pptx_file, font_files)
+    )
+    try:
+        task = AsyncTaskModel(
+            type=ASYNC_TASK_TYPE_TEMPLATE_PREVIEW,
+            status=AsyncTaskStatus.PENDING,
+            message="Queued",
+        )
+        sql_session.add(task)
+        await sql_session.commit()
+        await sql_session.refresh(task)
+    except BaseException:
+        shutil.rmtree(upload_dir, ignore_errors=True)
+        raise
+
+    background_tasks.add_task(
+        _run_template_preview_task,
+        task.id,
+        get_current_owner_id(),
+        upload_dir=upload_dir,
+        pptx_filename=pptx_filename,
+        font_filenames=font_filenames,
+        original_font_names=original_font_names,
+        google_font_original_names=google_font_original_names,
+        google_font_replacement_names=google_font_replacement_names,
+        google_font_names=google_font_names,
+        google_font_urls=google_font_urls,
+    )
+    return task
+
+
 @TEMPLATE_ROUTER.post(
     "/mcp-upload",
     response_model=McpTemplateUploadResponse,
@@ -1300,7 +1562,7 @@ async def init_template(
         },
     )
     LOGGER.info(
-        "[template.init] persisting template name=%s slides=%d images=%d",
+        "[template.init] persisting template name=%r slides=%d images=%d",
         template.name,
         len(raw_layouts.layouts),
         len(template.assets.get("images", [])),
@@ -1309,7 +1571,7 @@ async def init_template(
     await sql_session.commit()
     await sql_session.refresh(template)
     LOGGER.info(
-        "[template.init] template persisted template_id=%s name=%s",
+        "[template.init] template persisted template_id=%s name=%r",
         template.id,
         template.name,
     )
@@ -1383,7 +1645,7 @@ async def _create_template_sync(
         generated_theme=generated_theme,
     )
     LOGGER.info(
-        "[template.create] persisting template name=%s slides=%d images=%d",
+        "[template.create] persisting template name=%r slides=%d images=%d",
         template.name,
         len(raw_layouts.layouts),
         len(template.assets.get("images", [])),
@@ -1392,7 +1654,7 @@ async def _create_template_sync(
     await sql_session.commit()
     await sql_session.refresh(template)
     LOGGER.info(
-        "[template.create] template persisted template_id=%s name=%s",
+        "[template.create] template persisted template_id=%s name=%r",
         template.id,
         template.name,
     )
@@ -1458,7 +1720,7 @@ async def _create_template_with_task_progress(
         generated_theme=generated_theme,
     )
     LOGGER.info(
-        "[template.create.async] persisting template task_id=%s name=%s "
+        "[template.create.async] persisting template task_id=%s name=%r "
         "slides=%d images=%d",
         task.id,
         template.name,
@@ -1470,7 +1732,7 @@ async def _create_template_with_task_progress(
     await sql_session.refresh(template)
     LOGGER.info(
         "[template.create.async] template persisted task_id=%s "
-        "template_id=%s name=%s",
+        "template_id=%s name=%r",
         task.id,
         template.id,
         template.name,
@@ -1712,7 +1974,7 @@ async def generate_template_layout_from_prompt(
     try:
         template_layouts = _coerce_template_slide_layouts(template.layouts)
     except ValidationError as exc:
-        LOGGER.exception(
+        safe_log_exception(LOGGER,
             "[template.layouts.generate] template has invalid layouts "
             "template_id=%s",
             request.template_id,
@@ -1729,14 +1991,14 @@ async def generate_template_layout_from_prompt(
                 template.merged_components
             )
         except ValidationError:
-            LOGGER.warning(
+            safe_log(LOGGER, logging.WARNING,
                 "[template.layouts.generate] ignoring invalid merged components "
                 "template_id=%s",
                 request.template_id,
                 exc_info=True,
             )
 
-    LOGGER.info(
+    safe_log(LOGGER, logging.INFO,
         "[template.layouts.generate] prompted layout generation start "
         "template_id=%s reference_layouts=%d",
         request.template_id,
@@ -1753,7 +2015,7 @@ async def generate_template_layout_from_prompt(
             _get_template_fonts(template),
         )
     except Exception as exc:
-        LOGGER.exception(
+        safe_log_exception(LOGGER,
             "[template.layouts.generate] prompted layout generation failed "
             "template_id=%s",
             request.template_id,
@@ -1765,7 +2027,7 @@ async def generate_template_layout_from_prompt(
         if isinstance(layout, SlideLayout)
         else SlideLayout.model_validate(layout)
     )
-    LOGGER.info(
+    safe_log(LOGGER, logging.INFO,
         "[template.layouts.generate] prompted layout generation complete "
         "template_id=%s layout_id=%s components=%d",
         request.template_id,
@@ -1803,7 +2065,7 @@ async def create_template_slide_layouts(
     try:
         raw_layouts = RawSlideLayouts.model_validate(template.raw_layouts)
     except ValidationError as exc:
-        LOGGER.exception(
+        safe_log_exception(LOGGER,
             "[template.layouts.create] template has invalid raw layouts "
             "template_id=%s",
             request.template_id,
@@ -1828,7 +2090,7 @@ async def create_template_slide_layouts(
             detail="Slide image URL is unavailable for requested slide index",
         )
 
-    LOGGER.info(
+    safe_log(LOGGER, logging.INFO,
         "[template.layouts.create] slide layout creation start "
         "template_id=%s slides=%s/%d",
         request.template_id,
@@ -1845,7 +2107,7 @@ async def create_template_slide_layouts(
             _template_generation_options(template, request.generation_options),
         )
     except (ValidationError, ValueError) as exc:
-        LOGGER.exception(
+        safe_log_exception(LOGGER,
             "[template.layouts.create] slide layout creation produced "
             "invalid output template_id=%s slides=%s",
             request.template_id,
@@ -1856,7 +2118,7 @@ async def create_template_slide_layouts(
             detail="Slide layout creation produced invalid output",
         ) from exc
 
-    LOGGER.info(
+    safe_log(LOGGER, logging.INFO,
         "[template.layouts.create] slide layout creation complete "
         "template_id=%s slides=%s components=%d",
         request.template_id,
@@ -1888,7 +2150,7 @@ async def generate_template_blocks(
     try:
         layouts = _coerce_template_slide_layouts(template.layouts)
     except ValidationError as exc:
-        LOGGER.exception(
+        safe_log_exception(LOGGER,
             "[template.generate_blocks] template has invalid layouts "
             "template_id=%s",
             request.template_id,
@@ -1911,7 +2173,7 @@ async def generate_template_blocks(
     sql_session.add(template)
     await sql_session.commit()
     await sql_session.refresh(template)
-    LOGGER.info(
+    safe_log(LOGGER, logging.INFO,
         "[template.generate_blocks] component blocks generated "
         "template_id=%s layouts=%d merged_components=%d",
         request.template_id,
@@ -1943,7 +2205,7 @@ async def patch_template_slide_layout(
                 request.layout_items,
             )
         except ValidationError as exc:
-            LOGGER.exception(
+            safe_log_exception(LOGGER,
                 "[template.patch_layout] template has invalid layouts "
                 "template_id=%s",
                 template_id,
@@ -1961,7 +2223,7 @@ async def patch_template_slide_layout(
         sql_session.add(template)
         await sql_session.commit()
         await sql_session.refresh(template)
-        LOGGER.info(
+        safe_log(LOGGER, logging.INFO,
             "[template.patch_layout] slide layouts patched template_id=%s "
             "slides=%s saved_layouts=%d",
             template_id,
@@ -2151,6 +2413,21 @@ async def get_template(
         ),
         fonts=_get_template_fonts(template),
     )
+
+
+@TEMPLATE_ROUTER.post("/{template_id}/clone", status_code=201, response_model=str)
+async def clone_template(
+    template_id: str = Path(...),
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    template = await sql_session.get(TemplateV2, template_id)
+    if not template:
+        raise HTTPException(status_code=404, detail="Template not found")
+    try:
+        return await clone_builtin_template(template, sql_session)
+    except OSError as exc:
+        safe_log(LOGGER, logging.ERROR, "Could not copy built-in template assets: %s", exc)
+        raise HTTPException(500, "Could not copy template assets. Please try again.") from exc
 
 
 @TEMPLATE_ROUTER.delete("/{template_id}", status_code=204)

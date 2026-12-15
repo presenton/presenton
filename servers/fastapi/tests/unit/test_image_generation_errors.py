@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, patch
 import httpx
 import pytest
 from fastapi import HTTPException
-from openai import AuthenticationError, BadRequestError, RateLimitError
+from openai import APIStatusError, AuthenticationError, BadRequestError, RateLimitError
 
 from models.image_prompt import ImagePrompt
 from models.sql.slide import SlideModel
@@ -81,6 +81,29 @@ def test_normalize_image_generation_error_preserves_openai_quota_status():
     assert normalized.status_code == 429
     assert "API quota is unavailable" in normalized.detail
     assert "billing" in normalized.detail
+
+
+def _openrouter_credit_error() -> APIStatusError:
+    request = httpx.Request("POST", "https://openrouter.ai/api/v1/images/generations")
+    response = httpx.Response(402, request=request)
+    return APIStatusError(
+        "Insufficient credits",
+        response=response,
+        body={"error": {"code": 402, "message": "Insufficient credits. Add more using https://openrouter.ai/settings/credits"}},
+    )
+
+
+def test_normalize_image_generation_error_explains_out_of_credits():
+    normalized = normalize_image_generation_error(_openrouter_credit_error())
+
+    assert normalized.status_code == 402
+    assert normalized.error_code == "provider_quota_exceeded"
+    assert normalized.provider_code == "insufficient_quota"
+    assert normalized.detail == (
+        "The image provider account is out of credits. "
+        "Add credits or check billing for the account that owns this API key."
+    )
+    assert "openrouter.ai" not in normalized.detail
 
 
 def test_normalize_openai_auth_error_hides_raw_provider_response():
@@ -270,6 +293,8 @@ def test_slide_asset_processing_can_fallback_with_visible_warning():
                 "Check OpenAI API billing and the limits for the project that owns this API key."
             ),
             "code": "insufficient_quota",
+            "error_code": "provider_quota_exceeded",
+            "retryable": False,
         }
     ]
 

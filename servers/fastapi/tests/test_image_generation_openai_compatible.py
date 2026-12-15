@@ -38,7 +38,10 @@ class TestImageGenerationOpenAICompatible:
             "services.image_generation_service.is_gpt_image_2_selected",
             return_value=False,
         ), patch(
-            "services.image_generation_service.is_gpt_image_1_5_selected",
+            "services.image_generation_service.is_gpt_image_2_5_flare_selected",
+            return_value=False,
+        ), patch(
+            "services.image_generation_service.is_gpt_image_2_5_sunburst_selected",
             return_value=False,
         ), patch(
             "services.image_generation_service.is_comfyui_selected",
@@ -109,6 +112,58 @@ class TestImageGenerationOpenAICompatible:
                         # Verify file creation
                         assert os.path.exists(image_path)
                         assert image_path.startswith(mock_images_directory)
+
+    @pytest.mark.parametrize(
+        "configured_size, expected_size",
+        [
+            (None, "1024x1024"),
+            ("", "1024x1024"),
+            ("2048x2048", "2048x2048"),
+            ("1536x1024", "1536x1024"),
+            (" AUTO ", "auto"),
+            ("big", "1024x1024"),
+        ],
+    )
+    @pytest.mark.anyio
+    async def test_generate_image_openai_compatible_size(
+        self, mock_images_directory, monkeypatch, configured_size, expected_size
+    ):
+        """OPENAI_COMPAT_IMAGE_SIZE must reach the provider; unset/empty keeps the default."""
+        service = ImageGenerationService(mock_images_directory)
+
+        if configured_size is None:
+            monkeypatch.delenv("OPENAI_COMPAT_IMAGE_SIZE", raising=False)
+        else:
+            monkeypatch.setenv("OPENAI_COMPAT_IMAGE_SIZE", configured_size)
+
+        with patch(
+            "services.image_generation_service.get_openai_compat_image_base_url_env",
+            return_value="https://api.example.com/v1",
+        ), patch(
+            "services.image_generation_service.get_openai_compat_image_api_key_env",
+            return_value="sk-test-key",
+        ), patch(
+            "services.image_generation_service.get_openai_compat_image_model_env",
+            return_value="custom-model",
+        ), patch(
+            "services.image_generation_service.AsyncOpenAI"
+        ) as MockClient:
+            mock_client_instance = MockClient.return_value
+            mock_response = Mock()
+            mock_data = Mock()
+            mock_data.b64_json = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+            mock_data.url = None
+            mock_response.data = [mock_data]
+            mock_client_instance.images.generate = AsyncMock(return_value=mock_response)
+
+            await service.generate_image_openai_compatible(
+                "test prompt", mock_images_directory
+            )
+
+        assert (
+            mock_client_instance.images.generate.call_args.kwargs["size"]
+            == expected_size
+        )
 
     @pytest.mark.anyio
     async def test_generate_image_openai_compatible_missing_config(
@@ -320,3 +375,25 @@ class TestImageGenerationOpenAICompatible:
                         call_kwargs = mock_session.get.call_args.kwargs
                         assert call_kwargs["headers"] == {}
                         assert os.path.exists(image_path)
+
+
+@pytest.mark.anyio
+async def test_openai_compatible_size_from_settings_config(tmp_path, monkeypatch):
+    """A size saved in settings (or sent by the settings test button) wins over env."""
+    monkeypatch.setenv("OPENAI_COMPAT_IMAGE_SIZE", "1024x1024")
+    service = ImageGenerationService(
+        str(tmp_path),
+        config={
+            "IMAGE_PROVIDER": "openai_compatible",
+            "OPENAI_COMPAT_IMAGE_BASE_URL": "https://api.example.com/v1",
+            "OPENAI_COMPAT_IMAGE_API_KEY": "sk-test-key",
+            "OPENAI_COMPAT_IMAGE_MODEL": "custom-model",
+            "OPENAI_COMPAT_IMAGE_SIZE": "1536x1024",
+        },
+    )
+    with patch("services.image_generation_service.AsyncOpenAI") as MockClient:
+        data = Mock(b64_json="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", url=None)
+        MockClient.return_value.images.generate = AsyncMock(return_value=Mock(data=[data]))
+        await service.generate_image_openai_compatible("prompt", str(tmp_path))
+
+    assert MockClient.return_value.images.generate.call_args.kwargs["size"] == "1536x1024"

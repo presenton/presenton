@@ -12,6 +12,7 @@ import {
   TEMPLATE_V2_HTML_WIDTH,
   templateV2UiToHtmlFragment,
 } from "@/lib/template-v2-json-to-html";
+import { fitTemplateV2HtmlText } from "@/components/slide-editor/text/text-autofit";
 
 type PresentonChartGlobalState = {
   status: "pending" | "ready" | "error";
@@ -268,6 +269,28 @@ export function TemplateV2HtmlSlidePreview({
     return () => resizeObserver.disconnect();
   }, []);
 
+  // Shrink text that would split a word or overflow its box. This runs before
+  // export-core captures /pdf-maker: it waits for document.fonts.ready, and the
+  // ready callback registered here runs first, so PDF and PPTX read the fitted
+  // sizes. Refit when fonts swap in or the preview becomes visible.
+  useChartLayoutEffect(() => {
+    const element = contentRef.current;
+    if (!element || !html) return;
+
+    let disposed = false;
+    const fit = () => {
+      if (!disposed) fitTemplateV2HtmlText(element);
+    };
+    fit();
+    const fonts = typeof document !== "undefined" ? document.fonts : undefined;
+    void fonts?.ready.then(fit);
+    fonts?.addEventListener?.("loadingdone", fit);
+    return () => {
+      disposed = true;
+      fonts?.removeEventListener?.("loadingdone", fit);
+    };
+  }, [html, containerSize.width, containerSize.height]);
+
   useChartLayoutEffect(() => {
     const element = contentRef.current;
     if (!element || !html) return;
@@ -461,6 +484,7 @@ export function TemplateV2HtmlSlidePreview({
       >
         <div
           ref={contentRef}
+          dir="ltr"
           aria-label="Template v2 slide preview"
           data-tailwind-runtime-scope
           className={`block h-full w-full bg-white ${contentClassName}`}

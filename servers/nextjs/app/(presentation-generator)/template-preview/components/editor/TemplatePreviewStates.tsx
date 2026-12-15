@@ -1,14 +1,16 @@
 "use client";
 
 import { ArrowLeft, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 
 export function TemplatePreviewLoadingState() {
+  const t = useTranslations("loading");
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#FAFAFB]">
-      <Loader2 className="h-8 w-8 animate-spin text-[#7A5AF8]" />
-      <span className="ml-3 text-sm font-medium text-[#696969]">
-        Loading template...
+    <div role="status" className="flex min-h-screen items-center justify-center gap-3 bg-[#FAFAFB]">
+      <Loader2 aria-hidden="true" className="h-8 w-8 animate-spin text-[#7A5AF8]" />
+      <span className="text-sm font-medium text-[#696969]">
+        {t("template")}
       </span>
     </div>
   );

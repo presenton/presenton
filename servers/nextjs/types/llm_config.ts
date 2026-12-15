@@ -104,10 +104,14 @@ export interface LLMConfig {
   OPENAI_COMPAT_IMAGE_BASE_URL?: string;
   OPENAI_COMPAT_IMAGE_API_KEY?: string;
   OPENAI_COMPAT_IMAGE_MODEL?: string;
+  /** "" fits the slide, "auto" defers to the provider, or WIDTHxHEIGHT. */
+  OPENAI_COMPAT_IMAGE_SIZE?: string;
 
   // GPT Image 2 Quality
   GPT_IMAGE_2_QUALITY?: string;
-  // GPT Image 1.5 Quality
+  // GPT Image 2.5 quality, shared by Flare and Sunburst
+  GPT_IMAGE_2_5_QUALITY?: string;
+  // Legacy configuration accepted during migration
   GPT_IMAGE_1_5_QUALITY?: string;
 
   // Other Configs
@@ -133,7 +137,10 @@ export interface LLMConfig {
   TAVILY_API_KEY?: string;
   EXA_API_KEY?: string;
   BRAVE_SEARCH_API_KEY?: string;
+  KEENABLE_API_KEY?: string;
   SERPER_API_KEY?: string;
+  FIRECRAWL_API_KEY?: string;
+  TINYFISH_API_KEY?: string;
 
   // Codex OAuth (ChatGPT)
   CODEX_MODEL?: string;

@@ -1,3 +1,4 @@
+import logging
 import os
 
 from models.user_config import UserConfig
@@ -58,7 +59,7 @@ from utils.get_env import (
     get_openrouter_require_parameters_env,
     get_openrouter_data_collection_env,
     get_openrouter_zdr_env,
-    get_gpt_image_1_5_quality_env,
+    get_gpt_image_2_5_quality_env,
     get_llm_provider_env,
     get_ollama_model_env,
     get_ollama_url_env,
@@ -81,7 +82,10 @@ from utils.get_env import (
     get_tavily_api_key_env,
     get_exa_api_key_env,
     get_brave_search_api_key_env,
+    get_keenable_api_key_env,
     get_serper_api_key_env,
+    get_firecrawl_api_key_env,
+    get_tinyfish_api_key_env,
     get_codex_access_token_env,
     get_codex_refresh_token_env,
     get_codex_token_expires_env,
@@ -95,6 +99,7 @@ from utils.get_env import (
     get_openai_compat_image_base_url_env,
     get_openai_compat_image_api_key_env,
     get_openai_compat_image_model_env,
+    get_openai_compat_image_size_env,
 )
 from utils.parsers import parse_bool_or_none
 from utils.user_config_store import read_user_config_file, update_user_config_file
@@ -161,7 +166,7 @@ from utils.set_env import (
     set_openrouter_require_parameters_env,
     set_openrouter_data_collection_env,
     set_openrouter_zdr_env,
-    set_gpt_image_1_5_quality_env,
+    set_gpt_image_2_5_quality_env,
     set_llm_provider_env,
     set_ollama_model_env,
     set_ollama_url_env,
@@ -177,7 +182,10 @@ from utils.set_env import (
     set_tavily_api_key_env,
     set_exa_api_key_env,
     set_brave_search_api_key_env,
+    set_keenable_api_key_env,
     set_serper_api_key_env,
+    set_firecrawl_api_key_env,
+    set_tinyfish_api_key_env,
     set_codex_access_token_env,
     set_codex_refresh_token_env,
     set_codex_token_expires_env,
@@ -191,10 +199,44 @@ from utils.set_env import (
     set_openai_compat_image_base_url_env,
     set_openai_compat_image_api_key_env,
     set_openai_compat_image_model_env,
+    set_openai_compat_image_size_env,
 )
+
+LOGGER = logging.getLogger(__name__)
+
+# `read_user_config_file()` deliberately degrades unreadable or malformed config
+# files to an empty dict, so the load error reported below only covers failures
+# raised while building `UserConfig` from a file that was read successfully;
+# IO and JSON errors stay silent in the store layer by design.
+#
+# `UserConfigEnvUpdateMiddleware` reloads the config on every request, so an
+# unchanged broken file would otherwise log once per request. Identical
+# failures are reported at WARNING only the first time and at DEBUG afterwards;
+# a successful load clears the cache so a new distinct failure warns again.
+_last_load_error: tuple[str, type[BaseException], str] | None = None
+
+
+def _log_user_config_load_error(user_config_path: str, error: BaseException) -> None:
+    global _last_load_error
+
+    signature = (user_config_path, type(error), str(error))
+    if signature == _last_load_error:
+        LOGGER.debug(
+            "Error while loading user config; falling back to environment defaults",
+            exc_info=error,
+        )
+        return
+
+    _last_load_error = signature
+    LOGGER.warning(
+        "Error while loading user config; falling back to environment defaults",
+        exc_info=error,
+    )
 
 
 def get_user_config():
+    global _last_load_error
+
     user_config_path = get_user_config_path_env()
 
     existing_config = UserConfig()
@@ -203,9 +245,12 @@ def get_user_config():
         if user_config_path:
             existing_config_data = read_user_config_file(user_config_path)
             existing_config = UserConfig(**existing_config_data)
-    except Exception:
-        print("Error while loading user config")
-        pass
+    except Exception as error:
+        # Fall back to environment defaults, but keep the failure visible: a
+        # silently ignored config file drops every persisted setting at once.
+        _log_user_config_load_error(user_config_path or "", error)
+    else:
+        _last_load_error = None
 
     return UserConfig(
         LLM=existing_config.LLM or get_llm_provider_env(),
@@ -312,8 +357,8 @@ def get_user_config():
         COMFYUI_URL=existing_config.COMFYUI_URL or get_comfyui_url_env(),
         COMFYUI_WORKFLOW=existing_config.COMFYUI_WORKFLOW or get_comfyui_workflow_env(),
         GPT_IMAGE_2_QUALITY=existing_config.GPT_IMAGE_2_QUALITY or get_gpt_image_2_quality_env(),
-        GPT_IMAGE_1_5_QUALITY=existing_config.GPT_IMAGE_1_5_QUALITY
-        or get_gpt_image_1_5_quality_env(),
+        GPT_IMAGE_2_5_QUALITY=existing_config.GPT_IMAGE_2_5_QUALITY
+        or get_gpt_image_2_5_quality_env(),
         DISABLE_THINKING=(
             existing_config.DISABLE_THINKING
             if existing_config.DISABLE_THINKING is not None
@@ -351,7 +396,12 @@ def get_user_config():
         EXA_API_KEY=existing_config.EXA_API_KEY or get_exa_api_key_env(),
         BRAVE_SEARCH_API_KEY=existing_config.BRAVE_SEARCH_API_KEY
         or get_brave_search_api_key_env(),
+        KEENABLE_API_KEY=existing_config.KEENABLE_API_KEY or get_keenable_api_key_env(),
         SERPER_API_KEY=existing_config.SERPER_API_KEY or get_serper_api_key_env(),
+        FIRECRAWL_API_KEY=existing_config.FIRECRAWL_API_KEY
+        or get_firecrawl_api_key_env(),
+        TINYFISH_API_KEY=existing_config.TINYFISH_API_KEY
+        or get_tinyfish_api_key_env(),
         CODEX_MODEL=existing_config.CODEX_MODEL or get_codex_model_env(),
         CODEX_ACCESS_TOKEN=existing_config.CODEX_ACCESS_TOKEN or get_codex_access_token_env(),
         CODEX_REFRESH_TOKEN=existing_config.CODEX_REFRESH_TOKEN or get_codex_refresh_token_env(),
@@ -372,6 +422,8 @@ def get_user_config():
         or get_openai_compat_image_api_key_env(),
         OPENAI_COMPAT_IMAGE_MODEL=existing_config.OPENAI_COMPAT_IMAGE_MODEL
         or get_openai_compat_image_model_env(),
+        OPENAI_COMPAT_IMAGE_SIZE=existing_config.OPENAI_COMPAT_IMAGE_SIZE
+        or get_openai_compat_image_size_env(),
     )
 
 
@@ -524,8 +576,8 @@ def update_env_with_user_config():
         set_comfyui_workflow_env(user_config.COMFYUI_WORKFLOW)
     if user_config.GPT_IMAGE_2_QUALITY:
         set_gpt_image_2_quality_env(user_config.GPT_IMAGE_2_QUALITY)
-    if user_config.GPT_IMAGE_1_5_QUALITY:
-        set_gpt_image_1_5_quality_env(user_config.GPT_IMAGE_1_5_QUALITY)
+    if user_config.GPT_IMAGE_2_5_QUALITY:
+        set_gpt_image_2_5_quality_env(user_config.GPT_IMAGE_2_5_QUALITY)
     if user_config.DISABLE_THINKING is not None:
         set_disable_thinking_env(str(user_config.DISABLE_THINKING))
     if user_config.EXTENDED_REASONING is not None:
@@ -556,8 +608,14 @@ def update_env_with_user_config():
         set_exa_api_key_env(user_config.EXA_API_KEY)
     if user_config.BRAVE_SEARCH_API_KEY:
         set_brave_search_api_key_env(user_config.BRAVE_SEARCH_API_KEY)
+    if user_config.KEENABLE_API_KEY:
+        set_keenable_api_key_env(user_config.KEENABLE_API_KEY)
     if user_config.SERPER_API_KEY:
         set_serper_api_key_env(user_config.SERPER_API_KEY)
+    if user_config.FIRECRAWL_API_KEY:
+        set_firecrawl_api_key_env(user_config.FIRECRAWL_API_KEY)
+    if user_config.TINYFISH_API_KEY:
+        set_tinyfish_api_key_env(user_config.TINYFISH_API_KEY)
     if user_config.CODEX_MODEL:
         set_codex_model_env(user_config.CODEX_MODEL)
     if user_config.CODEX_ACCESS_TOKEN:
@@ -584,6 +642,8 @@ def update_env_with_user_config():
         set_openai_compat_image_api_key_env(user_config.OPENAI_COMPAT_IMAGE_API_KEY)
     if user_config.OPENAI_COMPAT_IMAGE_MODEL:
         set_openai_compat_image_model_env(user_config.OPENAI_COMPAT_IMAGE_MODEL)
+    if user_config.OPENAI_COMPAT_IMAGE_SIZE:
+        set_openai_compat_image_size_env(user_config.OPENAI_COMPAT_IMAGE_SIZE)
 
 
 def save_codex_tokens_to_user_config(*, include_model: bool = False) -> None:

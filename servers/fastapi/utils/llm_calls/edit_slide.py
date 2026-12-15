@@ -1,15 +1,17 @@
+import asyncio
 from datetime import datetime
 from typing import Optional
 
-from llmai import get_client
 from llmai.shared import JSONSchemaResponse, Message, SystemMessage, UserMessage
 from models.presentation_layout import SlideLayoutModel
 from models.sql.slide import SlideModel
-from utils.llm_config import get_llm_config
+from services.configured_llm import resolve_configured_llm
 from utils.llm_client_error_handler import handle_llm_client_exceptions
 from utils.llm_utils import generate_structured_with_schema_retries
-from utils.llm_provider import get_model
 from utils.schema_utils import (
+    clamp_strings_to_schema_max_length,
+    remove_string_length_limits,
+    strip_code_fence_markers,
     add_field_in_schema,
     ensure_array_schemas_have_items,
     remove_fields_from_schema,
@@ -117,7 +119,8 @@ async def get_edited_slide_content(
     instructions: Optional[str] = None,
     memory_context: Optional[str] = None,
 ):
-    model = get_model()
+    resolved = await asyncio.to_thread(resolve_configured_llm)
+    model = resolved.model
 
     response_schema = remove_fields_from_schema(
         slide_layout.json_schema, ["__image_url__", "__icon_url__"]
@@ -136,11 +139,11 @@ async def get_edited_slide_content(
     )
     response_schema = ensure_array_schemas_have_items(response_schema)
 
-    client = get_client(config=get_llm_config())
+    client = resolved.client
     try:
         response_format = JSONSchemaResponse(
             name="response",
-            json_schema=response_schema,
+            json_schema=remove_string_length_limits(response_schema),
             strict=True,
         )
         messages = get_messages(
@@ -153,7 +156,7 @@ async def get_edited_slide_content(
             memory_context,
         )
 
-        return await generate_structured_with_schema_retries(
+        content = await generate_structured_with_schema_retries(
             client,
             model,
             messages=messages,
@@ -161,6 +164,9 @@ async def get_edited_slide_content(
             json_schema=response_schema,
             strict=False,
             validate_schema=True,
+        )
+        return clamp_strings_to_schema_max_length(
+            strip_code_fence_markers(content), response_schema
         )
 
     except Exception as e:

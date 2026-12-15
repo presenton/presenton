@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import {
   shortcutKeyLabel,
@@ -37,12 +38,14 @@ export function ShortcutKeys({
   compact?: boolean;
   shortcut: EditorShortcut;
 }) {
+  const t = useTranslations("editor.shortcuts");
   const chords = compact ? shortcut.chords.slice(0, 1) : shortcut.chords;
 
   return (
     <span
-      aria-label={`${shortcut.label} shortcut`}
+      aria-label={t("keys", { label: t(`items.${shortcut.id}.label`) })}
       className={cn("inline-flex shrink-0 items-center gap-1.5", className)}
+      dir="ltr"
     >
       {chords.map((chord, chordIndex) => (
         <span
@@ -51,7 +54,7 @@ export function ShortcutKeys({
         >
           {chordIndex > 0 ? (
             <span className="px-0.5 text-[10px] font-medium text-[#98A0B3]">
-              or
+              {t("or")}
             </span>
           ) : null}
           {chord.map((key) => (

@@ -1,10 +1,12 @@
 import { LoaderCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export default function SlidePreviewLoader({
-  label = "Loading slide…",
+  label,
 }: {
   label?: string;
 }) {
+  const t = useTranslations("loading");
   return (
     <div
       role="status"
@@ -15,7 +17,7 @@ export default function SlidePreviewLoader({
         className="h-6 w-6 animate-spin motion-reduce:animate-none"
         strokeWidth={1.75}
       />
-      <span className="font-manrope text-xs text-[#667085]">{label}</span>
+      <span className="font-manrope text-xs text-[#667085]">{label ?? t("slide")}</span>
     </div>
   );
 }

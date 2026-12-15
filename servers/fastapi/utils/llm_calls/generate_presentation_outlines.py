@@ -1,9 +1,9 @@
+import asyncio
 from dataclasses import dataclass
 from datetime import datetime
 import logging
 from typing import Optional
 
-from llmai import get_client
 from llmai.shared import (
     JSONSchemaResponse,
     Message,
@@ -13,13 +13,15 @@ from llmai.shared import (
     WebSearchTool,
 )
 
+from enums.web_search_provider import WebSearchProvider
 from models.presentation_outline_model import PresentationOutlineModel
 from constants.presentation import MAX_NUMBER_OF_SLIDES, MAX_OUTLINE_CONTENT_WORDS
 from utils.get_dynamic_models import get_presentation_outline_model_with_n_slides
+from utils.get_env import use_environment_snapshot
 from utils.llm_calls.generate_web_search_query import generate_web_search_query
 from utils.llm_client_error_handler import handle_llm_client_exceptions
 from utils.llm_config import get_llm_config
-from utils.llm_provider import get_model
+from services.configured_llm import resolve_configured_llm
 from utils.llm_utils import (
     DisconnectChecker,
     get_generate_kwargs,
@@ -29,12 +31,13 @@ from utils.llm_utils import (
 from utils.schema_utils import prepare_schema_for_validation
 from utils.web_search import (
     build_web_search_query,
+    find_linked_urls,
+    get_linked_pages_context,
     get_web_search_route,
     get_selected_web_search_provider,
     get_web_search_context,
-    should_expose_external_web_search_tool,
-    should_use_native_web_search,
 )
+from utils.safe_logging import safe_log
 
 LOGGER = logging.getLogger(__name__)
 
@@ -52,13 +55,30 @@ class OutlineGenerationStatus:
     message: str
 
 
+def _resolve_outline_request(web_search: bool):
+    def build_config():
+        nonlocal route_mode, actual_provider, selected_provider
+        route_mode, actual_provider = get_web_search_route()
+        selected_provider = get_selected_web_search_provider().value
+        return get_llm_config(use_openai_responses_api=web_search and route_mode == "native")
+
+    # The resolver calls this factory inside the effective environment snapshot.
+    route_mode, actual_provider, selected_provider = "unavailable", None, ""
+    resolved = resolve_configured_llm(config_factory=build_config)
+    return resolved, route_mode, actual_provider, selected_provider
+
+
 def _web_search_provider_display_name(provider_name: str) -> str:
     return {
         "searxng": "SearXNG",
         "tavily": "Tavily",
         "exa": "Exa",
         "brave": "Brave",
+        "keenable": "Keenable",
+        "webrouter": "WebRouter",
         "serper": "Serper",
+        "firecrawl": "Firecrawl",
+        "tinyfish": "TinyFish",
         "model-native": "model-native web search",
     }.get(provider_name, provider_name)
 
@@ -79,7 +99,9 @@ def get_system_prompt(
     )
 
     title_slide_instruction = (
-        "Include presenter name in first slide."
+        "Include the presenter name and date in the first slide only when they are "
+        "given in the content, instructions or context. Never invent them or write "
+        "placeholders such as 'Your Name', '[Name]', 'Presenter Name' or '[Date]'."
         if include_title_slide
         else "Do not include presenter name in any slides."
     )
@@ -154,7 +176,7 @@ def get_system_prompt(
         f"{slide_outline_structure}\n"
         f"{content_only_rules}"
         "Slide content must not contain any presentation branding/styling information.\n"
-        "Title slide must only contain title, presenter name, date and overview.\n"
+        "Title slide must only contain title, overview, and the presenter name and date when they are known.\n"
         "Do not include URLs, hyperlinks, citations, footnotes, references, or source lists in slide outlines.\n"
         "Make sure data is consistent across all slides.\n"
         "When a web search tool is available, use it for current, factual, or external information.\n"
@@ -262,19 +284,18 @@ async def generate_ppt_outline(
     emit_statuses: bool = False,
     disconnect_checker: Optional[DisconnectChecker] = None,
 ):
-    model = get_model()
     response_model = (
         get_presentation_outline_model_with_n_slides(n_slides)
         if n_slides is not None
         else PresentationOutlineModel
     )
 
-    use_search_tool = web_search and should_use_native_web_search()
-    use_external_search = web_search and should_expose_external_web_search_tool()
-    client = get_client(
-        config=get_llm_config(use_openai_responses_api=use_search_tool)
+    resolved, route_mode, actual_provider, selected_provider = await asyncio.to_thread(
+        _resolve_outline_request, web_search
     )
-    route_mode, actual_provider = get_web_search_route()
+    client, model = resolved.client, resolved.model
+    use_search_tool = web_search and route_mode == "native"
+    use_external_search = web_search and route_mode == "external"
     actual_provider_name = (
         actual_provider.value
         if actual_provider
@@ -286,26 +307,26 @@ async def generate_ppt_outline(
     if not web_search:
         LOGGER.info(
             "Outline web search routing: enabled=false selected_provider=%s route=%s actual_provider=%s",
-            get_selected_web_search_provider().value,
+            selected_provider,
             route_mode,
             actual_provider_name,
         )
     elif use_search_tool:
         LOGGER.info(
             "Outline web search routing: enabled=true route=native selected_provider=%s actual_provider=model-native model=%s",
-            get_selected_web_search_provider().value,
+            selected_provider,
             model,
         )
     elif use_external_search:
         LOGGER.info(
             "Outline web search routing: enabled=true route=external selected_provider=%s actual_provider=%s",
-            get_selected_web_search_provider().value,
+            selected_provider,
             actual_provider_name,
         )
     else:
         LOGGER.warning(
             "Outline web search requested but unavailable: selected_provider=%s model=%s",
-            get_selected_web_search_provider().value,
+            selected_provider,
             model,
         )
 
@@ -326,12 +347,12 @@ async def generate_ppt_outline(
                 search_query = generated_query
                 LOGGER.info("Generated outline web search query: query=%r", search_query)
             else:
-                LOGGER.info(
+                safe_log(LOGGER, logging.INFO,
                     "Outline query generation returned no query; using fallback query=%r",
                     fallback_query,
                 )
         except Exception:
-            LOGGER.warning(
+            safe_log(LOGGER, logging.WARNING,
                 "Outline web search query generation failed; using fallback query=%r",
                 fallback_query,
                 exc_info=True,
@@ -343,13 +364,23 @@ async def generate_ppt_outline(
                 yield OutlineGenerationStatus(
                     f"Searching with {actual_provider_display_name}: {search_query}"
                 )
-            search_context = await get_web_search_context(search_query)
+            with use_environment_snapshot(client._presenton_environment):
+                search_context = await get_web_search_context(search_query)
             if emit_statuses:
                 yield OutlineGenerationStatus("Web research complete")
         if search_context:
             additional_context = "\n\n".join(
                 part for part in (additional_context, search_context) if part
             )
+
+        if actual_provider == WebSearchProvider.WEBROUTER and find_linked_urls(content):
+            if emit_statuses:
+                yield OutlineGenerationStatus("Reading linked pages with WebRouter")
+            linked_context = await get_linked_pages_context(content)
+            if linked_context:
+                additional_context = "\n\n".join(
+                    part for part in (additional_context, linked_context) if part
+                )
 
     try:
         if emit_statuses:
@@ -372,6 +403,7 @@ async def generate_ppt_outline(
             client,
             disconnect_checker=disconnect_checker,
             **get_generate_kwargs(
+                client=client,
                 model=model,
                 messages=get_messages(
                     content,

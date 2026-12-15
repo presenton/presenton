@@ -28,6 +28,8 @@ import {
 import { effectiveLineHeight } from "@/components/slide-editor/text/text-line-height";
 import { TRANSFORM_ANCHOR_ATTR } from "@/components/slide-editor/selection/transformSession";
 import {
+  autofitRawTextElement,
+  autofitRawTextScale,
   displayText,
   layoutTextListRenderItems,
   layoutRenderTextRuns,
@@ -43,6 +45,7 @@ import {
   type RenderTextRun,
 } from "@/components/slide-editor/text/template-v2-text";
 import {
+  HTML_TEXT_FIT_SCALE_ATTR,
   HTML_TEXT_HEIGHT_ATTR,
   HTML_TEXT_WIDTH_ATTR,
   shouldRenderTextElementAsHtml,
@@ -1682,6 +1685,12 @@ function RawElementNode({
         if (node) {
           node.setAttr(HTML_TEXT_WIDTH_ATTR, visualBox.width);
           node.setAttr(HTML_TEXT_HEIGHT_ATTR, visualBox.height);
+          node.setAttr(
+            HTML_TEXT_FIT_SCALE_ATTR,
+            usesHtmlText
+              ? autofitRawTextScale(element, visualBox.width, visualBox.height)
+              : 1,
+          );
         }
         setNodeRef(key, node);
       }}
@@ -2474,7 +2483,7 @@ const MemoizedRawElementVisual = memo(
 );
 
 function RawRichTextElement({
-  element,
+  element: sourceElement,
   width,
   height,
   text,
@@ -2488,6 +2497,11 @@ function RawRichTextElement({
   runs?: RenderTextRun[];
   interactive: boolean;
 }) {
+  // Shrink-to-fit: the same rule the HTML/PDF/PPTX renderers apply.
+  const element =
+    text == null && runsOverride == null
+      ? autofitRawTextElement(sourceElement, width, height)
+      : sourceElement;
   const font = rawFont(element);
   const renderRuns =
     runsOverride ?? (text == null ? rawRenderTextRuns(element) : []);

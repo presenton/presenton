@@ -3,6 +3,7 @@
 
 import { Plus, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { trackEvent, MixpanelEvent } from "@/utils/mixpanel";
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
@@ -17,6 +18,7 @@ const CreateCustomTemplate = ({
   libraryPage?: boolean;
   onClick?: () => void;
 }) => {
+    const t = useTranslations("templates.create");
     const router = useRouter();
 
     const handleOpenTemplateBuilder = () => {
@@ -27,12 +29,12 @@ const CreateCustomTemplate = ({
 
     if (libraryPage) {
       return (
-        <Card className="relative h-full min-w-0 overflow-hidden rounded-[10px] border-0 bg-[#F8FBFB] shadow-none after:pointer-events-none after:absolute after:inset-0 after:rounded-[10px] after:border after:border-[#EDEEEF] after:transition-colors hover:after:border-[#D8D3FA]">
+        <Card className="motion-card relative h-full min-w-0 overflow-hidden rounded-[10px] border-0 bg-[#F8FBFB] shadow-none after:pointer-events-none after:absolute after:inset-0 after:rounded-[10px] after:border after:border-[#EDEEEF] hover:after:border-[#D8D3FA]">
           <button type="button" onClick={handleOpenTemplateBuilder} className="relative flex h-full min-h-[268px] w-full items-center justify-center overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7A5AF8]">
             <TemplateLibraryPattern />
             <span className="relative flex flex-col items-center gap-2.5 p-2.5">
               <span className="flex items-center justify-center rounded-full bg-[#7A5AF8] p-1"><Plus aria-hidden="true" className="h-3.5 w-3.5 text-white" /></span>
-              <span className="font-manrope text-sm font-semibold leading-[19px] tracking-[0.14px] text-[#191919]">Create New Template</span>
+              <span className="font-manrope text-sm font-semibold leading-[19px] tracking-[0.14px] text-[#191919]">{t("createNew")}</span>
             </span>
           </button>
         </Card>
@@ -114,7 +116,7 @@ const CreateCustomTemplate = ({
                 </div>
                 <div className="flex min-w-0 flex-col gap-1">
                     <h4 className="text-sm font-semibold tracking-[0.14px] text-[#191919]">
-                      {selectionPage ? "Build Templates" : "Build Template"}
+                      {selectionPage ? t("buildTemplates") : t("build")}
                     </h4>
                     <p
                       className={cn(
@@ -125,8 +127,8 @@ const CreateCustomTemplate = ({
                       )}
                     >
                       {selectionPage
-                        ? "Build Your Template"
-                        : "Build Your Own Template"}
+                        ? t("buildYour")
+                        : t("buildYourOwn")}
                     </p>
                 </div>
             </div>

@@ -13,6 +13,7 @@ import { v4 as uuidv4 } from "uuid";
 import { notify } from "@/components/ui/sonner";
 
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { trackEvent, MixpanelEvent } from "@/utils/mixpanel";
 import { RootState } from "@/store/store";
 import { TemplateV2HtmlSlidePreview } from "../../components/TemplateV2HtmlSlidePreview";
@@ -171,6 +172,7 @@ const NewSlideV1 = ({
   presentationId,
   onSlideAdded,
 }: NewSlideV1Props) => {
+  const t = useTranslations("loading");
   const dispatch = useDispatch();
   const pathname = usePathname();
   const presentationLayout = useSelector(
@@ -337,7 +339,7 @@ const NewSlideV1 = ({
             Choose Slide Layout
           </h2>
           <p className="mt-1 text-xs font-normal leading-none text-[#7A7A85]">
-            {loading ? "Loading layouts" : layoutCountText}
+            {loading ? t("layouts") : layoutCountText}
           </p>
         </div>
         {loading && (

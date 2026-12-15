@@ -44,13 +44,24 @@ function matchesOpenAIModel(model: string, family: string): boolean {
     return model === family || model.startsWith(`${family}-20`);
 }
 
-function isSotaTemplateModel(config: LLMConfig): boolean {
+// Full-size GPT models from GPT-5 on are vision-capable; a fixed list goes
+// stale with every release (e.g. gpt-6.1-sol was flagged).
+const SMALL_MODEL_MARKERS = ["mini", "nano", "oss", "codex-spark"];
+
+function isCurrentGptVisionModel(model: string): boolean {
+    const major = /^gpt-(\d+)(?:\.\d+)?(?:-|$)/.exec(model)?.[1];
+    if (!major || Number(major) < 5) return false;
+    return !SMALL_MODEL_MARKERS.some((marker) => model.includes(marker));
+}
+
+export function isSotaTemplateModel(config: LLMConfig): boolean {
     if (config.LLM === "presenton") return true;
 
     const model = normalizeModelName(selectedTextModel(config));
 
     if (!model) return false;
     if (OPENAI_SOTA_VISION_MODELS.some((family) => matchesOpenAIModel(model, family))) return true;
+    if (isCurrentGptVisionModel(model)) return true;
     return model.includes("claude-") && (model.includes("opus") || model.includes("sonnet"));
 }
 

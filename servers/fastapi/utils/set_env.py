@@ -305,8 +305,20 @@ def set_brave_search_api_key_env(value):
     os.environ["BRAVE_SEARCH_API_KEY"] = value
 
 
+def set_keenable_api_key_env(value):
+    os.environ["KEENABLE_API_KEY"] = value
+
+
 def set_serper_api_key_env(value):
     os.environ["SERPER_API_KEY"] = value
+
+
+def set_firecrawl_api_key_env(value):
+    os.environ["FIRECRAWL_API_KEY"] = value
+
+
+def set_tinyfish_api_key_env(value):
+    os.environ["TINYFISH_API_KEY"] = value
 
 def set_comfyui_url_env(value):
     os.environ["COMFYUI_URL"] = value
@@ -320,8 +332,8 @@ def set_gpt_image_2_quality_env(value):
     os.environ["GPT_IMAGE_2_QUALITY"] = value
 
 
-def set_gpt_image_1_5_quality_env(value):
-    os.environ["GPT_IMAGE_1_5_QUALITY"] = value
+def set_gpt_image_2_5_quality_env(value):
+    os.environ["GPT_IMAGE_2_5_QUALITY"] = value
 
 
 # Codex OAuth
@@ -377,3 +389,7 @@ def set_openai_compat_image_api_key_env(value: str):
 
 def set_openai_compat_image_model_env(value: str):
     os.environ["OPENAI_COMPAT_IMAGE_MODEL"] = value
+
+
+def set_openai_compat_image_size_env(value: str):
+    os.environ["OPENAI_COMPAT_IMAGE_SIZE"] = value

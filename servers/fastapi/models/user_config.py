@@ -1,18 +1,19 @@
 from typing import Literal, Optional
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from utils.image_config import migrate_legacy_image_config
 
 
 class UserConfig(BaseModel):
+    # Settings are persisted as JSON by the admin settings endpoint, which accepts
+    # arbitrary values. String-typed settings must tolerate numeric input (for
+    # example WEB_SEARCH_MAX_RESULTS=8) instead of rejecting the whole config file.
+    model_config = ConfigDict(coerce_numbers_to_str=True)
+
     @model_validator(mode="before")
     @classmethod
-    def migrate_dalle3_config(cls, data):
-        if isinstance(data, dict) and data.get("IMAGE_PROVIDER") == "dall-e-3":
-            data = {**data, "IMAGE_PROVIDER": "gpt-image-2"}
-            if not data.get("GPT_IMAGE_2_QUALITY"):
-                data["GPT_IMAGE_2_QUALITY"] = (
-                    "high" if data.get("DALL_E_3_QUALITY") == "hd" else "medium"
-                )
-        return data
+    def migrate_image_config(cls, data):
+        return migrate_legacy_image_config(data) if isinstance(data, dict) else data
 
     LLM: Optional[str] = None
 
@@ -119,11 +120,13 @@ class UserConfig(BaseModel):
     OPENAI_COMPAT_IMAGE_BASE_URL: Optional[str] = None
     OPENAI_COMPAT_IMAGE_API_KEY: Optional[str] = None
     OPENAI_COMPAT_IMAGE_MODEL: Optional[str] = None
+    # "auto" or WIDTHxHEIGHT; empty picks a size from the slide's image slot.
+    OPENAI_COMPAT_IMAGE_SIZE: Optional[str] = None
 
     # GPT Image 2 Quality
     GPT_IMAGE_2_QUALITY: Optional[str] = None
-    # Gpt Image 1.5 Quality
-    GPT_IMAGE_1_5_QUALITY: Optional[str] = None
+    # Shared GPT Image 2.5 Flare / Sunburst quality
+    GPT_IMAGE_2_5_QUALITY: Optional[str] = None
 
     # Reasoning
     DISABLE_THINKING: Optional[bool] = None
@@ -150,7 +153,10 @@ class UserConfig(BaseModel):
     TAVILY_API_KEY: Optional[str] = None
     EXA_API_KEY: Optional[str] = None
     BRAVE_SEARCH_API_KEY: Optional[str] = None
+    KEENABLE_API_KEY: Optional[str] = None
     SERPER_API_KEY: Optional[str] = None
+    FIRECRAWL_API_KEY: Optional[str] = None
+    TINYFISH_API_KEY: Optional[str] = None
 
     # Codex OAuth (ChatGPT)
     CODEX_MODEL: Optional[str] = None

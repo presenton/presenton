@@ -36,6 +36,44 @@ REVISION_TEMPLATE_V2_THEME = "e4c7a9b2d6f1"
 REVISION_UNIFIED_API_KEYS = "026c0ba8b35c"
 REVISION_HEAD = REVISION_UNIFIED_API_KEYS
 
+# Revision ids that once shipped in (or were merged into) this codebase and were
+# later removed, squashed or renamed. A database stamped with one of these was
+# written by an older Presenton, so its schema can be inferred and re-stamped.
+# Any other unknown id most likely comes from a newer Presenton and must not be
+# touched: re-stamping it would rewind the marker and re-run migrations on top
+# of a newer schema.
+HISTORICAL_ORPHAN_REVISIONS = frozenset(
+    {
+        "fd2ab04834cc",  # original init, replaced by 00b3c27a13bc
+        "2d7c8f9a0b1c",  # presentation version, folded into 6e4a1b2c3d5f
+        "4b2c5d6e7f8a",  # template_v2 table, folded into 6e4a1b2c3d5f
+        "9f1a2b3c4d5e",  # template_v2 artifacts, folded into 6e4a1b2c3d5f
+        "a4b6c8d0e2f4",  # template_v2 theme, renamed to e4c7a9b2d6f1
+        "a4c6e8f0b2d4",  # presenton oauth identity, folded into c6e8f1a3b5d7
+        "b5d7f9a1c3e5",  # presenton oauth credentials, folded into c6e8f1a3b5d7
+        "a7b9d1e3f5c8",  # mcp credential reveal, folded into 026c0ba8b35c
+        "b9d3e5f7a1c2",  # unify api keys, folded into 026c0ba8b35c
+        "f5b8d1c3a7e9",  # async task payload, folded into 026c0ba8b35c
+        "f6a8c2e4b1d9",  # secure mcp credentials, folded into 026c0ba8b35c
+    }
+)
+
+
+class UnknownDatabaseRevisionError(RuntimeError):
+    """The database was migrated by a Presenton version this build does not know."""
+
+    def __init__(self, revisions: list[str]):
+        self.revisions = revisions
+        joined = ", ".join(repr(revision) for revision in revisions)
+        super().__init__(
+            f"The database is at migration revision {joined}, which this version "
+            "of Presenton does not recognize. It was most likely upgraded by a "
+            "newer Presenton release. The database has not been modified. Update "
+            "Presenton to the latest version to keep using this data, or point "
+            "this version at a different database (DATABASE_URL / app data "
+            "directory)."
+        )
+
 
 async def migrate_database_on_startup() -> None:
     if get_migrate_database_on_startup_env() not in ["true", "True"]:
@@ -78,8 +116,13 @@ def _run_migrations() -> None:
 
 def _repair_orphan_alembic_revision(config: Config, database_url: str) -> None:
     """
-    If alembic_version points at a revision id that no longer exists in alembic/versions
-    (removed branch, old image, etc.), re-stamp from the live schema so upgrade can run.
+    If alembic_version points at a revision id that this codebase used to ship and
+    has since removed (see HISTORICAL_ORPHAN_REVISIONS), re-stamp from the live
+    schema so upgrade can run.
+
+    Any other unknown revision is refused before anything is written: it most
+    likely comes from a newer Presenton, and rewinding it would re-run migrations
+    against a schema that already has them.
     """
     script = ScriptDirectory.from_config(config)
     known = {rev.revision for rev in script.walk_revisions()}
@@ -90,16 +133,31 @@ def _repair_orphan_alembic_revision(config: Config, database_url: str) -> None:
 
     engine = create_engine(database_url)
     try:
+        with engine.connect() as connection:
+            if "alembic_version" not in inspect(connection).get_table_names():
+                return
+            version_nums = [
+                row[0]
+                for row in connection.execute(
+                    text("SELECT version_num FROM alembic_version")
+                )
+                if row[0]
+            ]
+        unrecognized = sorted(
+            version_num
+            for version_num in version_nums
+            if version_num not in known
+            and version_num not in HISTORICAL_ORPHAN_REVISIONS
+        )
+        if unrecognized:
+            raise UnknownDatabaseRevisionError(unrecognized)
+        if not version_nums or version_nums[0] in known:
+            return
+        version_num = version_nums[0]
+
         with engine.begin() as connection:
             inspector = inspect(connection)
             tables = set(inspector.get_table_names())
-            if "alembic_version" not in tables:
-                return
-            version_num = connection.execute(
-                text("SELECT version_num FROM alembic_version LIMIT 1")
-            ).scalar_one_or_none()
-            if not version_num or version_num in known:
-                return
             print(
                 f"Alembic revision {version_num!r} is missing from the codebase; "
                 "inferring applied migrations from schema and re-stamping.",

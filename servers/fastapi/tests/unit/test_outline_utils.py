@@ -19,7 +19,61 @@ def test_get_presentation_title_handles_prefixed_page_heading():
     )
 
     title = get_presentation_title_from_presentation_outline(outline)
-    assert title == "GrowthPlanRoadmap Body"
+    assert title == "GrowthPlanRoadmap"
+
+
+def test_get_presentation_title_ignores_subtitle_presenter_and_date_lines():
+    outline = PresentationOutlineModel(
+        slides=[
+            SlideOutlineModel(
+                content=(
+                    "# Quarterly **Business** Review\n"
+                    "A data-driven look at growth, churn and NPS.\n"
+                    "Presenter: Your Name\nDate: December 14, 2026"
+                )
+            )
+        ]
+    )
+
+    assert get_presentation_title_from_presentation_outline(outline) == "Quarterly Business Review"
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        "## Quarterly Review: Regional Bakery Chain  Sales performance, seasonal product results, staffing updates.",
+        "# Quarterly Review: Regional Bakery Chain<br>Sales performance and staffing updates.",
+        "**Quarterly Review: Regional Bakery Chain**   Sales performance and staffing updates.",
+        "## Quarterly Review: Regional Bakery Chain ## Overview Sales grew in every store.",
+    ],
+)
+def test_get_presentation_title_drops_subtitle_after_inline_line_break(content):
+    outline = PresentationOutlineModel(slides=[SlideOutlineModel(content=content)])
+
+    assert (
+        get_presentation_title_from_presentation_outline(outline)
+        == "Quarterly Review: Regional Bakery Chain"
+    )
+
+
+def test_get_presentation_title_keeps_hash_inside_words():
+    outline = PresentationOutlineModel(
+        slides=[SlideOutlineModel(content="# Learning C# Basics\nIntro")]
+    )
+
+    assert get_presentation_title_from_presentation_outline(outline) == "Learning C Basics"
+
+
+def test_get_presentation_title_uses_first_line_without_heading_and_cuts_on_words():
+    long_line = "Renewable energy investment plan " * 6
+    outline = PresentationOutlineModel(
+        slides=[SlideOutlineModel(content=f"\n{long_line}\nSecond line")]
+    )
+
+    title = get_presentation_title_from_presentation_outline(outline)
+    assert len(title) <= 100
+    assert title.endswith(("plan", "energy", "investment", "Renewable"))
+    assert "Second line" not in title
 
 
 def test_get_presentation_title_for_empty_outline():

@@ -5,6 +5,30 @@ from typing import Any
 import pytest
 
 
+def _block_sentry_init() -> None:
+    """Keep tests from sending telemetry to a configured Sentry project.
+
+    ``api.main`` calls ``sentry_sdk.init`` at import time whenever
+    ``SENTRY_DSN`` is set, so a developer or CI shell carrying a real DSN
+    would otherwise start a live client during collection. This runs when the
+    conftest loads, before any test module imports ``api.main``, and replaces
+    ``sentry_sdk.init`` with a no-op. Tests that check the init arguments
+    patch ``sentry_sdk.init`` themselves.
+    """
+    try:
+        import sentry_sdk
+    except ImportError:
+        return
+
+    def _blocked_init(*_args: Any, **_kwargs: Any) -> None:
+        return None
+
+    sentry_sdk.init = _blocked_init
+
+
+_block_sentry_init()
+
+
 class FakeAsyncSession:
     def __init__(self, get_results: dict[Any, Any] | None = None):
         self._get_results = get_results or {}

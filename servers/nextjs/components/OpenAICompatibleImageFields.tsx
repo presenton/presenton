@@ -15,6 +15,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { getApiErrorMessage, getApiUrl } from "@/utils/api";
 import { notify } from "@/components/ui/sonner";
+import { useTranslations } from "next-intl";
+
+const OPENROUTER_IMAGE_BASE_URL = "https://openrouter.ai/api/v1";
 
 export interface OpenAICompatibleImageFieldsProps {
   baseUrl: string;
@@ -23,6 +26,9 @@ export interface OpenAICompatibleImageFieldsProps {
   onBaseUrlChange: (value: string) => void;
   onApiKeyChange: (value: string) => void;
   onModelChange: (value: string) => void;
+  /** Requested image size ("" = fit the slide, "auto", or WIDTHxHEIGHT). Shown when `onSizeChange` is set. */
+  size?: string;
+  onSizeChange?: (value: string) => void;
   /** Settings page: report model list state so the parent can render the yellow banner below the card (like TextProvider). */
   onModelListMetaChange?: (meta: { modelsChecked: boolean; modelCount: number }) => void;
   /**
@@ -44,8 +50,11 @@ export default function OpenAICompatibleImageFields({
   onApiKeyChange,
   onModelChange,
   onModelListMetaChange,
+  size = "",
+  onSizeChange,
   layout = "stacked",
 }: OpenAICompatibleImageFieldsProps) {
+  const t = useTranslations("settings.providers");
   const [models, setModels] = useState<string[]>([]);
   const [modelsLoading, setModelsLoading] = useState(false);
   const [modelsChecked, setModelsChecked] = useState(false);
@@ -116,24 +125,61 @@ export default function OpenAICompatibleImageFields({
     onModelListMetaChange({ modelsChecked, modelCount: models.length });
   }, [layout, modelsChecked, models.length, onModelListMetaChange]);
 
+  const sizeOptions: { value: string; label: string }[] = [
+    { value: "", label: t("openaiImage.imageSizeAutomatic") },
+    { value: "auto", label: t("openaiImage.imageSizeProvider") },
+    { value: "1024x1024", label: `${t("openaiImage.imageSizeSquare")} · 1024×1024` },
+    { value: "1536x1024", label: `${t("openaiImage.imageSizeLandscape")} · 1536×1024` },
+    { value: "1024x1536", label: `${t("openaiImage.imageSizePortrait")} · 1024×1536` },
+  ];
+  if (size && !sizeOptions.some((option) => option.value === size)) {
+    sizeOptions.push({ value: size, label: size });
+  }
+  const sizeField = onSizeChange ? (
+    <div className="w-full">
+      <label className="mb-2 block text-sm font-medium text-gray-700">{t("openaiImage.imageSize")}</label>
+      <select
+        aria-label={t("openaiImage.imageSize")}
+        value={size}
+        onChange={(e) => onSizeChange(e.target.value)}
+        className="w-full rounded-lg border border-gray-300 bg-white px-2 py-3 text-sm outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+      >
+        {sizeOptions.map((option) => (
+          <option key={option.value || "fit"} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  ) : null;
+  const openRouterShortcut = !baseUrl.trim() ? (
+    <button
+      type="button"
+      onClick={() => onBaseUrlChange(OPENROUTER_IMAGE_BASE_URL)}
+      className="mt-1 text-xs font-medium text-blue-600 hover:underline"
+    >
+      {t("openaiImage.useOpenRouter")}
+    </button>
+  ) : null;
+
   if (layout === "textProviderSettings") {
     return (
       <div className="flex shrink-0 flex-col items-end gap-4">
         <div className="relative flex w-[222px] min-w-0 max-w-full shrink-0 flex-col items-end justify-end">
           <div className="flex w-full flex-col justify-start">
-            <label className="mb-2 block text-sm font-medium text-gray-700">Image API key</label>
+            <label className="mb-2 block text-sm font-medium text-gray-700">{t("openaiImage.apiKey")}</label>
             <div className="relative">
               <input
                 type={showApiKey ? "text" : "password"}
                 value={apiKey}
                 onChange={(e) => onApiKeyChange(e.target.value)}
                 className="w-full rounded-lg border border-gray-300 px-2 py-3 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-                placeholder="Key for your image endpoint"
+                placeholder={t("openaiImage.apiKeyPlaceholder")}
               />
               <button
                 type="button"
                 onClick={() => setShowApiKey((p) => !p)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer bg-white px-2 py-1"
+                className="absolute end-2 top-1/2 -translate-y-1/2 cursor-pointer bg-white px-2 py-1"
               >
                 {showApiKey ? <Eye className="h-4 w-4 text-gray-500" /> : <EyeOff className="h-4 w-4 text-gray-500" />}
               </button>
@@ -143,8 +189,9 @@ export default function OpenAICompatibleImageFields({
               value={baseUrl}
               onChange={(e) => onBaseUrlChange(e.target.value)}
               className="mt-2 w-full rounded-lg border border-gray-300 px-2 py-3 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-              placeholder="Base URL (include /v1)"
+              placeholder={t("openaiImage.baseUrl")}
             />
+            {openRouterShortcut}
           </div>
           {(!modelsChecked || (modelsChecked && models.length === 0)) && (
             <button
@@ -160,10 +207,10 @@ export default function OpenAICompatibleImageFields({
               {modelsLoading ? (
                 <span className="flex items-center justify-center gap-2">
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Checking for models...
+                  {t("common.checkingModels")}
                 </span>
               ) : (
-                "Check models"
+                t("common.checkModels")
               )}
             </button>
           )}
@@ -172,7 +219,7 @@ export default function OpenAICompatibleImageFields({
         {modelsChecked && models.length > 0 ? (
           <div className="w-[222px]">
             <div>
-              <label className="mb-3 block text-sm font-medium text-gray-700">Select image model</label>
+              <label className="mb-3 block text-sm font-medium text-gray-700">{t("openaiImage.selectModel")}</label>
               <div className="w-full">
                 <Popover open={openModelSelect} onOpenChange={setOpenModelSelect}>
                   <PopoverTrigger asChild>
@@ -190,7 +237,7 @@ export default function OpenAICompatibleImageFields({
                   </PopoverTrigger>
                   <PopoverContent className="p-0" align="start" style={{ width: "var(--radix-popover-trigger-width)" }}>
                     <Command>
-                      <CommandInput placeholder="Search models..." />
+                      <CommandInput placeholder={t("openaiImage.searchModels")} />
                       <CommandList>
                         <CommandEmpty>No model found.</CommandEmpty>
                         <CommandGroup>
@@ -203,7 +250,7 @@ export default function OpenAICompatibleImageFields({
                                 setOpenModelSelect(false);
                               }}
                             >
-                              <Check className={cn("mr-2 h-4 w-4", model === m ? "opacity-100" : "opacity-0")} />
+                              <Check className={cn("me-2 h-4 w-4", model === m ? "opacity-100" : "opacity-0")} />
                               <div className="flex flex-1 flex-col space-y-1">
                                 <div className="flex items-center justify-between gap-2">
                                   <span className="text-sm font-medium text-gray-900">{m}</span>
@@ -220,6 +267,7 @@ export default function OpenAICompatibleImageFields({
             </div>
           </div>
         ) : null}
+        {sizeField ? <div className="w-[222px]">{sizeField}</div> : null}
       </div>
     );
   }
@@ -235,26 +283,27 @@ export default function OpenAICompatibleImageFields({
       </p>
 
       <div className="mb-4">
-        <label className="mb-2 block text-sm font-medium text-gray-700">OpenAI Compatible URL</label>
+        <label className="mb-2 block text-sm font-medium text-gray-700">{t("openaiImage.url")}</label>
         <div className="relative">
           <input
             type="text"
             required
-            placeholder="Enter your URL"
+            placeholder={t("openaiImage.urlPlaceholder")}
             className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
             value={baseUrl}
             onChange={(e) => onBaseUrlChange(e.target.value)}
           />
         </div>
+        {openRouterShortcut}
       </div>
 
       <div className="mb-4">
-        <label className="mb-2 block text-sm font-medium text-gray-700">OpenAI Compatible API Key</label>
+        <label className="mb-2 block text-sm font-medium text-gray-700">{t("openaiImage.apiKeyLabel")}</label>
         <div className="relative">
           <input
             type="text"
             required
-            placeholder="Enter your API Key"
+            placeholder={t("openaiImage.apiKeyPlaceholder2")}
             className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
             value={apiKey}
             onChange={(e) => onApiKeyChange(e.target.value)}
@@ -289,19 +338,19 @@ export default function OpenAICompatibleImageFields({
       {modelsChecked && models.length === 0 && (
         <div className="mb-4 rounded-lg border border-yellow-200 bg-yellow-50 p-3">
           <p className="text-sm text-yellow-800">
-            No models found. Please make sure your API key is valid and has access to models.
+            {t("openaiImage.noModels")}
           </p>
         </div>
       )}
 
       {modelsChecked && models.length === 0 && (
         <div className="mb-4">
-          <label className="mb-2 block text-sm font-medium text-gray-700">Image model id</label>
+          <label className="mb-2 block text-sm font-medium text-gray-700">{t("openaiImage.modelId")}</label>
           <div className="relative">
             <input
               type="text"
               required
-              placeholder="e.g. gpt-image-2, gpt-image-1"
+              placeholder={t("openaiImage.modelIdPlaceholder")}
               className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
               value={model}
               onChange={(e) => onModelChange(e.target.value)}
@@ -314,10 +363,10 @@ export default function OpenAICompatibleImageFields({
         <div className="mb-4">
           <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3">
             <p className="text-sm text-amber-800">
-              <strong>Important:</strong> Choose a model your server exposes for image generation.
+              <strong>{t("openaiImage.important")}</strong> {t("openaiImage.importantBody")}
             </p>
           </div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">Select image model</label>
+          <label className="mb-2 block text-sm font-medium text-gray-700">{t("openaiImage.selectModel")}</label>
           <div className="w-full">
             <Popover open={openModelSelect} onOpenChange={setOpenModelSelect}>
               <PopoverTrigger asChild>
@@ -333,7 +382,7 @@ export default function OpenAICompatibleImageFields({
               </PopoverTrigger>
               <PopoverContent className="p-0" align="start" style={{ width: "var(--radix-popover-trigger-width)" }}>
                 <Command>
-                  <CommandInput placeholder="Search model..." />
+                  <CommandInput placeholder={t("openaiImage.searchModels")} />
                   <CommandList>
                     <CommandEmpty>No model found.</CommandEmpty>
                     <CommandGroup>
@@ -346,7 +395,7 @@ export default function OpenAICompatibleImageFields({
                             setOpenModelSelect(false);
                           }}
                         >
-                          <Check className={cn("mr-2 h-4 w-4", model === m ? "opacity-100" : "opacity-0")} />
+                          <Check className={cn("me-2 h-4 w-4", model === m ? "opacity-100" : "opacity-0")} />
                           <span className="text-sm font-medium text-gray-900">{m}</span>
                         </CommandItem>
                       ))}
@@ -358,6 +407,8 @@ export default function OpenAICompatibleImageFields({
           </div>
         </div>
       )}
+
+      {sizeField ? <div className="mb-4">{sizeField}</div> : null}
     </div>
   );
 }

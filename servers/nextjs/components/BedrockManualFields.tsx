@@ -57,7 +57,7 @@ export default function BedrockManualFields({
           value={llmConfig.BEDROCK_MODEL || ''}
           onChange={(e) => onPatch({ BEDROCK_MODEL: e.target.value })}
           className={inputClass}
-          placeholder="e.g. us.anthropic.claude-3-5-haiku-20241022-v1:0"
+          placeholder="e.g. us.anthropic.claude-haiku-4-5-20251001-v1:0"
         />
       </div>
 

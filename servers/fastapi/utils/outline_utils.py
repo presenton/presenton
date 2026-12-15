@@ -2,6 +2,7 @@ import math
 import re
 from typing import Iterable, List, Optional
 
+from utils.schema_utils import truncate_text_on_word_boundary
 from models.presentation_outline_model import (
     PresentationOutlineModel,
     SlideOutlineModel,
@@ -32,13 +33,32 @@ def get_presentation_title_from_presentation_outline(
             count=1,
         )
 
-    return (
-        first_content[:100]
-        .replace("#", "")
-        .replace("/", "")
-        .replace("\\", "")
-        .replace("\n", " ")
-    )
+    # The first outline slide usually carries the title plus a subtitle,
+    # presenter and date lines; only the title belongs in the deck name (it
+    # is also used for export file names).
+    heading_match = HEADING_PATTERN.search(first_content)
+    if heading_match:
+        title_line = heading_match.group(1)
+    else:
+        title_line = next(
+            (line for line in first_content.splitlines() if line.strip()), ""
+        )
+
+    # Some models put the subtitle on the heading line after a Markdown line
+    # break (two or more spaces), an HTML <br>, or flatten the whole slide onto
+    # one line with the next heading inline ("## Title ## Overview ...");
+    # keep only the title part.
+    title_line = re.split(
+        r"\s{2,}|<br\s*/?>|\s#{1,6}\s", title_line.strip(), maxsplit=1
+    )[0]
+    title = re.sub(r"[#/\\*_`]", "", title_line)
+    title = " ".join(title.split())
+    title = truncate_text_on_word_boundary(title, MAX_PRESENTATION_TITLE_LENGTH)
+    return title or "Untitled Presentation"
+
+
+MAX_PRESENTATION_TITLE_LENGTH = 100
+
 
 
 def _get_toc_count_for_total_slides(total_slides: int, title_slide: bool) -> int:

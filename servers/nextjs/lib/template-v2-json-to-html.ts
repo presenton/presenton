@@ -22,6 +22,12 @@ import {
   localFontOptionsFromUnknown,
   renderLocalFontFaceCss,
 } from "@/components/slide-editor/text/local-fonts";
+import {
+  findTemplateV2TextAutofitScale,
+  fitTemplateV2HtmlText,
+  TEMPLATE_V2_TEXT_AUTOFIT_ATTR,
+  templateV2TextHeightFits,
+} from "@/components/slide-editor/text/text-autofit";
 
 type JsonRecord = Record<string, unknown>;
 type RenderMode = "absolute" | "flow";
@@ -255,6 +261,9 @@ function jsonToHtml(
   const fontAssetTags = renderFontAssetTags(fonts);
   const bg = escapeCssColor(background);
   const slideRoot = renderSlideRoot(records, width, height, bg);
+  const textAutofitScript = slideRoot.includes(TEMPLATE_V2_TEXT_AUTOFIT_ATTR)
+    ? renderTextAutofitScript()
+    : "";
 
   return `<!doctype html>
 <html><head><meta charset="utf-8">${fontAssetTags}<style>
@@ -262,7 +271,15 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:${bg}}
 body{font-family:Arial,Helvetica,sans-serif}
 *,*::before,*::after{box-sizing:border-box}
 ${TEMPLATE_V2_MATH_CSS}
-</style></head><body>${slideRoot}${chartScripts}</body></html>`;
+</style></head><body>${slideRoot}${textAutofitScript}${chartScripts}</body></html>`;
+}
+
+// Standalone documents have no React host to run the fitter, so inline the
+// same shared implementation. It runs once now and again when web fonts
+// finish loading, before export-core captures the page.
+function renderTextAutofitScript(): string {
+  const call = `(${fitTemplateV2HtmlText.toString()})(document,function(check){return (${findTemplateV2TextAutofitScale.toString()})(check)},${templateV2TextHeightFits.toString()})`;
+  return `<script>(function(){function fit(){try{${call}}catch(error){}}fit();if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fit)}})();</script>`;
 }
 
 function jsonToHtmlFragment(
@@ -401,7 +418,10 @@ function renderText(item: JsonRecord, mode: RenderMode): string {
     })
     .join("");
 
-  return `<div style="${frameStyle(item, mode)}${transformStyle(item)}${fontStyle(font, {
+  // Autofit (see text-autofit.ts) shrinks the inline font sizes when the text
+  // would split a word or overflow the box. The content must stay the first
+  // child element of the marked box.
+  return `<div ${TEMPLATE_V2_TEXT_AUTOFIT_ATTR}="true" style="${frameStyle(item, mode)}${transformStyle(item)}${fontStyle(font, {
     includeLineHeight: false,
     includeTextDecoration: false,
   })}${textShadowStyle(item)}display:flex;align-items:${verticalAlign(
@@ -492,9 +512,38 @@ function renderContainer(item: JsonRecord, mode: RenderMode): string {
   )};justify-content:${horizontalAlign(
     readString(alignment.horizontal)
   )};${containerOverflowStyle(item, child)}`;
+  const childMode = child && readRecordOrNull(child.position) ? "absolute" : "flow";
+  const renderedChild =
+    child && childMode === "flow" ? withContainerContentSize(item, child) : child;
   return `<div style="${style}">${
-    child ? renderItem(child, readRecordOrNull(child.position) ? "absolute" : "flow") : ""
+    renderedChild ? renderItem(renderedChild, childMode) : ""
   }</div>`;
+}
+
+// A flow child without its own width takes the container's content box, as
+// the editor's layout model does (model.ts layoutContainerChildren). Without
+// this, text in a flex container is laid out at max-content width and does
+// not wrap inside its card.
+function withContainerContentSize(container: JsonRecord, child: JsonRecord): JsonRecord {
+  const size = readRecord(child.size);
+  if (readNumber(size.width) != null) return child;
+  const box = readBox(container);
+  if (box.width == null) return child;
+  const padding = readRecord(container.padding);
+  const nextSize: JsonRecord = {
+    ...size,
+    width: Math.max(
+      1,
+      box.width - (readNumber(padding.left) ?? 0) - (readNumber(padding.right) ?? 0)
+    ),
+  };
+  if (readString(child.type) === "group" && readNumber(size.height) == null && box.height != null) {
+    nextSize.height = Math.max(
+      1,
+      box.height - (readNumber(padding.top) ?? 0) - (readNumber(padding.bottom) ?? 0)
+    );
+  }
+  return { ...child, size: nextSize };
 }
 
 function containerOverflowStyle(
@@ -3571,9 +3620,9 @@ function tableCellStyle(
   const stroke = readRecord(cell.stroke);
   const borders = readRecordOrNull(cell.borders);
   const fillColor = readString(fill.color);
-  const background = fillColor
-    ? colorWithOpacity(fillColor, readNumber(fill.opacity))
-    : "transparent";
+  // Table cell fill opacity is ignored, as in the editor's canvas renderer
+  // (TemplateV2TableElement fillColor), so exports match what users edited.
+  const background = fillColor ? normalizeCssColor(fillColor) : "transparent";
   const forceHeaderBold = header && !tableCellHasExplicitBold(cellValue);
   const borderStyle = borders
     ? tableCellBordersStyle(borders)
@@ -3656,7 +3705,7 @@ function cellText(
   const cell = readRecord(cellValue);
   const fill = readRecord(cell.color ?? cell.fill);
   const fillColor = readString(fill.color)
-    ? colorWithOpacity(readString(fill.color) ?? "", readNumber(fill.opacity))
+    ? normalizeCssColor(readString(fill.color) ?? "")
     : null;
   const forceHeaderBold = header && !tableCellHasExplicitBold(cellValue);
   const headerFontPatch = forceHeaderBold ? { bold: true } : {};
