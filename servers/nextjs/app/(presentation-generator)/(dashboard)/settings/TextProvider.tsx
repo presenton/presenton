@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import {
   Command,
-  CommandEmpty,
   CommandGroup,
   CommandInput,
   CommandItem,
@@ -44,7 +43,7 @@ import CreatableModelInput from "@/components/CreatableModelInput";
 import AdvancedTextProviderSettings from "@/components/AdvancedTextProviderSettings";
 import { syncStoreAfterPresentonDisconnect } from "@/utils/storeHelpers";
 import { CodexModelCatalogProvider } from "@/components/CodexModelCatalog";
-import { shouldShowModelPicker } from "@/lib/provider-picker";
+import { filterOptions, shouldShowModelPicker } from "@/lib/provider-picker";
 
 interface OpenAIConfigProps {
   onInputChange: (value: string | boolean | number | string[], field: string) => void;
@@ -63,6 +62,7 @@ const MANUAL_MODEL_PROVIDERS = new Set(["vertex", "azure", "bedrock"]);
 const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
   const t = useTranslations("settings.providers");
   const [openProviderSelect, setOpenProviderSelect] = useState(false);
+  const [providerQuery, setProviderQuery] = useState("");
   const [availableModels, setAvailableModels] = useState<ModelOption[]>([]);
   const [modelsLoading, setModelsLoading] = useState(false);
   const [modelsChecked, setModelsChecked] = useState(false);
@@ -178,6 +178,10 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
     ];
   }, [availableModels, currentModel]);
   const providerDisplay = selectedProviderMeta?.label ?? selectedProvider;
+  const filteredProviders = useMemo(
+    () => filterOptions(Object.values(LLM_PROVIDERS), providerQuery),
+    [providerQuery]
+  );
   const showModelPicker = shouldShowModelPicker(modelsChecked, currentModel);
   const providerApiKeyLabel =
     selectedProvider === "custom"
@@ -474,7 +478,10 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
                 </label>
                 <Popover
                   open={openProviderSelect}
-                  onOpenChange={setOpenProviderSelect}
+                  onOpenChange={(nextOpen) => {
+                    setOpenProviderSelect(nextOpen);
+                    if (nextOpen) setProviderQuery("");
+                  }}
                 >
                   <PopoverTrigger asChild>
                     <Button
@@ -512,15 +519,25 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
                     align="start"
                     style={{ width: "300px" }}
                   >
-                    <Command>
-                      <CommandInput placeholder={t("common.searchProvider")} />
+                    {/* Filtered here rather than by cmdk so the results follow the
+                        query deterministically (see filterOptions). */}
+                    <Command shouldFilter={false}>
+                      <CommandInput
+                        value={providerQuery}
+                        onValueChange={setProviderQuery}
+                        placeholder={t("common.searchProvider")}
+                      />
                       <CommandList>
-                        <CommandEmpty>{t("common.noProviderFound")}</CommandEmpty>
+                        {filteredProviders.length === 0 && (
+                          <div className="py-6 text-center text-sm">
+                            {t("common.noProviderFound")}
+                          </div>
+                        )}
                         <CommandGroup>
-                          {Object.values(LLM_PROVIDERS).map(
-                            (provider, index) => (
+                          {filteredProviders.map(
+                            (provider) => (
                               <CommandItem
-                                key={index}
+                                key={provider.value}
                                 value={provider.value}
                                 onSelect={(value) => {
                                   trackEvent(MixpanelEvent.Settings_Provider_Selected, {
