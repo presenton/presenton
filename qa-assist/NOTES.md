@@ -109,9 +109,13 @@ and every page except /settings bounces back there; flows that need the app say 
   attached, "Auto (English)" is refused with a "Language required" toast before any upload: open
   `[data-testid="language-select"]`, type "English" in "Search language...", then ArrowDown until
   `[role="option"][data-selected="true"]` has `data-value="English"` and press Enter (a mouse click on the
-  option intermittently times out). Generate button:
-  role button "Generate presentation"; file input `[data-testid="file-upload-input"]`, listed files
-  `[data-testid="attached-file-item"]`.
+  option intermittently times out). Generate button: role button "Generate presentation"; file input
+  `[data-testid="file-upload-input"]`, listed files `[data-testid="attached-file-item"]`.
+- **User rule: every UI document upload, in any flow, picks a language explicitly (never Auto) before
+  Generate.** Pitfall: `getByRole("option").filter({ hasText: "English" })` also matches "Auto (English)"
+  (the first option), so `.first()` re-selects Auto. Use `[role="option"][data-value="English"]`, and
+  assert the trigger with the exact `expect(page.locator('[data-testid="language-select"]')).toHaveText("English")`,
+  not `toContainText("English")` (that passes for "Auto (English)" too).
 - Extraction via API with the browser session: multipart `files` parts built by hand (k6 object bodies can't
   repeat a field), `/api/v1/ppt/files/decompose`, `/api/read-file`. All small fixtures take < 3 s, OCR included.
 - Restarting the app (`docker compose restart production`) is blocked for unattended runs by the Hermes
