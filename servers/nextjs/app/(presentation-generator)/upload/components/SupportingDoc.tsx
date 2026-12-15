@@ -8,6 +8,8 @@ import { useTranslations } from "next-intl";
 
 import { notify } from "@/components/ui/sonner";
 
+import { mergeAttachments } from "../utils/attachments";
+
 interface SupportingDocProps {
   files: File[];
   onFilesChange: (files: File[]) => void;
@@ -43,21 +45,27 @@ export default function SupportingDoc({
       );
     }
 
-    const next = multiple ? [...files, ...allowed] : allowed.slice(0, 1);
-    const limited = next.slice(0, MAX_SUPPORTED_FILES);
-    if (next.length > MAX_SUPPORTED_FILES) {
+    const { files: next, added, duplicates, dropped } = mergeAttachments(
+      files,
+      allowed,
+      { multiple, maxFiles: MAX_SUPPORTED_FILES },
+    );
+    if (dropped > 0) {
       notify.warning(
         t("limitTitle"),
-        t("limitBody", { count: MAX_SUPPORTED_FILES }),
+        t("limitBody", {
+          count: multiple ? MAX_SUPPORTED_FILES : 1,
+          dropped,
+        }),
       );
     }
-    if (limited.length > files.length) {
-      notify.success(
-        t("selectedTitle"),
-        t("selectedBody", { count: limited.length - files.length }),
-      );
+    if (duplicates > 0) {
+      notify.info(t("duplicateTitle"), t("duplicateBody"));
     }
-    onFilesChange(limited);
+    if (added > 0) {
+      notify.success(t("selectedTitle"), t("selectedBody", { count: added }));
+      onFilesChange(next);
+    }
   };
 
   const handleFilesSelected = (event: ChangeEvent<HTMLInputElement>) => {

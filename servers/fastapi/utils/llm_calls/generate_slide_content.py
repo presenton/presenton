@@ -13,6 +13,7 @@ from utils.llm_utils import DisconnectChecker, generate_structured_with_schema_r
 from utils.schema_utils import (
     add_field_in_schema,
     clamp_strings_to_schema_max_length,
+    drop_repeated_table_header_rows,
     ensure_array_schemas_have_items,
     remove_fields_from_schema,
     remove_string_length_limits,
@@ -49,6 +50,9 @@ You need to generate structured content json based on the schema.
 - Output fields must contain only audience-facing content and data. For chart fields,
   populate the requested labels, series, and values rather than text such as "create a
   bar chart" or "show this data as a graph".
+- Never invent quotes, testimonials, named people, job titles, or attributions that are
+  not in the slide content or user instructions. If a field asks for a quote, person, or
+  role that is not given, use a statement and the organization or topic from the content.
 
 # Math Expression Rules
 - Wrap every LaTeX expression in `<latex>` and `</latex>` inside the generated string.
@@ -277,7 +281,8 @@ async def get_slide_content_from_type_and_outline(
             disconnect_checker=disconnect_checker,
         )
         return clamp_strings_to_schema_max_length(
-            strip_code_fence_markers(content), response_schema
+            drop_repeated_table_header_rows(strip_code_fence_markers(content)),
+            response_schema,
         )
 
     except Exception as e:

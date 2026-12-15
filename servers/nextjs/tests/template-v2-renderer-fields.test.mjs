@@ -288,3 +288,59 @@ test("honors text-list item and marker gaps in HTML", () => {
   assert.match(listHtml, /<span aria-hidden="true">•<\/span>/);
   assert.match(listHtml, /<li style="margin-top:11px;/);
 });
+
+test("leaves the legend out for a single series with differently coloured bars", () => {
+  const legendDisplay = (chart) => {
+    const html = renderer.templateV2UiToHtmlFragment(
+      {
+        elements: [
+          {
+            type: "chart",
+            size: { width: 400, height: 300 },
+            chart_type: "bar",
+            categories: ["A", "B", "C"],
+            legend: true,
+            ...chart,
+          },
+        ],
+      },
+      { width: 400, height: 300 },
+    );
+    const match = html.match(/data-chart-config="([^"]*)"/);
+    assert.ok(match, "chart config is rendered");
+    const config = JSON.parse(
+      match[1]
+        .replaceAll("&quot;", '"')
+        .replaceAll("&#39;", "'")
+        .replaceAll("&lt;", "<")
+        .replaceAll("&gt;", ">")
+        .replaceAll("&amp;", "&"),
+    );
+    return config.options.plugins.legend.display;
+  };
+
+  const oneSeries = { series: [{ name: "Lanes", values: [1, 2, 3] }] };
+  assert.equal(
+    legendDisplay({ ...oneSeries, colors: ["#3B82F6", "#EF4444", "#10B981"] }),
+    false,
+  );
+  assert.equal(legendDisplay({ ...oneSeries, colors: ["#3B82F6"] }), true);
+  assert.equal(
+    legendDisplay({
+      colors: ["#3B82F6", "#EF4444"],
+      series: [
+        { name: "2023", values: [1, 2, 3] },
+        { name: "2024", values: [2, 3, 4] },
+      ],
+    }),
+    true,
+  );
+  assert.equal(
+    legendDisplay({
+      ...oneSeries,
+      chart_type: "pie",
+      colors: ["#3B82F6", "#EF4444", "#10B981"],
+    }),
+    true,
+  );
+});

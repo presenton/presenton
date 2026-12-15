@@ -121,6 +121,17 @@ export function resolvePresentationTheme(value: unknown): TemplateTheme {
   return normalizeTemplateTheme(presentation?.theme) ?? DEFAULT_TEMPLATE_THEME;
 }
 
+// Layout groups that do not name a stored template, so they have no theme
+// endpoint: "smart-html" and "cloud" are set by the backend for Smart and
+// Presenton Cloud slides.
+const NON_TEMPLATE_LAYOUT_GROUPS = new Set([
+  "no",
+  "blank",
+  "template-v2",
+  "smart-html",
+  "cloud",
+]);
+
 export function resolveTemplateIdFromPresentation(value: unknown): string {
   const presentation = asRecord(value);
   if (!presentation) return "";
@@ -133,15 +144,12 @@ export function resolveTemplateIdFromPresentation(value: unknown): string {
   const slides = Array.isArray(presentation.slides) ? presentation.slides : [];
   const firstSlide = asRecord(slides[0]);
   const layoutGroup = nonEmptyString(firstSlide?.layout_group);
-  if (
-    layoutGroup &&
-    !["no", "blank", "template-v2"].includes(layoutGroup)
-  ) {
+  if (layoutGroup && !NON_TEMPLATE_LAYOUT_GROUPS.has(layoutGroup)) {
     return layoutGroup;
   }
 
   const layout = nonEmptyString(presentation.layout);
-  if (layout && !["no", "blank", "template-v2"].includes(layout)) {
+  if (layout && !NON_TEMPLATE_LAYOUT_GROUPS.has(layout)) {
     return layout;
   }
 

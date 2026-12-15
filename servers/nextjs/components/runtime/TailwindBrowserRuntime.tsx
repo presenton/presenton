@@ -2,11 +2,11 @@
 
 import Script from "next/script";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 
 import {
   TAILWIND_BROWSER_SCRIPT_URL,
-  TAILWIND_BROWSER_STYLE_CONTENT,
+  ensureTailwindBrowserStyle,
 } from "@/lib/tailwind-browser";
 
 export const TAILWIND_RUNTIME_READY_EVENT =
@@ -36,16 +36,21 @@ export default function TailwindBrowserRuntime() {
       window.removeEventListener(TAILWIND_RUNTIME_REQUEST_EVENT, handleRequest);
   }, [deferUntilRequested, pathname]);
 
-  if (pathname === "/pdf-maker") return null;
-  if (deferUntilRequested && !loadRequested) return null;
+  const shouldLoad =
+    pathname !== "/pdf-maker" && (!deferUntilRequested || loadRequested);
+
+  // Add the Tailwind source style from the client, before the runtime script
+  // loads. Server-rendered, its `@import "tailwindcss/theme"` is picked up by
+  // the browser's preload scanner, which ignores the non-CSS type and requests
+  // /tailwindcss/theme (a 404) on every page.
+  useLayoutEffect(() => {
+    if (shouldLoad) ensureTailwindBrowserStyle();
+  }, [shouldLoad]);
+
+  if (!shouldLoad) return null;
 
   return (
     <>
-      <style
-        data-presenton-tailwind-browser-style="true"
-        dangerouslySetInnerHTML={{ __html: TAILWIND_BROWSER_STYLE_CONTENT }}
-        type="text/tailwindcss"
-      />
       <Script
         id="presenton-shared-tailwind-runtime"
         onLoad={notifyRuntimeReady}

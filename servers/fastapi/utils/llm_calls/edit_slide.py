@@ -13,6 +13,7 @@ from utils.schema_utils import (
     remove_string_length_limits,
     strip_code_fence_markers,
     add_field_in_schema,
+    drop_repeated_table_header_rows,
     ensure_array_schemas_have_items,
     remove_fields_from_schema,
 )
@@ -64,6 +65,7 @@ def get_system_prompt(
     - Make sure to follow language guidelines.
     - Speaker note should be normal text, not markdown.
     - Speaker note should be simple, clear, concise and to the point.
+    - Never invent quotes, testimonials, named people, job titles or attributions that are not in the slide data or prompt.
     {memory_block}
 
     **Go through all notes and steps and make sure they are followed, including mentioned constraints**
@@ -166,7 +168,8 @@ async def get_edited_slide_content(
             validate_schema=True,
         )
         return clamp_strings_to_schema_max_length(
-            strip_code_fence_markers(content), response_schema
+            drop_repeated_table_header_rows(strip_code_fence_markers(content)),
+            response_schema,
         )
 
     except Exception as e:

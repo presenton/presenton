@@ -71,7 +71,8 @@ export const usePresentationData = (
           useFontLoader({ [textFont.name]: textFont.url });
         }
         const el = document.getElementById("presentation-slides-wrapper");
-        applyPresentationThemeToElement(el, theme);
+        // The wrapper holds the editor UI too; keep the deck font off it.
+        applyPresentationThemeToElement(el, theme, { applyFontFamily: false });
         return themedData;
       }
 

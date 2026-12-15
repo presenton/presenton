@@ -67,6 +67,7 @@ import type {
   TemplateV2Layout,
   UploadedFont,
 } from "./types";
+import { preferredFallbackFont } from "./utils/fallbackFont";
 import {
   dismissTemplateV2ModelWarning,
   showTemplateV2ModelWarningIfNeeded,
@@ -199,34 +200,6 @@ function uniqueFontChips(fontsData: FontData): FontItem[] {
     seen.add(key);
     return true;
   });
-}
-
-function localFontKey(family: string): string {
-  return family.trim().toLowerCase();
-}
-
-function preferredFallbackFont(
-  font: FontItem,
-  localFontOptions: LocalFontOption[],
-): LocalFontOption | null {
-  if (localFontOptions.length === 0) return null;
-
-  const byFamily = new Map(
-    localFontOptions.map((option) => [localFontKey(option.family), option]),
-  );
-  const candidates = [
-    font.family_name,
-    font.original_name,
-   
-  ];
-
-  for (const candidate of candidates) {
-    if (!candidate) continue;
-    const option = byFamily.get(localFontKey(candidate));
-    if (option) return option;
-  }
-
-  return localFontOptions[0] ?? null;
 }
 
 function FontFallbackPicker({

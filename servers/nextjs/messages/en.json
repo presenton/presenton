@@ -402,7 +402,9 @@
       "unsupportedTitle": "Some files are not supported",
       "unsupportedBody": "Supported: Word, PowerPoint, spreadsheets, PDF/TXT, and image files.",
       "limitTitle": "Maximum file limit reached",
-      "limitBody": "You can upload up to {count} documents only.",
+      "limitBody": "You can attach up to {count, plural, one {# file} other {# files}}. {dropped, plural, one {# file wasn't added.} other {# files weren't added.}}",
+      "duplicateTitle": "Already attached",
+      "duplicateBody": "Files that are already in the list were skipped.",
       "selectedTitle": "Files selected",
       "selectedBody": "{count, plural, one {# file has been added.} other {# files have been added.}}"
     },
@@ -851,7 +853,9 @@
       "duplicatedTitle": "Presentation duplicated",
       "duplicatedBody": "A copy was added to your dashboard.",
       "duplicateErrorTitle": "Could not duplicate presentation",
-      "duplicateErrorBody": "Something went wrong while duplicating the presentation."
+      "duplicateErrorBody": "Something went wrong while duplicating the presentation.",
+      "modeSmart": "Smart",
+      "modeStandard": "Standard"
     },
     "legacy": {
       "title": "Legacy Presentation",
@@ -1035,7 +1039,6 @@
         "codexSavedOutputLimit": "A model-maximum override is saved. Enter a manual limit or reset advanced settings to remove it.",
         "savedEffortUnavailable": "{effort} (saved, unavailable)",
         "codexReasoningEffortWarning": "The saved reasoning effort cannot be verified for this model. Choose a supported effort or reset advanced settings.",
-        "codexReasoningModeWarning": "A reasoning-mode override is saved. ChatGPT advertises reasoning effort levels. Reset advanced settings to use its default mode.",
         "reasoningModeOptions": {
           "modelDefault": "Model default",
           "on": "On",

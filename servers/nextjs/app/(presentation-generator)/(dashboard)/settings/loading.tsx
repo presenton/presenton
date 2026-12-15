@@ -96,7 +96,7 @@ export default function LoadingSettings() {
             </main>
 
             {/* Fixed save button — matches SettingPage placement */}
-            <div className="mx-auto fixed bottom-20 end-5 z-40">
+            <div className="mx-auto fixed bottom-5 end-9 z-40">
                 <Shimmer className="h-12 w-[200px] sm:w-[240px] rounded-[58px]" />
             </div>
         </div>

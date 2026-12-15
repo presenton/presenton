@@ -402,7 +402,9 @@
       "unsupportedTitle": "بعض الملفات غير مدعومة",
       "unsupportedBody": "المدعوم: Word وPowerPoint والجداول الممتدة وPDF/TXT وملفات الصور.",
       "limitTitle": "تم بلوغ الحد الأقصى للملفات",
-      "limitBody": "يمكنك رفع {count} مستندات كحد أقصى.",
+      "limitBody": "يمكنك إرفاق {count, plural, one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}} كحد أقصى. {dropped, plural, one {لم يُضف ملف واحد.} two {لم يُضف ملفان.} few {لم تُضف # ملفات.} many {لم يُضف # ملفًا.} other {لم يُضف # ملف.}}",
+      "duplicateTitle": "مرفق بالفعل",
+      "duplicateBody": "تم تخطي الملفات الموجودة بالفعل في القائمة.",
       "selectedTitle": "تم اختيار الملفات",
       "selectedBody": "{count, plural, zero {لم تُضف ملفات.} one {أُضيف ملف واحد.} two {أُضيف ملفان.} few {أُضيفت # ملفات.} many {أُضيف # ملفًا.} other {أُضيف # ملف.}}"
     },
@@ -851,7 +853,9 @@
       "duplicatedTitle": "تم نسخ العرض التقديمي",
       "duplicatedBody": "أُضيفت نسخة إلى لوحة التحكم.",
       "duplicateErrorTitle": "تعذّر نسخ العرض التقديمي",
-      "duplicateErrorBody": "حدث خطأ أثناء نسخ العرض التقديمي."
+      "duplicateErrorBody": "حدث خطأ أثناء نسخ العرض التقديمي.",
+      "modeSmart": "ذكي",
+      "modeStandard": "قياسي"
     },
     "legacy": {
       "title": "عروض تقديمية قديمة",
@@ -1035,7 +1039,6 @@
         "codexSavedOutputLimit": "هناك إعداد محفوظ لاستخدام الحد الأقصى للنموذج. أدخل حدًا يدويًا أو أعد ضبط الإعدادات المتقدمة لإزالته.",
         "savedEffortUnavailable": "{effort} (محفوظ، غير متاح)",
         "codexReasoningEffortWarning": "تعذّر التحقق من جهد الاستدلال المحفوظ لهذا النموذج. اختر مستوى مدعومًا أو أعد ضبط الإعدادات المتقدمة.",
-        "codexReasoningModeWarning": "هناك إعداد محفوظ لتغيير وضع الاستدلال. يعرض ChatGPT مستويات جهد الاستدلال المتاحة. أعد ضبط الإعدادات المتقدمة لاستخدام الوضع الافتراضي.",
         "reasoningModeOptions": {
           "modelDefault": "افتراضي النموذج",
           "on": "مفعّل",

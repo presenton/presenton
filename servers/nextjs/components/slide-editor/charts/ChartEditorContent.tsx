@@ -35,6 +35,8 @@ import {
   removeChartColorTarget,
   resolvedChartColorTargets,
   resolvedChartCategories,
+  resolvedChartDatasets,
+  singleSeriesBarsUseCategoryColors,
   updateChartColorTarget,
 } from "@/components/slide-editor/charts/chart-data";
 import {
@@ -364,7 +366,9 @@ function ChartCustomizePanel({
     chart.chart_type !== "radar";
   const hasRadialAxes = chart.chart_type === "radar";
   const hasAxes = hasCartesianAxes || hasRadialAxes;
-  const showLegend = chart.legend ?? defaultChartLegendVisible(chart);
+  const legendApplies = chartLegendApplies(chart);
+  const showLegend =
+    legendApplies && (chart.legend ?? defaultChartLegendVisible(chart));
 
   return (
     <div className="space-y-1 py-2">
@@ -498,11 +502,13 @@ function ChartCustomizePanel({
         icon={<Settings size={17} />}
         label="Settings"
       >
-        <ToggleRow
-          checked={showLegend}
-          label="Show legend"
-          onChange={(legend) => onChange({ ...chart, legend })}
-        />
+        {legendApplies ? (
+          <ToggleRow
+            checked={showLegend}
+            label="Show legend"
+            onChange={(legend) => onChange({ ...chart, legend })}
+          />
+        ) : null}
         {showLegend ? (
           <ColorRow
             label="Legend color"
@@ -533,6 +539,29 @@ function ChartCustomizePanel({
         ) : null}
       </AccordionSection>
     </div>
+  );
+}
+
+const BAR_CHART_TYPES = new Set<ChartType>([
+  "bar",
+  "horizontal_bar",
+  "stacked_bar",
+  "horizontal_stacked_bar",
+]);
+
+// Matches the renderers: a single series with differently coloured bars has
+// no legend (see singleSeriesBarsUseCategoryColors).
+function chartLegendApplies(chart: ChartElement) {
+  const colors = chart.colors?.filter(Boolean) ?? [];
+  const barColors = colors.length
+    ? resolvedChartCategories(chart).map(
+      (_, index) => colors[index % colors.length],
+    )
+    : [];
+  return !singleSeriesBarsUseCategoryColors(
+    BAR_CHART_TYPES.has(chart.chart_type),
+    resolvedChartDatasets(chart).length,
+    barColors,
   );
 }
 

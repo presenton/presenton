@@ -401,7 +401,9 @@
       "unsupportedTitle": "Einige Dateien werden nicht unterstützt",
       "unsupportedBody": "Unterstützt werden Word-, PowerPoint-, Tabellen-, PDF-, TXT- und Bilddateien.",
       "limitTitle": "Maximale Dateianzahl erreicht",
-      "limitBody": "Du kannst höchstens {count} Dokumente hochladen.",
+      "limitBody": "Du kannst höchstens {count, plural, one {# Datei} other {# Dateien}} anhängen. {dropped, plural, one {# Datei wurde nicht hinzugefügt.} other {# Dateien wurden nicht hinzugefügt.}}",
+      "duplicateTitle": "Bereits angehängt",
+      "duplicateBody": "Dateien, die schon in der Liste sind, wurden übersprungen.",
       "selectedTitle": "Dateien ausgewählt",
       "selectedBody": "{count, plural, one {# Datei wurde hinzugefügt.} other {# Dateien wurden hinzugefügt.}}"
     },
@@ -850,7 +852,9 @@
       "duplicatedTitle": "Präsentation dupliziert",
       "duplicatedBody": "Eine Kopie wurde zu deinem Dashboard hinzugefügt.",
       "duplicateErrorTitle": "Präsentation konnte nicht dupliziert werden",
-      "duplicateErrorBody": "Beim Duplizieren der Präsentation ist ein Fehler aufgetreten."
+      "duplicateErrorBody": "Beim Duplizieren der Präsentation ist ein Fehler aufgetreten.",
+      "modeSmart": "Smart",
+      "modeStandard": "Standard"
     },
     "legacy": {
       "title": "Präsentation im alten Format",
@@ -1034,7 +1038,6 @@
         "codexSavedOutputLimit": "Eine Einstellung für das Modellmaximum ist gespeichert. Gib ein eigenes Limit ein oder setze die erweiterten Einstellungen zurück, um sie zu entfernen.",
         "savedEffortUnavailable": "{effort} (gespeichert, nicht verfügbar)",
         "codexReasoningEffortWarning": "Der gespeicherte Denkaufwand lässt sich für dieses Modell nicht überprüfen. Wähle eine unterstützte Stufe oder setze die erweiterten Einstellungen zurück.",
-        "codexReasoningModeWarning": "Ein abweichender Denkmodus ist gespeichert. ChatGPT unterstützt Stufen für den Denkaufwand. Setze die erweiterten Einstellungen zurück, um den Standardmodus zu verwenden.",
         "reasoningModeOptions": {
           "modelDefault": "Modellstandard",
           "on": "Ein",

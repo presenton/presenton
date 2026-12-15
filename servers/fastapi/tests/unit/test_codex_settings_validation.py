@@ -150,6 +150,22 @@ def test_valid_change_commits_the_exact_new_model(settings_store):
     assert codex_credentials.read_provider_snapshot()["CODEX_MODEL"] == "new-model"
 
 
+@pytest.mark.parametrize("stale", [
+    {"LLM_REASONING_MODE": "disabled"}, {"LLM_REASONING_MODE": "enabled"},
+    {"DISABLE_THINKING": True}, {"EXTENDED_REASONING": True},
+])
+def test_stale_reasoning_toggles_from_other_providers_do_not_block_codex(settings_store, monkeypatch, stale):
+    # old-model advertises only "low", so neither disabling nor forcing reasoning is provable.
+    database, _, initial = settings_store
+    set_stored_config(settings_store, {**initial, **stale})
+    saved = save(database, {"LLM_REASONING_EFFORT": "low"})
+    assert saved["LLM_REASONING_EFFORT"] == "low"
+    from types import SimpleNamespace
+    monkeypatch.setenv("LLM", "codex")
+    generation = configured_llm.resolve_configured_llm(client_factory=lambda config: SimpleNamespace()).client_config.generation
+    assert generation.reasoning.enabled is None
+
+
 def test_unrelated_settings_do_not_require_catalog(settings_store, monkeypatch):
     database, _, _ = settings_store
     def no_discovery(*args):

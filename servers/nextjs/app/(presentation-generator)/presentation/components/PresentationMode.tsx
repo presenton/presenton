@@ -11,7 +11,10 @@ import { cn } from "@/lib/utils";
 import { Slide } from "../../types/slide";
 import SlideScale from "../../components/PresentationRender";
 import type { TemplateTheme } from "@/lib/template-theme";
-import { applyPresentationThemeToElement } from "../utils/applyPresentationThemeDom";
+import {
+  applyPresentationThemeToElement,
+  PRESENTATION_SLIDE_FONT_CLASS,
+} from "../utils/applyPresentationThemeDom";
 
 interface PresentationModeProps {
   slides: Slide[];
@@ -166,7 +169,10 @@ const PresentationThumbnail = memo(
           aria-hidden="true"
         >
           <div
-            className="pointer-events-none absolute left-0 top-0 origin-top-left"
+            className={cn(
+              "pointer-events-none absolute left-0 top-0 origin-top-left",
+              PRESENTATION_SLIDE_FONT_CLASS
+            )}
             style={{
               width: SLIDE_BASE_WIDTH,
               height: SLIDE_BASE_HEIGHT,
@@ -267,7 +273,11 @@ const PresentationMode: React.FC<PresentationModeProps> = ({
 
   useLayoutEffect(() => {
     if (!theme || !rootRef.current) return;
-    applyPresentationThemeToElement(rootRef.current, theme);
+    // The root also holds the present-mode controls and notes, so the deck
+    // font goes only on the slide containers (PRESENTATION_SLIDE_FONT_CLASS).
+    applyPresentationThemeToElement(rootRef.current, theme, {
+      applyFontFamily: false,
+    });
   }, [theme]);
 
   const goNext = useCallback(() => {
@@ -449,7 +459,12 @@ const PresentationMode: React.FC<PresentationModeProps> = ({
               notesPanelOpen && "md:right-[302px]"
             )}
           >
-            <div className="h-full w-full overflow-hidden">
+            <div
+              className={cn(
+                "h-full w-full overflow-hidden",
+                PRESENTATION_SLIDE_FONT_CLASS
+              )}
+            >
               <PresentationModeSlide
                 slide={activeSlide}
                 slideIndex={activeSlideIndex}

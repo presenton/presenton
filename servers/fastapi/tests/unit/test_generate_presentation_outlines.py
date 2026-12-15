@@ -93,6 +93,13 @@ def test_system_prompt_forbids_sources_in_outlines():
     assert 'Never refer to "this presentation"' in prompt
 
 
+def test_system_prompt_asks_for_line_breaks_in_slide_markdown():
+    prompt = outline_module.get_system_prompt()
+
+    assert "## title on its own first line, followed by a line break" in prompt
+    assert "each paragraph, list item and table row on its own line" in prompt
+
+
 def test_system_prompt_requires_content_only_outlines_for_visual_instructions():
     prompt = outline_module.get_system_prompt()
 
@@ -106,6 +113,7 @@ def test_system_prompt_requires_content_only_outlines_for_visual_instructions():
     assert "otherwise add a small relevant dataset" in prompt
     assert "it must not contain the words 'create a bar chart'" in prompt
     assert "never copy production instructions into slide content" in prompt
+    assert "Never comment on the task, the number of slides" in prompt
 
 
 def test_outline_schema_describes_audience_facing_content_only():

@@ -178,15 +178,6 @@ export const PresentationCard = ({
             />
           )}
         </div>
-        <p
-          className={`absolute start-2 top-2 z-40 rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize shadow-sm backdrop-blur-sm ${
-            presentationType === "smart"
-              ? "bg-[#F4F0FF]/95 text-[#6941C6]"
-              : "bg-white/90 text-[#475467]"
-          }`}
-        >
-          {presentationType}
-        </p>
         <p className="absolute end-2 top-2 z-40 rounded-full bg-white/90 px-2 py-0.5 text-xs font-medium text-[#191919] shadow-sm backdrop-blur-sm">
           {presentation.n_slides ?? presentation?.slides?.length ?? 0}
         </p>
@@ -196,9 +187,21 @@ export const PresentationCard = ({
               <div className="text-sm text-[#191919] font-semibold  overflow-hidden line-clamp-1">
                 <MarkdownRenderer content={title} className="text-sm mb-0  font-syne text-[#191919] font-semibold  overflow-hidden line-clamp-1" />
               </div>
-              <p className="text-[#808080] text-sm font-syne">
-                {new Date(presentation?.created_at).toLocaleDateString(locale)}
-              </p>
+              <div className="flex items-center gap-2">
+                <p className="text-[#808080] text-sm font-syne">
+                  {new Date(presentation?.created_at).toLocaleDateString(locale)}
+                </p>
+                {/* In the footer, not over the thumbnail, where it covered slide titles. */}
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ${
+                    presentationType === "smart"
+                      ? "bg-[#F4F0FF] text-[#6941C6]"
+                      : "bg-[#F2F4F7] text-[#475467]"
+                  }`}
+                >
+                  {presentationType === "smart" ? t("modeSmart") : t("modeStandard")}
+                </span>
+              </div>
 
             </div>
             <Popover open={showActions} onOpenChange={setShowActions}>
