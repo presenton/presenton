@@ -1,0 +1,122 @@
+# QA notes for this app
+
+Durable facts the agent learned while writing scripts: stable selectors, pages that load slowly,
+modals or tours to dismiss, test accounts' quirks. Not run results (those live in reports/).
+
+## App under test
+
+- The repo's own `production` service in `docker-compose.yml`, on http://localhost:5001 (port 1455 is the
+  ChatGPT/Codex OAuth callback). `app.start` builds and starts it; `app.stop` stops it.
+- It uses the user's real `./app_data` and reads its model/image settings from the repo `.env`. QA decks and
+  templates land next to the user's own: flows that reuse a deck pick only QA-made ones (by prompt topic),
+  and settings flows overwrite the saved provider settings.
+- Login: `AUTH_USERNAME` / `AUTH_PASSWORD` from `.env.qa`: the account the app already has.
+- ChatGPT sign-in is done once by the user, by hand: /settings → Text Provider → ChatGPT →
+  "Sign in with ChatGPT".
+
+## Env names
+
+Flows use Presenton's own variable names (see `.env.qa.example`):
+- text: `CUSTOM_LLM_API_KEY`, else `OPENROUTER_API_KEY`; `CUSTOM_LLM_URL` (default
+  https://openrouter.ai/api/v1), `CUSTOM_MODEL` (default `deepseek/deepseek-v4.1-flash`);
+- images: `OPENAI_COMPAT_IMAGE_API_KEY`, else `OPENROUTER_API_KEY`; `OPENAI_COMPAT_IMAGE_BASE_URL`
+  (default OpenRouter), `OPENAI_COMPAT_IMAGE_MODEL` (default `black-forest-labs/flux.2-klein-4b`);
+- stock photos: `PEXELS_API_KEY`.
+
+`requires` can't express "A or B": flows with an either-or key leave it out of `requires`, and their script
+must `skip()` (not fail) when neither key is set.
+
+## Running
+
+- Flows run in id order. `qa-assist run --tag free` is the no-cost run; `--tag paid` the paid one;
+  `--tag expensive` the three `documents-generate-*` flows (about 11 decks).
+- `load` is a load test only with `qa-assist run --load --only load`. Never combine `--load` with paid flows.
+- Settings restart check: `settings-persistence`, then `app.stop`, then `settings-restart` (see its flow).
+- **From a git worktree, always pass `--skip-start`.** `app.cwd` is `..`, so if the health check misses
+  (e.g. the app is mid-restart) `qa-assist run` runs `docker compose up -d --build production` in the
+  *worktree*: a second compose project (`<worktree-dir>-production-1`) that can't bind :5001, and
+  `app.stop` afterwards. `--skip-start` fails fast instead (exit 3).
+
+## Signing in (copy into every flow)
+
+Auth is a cookie session: `POST /api/v1/auth/login` sets the httpOnly `presenton_session` cookie;
+`GET /api/v1/auth/status` → `{ configured, authenticated, username, role }` is the cheap truth check
+(`api.json` sends the browser's cookies). Every app route outside `/` redirects to
+`/?reason=unauthorized` server-side when signed out.
+
+```js
+async function signIn(page) {
+  await page.goto(env.url("/"));
+  // AuthGate shows a ~1 s "Loading Presenton…" splash before the form.
+  await expect(page.getByRole("heading", { name: "Sign in to continue" })).toBeVisible({ timeout: 30000 });
+  await page.locator("#username").fill(env.require("AUTH_USERNAME"));
+  await page.locator("#password").fill(env.require("AUTH_PASSWORD"));
+  await page.locator('form button[type="submit"]').click();
+  await expect(page.locator("#password")).toBeHidden({ timeout: 30000 });
+  expect((await api.json("/api/v1/auth/status")).authenticated, "auth status after sign-in").toBe(true);
+}
+```
+
+After sign-in the page does `location.replace("/")`; `ConfigurationInitializer` then sends a configured
+admin to **/upload** (another splash first: wait for the prompt placeholder
+"Describe your topic, audience, and key points, or attach supporting documents."). With **no text
+provider configured**, an admin stays on the provider onboarding at `/` ("Choose how you want to create")
+and every page except /settings bounces back there; flows that need the app say so explicitly
+(`smoke` fails with "no text provider configured"). The settings flows set the provider.
+
+## Selectors and quirks
+
+- k6 locators have no `.or()`: poll two locators' `isVisible()` yourself (see `smoke`).
+- Settings (`/settings`) sections are sidebar buttons by visible text: "Text Provider", "Image Provider",
+  "Web Search Provider", "Preferences", "Usage Analytics", "Admin", "Sign out". No URL per section: after a
+  reload the page reopens on Text Provider.
+- Sign out: the sidebar "Sign out" button opens a panel whose button is `main button[title="Sign out"]`
+  (`LogoutButton`, the only one with a `title`); it POSTs `/api/v1/auth/logout` and goes to `/`.
+- UI language: Preferences → `button[role="combobox"][aria-labelledby="locale-heading"]` (a Radix select;
+  plain `[aria-labelledby=…]` matches two elements), options by role `option`: "English", "Deutsch",
+  "العربية". It only writes the `NEXT_LOCALE` cookie and refreshes; `<html lang dir>` follow. Nothing is
+  saved server-side, so a language never leaks into another flow (each flow has a fresh browser context).
+- Localised strings: `servers/nextjs/messages/{en,de,ar}.json` (e.g. `settings.signOut` = Sign out /
+  Abmelden / تسجيل الخروج). The provider onboarding's "Choose how you want to create" is hard-coded English.
+- Wrong-password sign-in: toast "Sign-in failed" / "The username or password is incorrect. Please try
+  again."; passwords under 6 characters never reach the server (client-side "Password too short").
+- /upload opens a 3-step "User guide" tour over the page on first visit (per browser): "Skip guide" or
+  the close button dismisses it.
+- /custom-template shows a "Template model warning" banner when the text model isn't vision-capable
+  (DeepSeek isn't): "Got it!" dismisses it.
+- /templates: the search box (placeholder "Search by title or keyword") is blacked out in screenshots
+  because the masker matches inputs whose attributes contain "key" (keyword); that's the masker, not the app.
+- Every page logs a 404 for `GET /tailwindcss/theme` (the runtime Tailwind `@import "tailwindcss/theme"` in `lib/tailwind-browser.ts`); reported as a minor finding, ignore it when judging.
+- /admin: users table `table[aria-label="User accounts"]`.
+
+## Settings and documents (settings-persistence, settings-restart, documents-extract)
+
+- Settings provider pickers are cmdk popovers: text provider = the button after the label "Select Text
+  Provider", image provider = `button[role="combobox"]` after "Select Image Provider"; search box placeholder
+  "Search provider...", options by role `option`. Custom (OpenAI-compatible) fields: placeholders "Enter your
+  Custom LLM API Key" and "OpenAI-compatible URL"; Pexels key "Enter your Pexels API Key".
+- The "Custom model ID" box (`CreatableModelInput`) only renders after "Check models" (`modelsChecked`, reset
+  on mount), so after a reload it's gone until you click it again (finding). Model typed in the popover
+  search ("Search or enter a model ID...") is picked via the option `Use "<model>"`.
+- Advanced: `details > summary` "Advanced text-provider settings", then the checkbox labelled "Use the
+  selected model's maximum output limit" (saved as `LLM_GENERATION_PROFILE: "model_max"`).
+- `GET /api/user-config` with the admin session returns the saved config (keys included): compare only
+  non-secret fields and never `note()` a key. Header pill under "Settings" shows "Custom (<model>) · Pexels ·
+  …"; the masker blacks out key inputs in screenshots.
+- `soft: true` steps record a failure but don't fail the flow or the gate (lib/qa.js): `documents-extract`
+  collects soft failures and fails a last "every check passed" step. Copy that pattern.
+- /upload: max 8 attached files (`MAX_SUPPORTED_FILES`, toast "Maximum file limit reached"). With documents
+  attached, "Auto (English)" is refused with a "Language required" toast before any upload: open
+  `[data-testid="language-select"]`, type "English" in "Search language...", then ArrowDown until
+  `[role="option"][data-selected="true"]` has `data-value="English"` and press Enter (a mouse click on the
+  option intermittently times out). Generate button: role button "Generate presentation"; file input
+  `[data-testid="file-upload-input"]`, listed files `[data-testid="attached-file-item"]`.
+- **User rule: every UI document upload, in any flow, picks a language explicitly (never Auto) before
+  Generate.** Pitfall: `getByRole("option").filter({ hasText: "English" })` also matches "Auto (English)"
+  (the first option), so `.first()` re-selects Auto. Use `[role="option"][data-value="English"]`, and
+  assert the trigger with the exact `expect(page.locator('[data-testid="language-select"]')).toHaveText("English")`,
+  not `toContainText("English")` (that passes for "Auto (English)" too).
+- Extraction via API with the browser session: multipart `files` parts built by hand (k6 object bodies can't
+  repeat a field), `/api/v1/ppt/files/decompose`, `/api/read-file`. All small fixtures take < 3 s, OCR included.
+- Restarting the app (`docker compose restart production`) is blocked for unattended runs by the Hermes
+  approval policy; settings-restart then needs a person to restart between the two runs.

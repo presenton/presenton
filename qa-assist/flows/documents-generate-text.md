@@ -1,0 +1,38 @@
+---
+id: documents-generate-text
+title: Decks generated from text and office documents (txt, csv, docx, xlsx) are about that document
+tags: [paid, documents, expensive]
+requires: [AUTH_USERNAME, AUTH_PASSWORD]
+---
+<!-- EXPENSIVE: 4 decks per run. Run it on purpose, not in every run. -->
+
+## Steps
+1. Sign in and open /settings. Text provider: Custom (OpenAI-compatible) with the URL, key and model (see
+   notes). Images: Pexels with `PEXELS_API_KEY` if it is set, otherwise turn image generation off. Save
+2. For each of halvorsen.txt, quillfeather.csv, marrowfield.docx and tarnbrook.xlsx in `fixtures/docs/`:
+   open /upload, attach only that file, leave the prompt empty, set 3 slides, English, generate the outline,
+   then the presentation, and wait for it to finish
+
+## What good looks like
+- Every deck finishes with 3 slides
+- Each deck is about its file and mentions its marker (e.g. the halvorsen.txt deck is about the Halvorsen
+  Ferry Company, ideally with 4812 crossings); markers are in `fixtures/README.md`
+
+## Watch for
+- Decks that ignore the document and invent a generic topic
+- A format that extracts fine in `documents-extract` but fails or hangs here
+
+## Notes for the agent
+- Text model: key `CUSTOM_LLM_API_KEY`, falling back to `OPENROUTER_API_KEY`; URL `CUSTOM_LLM_URL` (default
+  https://openrouter.ai/api/v1); model `CUSTOM_MODEL` (default `deepseek/deepseek-v4.1-flash`). Treat empty
+  values as unset; when neither key is set, `skip()`.
+- Part of a set of three (`documents-generate-*`, about 11 decks together). Run them on purpose
+  (`qa-assist run --tag expensive`). The runner can't exclude a tag, so a plain `qa-assist run` or
+  `--tag paid` includes them; tell the user before such a run.
+- The file input on /upload is `[data-testid="file-upload-input"]`. Declare all fixtures at the top level
+  (k6 reads files only in its init stage).
+- Assert in the script: each deck finishes with 3 slides, and its slide text (normalised: letters and
+  digits, lowercase) contains the marker; `note()` the presentation id per file. Use `soft: true` per
+  deck so one bad format doesn't hide the rest.
+- Each deck takes a few minutes: set `flowOptions({ timeout: "14m" })` (the runner stops a flow at
+  `qa.config.json` → `flowTimeout` + 2 min).
