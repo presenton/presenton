@@ -45,7 +45,7 @@ interface ButtonState {
   status?: string;
 }
 
-const SettingsPage = () => {
+const SettingsPage = ({ authDisabled = false }: { authDisabled?: boolean }) => {
   const t = useTranslations("settings");
   const router = useRouter();
   const pathname = usePathname();
@@ -416,6 +416,7 @@ const SettingsPage = () => {
           selectedProvider={selectedProvider}
           setSelectedProvider={selectSettingsSection}
           presentonSelected={llmConfig.LLM === "presenton"}
+          showAccountSections={!authDisabled}
         />
         <div className={`custom_scrollbar min-h-0 min-w-0 w-full flex-1 overflow-y-auto pb-36 pe-5 ${selectedProvider === "admin" ? "max-md:ps-4 max-md:pe-4" : ""}`}>
           {selectedProvider !== "admin" && <div className="sticky end-0 top-0 z-40 mb-4 bg-white/90 py-[28px] backdrop-blur">
@@ -461,8 +462,8 @@ const SettingsPage = () => {
           )}
           {selectedProvider === 'privacy' && <div className="motion-fade"><PrivacySettings /></div>}
           {selectedProvider === 'preferences' && <div className="motion-fade"><PreferencesSettings /></div>}
-          {selectedProvider === "admin" && <div className="pt-7"><AdminPanel embedded onBackToSettings={() => selectSettingsSection("text-provider")} /></div>}
-          {selectedProvider === "session" && (
+          {selectedProvider === "admin" && !authDisabled && <div className="pt-7"><AdminPanel embedded onBackToSettings={() => selectSettingsSection("text-provider")} /></div>}
+          {selectedProvider === "session" && !authDisabled && (
             <div className="motion-fade w-full max-w-lg space-y-5 rounded-[20px] border border-[#EDEEEF] bg-white p-7">
               <div>
                 <h4 className="font-syne text-lg font-normal text-black">{t("signOutHeading")}</h4>

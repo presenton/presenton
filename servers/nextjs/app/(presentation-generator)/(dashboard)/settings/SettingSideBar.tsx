@@ -9,7 +9,7 @@ import { RootState } from '@/store/store'
 
 export type SettingsSection = 'text-provider' | 'image-provider' | 'web-search-provider' | 'privacy' | 'preferences' | 'admin' | 'session'
 
-const SettingSideBar = ({ selectedProvider, setSelectedProvider, presentonSelected = false, className = '' }: { selectedProvider: SettingsSection, setSelectedProvider: (provider: SettingsSection) => void, presentonSelected?: boolean, className?: string }) => {
+const SettingSideBar = ({ selectedProvider, setSelectedProvider, presentonSelected = false, showAccountSections = true, className = '' }: { selectedProvider: SettingsSection, setSelectedProvider: (provider: SettingsSection) => void, presentonSelected?: boolean, showAccountSections?: boolean, className?: string }) => {
     const { llm_config } = useSelector((state: RootState) => state.userConfig)
     const t = useTranslations('settings')
     const textProviderIcon = LLM_PROVIDERS[llm_config.LLM as keyof typeof LLM_PROVIDERS]?.icon
@@ -69,24 +69,30 @@ const SettingSideBar = ({ selectedProvider, setSelectedProvider, presentonSelect
                         </div>
                         <p className='text-[#191919] text-xs font-medium'>{t('usageAnalytics')}</p>
                     </button>
-                    <button
-                        className={`w-full rounded-[6px] p-3 py-4 flex items-center gap-1.5 border ${selectedProvider === 'admin' ? 'bg-[#F4F3FF] border-[#D9D6FE]' : 'bg-white border-[#EDEEEF]'}`}
-                        onClick={() => setSelectedProvider('admin')}
-                    >
-                        <div className='relative w-6 h-6 rounded-full overflow-hidden border border-[#EDEEEF] flex items-center justify-center bg-white'>
-                            <ShieldCheck className='w-3.5 h-3.5 text-[#5146E5]' />
-                        </div>
-                        <p className='text-[#191919] text-xs font-medium'>{t('admin')}</p>
-                    </button>
-                    <button
-                        className={`w-full rounded-[6px] p-3 py-4 flex items-center gap-1.5 border ${selectedProvider === 'session' ? 'bg-[#F4F3FF] border-[#D9D6FE]' : 'bg-white border-[#EDEEEF]'}`}
-                        onClick={() => setSelectedProvider('session')}
-                    >
-                        <div className='relative w-6 h-6 rounded-full overflow-hidden border border-[#EDEEEF] flex items-center justify-center bg-white'>
-                            <LogOut className='w-3.5 h-3.5 text-[#5146E5] rtl:-scale-x-100' />
-                        </div>
-                        <p className='text-[#191919] text-xs font-medium'>{t('signOut')}</p>
-                    </button>
+                    {/* No login when auth is disabled (the desktop app's default), so
+                        user management and signing out have nothing to act on. */}
+                    {showAccountSections && (
+                        <>
+                            <button
+                                className={`w-full rounded-[6px] p-3 py-4 flex items-center gap-1.5 border ${selectedProvider === 'admin' ? 'bg-[#F4F3FF] border-[#D9D6FE]' : 'bg-white border-[#EDEEEF]'}`}
+                                onClick={() => setSelectedProvider('admin')}
+                            >
+                                <div className='relative w-6 h-6 rounded-full overflow-hidden border border-[#EDEEEF] flex items-center justify-center bg-white'>
+                                    <ShieldCheck className='w-3.5 h-3.5 text-[#5146E5]' />
+                                </div>
+                                <p className='text-[#191919] text-xs font-medium'>{t('admin')}</p>
+                            </button>
+                            <button
+                                className={`w-full rounded-[6px] p-3 py-4 flex items-center gap-1.5 border ${selectedProvider === 'session' ? 'bg-[#F4F3FF] border-[#D9D6FE]' : 'bg-white border-[#EDEEEF]'}`}
+                                onClick={() => setSelectedProvider('session')}
+                            >
+                                <div className='relative w-6 h-6 rounded-full overflow-hidden border border-[#EDEEEF] flex items-center justify-center bg-white'>
+                                    <LogOut className='w-3.5 h-3.5 text-[#5146E5] rtl:-scale-x-100' />
+                                </div>
+                                <p className='text-[#191919] text-xs font-medium'>{t('signOut')}</p>
+                            </button>
+                        </>
+                    )}
                 </div>
             </div>
         </div>
