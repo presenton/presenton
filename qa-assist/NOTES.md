@@ -164,3 +164,31 @@ and every page except /settings bounces back there; flows that need the app say 
   unchanged). Saving the Pexels choice keeps the FLUX image model fields.
 - Known findings these flows hit (Dec 2026): Custom model ID box missing after reload/restart (major), and
   `corrupt.pdf` → decompose HTTP 500 with a generic message, no file name (major).
+
+## Deck editor, image picker and exports (deck-end-to-end)
+
+- /outline asks for a template first: cards are buttons named `Open <name> template` (e.g. "Open General
+  template"); the outline then streams in and "Continue" is enabled when it's done. Outline items:
+  `[aria-label^="Move slide "]`. The editor URL is `/presentation?id=<id>`; it drops `stream=true` when
+  generation ends. Thumbnails `[data-slide-thumbnail-index="<i>"]`, slide `#slide-<i>`.
+- Slides are drawn on a Konva canvas: find picture slots through `window.Konva.stages` (see the script's
+  `imageSlots`) and click them with `page.mouse` at the node's centre.
+- **An image inside a group:** a single click selects the group ("Ungroup" toolbar); a double-click
+  selects the image itself (`surface/nodes.tsx` onDblClick → onSelect). k6: `page.mouse.dblClick(x, y)`
+  (capital C; `dblclick` doesn't exist). Then `button[aria-label="Replace image"]` opens the picker.
+- Image picker (`ImagePickerModal.tsx`): title "Change Image", nav buttons "Discover Image" / "Use Your
+  Image", prompt `textarea[placeholder="Describe your image"]`, `button[aria-label="Fewer variations"]`
+  (default 4 → 1 for one paid image), run button `aria-label="Generate <n> image variations with <provider>"`,
+  results `button[aria-label="Use this image"]`, errors in `[role=dialog] .bg-red-50`. The grid also shows
+  earlier generations: compare `img` srcs before/after to find the new one.
+- Export: header `button[aria-label="Export"]` → "Export as" → buttons "PDF" / "PPTX"; toast "Export
+  complete" / "Your PDF file has been downloaded."; the file is `POST /api/export-presentation` → `{ path }`.
+- Checking the files: `pdfinfo` / `pdftotext` / `pdfimages -list`; unzip the PPTX and read
+  `ppt/slides/slideN.xml` text with a regex that allows attributes (`<a:t xml:space="preserve">`), and
+  `_rels/slideN.xml.rels` for its media. The PPTX crops images to their box (Fill): compare with a centred
+  crop of the original. Known (Dec 2026): tables and some card blocks are exported as one picture
+  (`Presenton_Native_Image_*.png`), not editable text.
+- **Building it cheaply:** `QA_REUSE_DECK=<deck id>` (qa-assist 0.5: `--env QA_REUSE_DECK=<id>`) skips
+  steps 4–6 and opens that deck in a `setup:` step; steps 7–12 then cost one FLUX image. Never for the
+  recorded run. Don't use `--fail-fast` here: step 3 is a soft step that fails on the known Custom model
+  ID bug, and `--fail-fast` ends the flow there.
