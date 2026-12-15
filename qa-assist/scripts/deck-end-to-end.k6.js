@@ -27,6 +27,22 @@ const TEMPLATE = "General";
 const TOPIC = /coffee|pour[- ]?over|brew|dripper|filter|grounds/i;
 const PLACEHOLDERS = ["Your Name", "[Date]", "```"];
 
+// Build-only switch: QA_REUSE_DECK=<id> reuses a deck an earlier run generated, so fixing steps 7–12
+// doesn't pay for a new deck each time. Steps 4–6 are skipped with a note and a setup: step opens that
+// deck instead. Never set for the recorded run or "run QA" (the journey must make its own deck).
+const REUSE_DECK = env.get("QA_REUSE_DECK", "");
+const REUSE_REASON = `QA_REUSE_DECK=${REUSE_DECK}: build run, reusing an existing deck`;
+// Step options for a deck-creating step: skipped under the switch (qa-assist 0.5 `skip` option).
+const creating = (expectText) => (REUSE_DECK ? { skip: REUSE_REASON, screenshot: false, expect: expectText } : { expect: expectText });
+// Its body: with a qa-assist lib that predates the `skip` option, a no-op with a note.
+const unlessReused = (fn) => async () => {
+  if (REUSE_DECK) {
+    note(`skipped: ${REUSE_REASON}`);
+    return;
+  }
+  await fn();
+};
+
 // ---- settings locators (SettingPage.tsx, TextProvider.tsx, ImageProvider.tsx, OpenAICompatibleImageFields.tsx) ----
 const textProviderButton = (page) =>
   page.locator('//label[normalize-space()="Select Text Provider"]/following-sibling::button[1]');
@@ -325,7 +341,7 @@ export default flow("A user sets up an OpenAI-compatible text model and a FLUX.2
     await expect(modelIdButton(page)).toContainText(TEXT_MODEL);
   }, { soft: true, expect: "Still Custom with the same URL and model (header pill 'Custom (<model>)'), keys masked; the image provider still Custom/OpenAI-compatible with FLUX.2 klein" });
 
-  await step("4. Open /upload, type the prompt, set 3 slides, pick English, and continue", async () => {
+  await step("4. Open /upload, type the prompt, set 3 slides, pick English, and continue", unlessReused(async () => {
     await page.goto(env.url("/upload"));
     // First visit shows a 3-step user guide over the page (it can take a few seconds to appear).
     const skipGuide = page.getByRole("button", { name: "Skip guide" });
@@ -360,9 +376,9 @@ export default flow("A user sets up an OpenAI-compatible text model and a FLUX.2
     await snap("4 upload filled in");
     await page.getByRole("button", { name: "Generate presentation" }).click();
     await expect(page).toHaveURL(/\/outline\?/, { timeout: 60000 });
-  }, { expect: "Outline page opened (template choice first) after the prompt, 3 slides, English and Standard mode were set on /upload" });
+  }), creating("Outline page opened (template choice first) after the prompt, 3 slides, English and Standard mode were set on /upload"));
 
-  await step("5. On the outline page, check the outline and generate the presentation", async () => {
+  await step("5. On the outline page, check the outline and generate the presentation", unlessReused(async () => {
     // The outline page asks for a template first; pick the built-in General template explicitly.
     const card = page.getByRole("button", { name: `Open ${TEMPLATE} template`, exact: true });
     await expect(card).toBeVisible({ timeout: 60000 });
@@ -380,9 +396,9 @@ export default flow("A user sets up an OpenAI-compatible text model and a FLUX.2
     await snap("5 outline ready");
     await cont.click();
     await expect(page).toHaveURL(/\/presentation\?/, { timeout: 120000 });
-  }, { expect: "An outline of 3 items about pour-over coffee with short titles; Continue starts the deck generation in the editor" });
+  }), creating("An outline of 3 items about pour-over coffee with short titles; Continue starts the deck generation in the editor"));
 
-  await step("6. Wait for the presentation to finish in the editor", async () => {
+  await step("6. Wait for the presentation to finish in the editor", unlessReused(async () => {
     // The editor drops `stream=true` from its URL when the stream completes.
     const started = Date.now();
     await expect(page).not.toHaveURL(/[?&]stream=true/, { timeout: 600000 });
@@ -403,7 +419,21 @@ export default flow("A user sets up an OpenAI-compatible text model and a FLUX.2
     for (const p of PLACEHOLDERS) expect(body.includes(p), `placeholder "${p}" in the slides`).toBe(false);
     expect(body, "slides about pour-over coffee").toMatch(TOPIC);
     expect(String(deck.language || "English"), "deck language").toMatch(/English/);
-  }, { expect: "The editor with 3 slides about pour-over coffee: short titles, no 'Your Name' / '[Date]' placeholders, no code fences, nothing running off a slide" });
+  }), creating("The editor with 3 slides about pour-over coffee: short titles, no 'Your Name' / '[Date]' placeholders, no code fences, nothing running off a slide"));
+
+  if (REUSE_DECK) {
+    await step("setup: open the reused deck (QA_REUSE_DECK)", async () => {
+      deckId = REUSE_DECK;
+      await page.goto(env.url(`/presentation?id=${encodeURIComponent(deckId)}`));
+      await expect(thumb(page, 0)).toBeVisible({ timeout: 60000 });
+      const deck = await deckFromApi(deckId);
+      deckTitle = deck.title || "";
+      slideCount = (deck.slides || []).length;
+      note(`REUSED deck id=${deckId} title="${deckTitle}" slides=${slideCount}: steps 4–6 did not run in this build run`);
+      expect(slideCount, "slides in the reused deck (API)").toBe(SLIDES);
+      await expect(thumb(page, SLIDES - 1)).toBeVisible({ timeout: 30000 });
+    }, { expect: "The editor open on the reused deck, 3 slides" });
+  }
 
   await step("7. In this deck, click an image on a slide, open the picker's generate tab, type the prompt and generate", async () => {
     expect(Boolean(deckId), "deck id from step 6").toBe(true);
