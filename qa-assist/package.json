@@ -12,6 +12,8 @@
     "report": "node scripts/collect.mjs",
     "load": "k6 run k6/smoke.js",
     "judge": "node judge/judge.mjs",
+    "judge:fixtures": "tsx judge/make-fixtures.ts",
+    "judge:self-test": "node judge/judge.mjs --self-test",
     "qa": "bash scripts/run-all.sh",
     "qa:free": "bash scripts/run-all.sh --free",
     "qa:full": "bash scripts/run-all.sh --judge --load"
@@ -21,6 +23,7 @@
     "@types/node": "^22.0.0",
     "jszip": "^3.10.1",
     "pdf-lib": "^1.17.1",
+    "tsx": "^4.23.16",
     "typescript": "^5.6.0"
   }
 }
