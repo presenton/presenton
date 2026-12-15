@@ -119,8 +119,24 @@ For each flow that isn't `ok` and that the user has approved (section B):
    an `expect` that restates the spec's "what good looks like" for that moment. Put real assertions inside
    the step (`expect(...)`), so the gate catches functional breakage without you.
 4. `qa-assist stamp <id>`, then `qa-assist run --only <id>` (add `--headed` to watch it).
-5. If it fails because of the **script** (wrong selector, timing), fix the script and rerun, at most 3
-   attempts. If it fails because of the **app**, leave it: that's a finding.
+5. **Every failure: diagnose, then fix or report.** Don't stop at the first red run.
+   - Look at the evidence before deciding anything: the FAILED screenshot (vision), the k6 error, the
+     step's notes, `app.log`. Say what the screen actually shows (toast text, field values, the URL).
+   - Check the script's assumption against the app source: the selector, which element it really matches
+     (e.g. a `hasText: "English"` filter also matches "Auto (English)"; use an exact match), app limits
+     and validation (max files, required fields), what the UI needs before the next action (a choice,
+     a click to reveal a field, a load to finish).
+   - **Script bug** (wrong selector, timing, a missing user action, a wrong assumption about the app):
+     fix the script, `qa-assist stamp <id>`, rerun **only that flow**, and repeat until it passes or the
+     remaining failure is the app's. Up to 5 fix-and-rerun rounds per flow; for paid flows, change only
+     what the evidence points at, so each rerun counts. Write the cause in `NOTES.md` so later flows
+     don't repeat it.
+   - **Spec mismatch** (the flow asks for something the app doesn't allow by design): don't edit the
+     flow; script the closest faithful check and say so in the PR / report.
+   - **App bug**: leave it failing: that's a finding. Never weaken, skip or delete an assertion to pass.
+   - **Flaky** (passes then fails with no change): rerun once to confirm, then make the wait condition
+     explicit (wait for the element / response, not a sleep).
+   - Never hand off a flow whose last run failed because of the script.
 6. Add durable learnings to `NOTES.md` (stable selectors, slow pages, a modal to dismiss), not run results.
 
 ### Script template
