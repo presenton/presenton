@@ -1,6 +1,6 @@
 ---
 id: template-fonts
-title: A custom template keeps a custom font (Patrick Hand) from upload to the exported PPTX
+title: A custom template keeps a custom font (Chilanka) from upload to the exported PPTX
 tags: [paid, templates]
 requires: [AUTH_USERNAME, AUTH_PASSWORD]
 ---
@@ -10,7 +10,7 @@ requires: [AUTH_USERNAME, AUTH_PASSWORD]
 1. Sign in and open /settings. Text provider: Custom (OpenAI-compatible) with the URL, key and model (see
    notes). Save
 2. Open /custom-template and upload `fixtures/template-custom-font.pptx`
-3. When the app lists the fonts the PowerPoint uses, upload `fixtures/PatrickHand-Regular.ttf` for Patrick Hand
+3. When the app lists the fonts the PowerPoint uses, upload `fixtures/Chilanka-Regular.otf` for Chilanka
 4. Go on to the slide previews and check them
 5. Name the template "QA font template <run time>" and create it; find it on /templates
 6. Open /upload, choose the new template, type "Three slides on a quarterly team review", set 3 slides,
@@ -19,10 +19,10 @@ requires: [AUTH_USERNAME, AUTH_PASSWORD]
 8. Export it as PPTX
 
 ## What good looks like
-- Step 3: Patrick Hand is flagged as a font to supply, and the upload is accepted
-- Step 4: the previews show the handwritten Patrick Hand font, not Arial
-- Step 7: the slides show Patrick Hand in the template's layouts
-- Step 8: the PPTX downloads and its text runs still name "Patrick Hand"
+- Step 3: Chilanka is flagged as a font to supply, and the upload is accepted
+- Step 4: the previews show the handwritten Chilanka font, not Arial
+- Step 7: the slides show Chilanka in the template's layouts
+- Step 8: the PPTX downloads and its text runs still name "Chilanka"
 
 ## Watch for
 - A silent fallback to Arial (or another sans-serif) in the previews, the editor or the export
@@ -34,8 +34,11 @@ requires: [AUTH_USERNAME, AUTH_PASSWORD]
   https://openrouter.ai/api/v1); model `CUSTOM_MODEL` (default `deepseek/deepseek-v4.1-flash`). Treat empty
   values as unset; when neither key is set, `skip()`.
 - Declare both fixtures at the top level: `fixture("../fixtures/template-custom-font.pptx")` and
-  `fixture("../fixtures/PatrickHand-Regular.ttf")`.
+  `fixture("../fixtures/Chilanka-Regular.otf")`.
 - Export via `POST /api/export-presentation` `{ id, format: "pptx", title }` → `{ path }` → `artifact()`.
   k6 can't open the PPTX: after the run, check the artifact yourself (unzip it, grep the slide XML for
-  `Patrick Hand`) and put the result in the judgment.
-- Judge the font from the screenshots: Patrick Hand is an obvious handwritten face.
+  `Chilanka`) and put the result in the judgment.
+- Judge the font from the screenshots: Chilanka is an obvious handwritten face.
+- Chilanka is not in the app's bundled fonts (`templates/assets/fonts.json`), so the font check flags it.
+  Uploaded fonts are kept on the server and count as available afterwards: before the upload step,
+  delete any earlier Chilanka upload (`GET /api/v1/ppt/fonts/uploaded`, `DELETE /api/v1/ppt/fonts/delete/<id>`).

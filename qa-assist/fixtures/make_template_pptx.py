@@ -33,5 +33,5 @@ def build(path: Path, font: str) -> None:
 
 
 build(OUT / "template-plain.pptx", "Arial")
-build(OUT / "template-custom-font.pptx", "Patrick Hand")
+build(OUT / "template-custom-font.pptx", "Chilanka")
 print("ok")
