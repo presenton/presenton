@@ -13,6 +13,7 @@ import {
   ellipsizeChartText,
   markdownToPlainChartText,
   normalizeChartTypeName,
+  singleSeriesBarsUseCategoryColors,
 } from "@/components/slide-editor/charts/chart-data";
 import type { DataLabelPosition } from "@/components/slide-editor/types";
 import {
@@ -304,10 +305,16 @@ function createChartJsConfig(
     kind.pieLike ||
     datasets.length > 1 ||
     Boolean(datasets[0]?.name && datasets[0].name !== "Series 1");
+  const barsUseCategoryColors = singleSeriesBarsUseCategoryColors(
+    kind.chartJsType === "bar",
+    datasets.length,
+    datasets[0]?.categoryColors?.length ? categoryColors(datasets[0]) : [],
+  );
   const showLegend =
-    readBoolean(
+    !barsUseCategoryColors &&
+    (readBoolean(
       "legend" in element ? element.legend : element.showLegend,
-    ) ?? autoShowLegend;
+    ) ?? autoShowLegend);
   const legendPosition = chartLegendPosition(
     element.legend_position ?? element.legendPosition,
   );

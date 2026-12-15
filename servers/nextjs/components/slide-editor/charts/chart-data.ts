@@ -346,6 +346,23 @@ export function chartColorTargetMode(
     : "category";
 }
 
+/**
+ * Whether a bar chart with a single series paints its bars in more than one
+ * colour. Its legend could only show one swatch (the first colour) for the
+ * whole series, which matches none of the other bars, and each bar is already
+ * labelled on the category axis, so the legend is left out for such charts.
+ */
+export function singleSeriesBarsUseCategoryColors(
+  isBarChart: boolean,
+  seriesCount: number,
+  barColors: readonly string[],
+): boolean {
+  if (!isBarChart || seriesCount !== 1) return false;
+  return (
+    new Set(barColors.map((color) => normalizeChartColor(color, ""))).size > 1
+  );
+}
+
 export function chartSupportsMultipleSeries(chartType: ChartType) {
   return chartType !== "pie" && chartType !== "donut";
 }

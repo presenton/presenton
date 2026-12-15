@@ -6869,6 +6869,7 @@
                 }
               ],
               "legend": true,
+              "data_labels": "top",
               "x_axis_grid": true,
               "y_axis_grid": true,
               "grid_color": "#A855F7",
@@ -11012,6 +11013,7 @@
                 }
               ],
               "legend": true,
+              "data_labels": "top",
               "x_axis_grid": true,
               "y_axis_grid": true,
               "grid_color": "#A855F7",
