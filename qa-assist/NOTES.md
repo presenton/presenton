@@ -32,3 +32,59 @@ must `skip()` (not fail) when neither key is set.
   `--tag expensive` the three `documents-generate-*` flows (about 11 decks).
 - `load` is a load test only with `qa-assist run --load --only load`. Never combine `--load` with paid flows.
 - Settings restart check: `settings-persistence`, then `app.stop`, then `settings-restart` (see its flow).
+- **From a git worktree, always pass `--skip-start`.** `app.cwd` is `..`, so if the health check misses
+  (e.g. the app is mid-restart) `qa-assist run` runs `docker compose up -d --build production` in the
+  *worktree*: a second compose project (`<worktree-dir>-production-1`) that can't bind :5001, and
+  `app.stop` afterwards. `--skip-start` fails fast instead (exit 3).
+
+## Signing in (copy into every flow)
+
+Auth is a cookie session: `POST /api/v1/auth/login` sets the httpOnly `presenton_session` cookie;
+`GET /api/v1/auth/status` → `{ configured, authenticated, username, role }` is the cheap truth check
+(`api.json` sends the browser's cookies). Every app route outside `/` redirects to
+`/?reason=unauthorized` server-side when signed out.
+
+```js
+async function signIn(page) {
+  await page.goto(env.url("/"));
+  // AuthGate shows a ~1 s "Loading Presenton…" splash before the form.
+  await expect(page.getByRole("heading", { name: "Sign in to continue" })).toBeVisible({ timeout: 30000 });
+  await page.locator("#username").fill(env.require("AUTH_USERNAME"));
+  await page.locator("#password").fill(env.require("AUTH_PASSWORD"));
+  await page.locator('form button[type="submit"]').click();
+  await expect(page.locator("#password")).toBeHidden({ timeout: 30000 });
+  expect((await api.json("/api/v1/auth/status")).authenticated, "auth status after sign-in").toBe(true);
+}
+```
+
+After sign-in the page does `location.replace("/")`; `ConfigurationInitializer` then sends a configured
+admin to **/upload** (another splash first: wait for the prompt placeholder
+"Describe your topic, audience, and key points, or attach supporting documents."). With **no text
+provider configured**, an admin stays on the provider onboarding at `/` ("Choose how you want to create")
+and every page except /settings bounces back there; flows that need the app say so explicitly
+(`smoke` fails with "no text provider configured"). The settings flows set the provider.
+
+## Selectors and quirks
+
+- k6 locators have no `.or()`: poll two locators' `isVisible()` yourself (see `smoke`).
+- Settings (`/settings`) sections are sidebar buttons by visible text: "Text Provider", "Image Provider",
+  "Web Search Provider", "Preferences", "Usage Analytics", "Admin", "Sign out". No URL per section: after a
+  reload the page reopens on Text Provider.
+- Sign out: the sidebar "Sign out" button opens a panel whose button is `main button[title="Sign out"]`
+  (`LogoutButton`, the only one with a `title`); it POSTs `/api/v1/auth/logout` and goes to `/`.
+- UI language: Preferences → `button[role="combobox"][aria-labelledby="locale-heading"]` (a Radix select;
+  plain `[aria-labelledby=…]` matches two elements), options by role `option`: "English", "Deutsch",
+  "العربية". It only writes the `NEXT_LOCALE` cookie and refreshes; `<html lang dir>` follow. Nothing is
+  saved server-side, so a language never leaks into another flow (each flow has a fresh browser context).
+- Localised strings: `servers/nextjs/messages/{en,de,ar}.json` (e.g. `settings.signOut` = Sign out /
+  Abmelden / تسجيل الخروج). The provider onboarding's "Choose how you want to create" is hard-coded English.
+- Wrong-password sign-in: toast "Sign-in failed" / "The username or password is incorrect. Please try
+  again."; passwords under 6 characters never reach the server (client-side "Password too short").
+- /upload opens a 3-step "User guide" tour over the page on first visit (per browser): "Skip guide" or
+  the close button dismisses it.
+- /custom-template shows a "Template model warning" banner when the text model isn't vision-capable
+  (DeepSeek isn't): "Got it!" dismisses it.
+- /templates: the search box (placeholder "Search by title or keyword") is blacked out in screenshots
+  because the masker matches inputs whose attributes contain "key" (keyword); that's the masker, not the app.
+- Every page logs a 404 for `GET /tailwindcss/theme` (the runtime Tailwind `@import "tailwindcss/theme"` in `lib/tailwind-browser.ts`); reported as a minor finding, ignore it when judging.
+- /admin: users table `table[aria-label="User accounts"]`.
