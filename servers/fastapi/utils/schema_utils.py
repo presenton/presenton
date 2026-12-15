@@ -565,3 +565,35 @@ def strip_code_fence_markers(value: Any) -> Any:
     if isinstance(value, list):
         return [strip_code_fence_markers(item) for item in value]
     return value
+
+
+def _table_header_key(cells: List[Any]) -> List[str] | None:
+    if not all(isinstance(cell, str) for cell in cells):
+        return None
+    return [" ".join(re.sub(r"[*_`]", "", cell).split()).casefold() for cell in cells]
+
+
+def drop_repeated_table_header_rows(value: Any) -> Any:
+    """Drop a table's first row when it only repeats the column headers.
+
+    Models sometimes put the header row in both ``columns`` and ``rows``, so
+    the table showed its headers twice.
+    """
+    if isinstance(value, list):
+        return [drop_repeated_table_header_rows(item) for item in value]
+    if not isinstance(value, dict):
+        return value
+
+    result = {key: drop_repeated_table_header_rows(item) for key, item in value.items()}
+    columns = result.get("columns")
+    rows = result.get("rows")
+    if (
+        isinstance(columns, list)
+        and isinstance(rows, list)
+        and len(rows) > 1
+        and isinstance(rows[0], list)
+    ):
+        header = _table_header_key(columns)
+        if header and any(header) and _table_header_key(rows[0]) == header:
+            result["rows"] = rows[1:]
+    return result

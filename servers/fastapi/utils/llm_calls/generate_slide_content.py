@@ -13,6 +13,7 @@ from utils.llm_utils import DisconnectChecker, generate_structured_with_schema_r
 from utils.schema_utils import (
     add_field_in_schema,
     clamp_strings_to_schema_max_length,
+    drop_repeated_table_header_rows,
     ensure_array_schemas_have_items,
     remove_fields_from_schema,
     remove_string_length_limits,
@@ -277,7 +278,8 @@ async def get_slide_content_from_type_and_outline(
             disconnect_checker=disconnect_checker,
         )
         return clamp_strings_to_schema_max_length(
-            strip_code_fence_markers(content), response_schema
+            drop_repeated_table_header_rows(strip_code_fence_markers(content)),
+            response_schema,
         )
 
     except Exception as e:

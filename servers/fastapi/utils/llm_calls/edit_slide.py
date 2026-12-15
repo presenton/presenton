@@ -13,6 +13,7 @@ from utils.schema_utils import (
     remove_string_length_limits,
     strip_code_fence_markers,
     add_field_in_schema,
+    drop_repeated_table_header_rows,
     ensure_array_schemas_have_items,
     remove_fields_from_schema,
 )
@@ -166,7 +167,8 @@ async def get_edited_slide_content(
             validate_schema=True,
         )
         return clamp_strings_to_schema_max_length(
-            strip_code_fence_markers(content), response_schema
+            drop_repeated_table_header_rows(strip_code_fence_markers(content)),
+            response_schema,
         )
 
     except Exception as e:
