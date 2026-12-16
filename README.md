@@ -441,7 +441,7 @@ account setup available so an admin can finish configuration in Settings.
 | **SEARXNG_BASE_URL** | Optional URL | Self-hosted SearXNG base URL. |
 | **TAVILY_API_KEY**, **EXA_API_KEY**, **FIRECRAWL_API_KEY**, **TINYFISH_API_KEY** | Optional | Credentials for hosted search providers. |
 | **KEENABLE_API_KEY** | Optional | Keenable works without a key. A key raises the rate limits. |
-| **KEENABLE_SEND_CONTEXT** | Optional | With Keenable search, Presenton sends an objective written by the model from public task context, a random per-run session id and the model id. Set `off` to send none of them. |
+| **KEENABLE_SEND_CONTEXT** | Optional | Off unless set to `on`. With Keenable search and `on`, Presenton also sends an objective written by the model from public task context, a random per-run session id and the model id. Unset or any other value sends none of them. |
 | `webrouter` provider | No key | [WebRouter](https://github.com/Nimbleway/webrouter) searches through keyless backends with automatic fallback. When web search is on, it also reads up to three public pages linked in the prompt and adds their text as context. It ignores search-provider keys in the environment. |
 | **EXTENDED_REASONING** | `true` / `false` | Enables extended reasoning where supported. |
 | **LLM_GENERATION_PROFILE** | `fast`, `balanced` (default), `deep`, `model_max` | Global generation profile. |

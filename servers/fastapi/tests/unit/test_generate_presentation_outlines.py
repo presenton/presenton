@@ -273,6 +273,11 @@ def test_generate_ppt_outline_injects_external_search_context_without_hosted_too
     assert "URL:" not in str(captured_kwargs["messages"][1].content)
 
 
+def _keenable_context_on(resolution):
+    resolution[0].client._presenton_environment = {"KEENABLE_SEND_CONTEXT": "on"}
+    return resolution
+
+
 def test_generate_ppt_outline_passes_keenable_context_only_for_keenable():
     async def fake_stream_generate_events(_client, **_kwargs):
         yield content_event('{"slides": [{"content": "## Facts"}]}')
@@ -286,7 +291,7 @@ def test_generate_ppt_outline_passes_keenable_context_only_for_keenable():
         with patch.object(
             outline_module,
             "_resolve_outline_request",
-            return_value=_outline_resolution("external", provider),
+            return_value=_keenable_context_on(_outline_resolution("external", provider)),
         ), patch.object(
             outline_module, "generate_web_search_query", query_only
         ), patch.object(

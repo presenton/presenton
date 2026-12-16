@@ -115,9 +115,9 @@ def new_keenable_session_id() -> str:
 
 
 def is_keenable_context_enabled() -> bool:
-    """False when KEENABLE_SEND_CONTEXT is off/0/false/no: nothing optional is sent."""
+    """True only when KEENABLE_SEND_CONTEXT is on/1/true/yes; unset sends nothing optional."""
     value = (get_keenable_send_context_env() or "").strip().lower()
-    return value not in {"off", "0", "false", "no"}
+    return value in {"on", "1", "true", "yes"}
 
 
 def _keenable_context(

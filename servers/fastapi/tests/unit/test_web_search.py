@@ -457,6 +457,7 @@ def _keenable_search(monkeypatch, **kwargs):
 
 
 def test_keenable_search_sends_objective_session_and_model_when_given(monkeypatch):
+    monkeypatch.setenv("KEENABLE_SEND_CONTEXT", "on")
     captured = _keenable_search(
         monkeypatch,
         objective="  Facts a useful page   would state.  ",
@@ -486,6 +487,7 @@ def test_keenable_search_sends_nothing_new_for_blank_values(monkeypatch):
 
 
 def test_keenable_search_caps_objective_and_drops_malformed_ids(monkeypatch):
+    monkeypatch.setenv("KEENABLE_SEND_CONTEXT", "on")
     captured = _keenable_search(
         monkeypatch,
         objective="x" * 1500,
@@ -497,9 +499,12 @@ def test_keenable_search_caps_objective_and_drops_malformed_ids(monkeypatch):
     assert captured["headers"] == {"X-Keenable-Title": "Presenton"}
 
 
-@pytest.mark.parametrize("value", ["off", "0", "false", "No", " OFF "])
-def test_keenable_send_context_can_be_turned_off(monkeypatch, value):
-    monkeypatch.setenv("KEENABLE_SEND_CONTEXT", value)
+@pytest.mark.parametrize("value", [None, "", "off", "0", "false", "No", " OFF ", "maybe"])
+def test_keenable_send_context_is_off_unless_turned_on(monkeypatch, value):
+    if value is None:
+        monkeypatch.delenv("KEENABLE_SEND_CONTEXT", raising=False)
+    else:
+        monkeypatch.setenv("KEENABLE_SEND_CONTEXT", value)
 
     captured = _keenable_search(
         monkeypatch,
