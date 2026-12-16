@@ -5,6 +5,8 @@ interface FastApiEnv extends NodeJS.ProcessEnv {
   IMAGEMAGICK_BINARY?: string;
   MAGICK_HOME?: string;
   MAGICK_CONFIGURE_PATH?: string;
+  MAGICK_CODER_MODULE_PATH?: string;
+  MAGICK_CODER_FILTER_PATH?: string;
   /** Absolute path to the bundled LiteParse runner script. */
   LITEPARSE_RUNNER_PATH?: string;
   /** Binary used by LiteParse to execute its runner. */

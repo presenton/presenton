@@ -24,6 +24,7 @@ import { stopActiveExportProcesses } from "./ipc/export_handlers";
 import { getLiteParseRunnerPath } from "./utils/liteparse-check";
 import {
   buildPathWithImageMagick,
+  imageMagickModuleEnv,
   resolveImageMagickRuntime,
   type ImageMagickRuntime,
 } from "./utils/imagemagick-runtime";
@@ -176,6 +177,7 @@ function buildImageMagickEnv(runtime: ImageMagickRuntime | null): Partial<FastAp
     IMAGEMAGICK_BINARY: runtime.binaryPath,
     MAGICK_HOME: runtime.homeDir,
     MAGICK_CONFIGURE_PATH: runtime.homeDir,
+    ...(runtime.source === "bundled" ? imageMagickModuleEnv(runtime.homeDir) : {}),
     [pathKey]: buildPathWithImageMagick(runtime),
   };
 }

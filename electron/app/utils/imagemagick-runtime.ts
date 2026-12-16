@@ -21,7 +21,39 @@ type ImageMagickRuntimeManifest = {
 
 const RUNTIME_MANIFEST_NAME = "presenton-runtime.json";
 
-function runVersion(command: string, homeDir = path.dirname(command)): string | null {
+// Point ImageMagick at the coder/filter modules inside a vendored prefix
+// (lib/ImageMagick*/modules-*); otherwise it uses the compiled-in build path.
+export function imageMagickModuleEnv(homeDir: string): {
+  MAGICK_CODER_MODULE_PATH?: string;
+  MAGICK_CODER_FILTER_PATH?: string;
+} {
+  const libDir = path.join(homeDir, "lib");
+  try {
+    for (const entry of fs.readdirSync(libDir, { withFileTypes: true })) {
+      if (!entry.isDirectory() || !entry.name.startsWith("ImageMagick")) {
+        continue;
+      }
+      const imDir = path.join(libDir, entry.name);
+      const moduleDir = fs.readdirSync(imDir, { withFileTypes: true })
+        .find((child) => child.isDirectory() && child.name.startsWith("modules-"));
+      if (moduleDir) {
+        return {
+          MAGICK_CODER_MODULE_PATH: path.join(imDir, moduleDir.name, "coders"),
+          MAGICK_CODER_FILTER_PATH: path.join(imDir, moduleDir.name, "filters"),
+        };
+      }
+    }
+  } catch {
+    // No vendored lib dir (system install or Windows portable layout).
+  }
+  return {};
+}
+
+function runVersion(
+  command: string,
+  homeDir = path.dirname(command),
+  bundled = false,
+): string | null {
   const result = spawnSync(command, ["-version"], {
     stdio: ["ignore", "pipe", "pipe"],
     encoding: "utf8",
@@ -30,6 +62,7 @@ function runVersion(command: string, homeDir = path.dirname(command)): string | 
       ...process.env,
       MAGICK_HOME: homeDir,
       MAGICK_CONFIGURE_PATH: homeDir,
+      ...(bundled ? imageMagickModuleEnv(homeDir) : {}),
       MAGICK_TEMPORARY_PATH: process.env.TEMP || process.env.TMPDIR || homeDir,
       MAGICK_OCL_DEVICE: "OFF",
       APPIMAGE_EXTRACT_AND_RUN: "1",
@@ -160,7 +193,7 @@ function runtimeFromBinary(
     : path.basename(binDir).toLowerCase() === "bin"
     ? path.dirname(binDir)
     : binDir;
-  const version = runVersion(resolvedBinaryPath, homeDir);
+  const version = runVersion(resolvedBinaryPath, homeDir, source === "bundled");
   if (!version) {
     return null;
   }
