@@ -43,19 +43,47 @@ function capture(command, args, options = {}) {
   });
 }
 
+// Returns the ImageMagick module dirs (e.g. lib/ImageMagick/modules-Q16HDRI)
+// inside a vendored macOS prefix.
+function findMacModuleDirs(rootDir) {
+  const libDir = path.join(rootDir, "lib");
+  if (!fs.existsSync(libDir)) {
+    return [];
+  }
+  return fs.readdirSync(libDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name.startsWith("ImageMagick"))
+    .flatMap((entry) => {
+      const imDir = path.join(libDir, entry.name);
+      return fs.readdirSync(imDir, { withFileTypes: true })
+        .filter((child) => child.isDirectory() && child.name.startsWith("modules-"))
+        .map((child) => path.join(imDir, child.name));
+    });
+}
+
+function moduleEnv(rootDir) {
+  const moduleDir = findMacModuleDirs(rootDir)[0];
+  if (!moduleDir) {
+    return {};
+  }
+  return {
+    MAGICK_CODER_MODULE_PATH: path.join(moduleDir, "coders"),
+    MAGICK_CODER_FILTER_PATH: path.join(moduleDir, "filters"),
+  };
+}
+
 function runtimeEnv(binaryPath) {
   const homeDir = fs.statSync(binaryPath).isFile()
     ? path.dirname(binaryPath)
     : binaryPath;
+  const rootDir = path.basename(homeDir).toLowerCase() === "bin"
+    ? path.dirname(homeDir)
+    : homeDir;
   const tempDir = process.env.TEMP || process.env.TMPDIR || os.tmpdir() || homeDir;
   return {
     ...process.env,
-    MAGICK_HOME: path.basename(homeDir).toLowerCase() === "bin"
-      ? path.dirname(homeDir)
-      : homeDir,
-    MAGICK_CONFIGURE_PATH: path.basename(homeDir).toLowerCase() === "bin"
-      ? path.dirname(homeDir)
-      : homeDir,
+    MAGICK_HOME: rootDir,
+    MAGICK_CONFIGURE_PATH: rootDir,
+    ...moduleEnv(rootDir),
     MAGICK_TEMPORARY_PATH: tempDir,
     MAGICK_OCL_DEVICE: "OFF",
     APPIMAGE_EXTRACT_AND_RUN: "1",
@@ -127,6 +155,19 @@ function validateRuntime(targetDir) {
   if (!result.ok) {
     log(`Runtime validation failed for ${binaryPath}: ${result.reason}`);
     return null;
+  }
+  if (PLATFORM === "darwin") {
+    // -version succeeds even if coder modules are broken; exercise a real coder.
+    const smoke = spawnSync(binaryPath, ["-size", "4x4", "xc:red", "png:-"], {
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: 120000,
+      env: runtimeEnv(binaryPath),
+    });
+    if (smoke.status !== 0 || !smoke.stdout || smoke.stdout.length === 0) {
+      const reason = smoke.error?.message || String(smoke.stderr || "").trim() || `exit ${smoke.status}`;
+      log(`Runtime coder check failed for ${binaryPath}: ${reason}`);
+      return null;
+    }
   }
   return { binaryPath, output: result.output };
 }
@@ -536,18 +577,86 @@ function resolveMacSourcePrefix() {
   fail("Could not find a macOS ImageMagick runtime to vendor. Install ImageMagick (brew install imagemagick) and rerun, or set IMAGEMAGICK_VENDOR_DIR.");
 }
 
+function parseOtoolInstallId(filePath) {
+  const result = capture("otool", ["-D", filePath]);
+  if (result.status !== 0) {
+    return null;
+  }
+  return (result.stdout || "").split(/\r?\n/).slice(1).map((line) => line.trim()).filter(Boolean)[0] || null;
+}
+
 function parseOtoolDeps(filePath) {
   const result = capture("otool", ["-L", filePath]);
   if (result.status !== 0) {
     fail(`otool -L failed for ${filePath}: ${result.stderr || result.status}`);
   }
+  const installId = parseOtoolInstallId(filePath);
   return (result.stdout || "")
     .split(/\r?\n/)
     .slice(1)
     .map((line) => line.trim().split(/\s+/)[0])
     .filter(Boolean)
-    .filter((dep) => dep.startsWith("/"))
+    .filter((dep) => dep !== installId)
+    .filter((dep) => dep.startsWith("/") || dep.startsWith("@rpath/") || dep.startsWith("@loader_path/"))
     .filter((dep) => !dep.startsWith("/System/Library/") && !dep.startsWith("/usr/lib/"));
+}
+
+function parseOtoolRpaths(filePath) {
+  const result = capture("otool", ["-l", filePath]);
+  if (result.status !== 0) {
+    return [];
+  }
+  const rpaths = [];
+  const lines = (result.stdout || "").split(/\r?\n/);
+  for (let i = 0; i < lines.length; i += 1) {
+    if (lines[i].trim() !== "cmd LC_RPATH") {
+      continue;
+    }
+    for (let j = i + 1; j < Math.min(i + 4, lines.length); j += 1) {
+      const match = lines[j].trim().match(/^path\s+(.+?)\s+\(offset \d+\)$/);
+      if (match) {
+        rpaths.push(match[1]);
+        break;
+      }
+    }
+  }
+  return rpaths;
+}
+
+// Resolve a dependency to a real file on disk. `sourcePath` is the original
+// (pre-vendoring) location of the file that references `dep`, so that
+// @loader_path/@rpath entries resolve against the Homebrew layout.
+function resolveMacDep(dep, sourcePath, mainSourcePath, extraSearchDirs) {
+  if (dep.startsWith("/")) {
+    return fs.existsSync(dep) ? dep : null;
+  }
+  const loaderDir = path.dirname(sourcePath);
+  const executableDir = path.dirname(mainSourcePath);
+  const expand = (value) => value
+    .replace(/^@loader_path/, loaderDir)
+    .replace(/^@executable_path/, executableDir);
+
+  if (dep.startsWith("@loader_path/")) {
+    const candidate = expand(dep);
+    return fs.existsSync(candidate) ? fs.realpathSync(candidate) : null;
+  }
+
+  const rest = dep.slice("@rpath/".length);
+  const searchDirs = [
+    ...parseOtoolRpaths(sourcePath).map(expand),
+    ...parseOtoolRpaths(mainSourcePath).map((value) => value
+      .replace(/^@loader_path/, executableDir)
+      .replace(/^@executable_path/, executableDir)),
+    loaderDir,
+    ...extraSearchDirs,
+  ];
+  for (const dir of searchDirs) {
+    const candidate = path.join(dir, rest);
+    if (fs.existsSync(candidate)) {
+      return fs.realpathSync(candidate);
+    }
+  }
+  return null;
 }
 
 function isMachOFile(filePath) {
@@ -576,7 +685,7 @@ function walkFiles(rootDir) {
   return files;
 }
 
-function relinkMacDylibs(targetDir, mainExecutable) {
+function relinkMacDylibs(targetDir, mainExecutable, sourcePrefix) {
   for (const tool of ["otool", "install_name_tool", "file"]) {
     if (!resolveCommandPath(tool)) {
       fail(`macOS runtime vendoring requires ${tool}.`);
@@ -586,7 +695,18 @@ function relinkMacDylibs(targetDir, mainExecutable) {
   const libDir = path.join(targetDir, "lib");
   fs.mkdirSync(libDir, { recursive: true });
 
-  const queue = [mainExecutable];
+  const realSourcePrefix = fs.realpathSync(sourcePrefix);
+  const mainSourcePath = fs.realpathSync(path.join(sourcePrefix, path.relative(targetDir, mainExecutable)));
+  const extraSearchDirs = [path.join(realSourcePrefix, "lib")];
+  // Original location of each vendored file, used to resolve @rpath/@loader_path.
+  const sourceOf = new Map([[mainExecutable, mainSourcePath]]);
+
+  // Coder/filter modules are dlopen'd at runtime, so they are not reachable from
+  // the executable's load commands; relink them explicitly too.
+  const moduleFiles = findMacModuleDirs(targetDir)
+    .flatMap((dir) => walkFiles(dir))
+    .filter((filePath) => filePath.endsWith(".so"));
+  const queue = [mainExecutable, ...moduleFiles];
   const visited = new Set();
   const copiedBySource = new Map();
 
@@ -597,28 +717,56 @@ function relinkMacDylibs(targetDir, mainExecutable) {
     }
     visited.add(current);
 
+    const currentSource = sourceOf.get(current)
+      || path.join(realSourcePrefix, path.relative(targetDir, current));
     const deps = parseOtoolDeps(current);
     for (const dep of deps) {
+      const resolved = resolveMacDep(dep, currentSource, mainSourcePath, extraSearchDirs);
+      if (!resolved) {
+        fail(`Could not resolve ${dep} referenced by ${currentSource}`);
+      }
       const depBase = path.basename(dep);
-      let vendored = copiedBySource.get(dep);
+      let vendored = copiedBySource.get(resolved);
       if (!vendored) {
         vendored = path.join(libDir, depBase);
         if (!fs.existsSync(vendored)) {
-          fs.copyFileSync(dep, vendored);
+          fs.copyFileSync(resolved, vendored);
           fs.chmodSync(vendored, 0o755);
         }
-        copiedBySource.set(dep, vendored);
+        if (!sourceOf.has(vendored)) {
+          sourceOf.set(vendored, resolved);
+        }
+        copiedBySource.set(resolved, vendored);
         queue.push(vendored);
       }
 
       const replacement = current === mainExecutable
         ? `@executable_path/../lib/${depBase}`
-        : `@loader_path/${depBase}`;
+        : `@loader_path/${path.relative(path.dirname(current), vendored)}`;
       run("install_name_tool", ["-change", dep, replacement, current]);
     }
 
-    if (current !== mainExecutable) {
+    if (current !== mainExecutable && parseOtoolInstallId(current)) {
       run("install_name_tool", ["-id", `@loader_path/${path.basename(current)}`, current]);
+    }
+  }
+}
+
+// libltdl loads everything in a module .la's dependency_libs and prefers its
+// libdir, both of which point at the original (Homebrew) prefix. That pulls a
+// second libMagickCore into the process, and coders register into the wrong
+// copy. The relinked .so files already carry their deps, so clear both.
+function sanitizeMacModuleLaFiles(targetDir) {
+  for (const moduleDir of findMacModuleDirs(targetDir)) {
+    for (const filePath of walkFiles(moduleDir).filter((file) => file.endsWith(".la"))) {
+      const original = fs.readFileSync(filePath, "utf8");
+      const updated = original
+        .replace(/^dependency_libs=.*$/m, "dependency_libs=''")
+        .replace(/^libdir=.*$/m, "libdir=''");
+      if (updated !== original) {
+        fs.chmodSync(filePath, 0o644);
+        fs.writeFileSync(filePath, updated);
+      }
     }
   }
 }
@@ -660,7 +808,8 @@ async function prepareMacOS() {
 
   const targetMagick = path.join(tempTarget, "bin", "magick");
   fs.chmodSync(targetMagick, 0o755);
-  relinkMacDylibs(tempTarget, targetMagick);
+  relinkMacDylibs(tempTarget, targetMagick, sourcePrefix);
+  sanitizeMacModuleLaFiles(tempTarget);
   adHocSignMacRuntime(tempTarget, targetMagick);
   writeManifest(tempTarget, {
     kind: "macos-vendored",
