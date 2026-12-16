@@ -1419,7 +1419,7 @@ wheels = [
 
 [[package]]
 name = "llmai"
-version = "0.3.15"
+version = "0.3.17"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anthropic" },
@@ -1428,9 +1428,9 @@ dependencies = [
     { name = "httpx" },
     { name = "openai" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7e/d1/171514f8687a6e9411021a6fb6d24a1a8d7f5d16c84e5a9fe5a478d04dc7/llmai-0.3.15.tar.gz", hash = "sha256:14b0e0b1d816ed0dbf1c75f649b2581543322b28765d0e062ee8b3c4ad968d03", size = 546774, upload-time = "2026-09-21T07:32:39.826Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4c/4d/cf5442f9de83fe03f953f1bdd13350ccf5b6d8217528605b885e819ac286/llmai-0.3.17.tar.gz", hash = "sha256:3a3b3768ac6d9b423677651aeae27c5204dde01ba81c21cf00bd26fd5b31ea24", size = 997810, upload-time = "2026-12-08T10:28:18.232Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/fc/0b/b6c50682982078e765324234b517641ebadaf089d8fce8fef0ede0ae3831/llmai-0.3.15-py3-none-any.whl", hash = "sha256:7a9305f5c61b63f9f7e1718aaf21df1369249f7142f49376bd1de8da6808fe16", size = 560245, upload-time = "2026-09-21T07:32:37.523Z" },
+    { url = "https://files.pythonhosted.org/packages/00/6f/f8a7990b770683bd2ce1f781a230ac184167fc1a61ce209b1dd7e769ce3a/llmai-0.3.17-py3-none-any.whl", hash = "sha256:6fe755ca3159f5dc507d824fdb76ffb09e6a77854d4fcc765d7013bf88c72f33", size = 1011513, upload-time = "2026-12-08T10:28:16.408Z" },
 ]
 
 [[package]]
@@ -1987,7 +1987,7 @@ requires-dist = [
     { name = "greenlet", specifier = ">=3.0.3" },
     { name = "httpx", specifier = ">=0.28.0" },
     { name = "jsonschema", specifier = ">=4.26.0" },
-    { name = "llmai", specifier = "==0.3.15" },
+    { name = "llmai", specifier = "==0.3.17" },
     { name = "lxml", specifier = ">=6.0.0" },
     { name = "mem0ai", extras = ["nlp"], specifier = ">=2.0.18" },
     { name = "nltk", specifier = ">=3.10.4" },
