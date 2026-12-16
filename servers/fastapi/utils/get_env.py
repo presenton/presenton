@@ -417,6 +417,10 @@ def get_keenable_api_key_env():
     return os.getenv("KEENABLE_API_KEY")
 
 
+def get_keenable_send_context_env():
+    return _getenv("KEENABLE_SEND_CONTEXT")
+
+
 def get_serper_api_key_env():
     return _getenv("SERPER_API_KEY")
 

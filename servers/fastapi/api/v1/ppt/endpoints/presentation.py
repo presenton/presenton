@@ -99,7 +99,11 @@ from utils.llm_utils import TextGenerationMetrics, message_content_to_text
 from utils.sse import safe_sse_stream
 from api.v1.auth.config import SESSION_COOKIE_NAME
 from utils.web_search import get_selected_web_search_provider, get_web_search_route
-from utils.web_search import build_web_search_query, get_web_search_context
+from utils.web_search import (
+    build_web_search_query,
+    get_web_search_context,
+    new_keenable_session_id,
+)
 from api.v1.auth.context import (
     get_current_owner_id,
     reset_current_owner_id,
@@ -2015,7 +2019,8 @@ async def stream_smart_presentation(
                 build_web_search_query(
                     presentation.content,
                     presentation.instructions,
-                )
+                ),
+                session_id=new_keenable_session_id(),
             )
             if search_context:
                 source_parts.append(search_context)
