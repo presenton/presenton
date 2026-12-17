@@ -36,6 +36,29 @@ SEARCH_QUERY_RESPONSE_SCHEMA = {
 }
 
 
+# Used only when the selected web search provider is Keenable, which accepts an
+# optional `objective` next to the query. Every other provider keeps the
+# query-only prompt and schema above.
+OBJECTIVE_PROMPT_ADDITION = """
+# Objective
+- Also return an optional `objective`: two or three plain sentences on the facts,
+  figures or names a useful page would state, what kinds of sources count, and what
+  the presentation still needs to know.
+- Use only public, task-relevant context. Never include personal, confidential or
+  sensitive details, and never copy the user's text. If the search cannot be
+  described without them, omit `objective`.
+- At most 1,000 characters.
+""".strip()
+
+SEARCH_QUERY_WITH_OBJECTIVE_RESPONSE_SCHEMA = {
+    **SEARCH_QUERY_RESPONSE_SCHEMA,
+    "properties": {
+        **SEARCH_QUERY_RESPONSE_SCHEMA["properties"],
+        "objective": {"type": "string", "maxLength": 1000},
+    },
+}
+
+
 async def generate_web_search_query(
     client: Any,
     model: str,
@@ -43,16 +66,53 @@ async def generate_web_search_query(
     instructions: Optional[str] = None,
     disconnect_checker: Optional[DisconnectChecker] = None,
 ) -> Optional[str]:
+    query, _ = await _generate_web_search_request(
+        client, model, content, instructions, disconnect_checker, with_objective=False
+    )
+    return query
+
+
+async def generate_web_search_query_with_objective(
+    client: Any,
+    model: str,
+    content: str,
+    instructions: Optional[str] = None,
+    disconnect_checker: Optional[DisconnectChecker] = None,
+) -> tuple[Optional[str], Optional[str]]:
+    """Like generate_web_search_query, but also returns an optional objective."""
+    return await _generate_web_search_request(
+        client, model, content, instructions, disconnect_checker, with_objective=True
+    )
+
+
+async def _generate_web_search_request(
+    client: Any,
+    model: str,
+    content: str,
+    instructions: Optional[str],
+    disconnect_checker: Optional[DisconnectChecker],
+    with_objective: bool,
+) -> tuple[Optional[str], Optional[str]]:
+    schema = (
+        SEARCH_QUERY_WITH_OBJECTIVE_RESPONSE_SCHEMA
+        if with_objective
+        else SEARCH_QUERY_RESPONSE_SCHEMA
+    )
+    system_prompt = (
+        f"{SEARCH_QUERY_GENERATION_PROMPT}\n\n{OBJECTIVE_PROMPT_ADDITION}"
+        if with_objective
+        else SEARCH_QUERY_GENERATION_PROMPT
+    )
     response_format = JSONSchemaResponse(
         name="web_search_query",
-        json_schema=SEARCH_QUERY_RESPONSE_SCHEMA,
+        json_schema=schema,
         strict=False,
     )
     response = await generate_structured_with_schema_retries(
         client,
         model,
         messages=[
-            SystemMessage(content=SEARCH_QUERY_GENERATION_PROMPT),
+            SystemMessage(content=system_prompt),
             UserMessage(
                 content=(
                     f"TODAY'S DATE: {datetime.now().strftime('%Y-%m-%d')}\n\n"
@@ -62,13 +122,18 @@ async def generate_web_search_query(
             ),
         ],
         response_format=response_format,
-        json_schema=SEARCH_QUERY_RESPONSE_SCHEMA,
+        json_schema=schema,
         strict=False,
         validate_schema=True,
         disconnect_checker=disconnect_checker,
     )
     query = response.get("query")
     if not isinstance(query, str):
-        return None
-    normalized_query = " ".join(query.split())[:200]
-    return normalized_query or None
+        return None, None
+    normalized_query = " ".join(query.split())[:200] or None
+    objective = response.get("objective") if with_objective else None
+    if isinstance(objective, str):
+        objective = " ".join(objective.split())[:1000] or None
+    else:
+        objective = None
+    return normalized_query, objective

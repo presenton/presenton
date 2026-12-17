@@ -2,9 +2,10 @@ import asyncio
 
 from services.configured_llm import ResolvedLLM
 import json
+import uuid
 from types import SimpleNamespace
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 from fastapi import HTTPException
@@ -270,6 +271,98 @@ def test_generate_ppt_outline_injects_external_search_context_without_hosted_too
     assert captured_kwargs["tools"] is None
     assert "Current market facts" in str(captured_kwargs["messages"][1].content)
     assert "URL:" not in str(captured_kwargs["messages"][1].content)
+
+
+def _keenable_context_on(resolution):
+    resolution[0].client._presenton_environment = {"KEENABLE_SEND_CONTEXT": "on"}
+    return resolution
+
+
+def test_generate_ppt_outline_passes_keenable_context_only_for_keenable():
+    async def fake_stream_generate_events(_client, **_kwargs):
+        yield content_event('{"slides": [{"content": "## Facts"}]}')
+
+    def run(provider):
+        search = AsyncMock(return_value="Current facts")
+        with_objective = AsyncMock(
+            return_value=("current facts", "Recent public figures.")
+        )
+        query_only = AsyncMock(return_value="current facts")
+        with patch.object(
+            outline_module,
+            "_resolve_outline_request",
+            return_value=_keenable_context_on(_outline_resolution("external", provider)),
+        ), patch.object(
+            outline_module, "generate_web_search_query", query_only
+        ), patch.object(
+            outline_module, "generate_web_search_query_with_objective", with_objective
+        ), patch.object(
+            outline_module, "get_web_search_context", search
+        ), patch.object(
+            outline_module, "get_generate_kwargs", side_effect=lambda **kwargs: kwargs
+        ), patch.object(
+            outline_module,
+            "stream_generate_events",
+            side_effect=fake_stream_generate_events,
+        ):
+            _collect_async_chunks(
+                outline_module.generate_ppt_outline(
+                    content="current market",
+                    n_slides=1,
+                    language="English",
+                    web_search=True,
+                )
+            )
+        return search, with_objective, query_only
+
+    search, with_objective, query_only = run(WebSearchProvider.KEENABLE)
+    with_objective.assert_awaited_once()
+    query_only.assert_not_awaited()
+    (query,), kwargs = search.await_args
+    assert query == "current facts"
+    assert kwargs["objective"] == "Recent public figures."
+    assert kwargs["client_model"] == "fake-model"
+    assert uuid.UUID(kwargs["session_id"]).version == 4
+
+    search, with_objective, query_only = run(WebSearchProvider.SEARXNG)
+    with_objective.assert_not_awaited()
+    query_only.assert_awaited_once()
+    search.assert_awaited_once_with("current facts")
+
+
+def test_generate_ppt_outline_keenable_context_can_be_turned_off():
+    resolution = _outline_resolution("external", WebSearchProvider.KEENABLE)
+    resolution[0].client._presenton_environment = {"KEENABLE_SEND_CONTEXT": "off"}
+
+    async def fake_stream_generate_events(_client, **_kwargs):
+        yield content_event('{"slides": [{"content": "## Facts"}]}')
+
+    search = AsyncMock(return_value="Current facts")
+    with_objective = AsyncMock()
+    with patch.object(
+        outline_module, "_resolve_outline_request", return_value=resolution
+    ), patch.object(
+        outline_module, "generate_web_search_query", return_value="current facts"
+    ), patch.object(
+        outline_module, "generate_web_search_query_with_objective", with_objective
+    ), patch.object(
+        outline_module, "get_web_search_context", search
+    ), patch.object(
+        outline_module, "get_generate_kwargs", side_effect=lambda **kwargs: kwargs
+    ), patch.object(
+        outline_module, "stream_generate_events", side_effect=fake_stream_generate_events
+    ):
+        _collect_async_chunks(
+            outline_module.generate_ppt_outline(
+                content="current market",
+                n_slides=1,
+                language="English",
+                web_search=True,
+            )
+        )
+
+    with_objective.assert_not_awaited()
+    search.assert_awaited_once_with("current facts")
 
 
 def test_generate_ppt_outline_emits_provider_aware_external_search_statuses():

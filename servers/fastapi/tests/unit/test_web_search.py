@@ -443,6 +443,112 @@ def test_keenable_search_uses_key_when_configured(monkeypatch):
     assert captured["headers"] == {"X-API-Key": "test-keenable-key"}
 
 
+def _keenable_search(monkeypatch, **kwargs):
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", WebSearchProvider.KEENABLE.value)
+    monkeypatch.delenv("KEENABLE_API_KEY", raising=False)
+    captured = {}
+    monkeypatch.setattr(
+        web_search.aiohttp,
+        "ClientSession",
+        lambda **_kwargs: _keenable_fake_session(captured),
+    )
+    asyncio.run(web_search.search_web("presentation ai", max_results=2, **kwargs))
+    return captured
+
+
+def test_keenable_search_sends_objective_session_and_model_when_given(monkeypatch):
+    monkeypatch.setenv("KEENABLE_SEND_CONTEXT", "on")
+    captured = _keenable_search(
+        monkeypatch,
+        objective="  Facts a useful page   would state.  ",
+        session_id="3f2b8c1e-5a47-4c0e-9d1a-0b7f6e2a9c11",
+        client_model="gpt-5.1",
+    )
+
+    assert captured["json"] == {
+        "query": "presentation ai",
+        "max_results": 2,
+        "objective": "Facts a useful page would state.",
+    }
+    assert captured["headers"] == {
+        "X-Keenable-Title": "Presenton",
+        "X-Keenable-Session-Id": "3f2b8c1e-5a47-4c0e-9d1a-0b7f6e2a9c11",
+        "X-Keenable-Client-Model": "gpt-5.1",
+    }
+
+
+def test_keenable_search_sends_nothing_new_for_blank_values(monkeypatch):
+    captured = _keenable_search(
+        monkeypatch, objective="   ", session_id="", client_model=None
+    )
+
+    assert captured["json"] == {"query": "presentation ai", "max_results": 2}
+    assert captured["headers"] == {"X-Keenable-Title": "Presenton"}
+
+
+def test_keenable_search_caps_objective_and_drops_malformed_ids(monkeypatch):
+    monkeypatch.setenv("KEENABLE_SEND_CONTEXT", "on")
+    captured = _keenable_search(
+        monkeypatch,
+        objective="x" * 1500,
+        session_id="jane@example.com",
+        client_model="my model name",
+    )
+
+    assert captured["json"]["objective"] == "x" * 1000
+    assert captured["headers"] == {"X-Keenable-Title": "Presenton"}
+
+
+@pytest.mark.parametrize("value", [None, "", "off", "0", "false", "No", " OFF ", "maybe"])
+def test_keenable_send_context_is_off_unless_turned_on(monkeypatch, value):
+    if value is None:
+        monkeypatch.delenv("KEENABLE_SEND_CONTEXT", raising=False)
+    else:
+        monkeypatch.setenv("KEENABLE_SEND_CONTEXT", value)
+
+    captured = _keenable_search(
+        monkeypatch,
+        objective="Facts a useful page would state.",
+        session_id="3f2b8c1e-5a47-4c0e-9d1a-0b7f6e2a9c11",
+        client_model="gpt-5.1",
+    )
+
+    assert captured["json"] == {"query": "presentation ai", "max_results": 2}
+    assert captured["headers"] == {"X-Keenable-Title": "Presenton"}
+
+
+def test_keenable_context_is_not_sent_to_other_providers(monkeypatch):
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", WebSearchProvider.SERPER.value)
+    monkeypatch.setenv("SERPER_API_KEY", "serper-key")
+    captured = {}
+    monkeypatch.setattr(
+        web_search.aiohttp,
+        "ClientSession",
+        lambda **_kwargs: _keenable_fake_session(captured),
+    )
+
+    asyncio.run(
+        web_search.search_web(
+            "presentation ai",
+            max_results=2,
+            objective="Facts a useful page would state.",
+            session_id="3f2b8c1e-5a47-4c0e-9d1a-0b7f6e2a9c11",
+            client_model="gpt-5.1",
+        )
+    )
+
+    assert captured["json"] == {"q": "presentation ai", "num": 2}
+    assert captured["headers"] == {"X-API-KEY": "serper-key"}
+
+
+def test_new_keenable_session_id_is_a_valid_random_id():
+    first = web_search.new_keenable_session_id()
+    second = web_search.new_keenable_session_id()
+
+    assert first != second
+    assert web_search._KEENABLE_SESSION_ID_PATTERN.fullmatch(first)
+
+
 def test_explicit_webrouter_search_is_supported(monkeypatch):
     monkeypatch.setenv("WEB_SEARCH_PROVIDER", WebSearchProvider.WEBROUTER.value)
 

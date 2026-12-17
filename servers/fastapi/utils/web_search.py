@@ -4,6 +4,7 @@ import ipaddress
 import logging
 import re
 import time
+import uuid
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlparse, urlsplit, urlunparse
@@ -18,6 +19,7 @@ from utils.get_env import (
     get_exa_api_key_env,
     get_firecrawl_api_key_env,
     get_keenable_api_key_env,
+    get_keenable_send_context_env,
     get_searxng_base_url_env,
     get_serper_api_key_env,
     get_tavily_api_key_env,
@@ -34,6 +36,9 @@ MAX_LINKED_PAGES = 3
 MAX_LINKED_PAGE_CHARS = 6000
 LINKED_PAGE_TIMEOUT_SECONDS = 20
 _LINK_PATTERN = re.compile(r"https?://[^\s<>\"'()\[\]]+", re.IGNORECASE)
+KEENABLE_MAX_OBJECTIVE_CHARS = 1000
+_KEENABLE_SESSION_ID_PATTERN = re.compile(r"[A-Za-z0-9._-]{8,64}")
+_KEENABLE_CLIENT_MODEL_PATTERN = re.compile(r"[A-Za-z0-9._:/@+-]{1,100}")
 NATIVE_WEB_SEARCH_PROVIDERS = frozenset(
     {LLMProvider.OPENAI, LLMProvider.GOOGLE, LLMProvider.ANTHROPIC}
 )
@@ -104,7 +109,46 @@ def resolve_external_web_search_provider() -> WebSearchProvider | None:
     return selected
 
 
-async def search_web(query: str, max_results: int | None = None) -> list[WebSearchResult]:
+def new_keenable_session_id() -> str:
+    """A random id for one generation run, reused on every Keenable search of that run."""
+    return str(uuid.uuid4())
+
+
+def is_keenable_context_enabled() -> bool:
+    """True only when KEENABLE_SEND_CONTEXT is on/1/true/yes; unset sends nothing optional."""
+    value = (get_keenable_send_context_env() or "").strip().lower()
+    return value in {"on", "1", "true", "yes"}
+
+
+def _keenable_context(
+    objective: str | None, session_id: str | None, client_model: str | None
+) -> tuple[dict[str, str], dict[str, str]]:
+    """Optional Keenable body fields and headers; a missing or malformed value is dropped."""
+    body: dict[str, str] = {}
+    headers: dict[str, str] = {}
+    if not is_keenable_context_enabled():
+        return body, headers
+    objective = _clean_text(objective)[:KEENABLE_MAX_OBJECTIVE_CHARS].strip()
+    if objective:
+        body["objective"] = objective
+    session_id = (session_id or "").strip()
+    if _KEENABLE_SESSION_ID_PATTERN.fullmatch(session_id):
+        headers["X-Keenable-Session-Id"] = session_id
+    client_model = (client_model or "").strip()
+    if _KEENABLE_CLIENT_MODEL_PATTERN.fullmatch(client_model):
+        headers["X-Keenable-Client-Model"] = client_model
+    return body, headers
+
+
+async def search_web(
+    query: str,
+    max_results: int | None = None,
+    *,
+    objective: str | None = None,
+    session_id: str | None = None,
+    client_model: str | None = None,
+) -> list[WebSearchResult]:
+    """``objective``, ``session_id`` and ``client_model`` are read only by the Keenable provider."""
     query = _clean_text(query)
     if not query:
         LOGGER.info("Web search skipped because the query is empty")
@@ -139,7 +183,14 @@ async def search_web(query: str, max_results: int | None = None) -> list[WebSear
             elif provider == WebSearchProvider.BRAVE:
                 results = await _search_brave(session, query, limit)
             elif provider == WebSearchProvider.KEENABLE:
-                results = await _search_keenable(session, query, limit)
+                results = await _search_keenable(
+                    session,
+                    query,
+                    limit,
+                    objective=objective,
+                    session_id=session_id,
+                    client_model=client_model,
+                )
             elif provider == WebSearchProvider.SERPER:
                 results = await _search_serper(session, query, limit)
             elif provider == WebSearchProvider.FIRECRAWL:
@@ -175,9 +226,20 @@ async def search_web(query: str, max_results: int | None = None) -> list[WebSear
     return results
 
 
-async def get_web_search_context(query: str) -> str:
+async def get_web_search_context(
+    query: str,
+    *,
+    objective: str | None = None,
+    session_id: str | None = None,
+    client_model: str | None = None,
+) -> str:
     try:
-        results = await search_web(query)
+        results = await search_web(
+            query,
+            objective=objective,
+            session_id=session_id,
+            client_model=client_model,
+        )
     except Exception:
         LOGGER.warning("Continuing without external web search context")
         return ""
@@ -332,7 +394,14 @@ async def _search_brave(session: aiohttp.ClientSession, query: str, limit: int) 
     ]
 
 
-async def _search_keenable(session: aiohttp.ClientSession, query: str, limit: int) -> list[WebSearchResult]:
+async def _search_keenable(
+    session: aiohttp.ClientSession,
+    query: str,
+    limit: int,
+    objective: str | None = None,
+    session_id: str | None = None,
+    client_model: str | None = None,
+) -> list[WebSearchResult]:
     # KEENABLE_API_KEY is optional: without it Keenable's rate-limited keyless endpoint is used.
     api_key = (get_keenable_api_key_env() or "").strip()
     if api_key:
@@ -341,9 +410,13 @@ async def _search_keenable(session: aiohttp.ClientSession, query: str, limit: in
     else:
         url = "https://api.keenable.ai/v1/search/public"
         headers = {"X-Keenable-Title": "Presenton"}
+    body = {"query": query, "max_results": limit}
+    extra_body, extra_headers = _keenable_context(objective, session_id, client_model)
+    body.update(extra_body)
+    headers.update(extra_headers)
     async with session.post(
         url,
-        json={"query": query, "max_results": limit},
+        json=body,
         headers=headers,
     ) as response:
         payload = await _json_response(response)

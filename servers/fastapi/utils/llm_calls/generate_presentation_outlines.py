@@ -18,7 +18,10 @@ from models.presentation_outline_model import PresentationOutlineModel
 from constants.presentation import MAX_NUMBER_OF_SLIDES, MAX_OUTLINE_CONTENT_WORDS
 from utils.get_dynamic_models import get_presentation_outline_model_with_n_slides
 from utils.get_env import use_environment_snapshot
-from utils.llm_calls.generate_web_search_query import generate_web_search_query
+from utils.llm_calls.generate_web_search_query import (
+    generate_web_search_query,
+    generate_web_search_query_with_objective,
+)
 from utils.llm_client_error_handler import handle_llm_client_exceptions
 from utils.llm_config import get_llm_config
 from services.configured_llm import resolve_configured_llm
@@ -36,6 +39,8 @@ from utils.web_search import (
     get_web_search_route,
     get_selected_web_search_provider,
     get_web_search_context,
+    is_keenable_context_enabled,
+    new_keenable_session_id,
 )
 from utils.safe_logging import safe_log
 
@@ -340,14 +345,32 @@ async def generate_ppt_outline(
             yield OutlineGenerationStatus("Analyzing your topic for web research")
         fallback_query = build_web_search_query(content, instructions)
         search_query = fallback_query
+        search_objective = None
+        # Keenable accepts an optional objective; no other provider's prompt or schema changes.
+        use_keenable_context = False
+        if actual_provider == WebSearchProvider.KEENABLE:
+            with use_environment_snapshot(client._presenton_environment):
+                use_keenable_context = is_keenable_context_enabled()
         try:
-            generated_query = await generate_web_search_query(
-                client,
-                model,
-                content,
-                instructions,
-                disconnect_checker=disconnect_checker,
-            )
+            if use_keenable_context:
+                (
+                    generated_query,
+                    search_objective,
+                ) = await generate_web_search_query_with_objective(
+                    client,
+                    model,
+                    content,
+                    instructions,
+                    disconnect_checker=disconnect_checker,
+                )
+            else:
+                generated_query = await generate_web_search_query(
+                    client,
+                    model,
+                    content,
+                    instructions,
+                    disconnect_checker=disconnect_checker,
+                )
             if generated_query:
                 search_query = generated_query
                 LOGGER.info("Generated outline web search query: query=%r", search_query)
@@ -370,7 +393,15 @@ async def generate_ppt_outline(
                     f"Searching with {actual_provider_display_name}: {search_query}"
                 )
             with use_environment_snapshot(client._presenton_environment):
-                search_context = await get_web_search_context(search_query)
+                if use_keenable_context:
+                    search_context = await get_web_search_context(
+                        search_query,
+                        objective=search_objective,
+                        session_id=new_keenable_session_id(),
+                        client_model=model,
+                    )
+                else:
+                    search_context = await get_web_search_context(search_query)
             if emit_statuses:
                 yield OutlineGenerationStatus("Web research complete")
         if search_context:
