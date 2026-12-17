@@ -257,3 +257,124 @@ def test_failed_ai_edit_leaves_saved_slide_unchanged(slide_edit_client):
     assert harness.client.get(url).json()["slides"] == before
     harness.assets.assert_not_awaited()
     harness.memory.assert_not_awaited()
+
+
+def test_get_presentation_slides_returns_compact_ordered_summary(slide_edit_client):
+    harness = slide_edit_client
+    presentation, slide_one = _seed_deck(harness.sessions, template=True)
+    slide_two = SlideModel(
+        id=uuid.uuid4(),
+        presentation=presentation.id,
+        index=1,
+        layout_group="template:qa",
+        layout="title",
+        content={"hero": {"headline": "Second slide"}},
+        speaker_note="Second note",
+        ui=copy.deepcopy(_template_layout()),
+    )
+
+    async def add_second_slide():
+        async with harness.sessions() as session:
+            session.add(slide_two)
+            await session.commit()
+
+    asyncio.run(add_second_slide())
+
+    response = harness.client.get(
+        f"/api/v1/ppt/presentation/{presentation.id}/slides"
+    )
+
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["presentation_id"] == str(presentation.id)
+    assert payload["generation_mode"] == "standard"
+    assert [s["id"] for s in payload["slides"]] == [
+        str(slide_one.id),
+        str(slide_two.id),
+    ]
+    assert [s["index"] for s in payload["slides"]] == [0, 1]
+    assert all("ui" not in s for s in payload["slides"])
+
+
+def test_get_presentation_slides_404s_for_unknown_presentation(slide_edit_client):
+    response = slide_edit_client.client.get(
+        f"/api/v1/ppt/presentation/{uuid.uuid4()}/slides"
+    )
+
+    assert response.status_code == 404
+
+
+def test_patch_slide_updates_content_hydrates_ui_and_preserves_id(slide_edit_client):
+    harness = slide_edit_client
+    presentation, slide = _seed_deck(harness.sessions, template=True)
+
+    response = harness.client.patch(
+        f"/api/v1/ppt/slide/{slide.id}",
+        json={
+            "content": {
+                "hero": {"headline": "Deterministically updated"},
+                "__speaker_note__": "Deterministic note",
+            }
+        },
+    )
+
+    assert response.status_code == 200, response.text
+    updated = response.json()
+    assert updated["id"] == str(slide.id)
+    assert updated["content"]["hero"]["headline"] == "Deterministically updated"
+    assert updated["speaker_note"] == "Deterministic note"
+    assert "ui" not in updated
+
+    stored = harness.client.get(f"/api/v1/ppt/presentation/{presentation.id}").json()
+    stored_slide = stored["slides"][0]
+    assert stored_slide["ui"]["description"] == "User-adjusted title UI"
+    assert (
+        stored_slide["ui"]["components"][0]["elements"][0]["runs"][0]["text"]
+        == "Deterministically updated"
+    )
+
+
+def test_patch_slide_updates_only_speaker_note_without_touching_content(
+    slide_edit_client,
+):
+    harness = slide_edit_client
+    presentation, slide = _seed_deck(harness.sessions, template=True)
+    original_content = copy.deepcopy(slide.content)
+
+    response = harness.client.patch(
+        f"/api/v1/ppt/slide/{slide.id}",
+        json={"speaker_note": "Only note changed"},
+    )
+
+    assert response.status_code == 200, response.text
+    updated = response.json()
+    assert updated["content"] == original_content
+    assert updated["speaker_note"] == "Only note changed"
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {},
+        {"content": None},
+        {"unknown_field": "x"},
+    ],
+)
+def test_patch_slide_rejects_invalid_payloads(slide_edit_client, payload):
+    _, slide = _seed_deck(slide_edit_client.sessions)
+
+    response = slide_edit_client.client.patch(
+        f"/api/v1/ppt/slide/{slide.id}",
+        json=payload,
+    )
+
+    assert response.status_code == 422
+
+
+def test_patch_slide_404s_for_unknown_slide(slide_edit_client):
+    response = slide_edit_client.client.patch(
+        f"/api/v1/ppt/slide/{uuid.uuid4()}",
+        json={"speaker_note": "Missing slide"},
+    )
+
+    assert response.status_code == 404
