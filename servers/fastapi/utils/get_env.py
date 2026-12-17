@@ -68,6 +68,11 @@ def get_app_data_directory_env():
     return _getenv("APP_DATA_DIRECTORY")
 
 
+def get_fastapi_internal_url_env():
+    """Loopback FastAPI origin used by in-container clients (start.js sets it)."""
+    return _getenv("FAST_API_INTERNAL_URL")
+
+
 def get_fastapi_public_base_url() -> str | None:
     """
     Public origin where FastAPI serves /app_data and /static (no trailing slash).
