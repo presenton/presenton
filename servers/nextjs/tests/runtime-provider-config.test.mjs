@@ -59,6 +59,9 @@ test("regular-user runtime config keeps provider choices and redacts secrets", a
       OPENROUTER_API_KEY: "shared-secret",
       IMAGE_PROVIDER: "pexels",
       PEXELS_API_KEY: "shared-image-secret",
+      WEB_GROUNDING: true,
+      WEB_SEARCH_PROVIDER: "contextdev",
+      CONTEXT_DEV_API_KEY: "shared-search-secret",
       DISABLE_IMAGE_GENERATION: false,
       LLM_MAX_OUTPUT_TOKENS: 16384,
       AUTH_SECRET_KEY: "private-signing-key",
@@ -76,6 +79,11 @@ test("regular-user runtime config keeps provider choices and redacts secrets", a
     assert.equal(result.config.OPENROUTER_MODEL, "openai/example-model");
     assert.equal(result.config.OPENROUTER_API_KEY, "__configured__");
     assert.equal(result.config.PEXELS_API_KEY, "__configured__");
+    assert.equal(result.config.CONTEXT_DEV_API_KEY, "__configured__");
+    assert.doesNotMatch(JSON.stringify(result), /shared-search-secret/);
+    assert.equal(runtimeConfig.getLLMConfigValidationError({
+      ...result.config, CONTEXT_DEV_API_KEY: "",
+    }), null);
     assert.equal(result.config.LLM_MAX_OUTPUT_TOKENS, 16384);
     assert.doesNotMatch(JSON.stringify(result), /shared-secret/);
     assert.doesNotMatch(JSON.stringify(result), /shared-image-secret/);

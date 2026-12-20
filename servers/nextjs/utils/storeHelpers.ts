@@ -359,6 +359,7 @@ export const getLLMConfigValidationError = (
           return "TinyFish API key is required.";
         }
         break;
+      case "contextdev":
       case "auto":
         break;
       default:

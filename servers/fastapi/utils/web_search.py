@@ -16,6 +16,7 @@ from enums.llm_provider import LLMProvider
 from enums.web_search_provider import WebSearchProvider
 from utils.get_env import (
     get_brave_search_api_key_env,
+    get_context_dev_api_key_env,
     get_exa_api_key_env,
     get_firecrawl_api_key_env,
     get_keenable_api_key_env,
@@ -161,6 +162,11 @@ async def search_web(
             status_code=400,
             detail="Web search is disabled unless an external provider is selected",
         )
+    if provider == WebSearchProvider.CONTEXT_DEV:
+        # A fallback query can contain prompt URLs. Keep their credentials out of search.
+        query = re.sub(r"https?://\S+", "", query, flags=re.IGNORECASE).strip()[:500]
+        if not query:
+            return []
     started_at = time.monotonic()
     safe_log(LOGGER, logging.INFO,
         "Web search started: provider=%s limit=%d query=%r",
@@ -197,6 +203,8 @@ async def search_web(
                 results = await _search_firecrawl(session, query, limit)
             elif provider == WebSearchProvider.WEBROUTER:
                 results = await _search_webrouter(query, limit)
+            elif provider == WebSearchProvider.CONTEXT_DEV:
+                results = await _search_context_dev(session, query, limit)
             elif provider == WebSearchProvider.TINYFISH:
                 results = await _search_tinyfish(session, query, limit)
             else:
@@ -482,6 +490,61 @@ async def _search_webrouter(query: str, limit: int) -> list[WebSearchResult]:
     ]
 
 
+async def _context_dev_request(
+    session: aiohttp.ClientSession, endpoint: str, body: dict[str, Any]
+) -> dict[str, Any]:
+    key = (get_context_dev_api_key_env() or "").strip()
+    async with session.post(
+        f"https://api.context.dev/v1/{endpoint}",
+        json=body,
+        headers={"Authorization": f"Bearer {key}"} if key else {},
+        allow_redirects=False,
+    ) as response:
+        if not 200 <= response.status < 300:
+            # Do not echo a provider error body that could include request data.
+            status = response.status if response.status >= 400 else 502
+            raise HTTPException(status, detail="Context.dev request failed")
+        return await _json_response(response)
+
+
+async def _search_context_dev(
+    session: aiohttp.ClientSession, query: str, limit: int
+) -> list[WebSearchResult]:
+    payload = await _context_dev_request(session, "search", {"query": query, "limit": limit})
+    items = payload.get("results")
+    if not isinstance(items, list):
+        return []
+    results = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        title, url = item.get("title"), item.get("url")
+        if not isinstance(title, str) or not title.strip() or not isinstance(url, str):
+            continue
+        try:
+            parsed = urlsplit(url)
+        except ValueError:
+            continue
+        if (
+            parsed.scheme not in {"https", "http"}
+            or not parsed.hostname
+            or parsed.username is not None
+        ):
+            continue
+        snippet = item.get("description")
+        if not isinstance(snippet, str) or not snippet.strip():
+            highlights = item.get("highlights")
+            snippet = (
+                " ".join(h for h in highlights if isinstance(h, str))
+                if isinstance(highlights, list)
+                else ""
+            )
+        results.append(WebSearchResult(_clean_text(title), url, _clean_text(snippet)))
+        if len(results) == limit:
+            break
+    return results
+
+
 async def _search_tinyfish(session: aiohttp.ClientSession, query: str, limit: int) -> list[WebSearchResult]:
     api_key = _required(get_tinyfish_api_key_env(), "TINYFISH_API_KEY")
     # The API has no result-count parameter, so the limit is applied to the first page of results.
@@ -525,13 +588,20 @@ async def _is_public_url(url: str) -> bool:
         return False
 
 
-async def get_linked_pages_context(content: str) -> str:
-    """Read the pages linked in the prompt with WebRouter extract, keyless."""
-    urls = [url for url in find_linked_urls(content) if await _is_public_url(url)]
-    if not urls:
-        return ""
+async def get_linked_pages_context(
+    content: str, provider: WebSearchProvider = WebSearchProvider.WEBROUTER
+) -> str:
+    """Read public links through the selected provider only."""
     try:
-        pages = await _extract_webrouter(urls)
+        urls = [url for url in find_linked_urls(content) if await _is_public_url(url)]
+        if not urls:
+            return ""
+        if provider == WebSearchProvider.CONTEXT_DEV:
+            pages = await _extract_context_dev(urls)
+        elif provider == WebSearchProvider.WEBROUTER:
+            pages = await _extract_webrouter(urls)
+        else:
+            return ""
     except Exception:
         LOGGER.warning("Continuing without linked page content", exc_info=True)
         return ""
@@ -553,6 +623,36 @@ def format_linked_pages_context(pages: list[tuple[str, str]]) -> str:
             *entries,
         ]
     )
+
+
+async def _extract_context_dev(urls: list[str]) -> list[tuple[str, str]]:
+    async def read_page(url: str) -> tuple[str, str] | None:
+        # Query strings, fragments and user info can contain credentials.
+        if "?" in url or "#" in url or urlsplit(url).username is not None:
+            return None
+        try:
+            payload = await _context_dev_request(
+                session, "web/scrape", {"url": url, "formats": {"markdown": True}}
+            )
+        except (HTTPException, aiohttp.ClientError, TimeoutError, ValueError):
+            LOGGER.warning("Could not read a linked page with Context.dev")
+            return None
+        markdown = payload.get("markdown")
+        if not isinstance(markdown, dict) or markdown.get("success") is False:
+            return None
+        text = markdown.get("data")
+        if not isinstance(text, str) or not text.strip():
+            return None
+        metadata = payload.get("metadata")
+        title = metadata.get("title") if isinstance(metadata, dict) else None
+        return (title if isinstance(title, str) else "", text)
+
+    async with aiohttp.ClientSession(
+        timeout=aiohttp.ClientTimeout(total=LINKED_PAGE_TIMEOUT_SECONDS),
+        headers={"User-Agent": "Presenton/1.0"},
+    ) as session:
+        pages = await asyncio.gather(*(read_page(url) for url in urls))
+    return [page for page in pages if page is not None]
 
 
 async def _extract_webrouter(urls: list[str]) -> list[tuple[str, str]]:
