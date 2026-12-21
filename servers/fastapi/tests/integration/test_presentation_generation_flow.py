@@ -167,7 +167,7 @@ def test_generate_presentation_handler_full_flow_uses_mocked_dependencies():
     ), patch.object(
         presentation_endpoint,
         "random",
-        new=Mock(randint=Mock(return_value=0)),
+        new=Mock(randrange=Mock(return_value=0)),
     ):
         response = _run(
             presentation_endpoint.generate_presentation_handler(
@@ -261,7 +261,7 @@ def test_async_task_data_carries_presentation_ref_for_polling_callers():
     ), patch.object(
         presentation_endpoint,
         "random",
-        new=Mock(randint=Mock(return_value=0)),
+        new=Mock(randrange=Mock(return_value=0)),
     ):
         response = _run(
             presentation_endpoint.generate_presentation_handler(
@@ -367,7 +367,7 @@ def test_generate_presentation_handler_uses_template_layout():
     ), patch.object(
         presentation_endpoint,
         "random",
-        new=Mock(randint=Mock(return_value=0)),
+        new=Mock(randrange=Mock(return_value=0)),
     ):
         _run(
             presentation_endpoint.generate_presentation_handler(
@@ -1362,7 +1362,7 @@ def test_generate_presentation_handler_trims_extra_outlines():
     ), patch.object(
         presentation_endpoint,
         "random",
-        new=Mock(randint=Mock(return_value=0)),
+        new=Mock(randrange=Mock(return_value=0)),
     ):
         response = _run(
             presentation_endpoint.generate_presentation_handler(
@@ -1376,6 +1376,91 @@ def test_generate_presentation_handler_trims_extra_outlines():
     assert response.path.endswith(".pptx")
     # Exactly the requested count reached the deck, not the four generated.
     assert len(session.added_all) == 2
+
+
+def test_generate_presentation_handler_normalizes_invalid_layout_indexes():
+    """Short or negative LLM layout indexes are repaired like /prepare does."""
+    request = GeneratePresentationRequest(
+        content="Generate a deck",
+        n_slides=2,
+        language="English",
+        export_as="pptx",
+        template="general",
+    )
+    presentation_id = uuid.uuid4()
+    template = TemplateV2(
+        id="general",
+        name="General",
+        layouts=_template_layout_payload(),
+        is_default=True,
+    )
+    session = FakeAsyncSession(get_results={"general": template})
+
+    async def fake_outline_stream(*_args, **_kwargs):
+        yield '{"slides":[{"content":"## One"},{"content":"## Two"}]}'
+
+    with patch.object(
+        presentation_endpoint.MEM0_PRESENTATION_MEMORY_SERVICE,
+        "store_generation_context",
+        new=AsyncMock(),
+    ), patch.object(
+        presentation_endpoint.MEM0_PRESENTATION_MEMORY_SERVICE,
+        "store_generated_outlines",
+        new=AsyncMock(),
+    ), patch.object(
+        presentation_endpoint,
+        "generate_ppt_outline",
+        side_effect=fake_outline_stream,
+    ), patch.object(
+        presentation_endpoint,
+        "generate_presentation_structure",
+        new=AsyncMock(return_value=PresentationStructureModel(slides=[-1])),
+    ), patch.object(
+        presentation_endpoint,
+        "get_slide_content_from_type_and_outline",
+        new=AsyncMock(return_value={"title": "T", "points": ["A"]}),
+    ), patch.object(
+        presentation_endpoint,
+        "process_slide_and_fetch_assets",
+        new=AsyncMock(return_value=[]),
+    ), patch.object(
+        presentation_endpoint,
+        "get_images_directory",
+        return_value="/tmp",
+    ), patch.object(
+        presentation_endpoint,
+        "ImageGenerationService",
+        return_value=Mock(),
+    ), patch.object(
+        presentation_endpoint,
+        "export_presentation",
+        new=AsyncMock(
+            return_value=PresentationAndPath(
+                presentation_id=presentation_id,
+                path="/tmp/generated/deck.pptx",
+            )
+        ),
+    ), patch.object(
+        presentation_endpoint.CONCURRENT_SERVICE,
+        "run_task",
+        new=Mock(),
+    ), patch.object(
+        presentation_endpoint.random,
+        "randrange",
+        return_value=0,
+    ):
+        response = _run(
+            presentation_endpoint.generate_presentation_handler(
+                request=request,
+                presentation_id=presentation_id,
+                async_status=None,
+                sql_session=session,
+            )
+        )
+
+    assert response.path.endswith(".pptx")
+    assert len(session.added_all) == 2
+    assert [slide.layout for slide in session.added_all] == ["template-layout-1"] * 2
 
 
 class _SlidesAsyncSession(FakeAsyncSession):

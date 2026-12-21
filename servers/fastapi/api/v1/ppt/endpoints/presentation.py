@@ -2907,14 +2907,11 @@ async def generate_presentation_handler(
                 )
             )
 
-        presentation_structure.slides = presentation_structure.slides[:total_outlines]
-        for index in range(total_outlines):
-            random_slide_index = random.randint(0, total_slide_layouts - 1)
-            if index >= total_outlines:
-                presentation_structure.slides.append(random_slide_index)
-                continue
-            if presentation_structure.slides[index] >= total_slide_layouts:
-                presentation_structure.slides[index] = random_slide_index
+        presentation_structure = _normalize_presentation_structure(
+            presentation_structure,
+            outline_count=total_outlines,
+            layout_count=total_slide_layouts,
+        )
 
         should_include_toc = (
             request.include_table_of_contents and not using_slides_markdown
