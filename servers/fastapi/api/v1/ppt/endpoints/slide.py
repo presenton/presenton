@@ -1,11 +1,9 @@
 import logging
 from typing import Annotated, Optional
-from fastapi import APIRouter, Body, Depends, HTTPException, Path
+from fastapi import APIRouter, Body, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 import uuid
 
-from models.presentation_with_slides import SlideSummary
-from models.slide_update import SlidePatchRequest
 from models.sql.presentation import PresentationModel
 from models.sql.slide import SlideModel
 from services.database import get_async_session
@@ -180,46 +178,3 @@ async def edit_slide_html(
     )
 
     return slide
-
-
-@SLIDE_ROUTER.patch(
-    "/{id}",
-    response_model=SlideSummary,
-    operation_id="update_slide",
-)
-async def update_slide(
-    id: Annotated[uuid.UUID, Path(description="ID of the slide to update")],
-    patch: SlidePatchRequest,
-    sql_session: AsyncSession = Depends(get_async_session),
-):
-    """Apply a deterministic partial update to a slide without invoking an LLM."""
-    slide = await sql_session.get(SlideModel, id)
-    if not slide:
-        raise HTTPException(status_code=404, detail="Slide not found")
-    presentation = await sql_session.get(PresentationModel, slide.presentation)
-    if not presentation:
-        raise HTTPException(status_code=404, detail="Presentation not found")
-
-    updates = patch.model_dump(exclude_unset=True)
-    if "content" in updates:
-        slide.content = updates["content"]
-        _hydrate_template_slide_ui(slide, presentation.layout)
-        if not _is_template_layout_payload(presentation.layout) and isinstance(
-            slide.ui, dict
-        ):
-            slide.ui = _apply_template_content_to_ui(slide.ui, slide.content)
-        if "speaker_note" not in updates and isinstance(
-            slide.content.get("__speaker_note__"), str
-        ):
-            slide.speaker_note = slide.content["__speaker_note__"]
-
-    if "html_content" in updates:
-        slide.html_content = updates["html_content"]
-
-    if "speaker_note" in updates:
-        slide.speaker_note = updates["speaker_note"]
-
-    sql_session.add(slide)
-    await sql_session.commit()
-    await sql_session.refresh(slide)
-    return SlideSummary.model_validate(slide)

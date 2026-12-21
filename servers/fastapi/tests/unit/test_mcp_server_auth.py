@@ -260,7 +260,6 @@ def test_mcp_standard_instructions_define_unambiguous_workflows():
     assert "# Job polling and completion" in instructions
     assert "get_presentation_slides" in instructions
     assert "edit_slide" in instructions
-    assert "update_slide" in instructions
     assert "export_presentation" in instructions
     assert "OpenWebUI UUID" in instructions
     assert "data-URI prefix" in instructions
@@ -290,7 +289,6 @@ def test_mcp_smart_instructions_only_name_smart_workflow():
     assert "get_job_status" in instructions
     assert "get_presentation_slides" in instructions
     assert "edit_slide_html" in instructions
-    assert "update_slide" in instructions
     assert "export_presentation" in instructions
     assert "start_standard_presentation" not in instructions
     assert "upload_template_assets" not in instructions
@@ -350,7 +348,6 @@ def test_mcp_upload_tools_publish_complete_input_and_output_schemas(monkeypatch)
                 "get_presentation_slides",
                 "edit_slide",
                 "edit_slide_html",
-                "update_slide",
                 "export_presentation",
             },
         ),
@@ -365,7 +362,6 @@ def test_mcp_upload_tools_publish_complete_input_and_output_schemas(monkeypatch)
                 "get_job_status",
                 "get_presentation_slides",
                 "edit_slide",
-                "update_slide",
                 "export_presentation",
             },
         ),
@@ -377,7 +373,6 @@ def test_mcp_upload_tools_publish_complete_input_and_output_schemas(monkeypatch)
                 "get_job_status",
                 "get_presentation_slides",
                 "edit_slide_html",
-                "update_slide",
                 "export_presentation",
             },
         ),
@@ -394,7 +389,6 @@ def test_mcp_upload_tools_publish_complete_input_and_output_schemas(monkeypatch)
                 "get_presentation_slides",
                 "edit_slide",
                 "edit_slide_html",
-                "update_slide",
                 "export_presentation",
             },
         ),
@@ -419,7 +413,6 @@ def test_mcp_slide_editing_tools_publish_complete_schemas(monkeypatch):
         "get_presentation_slides",
         "edit_slide",
         "edit_slide_html",
-        "update_slide",
         "export_presentation",
     }
 
@@ -441,12 +434,6 @@ def test_mcp_slide_editing_tools_publish_complete_schemas(monkeypatch):
         assert tool.output_schema["type"] == "object"
         assert tool.output_schema["required"]
 
-    assert set(tools["update_slide"].parameters["properties"]) == {
-        "id",
-        "content",
-        "html_content",
-        "speaker_note",
-    }
     assert set(tools["get_presentation_slides"].output_schema["required"]) == {
         "presentation_id",
         "n_slides",
