@@ -139,6 +139,45 @@ def test_assets_work_and_symlink_escape_is_denied(desktop_client):
     assert resolve_app_path_to_filesystem("/app_data/images/alias.txt") is None
 
 
+def test_public_font_assets_allow_opaque_origin_export_requests(desktop_client):
+    client, root = desktop_client
+    (root / "fonts" / "Deck.otf").write_bytes(b"font")
+    (root / "templates" / "default").mkdir(parents=True, exist_ok=True)
+    (root / "templates" / "default" / "Inter.ttf").write_bytes(b"font")
+    (root / "templates" / "default" / "thumbnail.png").write_bytes(b"image")
+    headers = {DESKTOP_TOKEN_HEADER: TOKEN, "Origin": "null"}
+
+    for path in (
+        "/app_data/fonts/Deck.otf",
+        "/app_data/templates/default/Inter.ttf",
+    ):
+        response = client.get(path, headers=headers)
+        assert response.status_code == 200
+        assert response.headers.get("access-control-allow-origin") == "*"
+
+    assert (
+        client.get(
+            "/app_data/templates/default/thumbnail.png", headers=headers
+        ).status_code
+        == 403
+    )
+    assert (
+        client.get(
+            "/app_data/fonts/Deck.otf",
+            headers={
+                DESKTOP_TOKEN_HEADER: TOKEN,
+                "Origin": "https://attacker.example",
+            },
+        ).status_code
+        == 403
+    )
+    # The desktop token is still required for opaque-origin font fetches.
+    assert (
+        client.get("/app_data/fonts/Deck.otf", headers={"Origin": "null"}).status_code
+        == 401
+    )
+
+
 def test_only_trusted_origin_can_preflight(desktop_client):
     client, _ = desktop_client
     headers = {"Origin": "http://127.0.0.1:40001", "Access-Control-Request-Method": "PUT", "Access-Control-Request-Headers": "content-type"}

@@ -7,6 +7,8 @@ from urllib.parse import urlsplit
 from fastapi import Request
 from starlette.responses import JSONResponse
 
+from api.v1.auth.assets import is_public_font_asset_path
+
 DESKTOP_COOKIE_NAME = "presenton_desktop_session"
 DESKTOP_TOKEN_HEADER = "x-presenton-desktop-token"
 
@@ -34,8 +36,16 @@ def desktop_request_denied(request: Request) -> JSONResponse | None:
     # Check the actual Host, not forwarded headers: DNS rebinding must not turn
     # an attacker's hostname into an authorized local application origin.
     origin = request.headers.get("origin")
+    # The export runtime renders template previews with setContent, so their
+    # font requests carry Origin: null. Allow only public font assets through
+    # that origin check; the desktop token below is still required.
+    opaque_font_fetch = (
+        origin == "null"
+        and request.method in {"GET", "HEAD"}
+        and is_public_font_asset_path(request.url.path)
+    )
     if request.headers.get("host") not in hosts or (
-        origin is not None and origin not in origins
+        origin is not None and origin not in origins and not opaque_font_fetch
     ):
         return JSONResponse({"detail": "Forbidden desktop origin"}, status_code=403)
     if request.method == "OPTIONS" and origin in origins and request.headers.get("access-control-request-method"):

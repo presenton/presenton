@@ -4,6 +4,7 @@ import os
 
 from fastapi import FastAPI
 from starlette.staticfiles import StaticFiles
+from starlette.types import Scope
 from api.v1.auth.context import get_current_owner_id, get_current_owner_is_admin
 
 
@@ -15,6 +16,29 @@ PRIVATE_APP_DATA_ROOTS = {
     "pptx-to-json",
 }
 SHARED_APP_DATA_ROOTS = {"fonts", "templates"}
+_PUBLIC_FONT_EXTENSIONS = {
+    ".eot",
+    ".fntdata",
+    ".otf",
+    ".ttc",
+    ".ttf",
+    ".woff",
+    ".woff2",
+}
+
+
+def _serves_public_font(asset_root: str, path: str) -> bool:
+    """Whether a shared asset response contains font bytes.
+
+    ``/app_data/fonts`` only stores uploaded fonts. Template directories also
+    contain images and PPTX files, so only known font extensions count as
+    public preview fonts there.
+    """
+    if asset_root == "fonts":
+        return True
+    if asset_root != "templates":
+        return False
+    return os.path.splitext(unquote(path))[1].lower() in _PUBLIC_FONT_EXTENSIONS
 
 
 class _OwnerScopedStaticFiles(StaticFiles):
@@ -34,6 +58,15 @@ class _OwnerScopedStaticFiles(StaticFiles):
             if not _namespace_authorized(parts, user_id=owner_id, is_admin=get_current_owner_is_admin()):
                 return "", None
         return full_path, file_stat
+
+    async def get_response(self, path: str, scope: Scope):
+        response = await super().get_response(path, scope)
+        if _serves_public_font(self.asset_root, path):
+            # Preview fonts are fetched from an opaque origin by the export
+            # runtime. These shared roots are already served without auth, so
+            # anonymous cross-origin reads of the font bytes are safe.
+            response.headers["Access-Control-Allow-Origin"] = "*"
+        return response
 
 
 def mount_app_data_assets(app: FastAPI, app_data_dir: str) -> None:
@@ -73,6 +106,18 @@ def normalized_app_data_parts(path_or_uri: str) -> tuple[str, ...] | None:
     if not parts or any(part in {"", ".", ".."} for part in parts):
         return None
     return parts
+
+
+def is_public_font_asset(parts: tuple[str, ...] | None) -> bool:
+    """Whether normalized app-data parts identify a preview font asset."""
+    if not parts:
+        return False
+    return _serves_public_font(parts[0], "/".join(parts[1:]))
+
+
+def is_public_font_asset_path(path_or_uri: str) -> bool:
+    """Whether an app-data URL points at a preview font asset."""
+    return is_public_font_asset(normalized_app_data_parts(path_or_uri))
 
 
 def is_app_data_path_authorized(
