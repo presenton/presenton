@@ -436,10 +436,12 @@ account setup available so an admin can finish configuration in Settings.
 | **LMSTUDIO_MODEL** | For example `openai/gpt-oss-20b` | LM Studio model. |
 | **DISABLE_THINKING** | `true` / `false` | Disables thinking for providers that support it, including DeepSeek. |
 | **WEB_GROUNDING** | `true` / `false` | Enables web search by default. |
-| **WEB_SEARCH_PROVIDER** | `auto`, `native`, `searxng`, `tavily`, `exa`, `firecrawl`, `keenable`, `webrouter`, `tinyfish` | Selects the search mode. `auto` uses native search for OpenAI, Google, and Anthropic and otherwise leaves search off unless an external provider is selected. |
+| **WEB_SEARCH_PROVIDER** | `auto`, `native`, `searxng`, `tavily`, `exa`, `firecrawl`, `keenable`, `webrouter`, `contextdev`, `tinyfish` | Selects the search mode. `auto` uses native search for OpenAI, Google, and Anthropic and otherwise leaves search off unless an external provider is selected. |
 | **WEB_SEARCH_MAX_RESULTS** | `5` (default), maximum `10` | Maximum external search results added to model context. |
 | **SEARXNG_BASE_URL** | Optional URL | Self-hosted SearXNG base URL. |
 | **TAVILY_API_KEY**, **EXA_API_KEY**, **FIRECRAWL_API_KEY**, **TINYFISH_API_KEY** | Optional | Credentials for hosted search providers. |
+| **CONTEXT_DEV_API_KEY** | Optional | [Context.dev](https://docs.context.dev/keyless) supports rate-limited search and page reading without a key. Authenticated requests can consume credits. |
+| **CONTEXT_DEV_READ_LINKS** | Off by default | Set to `on` to read up to three public links from the prompt when generating an outline with Context.dev. |
 | **KEENABLE_API_KEY** | Optional | Keenable works without a key. A key raises the rate limits. |
 | **KEENABLE_SEND_CONTEXT** | Optional | Off unless set to `on`. With Keenable search and `on`, Presenton also sends an objective written by the model from public task context, a random per-run session id and the model id. Unset or any other value sends none of them. |
 | `webrouter` provider | No key | [WebRouter](https://github.com/Nimbleway/webrouter) searches through keyless backends with automatic fallback. When web search is on, it also reads up to three public pages linked in the prompt and adds their text as context. It ignores search-provider keys in the environment. |
@@ -455,6 +457,25 @@ account setup available so an admin can finish configuration in Settings.
 <!-- Brave and Serper search providers and their credentials are hidden until they are tested. -->
 
 All advanced text-provider settings are optional. Use **Reset advanced settings** in Settings or onboarding to remove overrides and inherit application/provider defaults.
+
+#### Context.dev web search
+
+When a model lacks built-in search, you can use [Context.dev Search](https://docs.context.dev/api-reference/web-scraping/search) to supply current sources for a presentation. Enable web search in Settings and select **Context.dev**, or set `WEB_GROUNDING=true` and `WEB_SEARCH_PROVIDER=contextdev`. The default provider stays unchanged.
+
+Presenton sends a search query to Context.dev. If query generation fails, Presenton can use text from the topic and instructions. With `CONTEXT_DEV_READ_LINKS=on`, Presenton also sends eligible URLs to [Scrape](https://docs.context.dev/api-reference/web-scraping/scrape) and uses the returned Markdown as untrusted reference material. Links with credentials, query strings or fragments are skipped. Use public information only.
+
+To try anonymous search from the repository root without generating slides, run
+
+```bash
+cd servers/fastapi
+WEB_SEARCH_PROVIDER=contextdev CONTEXT_DEV_API_KEY='' uv run --locked python - <<'PYTHON'
+import asyncio
+from utils.web_search import search_web
+
+for result in asyncio.run(search_web("presentation accessibility guidelines", max_results=2)):
+    print(result.title, result.url)
+PYTHON
+```
 
 #### Ollama
 

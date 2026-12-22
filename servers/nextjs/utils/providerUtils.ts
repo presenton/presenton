@@ -167,6 +167,7 @@ export const updateLLMConfig = (
     keenable_api_key: "KEENABLE_API_KEY",
     serper_api_key: "SERPER_API_KEY",
     firecrawl_api_key: "FIRECRAWL_API_KEY",
+    context_dev_api_key: "CONTEXT_DEV_API_KEY",
     tinyfish_api_key: "TINYFISH_API_KEY",
     comfyui_url: "COMFYUI_URL",
     comfyui_workflow: "COMFYUI_WORKFLOW",

@@ -101,6 +101,13 @@ export const WEB_SEARCH_PROVIDERS: Record<string, WebSearchProviderOption> = {
     description:
       "Open-source search router that falls back across keyless backends. No API key needed.",
   },
+  contextdev: {
+    value: "contextdev",
+    label: "Context.dev",
+    description: "Search the web for sources without an API key. Add a key for higher limits.",
+    apiKeyField: "CONTEXT_DEV_API_KEY",
+    apiKeyLabel: "Context.dev API key (optional)",
+  },
   tinyfish: {
     value: "tinyfish",
     label: "TinyFish",

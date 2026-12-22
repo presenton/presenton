@@ -317,6 +317,10 @@ def set_firecrawl_api_key_env(value):
     os.environ["FIRECRAWL_API_KEY"] = value
 
 
+def set_context_dev_api_key_env(value):
+    os.environ["CONTEXT_DEV_API_KEY"] = value
+
+
 def set_tinyfish_api_key_env(value):
     os.environ["TINYFISH_API_KEY"] = value
 
