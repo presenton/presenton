@@ -120,3 +120,33 @@ def test_damaged_archive_with_unsupported_zip_header_is_reported_as_damaged(
 
     with pytest.raises(OfficeDocumentError, match="odd.xlsx: the file is damaged"):
         extract_office_document_text(str(path))
+
+
+def test_xlsx_keeps_values_in_their_columns_when_cells_are_empty(tmp_path):
+    path = tmp_path / "sales.xlsx"
+    _write_zip(
+        path,
+        {
+            "xl/worksheets/sheet1.xml": (
+                "<worksheet><sheetData>"
+                '<row r="1">'
+                '<c r="A1" t="inlineStr"><is><t>Region</t></is></c>'
+                '<c r="B1" t="inlineStr"><is><t>Q1</t></is></c>'
+                '<c r="C1" t="inlineStr"><is><t>Q2</t></is></c>'
+                "</row>"
+                # B2 is omitted, as writers do for cells that were never filled.
+                '<row r="2">'
+                '<c r="A2" t="inlineStr"><is><t>North</t></is></c>'
+                '<c r="C2"><v>300</v></c>'
+                "</row>"
+                # A3 and B3 exist (e.g. formatted) but hold no value.
+                '<row r="3"><c r="A3" s="1"/><c r="B3" s="1"/><c r="C3"><v>5</v></c></row>'
+                '<row r="4"><c r="A4" s="1"/></row>'
+                "</sheetData></worksheet>"
+            )
+        },
+    )
+
+    assert extract_office_document_text(str(path)) == (
+        "Region\tQ1\tQ2\nNorth\t\t300\n\t\t5"
+    )
