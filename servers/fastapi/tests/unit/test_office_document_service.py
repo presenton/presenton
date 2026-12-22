@@ -45,6 +45,13 @@ def test_extracts_docx_paragraphs(tmp_path):
     assert extract_office_document_text(str(path)) == "Hello world\nSecond paragraph"
 
 
+def test_extracts_cp1252_csv_preserving_accents(tmp_path):
+    path = tmp_path / "data.csv"
+    path.write_bytes("Presentación,Café\n".encode("cp1252"))
+
+    assert extract_office_document_text(str(path)) == "Presentación,Café\n"
+
+
 def test_rejects_legacy_binary_office_formats(tmp_path):
     path = tmp_path / "legacy.ppt"
     path.write_bytes(b"legacy")
