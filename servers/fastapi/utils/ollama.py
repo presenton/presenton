@@ -10,7 +10,7 @@ from yarl import URL
 
 from constants.supported_ollama_models import SUPPORTED_OLLAMA_MODELS
 from models.ollama_model_status import OllamaModelStatus
-from utils.get_env import get_ollama_url_env
+from utils.get_env import get_ollama_api_key_env, get_ollama_url_env
 
 LOGGER = logging.getLogger(__name__)
 
@@ -78,6 +78,20 @@ def _get_ollama_url(ollama_url: str | None = None) -> str:
     return resolved_url.rstrip("/")
 
 
+def _get_ollama_auth_headers(base_url: str) -> dict:
+    ollama_api_key = (get_ollama_api_key_env() or "").strip()
+    if not ollama_api_key:
+        return {}
+    try:
+        configured_url = _get_ollama_url()
+    except HTTPException:
+        return {}
+    # Never forward the configured secret to an arbitrary URL override.
+    if base_url != configured_url:
+        return {}
+    return {"Authorization": f"Bearer {ollama_api_key}"}
+
+
 def _ollama_unreachable_error(ollama_url: str | None = None) -> HTTPException:
     resolved_ollama_url = _get_ollama_url(ollama_url)
     return HTTPException(
@@ -117,6 +131,7 @@ async def list_available_ollama_models(
             async with session.get(
                 f"{base_url}/api/tags",
                 allow_redirects=False,
+                headers=_get_ollama_auth_headers(base_url),
             ) as response:
                 if 300 <= response.status < 400:
                     raise HTTPException(
@@ -184,6 +199,7 @@ async def pull_ollama_model(
                 f"{base_url}/api/pull",
                 json={"name": model_name, "stream": True, "insecure": False},
                 allow_redirects=False,
+                headers=_get_ollama_auth_headers(base_url),
             ) as response:
                 if 300 <= response.status < 400:
                     detail = "Ollama redirects are not allowed; configure the final API URL"
