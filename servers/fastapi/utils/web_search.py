@@ -20,6 +20,7 @@ from utils.get_env import (
     get_firecrawl_api_key_env,
     get_keenable_api_key_env,
     get_keenable_send_context_env,
+    get_olostep_api_key_env,
     get_searxng_base_url_env,
     get_serper_api_key_env,
     get_tavily_api_key_env,
@@ -199,6 +200,8 @@ async def search_web(
                 results = await _search_webrouter(query, limit)
             elif provider == WebSearchProvider.TINYFISH:
                 results = await _search_tinyfish(session, query, limit)
+            elif provider == WebSearchProvider.OLOSTEP:
+                results = await _search_olostep(session, query, limit)
             else:
                 raise HTTPException(
                     status_code=400,
@@ -494,6 +497,23 @@ async def _search_tinyfish(session: aiohttp.ClientSession, query: str, limit: in
     return [
         WebSearchResult(_clean_text(item.get("title")), str(item.get("url") or ""), _clean_text(item.get("snippet")))
         for item in payload.get("results", [])[:limit]
+        if item.get("title") and item.get("url")
+    ]
+
+
+async def _search_olostep(session: aiohttp.ClientSession, query: str, limit: int) -> list[WebSearchResult]:
+    api_key = _required(get_olostep_api_key_env(), "OLOSTEP_API_KEY")
+    async with session.post(
+        "https://api.olostep.com/v1/searches",
+        json={"query": query, "limit": limit},
+        headers={"Authorization": f"Bearer {api_key}"},
+    ) as response:
+        payload = await _json_response(response)
+    result = payload.get("result")
+    links = result.get("links", []) if isinstance(result, dict) else []
+    return [
+        WebSearchResult(_clean_text(item.get("title")), str(item.get("url") or ""), _clean_text(item.get("description")))
+        for item in links[:limit]
         if item.get("title") and item.get("url")
     ]
 

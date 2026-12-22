@@ -443,6 +443,10 @@ def get_tinyfish_api_key_env():
     return _getenv("TINYFISH_API_KEY")
 
 
+def get_olostep_api_key_env():
+    return _getenv("OLOSTEP_API_KEY")
+
+
 def get_comfyui_url_env():
     return _getenv("COMFYUI_URL")
 
