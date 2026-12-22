@@ -359,6 +359,11 @@ export const getLLMConfigValidationError = (
           return "TinyFish API key is required.";
         }
         break;
+      case "gainflow":
+        if (!isProvided(llmConfig.GAINFLOW_API_KEY)) {
+          return "Gainflow API key is required.";
+        }
+        break;
       case "auto":
         break;
       default:
