@@ -108,6 +108,13 @@ export const WEB_SEARCH_PROVIDERS: Record<string, WebSearchProviderOption> = {
     apiKeyField: "TINYFISH_API_KEY",
     apiKeyLabel: "TinyFish API key",
   },
+  olostep: {
+    value: "olostep",
+    label: "Olostep",
+    description: "Olostep Search API for web search results.",
+    apiKeyField: "OLOSTEP_API_KEY",
+    apiKeyLabel: "Olostep API key",
+  },
   // serper: {
   //   value: "serper",
   //   label: "Serper",

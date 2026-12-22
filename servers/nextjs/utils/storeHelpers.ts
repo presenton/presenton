@@ -359,6 +359,11 @@ export const getLLMConfigValidationError = (
           return "TinyFish API key is required.";
         }
         break;
+      case "olostep":
+        if (!isProvided(llmConfig.OLOSTEP_API_KEY)) {
+          return "Olostep API key is required.";
+        }
+        break;
       case "auto":
         break;
       default:
