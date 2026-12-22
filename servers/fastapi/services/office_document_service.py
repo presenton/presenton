@@ -1,3 +1,4 @@
+import codecs
 import os
 import re
 import zipfile
@@ -66,6 +67,23 @@ def unreadable_document_message(file_path: str) -> str:
         f"Couldn't read {os.path.basename(file_path)}: the file is damaged "
         f"or isn't a valid {label}."
     )
+
+
+def decode_text_bytes(data: bytes) -> str:
+    """Decode an uploaded text file: UTF-16 when it has a BOM, else UTF-8, else
+    Windows ANSI (cp1252), else UTF-8 with replacement characters. Line endings
+    are normalized to ``\n``, as reading in text mode does."""
+    if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        text = data.decode("utf-16", errors="replace")
+    else:
+        try:
+            text = data.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            try:
+                text = data.decode("cp1252")
+            except UnicodeDecodeError:
+                text = data.decode("utf-8", errors="replace")
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
 def _natural_key(value: str) -> list[object]:
@@ -195,8 +213,7 @@ def _extract_odf(archive: zipfile.ZipFile) -> str:
 def extract_office_document_text(file_path: str) -> str:
     extension = Path(file_path).suffix.lower()
     if extension in _TEXT_EXTENSIONS:
-        with open(file_path, "r", encoding="utf-8", errors="replace") as file:
-            return file.read()
+        return decode_text_bytes(Path(file_path).read_bytes())
 
     if extension in _UNSUPPORTED_LEGACY_EXTENSIONS:
         description, modern_extension = _LEGACY_FORMAT_HINTS[extension]
