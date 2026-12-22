@@ -131,6 +131,17 @@ def _extract_shared_strings(archive: zipfile.ZipFile) -> list[str]:
     ]
 
 
+def _column_index(cell_reference: str) -> int | None:
+    """Zero-based column of a cell reference such as "C2"."""
+    match = re.match(r"[A-Z]{1,3}(?=\d)", cell_reference)
+    if not match:
+        return None
+    number = 0
+    for letter in match.group():
+        number = number * 26 + ord(letter) - ord("A") + 1
+    return number - 1
+
+
 def _extract_xlsx(archive: zipfile.ZipFile) -> str:
     shared_strings = _extract_shared_strings(archive)
     sheet_members = sorted(
@@ -149,9 +160,13 @@ def _extract_xlsx(archive: zipfile.ZipFile) -> str:
             if _local_name(row.tag) != "row":
                 continue
             values: list[str] = []
+            column = -1
             for cell in row:
                 if _local_name(cell.tag) != "c":
                     continue
+                # Empty cells may be left out of the file; "r" is optional.
+                referenced = _column_index(cell.attrib.get("r", ""))
+                column = column + 1 if referenced is None else referenced
                 cell_type = cell.attrib.get("t")
                 if cell_type == "inlineStr":
                     value = " ".join(_text_nodes(cell))
@@ -174,6 +189,7 @@ def _extract_xlsx(archive: zipfile.ZipFile) -> str:
                     else:
                         value = raw_value
                 if value:
+                    values.extend([""] * (column - len(values)))
                     values.append(value)
             if values:
                 rows.append("\t".join(values))
