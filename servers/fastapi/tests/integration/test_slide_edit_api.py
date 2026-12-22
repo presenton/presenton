@@ -257,3 +257,48 @@ def test_failed_ai_edit_leaves_saved_slide_unchanged(slide_edit_client):
     assert harness.client.get(url).json()["slides"] == before
     harness.assets.assert_not_awaited()
     harness.memory.assert_not_awaited()
+
+
+def test_get_presentation_slides_returns_compact_ordered_summary(slide_edit_client):
+    harness = slide_edit_client
+    presentation, slide_one = _seed_deck(harness.sessions, template=True)
+    slide_two = SlideModel(
+        id=uuid.uuid4(),
+        presentation=presentation.id,
+        index=1,
+        layout_group="template:qa",
+        layout="title",
+        content={"hero": {"headline": "Second slide"}},
+        speaker_note="Second note",
+        ui=copy.deepcopy(_template_layout()),
+    )
+
+    async def add_second_slide():
+        async with harness.sessions() as session:
+            session.add(slide_two)
+            await session.commit()
+
+    asyncio.run(add_second_slide())
+
+    response = harness.client.get(
+        f"/api/v1/ppt/presentation/{presentation.id}/slides"
+    )
+
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["presentation_id"] == str(presentation.id)
+    assert payload["generation_mode"] == "standard"
+    assert [s["id"] for s in payload["slides"]] == [
+        str(slide_one.id),
+        str(slide_two.id),
+    ]
+    assert [s["index"] for s in payload["slides"]] == [0, 1]
+    assert all("ui" not in s for s in payload["slides"])
+
+
+def test_get_presentation_slides_404s_for_unknown_presentation(slide_edit_client):
+    response = slide_edit_client.client.get(
+        f"/api/v1/ppt/presentation/{uuid.uuid4()}/slides"
+    )
+
+    assert response.status_code == 404

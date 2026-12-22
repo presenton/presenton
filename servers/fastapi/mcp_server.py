@@ -57,12 +57,22 @@ MCP_STANDARD_ROUTE_MAPS = [
         pattern=r"^/api/v1/ppt/presentation/generate/async$",
         mcp_type=MCPType.TOOL,
     ),
+    RouteMap(
+        methods=["POST"],
+        pattern=r"^/api/v1/ppt/slide/edit$",
+        mcp_type=MCPType.TOOL,
+    ),
 ]
 
 MCP_SMART_ROUTE_MAPS = [
     RouteMap(
         methods=["POST"],
         pattern=r"^/api/v2/ppt/presentation/generate/smart/async$",
+        mcp_type=MCPType.TOOL,
+    ),
+    RouteMap(
+        methods=["POST"],
+        pattern=r"^/api/v1/ppt/slide/edit-html$",
         mcp_type=MCPType.TOOL,
     ),
 ]
@@ -96,6 +106,16 @@ MCP_SHARED_ROUTE_MAPS = [
         pattern=r"^/api/v1/async-tasks/status/\{id\}$",
         mcp_type=MCPType.TOOL,
     ),
+    RouteMap(
+        methods=["GET"],
+        pattern=r"^/api/v1/ppt/presentation/\{id\}/slides$",
+        mcp_type=MCPType.TOOL,
+    ),
+    RouteMap(
+        methods=["POST"],
+        pattern=r"^/api/v1/ppt/presentation/\{id\}/export$",
+        mcp_type=MCPType.TOOL,
+    ),
 ]
 
 MCP_TOOL_NAMES = {
@@ -108,6 +128,12 @@ MCP_TOOL_NAMES = {
     "create_template_api_v1_ppt_template_async_post": "start_template_generation",
     "mcp_files_upload": "upload_files",
     "check_async_task_status_api_v1_async_tasks_status__id__get": "get_job_status",
+    "get_presentation_slides": "get_presentation_slides",
+    "edit_slide_api_v1_ppt_slide_edit_post": "edit_slide",
+    "edit_slide_html_api_v1_ppt_slide_edit_html_post": "edit_slide_html",
+    "export_existing_presentation_api_v1_ppt_presentation__id__export_post": (
+        "export_presentation"
+    ),
 }
 
 def get_mcp_route_maps(
@@ -255,6 +281,26 @@ slide_image_urls array.
 
 Smart generation does not accept a Standard template id. Do not call template tools
 unless the user separately asked to create or inspect a Standard/custom template.
+"""
+    slide_edit_tools = {
+        "both": "edit_slide (for Standard decks) or edit_slide_html (for Smart decks)",
+        "standard": "edit_slide",
+        "smart": "edit_slide_html",
+    }[generation_mode]
+    instructions += f"""
+# Single-slide editing and re-export
+
+Use these tools to refine an existing presentation one slide at a time without
+regenerating the entire deck:
+
+1. Call get_presentation_slides with the presentation id to inspect slide indexes
+   (0-based), current slide ids, layouts, speaker notes, and content.
+2. For prompt-based AI edits on one slide, call {slide_edit_tools} with the slide's
+   current id and prompt. Each AI edit assigns a new id to that slide, so use the
+   returned id (or call get_presentation_slides again) before editing the same slide
+   a second time.
+3. After finishing edits, call export_presentation with the presentation id and
+   export_as ("pptx" or "pdf") to generate an updated file URL and edit_path.
 """
     instructions += """
 # Job polling and completion

@@ -1652,3 +1652,46 @@ def test_export_existing_presentation_404s_for_unknown_id():
         )
 
     assert exc_info.value.status_code == 404
+
+
+def test_export_existing_presentation_qualifies_mcp_result_links():
+    presentation_id = uuid.uuid4()
+    presentation = PresentationModel(
+        id=presentation_id,
+        version=PresentationVersion.V2_STANDARD,
+        content="deck",
+        n_slides=1,
+        language="English",
+        layout=_template_layout_payload(),
+        tone="default",
+        verbosity="standard",
+        instructions=None,
+        title="Existing deck",
+    )
+    session = FakeAsyncSession(get_results={presentation_id: presentation})
+    request = FakeRequest()
+    request.headers = {
+        "X-Presenton-MCP-Request": "1",
+        "x-forwarded-host": "slides.example.com",
+        "x-forwarded-proto": "https",
+    }
+
+    with patch.object(
+        presentation_endpoint,
+        "export_presentation",
+        new=_fake_export_presentation,
+    ):
+        response = _run(
+            presentation_endpoint.export_existing_presentation(
+                id=presentation_id,
+                request_http=request,
+                export_as="pptx",
+                sql_session=session,
+            )
+        )
+
+    assert response.path == "https://slides.example.com/tmp/generated/deck.pptx"
+    assert (
+        response.edit_path
+        == f"https://slides.example.com/presentation?id={presentation_id}"
+    )

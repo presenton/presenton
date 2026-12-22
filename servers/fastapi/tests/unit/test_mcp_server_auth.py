@@ -256,7 +256,11 @@ def test_mcp_standard_instructions_define_unambiguous_workflows():
     assert "# Reference file upload" in instructions
     assert "# Custom template generation" in instructions
     assert "# Standard generation" in instructions
+    assert "# Single-slide editing and re-export" in instructions
     assert "# Job polling and completion" in instructions
+    assert "get_presentation_slides" in instructions
+    assert "edit_slide" in instructions
+    assert "export_presentation" in instructions
     assert "OpenWebUI UUID" in instructions
     assert "data-URI prefix" in instructions
     assert (
@@ -272,6 +276,7 @@ def test_mcp_standard_instructions_define_unambiguous_workflows():
     assert "initialize_template" not in instructions
     assert "start_smart_presentation" not in instructions
     assert "generate_smart_presentation" not in instructions
+    assert "edit_slide_html" not in instructions
 
 
 def test_mcp_smart_instructions_only_name_smart_workflow():
@@ -279,13 +284,19 @@ def test_mcp_smart_instructions_only_name_smart_workflow():
 
     assert "# Reference file upload" in instructions
     assert "# Smart generation" in instructions
+    assert "# Single-slide editing and re-export" in instructions
     assert "start_smart_presentation" in instructions
     assert "get_job_status" in instructions
+    assert "get_presentation_slides" in instructions
+    assert "edit_slide_html" in instructions
+    assert "export_presentation" in instructions
     assert "start_standard_presentation" not in instructions
     assert "upload_template_assets" not in instructions
     assert "start_template_generation" not in instructions
     assert "list_templates" not in instructions
     assert "generate_smart_presentation" not in instructions
+    assert "edit_slide(" not in instructions
+    assert "edit_slide " not in instructions
 
 
 def test_mcp_upload_tools_publish_complete_input_and_output_schemas(monkeypatch):
@@ -334,6 +345,10 @@ def test_mcp_upload_tools_publish_complete_input_and_output_schemas(monkeypatch)
                 "start_template_generation",
                 "upload_files",
                 "get_job_status",
+                "get_presentation_slides",
+                "edit_slide",
+                "edit_slide_html",
+                "export_presentation",
             },
         ),
         (
@@ -345,6 +360,9 @@ def test_mcp_upload_tools_publish_complete_input_and_output_schemas(monkeypatch)
                 "start_template_generation",
                 "upload_files",
                 "get_job_status",
+                "get_presentation_slides",
+                "edit_slide",
+                "export_presentation",
             },
         ),
         (
@@ -353,6 +371,9 @@ def test_mcp_upload_tools_publish_complete_input_and_output_schemas(monkeypatch)
                 "start_smart_presentation",
                 "upload_files",
                 "get_job_status",
+                "get_presentation_slides",
+                "edit_slide_html",
+                "export_presentation",
             },
         ),
         (
@@ -365,6 +386,10 @@ def test_mcp_upload_tools_publish_complete_input_and_output_schemas(monkeypatch)
                 "start_template_generation",
                 "upload_files",
                 "get_job_status",
+                "get_presentation_slides",
+                "edit_slide",
+                "edit_slide_html",
+                "export_presentation",
             },
         ),
     ],
@@ -380,3 +405,42 @@ def test_mcp_tools_follow_presentation_generation_mode(
             return {tool.name for tool in await server.list_tools()}
 
     assert asyncio.run(list_tool_names()) == expected_tools
+
+
+def test_mcp_slide_editing_tools_publish_complete_schemas(monkeypatch):
+    monkeypatch.setenv("PRESENTATION_GENERATION_MODE", "both")
+    target_tools = {
+        "get_presentation_slides",
+        "edit_slide",
+        "edit_slide_html",
+        "export_presentation",
+    }
+
+    async def get_tools():
+        async with httpx.AsyncClient(base_url="http://127.0.0.1:8000") as client:
+            server = mcp_server.create_mcp_server(client)
+            return {
+                tool.name: tool
+                for tool in await server.list_tools()
+                if tool.name in target_tools
+            }
+
+    tools = asyncio.run(get_tools())
+
+    assert set(tools) == target_tools
+    for tool in tools.values():
+        assert tool.parameters["type"] == "object"
+        assert tool.parameters["required"]
+        assert tool.output_schema["type"] == "object"
+        assert tool.output_schema["required"]
+
+    assert set(tools["get_presentation_slides"].output_schema["required"]) == {
+        "presentation_id",
+        "n_slides",
+        "slides",
+    }
+    assert set(tools["export_presentation"].output_schema["required"]) == {
+        "presentation_id",
+        "path",
+        "edit_path",
+    }
