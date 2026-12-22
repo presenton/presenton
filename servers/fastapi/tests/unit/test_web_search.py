@@ -745,6 +745,143 @@ def test_tinyfish_search_requires_api_key(monkeypatch):
         asyncio.run(web_search._search_tinyfish(FakeSession(), "presentation ai", 3))
 
 
+def test_explicit_gainflow_search_is_supported(monkeypatch):
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", WebSearchProvider.GAINFLOW.value)
+
+    assert web_search.resolve_external_web_search_provider() == WebSearchProvider.GAINFLOW
+    assert web_search.should_expose_external_web_search_tool() is True
+
+
+def _gainflow_session(captured, status, payload):
+    class FakeResponse:
+        def __init__(self):
+            self.status = status
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return None
+
+        async def json(self, content_type=None):
+            return payload
+
+        async def text(self):
+            return str(payload)
+
+    class FakeSession:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return None
+
+        def post(self, url, json, headers):
+            captured.update(url=url, json=json, headers=headers)
+            return FakeResponse()
+
+    return FakeSession()
+
+
+def test_gainflow_search_posts_query_and_maps_results(monkeypatch):
+    captured = {}
+    payload = {
+        "data": {
+            "query": "presentation ai",
+            "results": [
+                {
+                    "position": 1,
+                    "title": "Presenton",
+                    "url": "https://example.com/presenton",
+                    "snippet": "Open-source\nAI presentations.",
+                    "published_at": "2026-12-01",
+                    "domain": "example.com",
+                },
+                {
+                    "position": 2,
+                    "title": "Missing URL",
+                    "snippet": "Skipped.",
+                },
+                {
+                    "position": 3,
+                    "title": "Docs",
+                    "url": "https://example.com/docs",
+                },
+                {
+                    "position": 4,
+                    "title": "Over limit",
+                    "url": "https://example.com/over-limit",
+                    "snippet": "Dropped by the limit.",
+                },
+            ],
+        },
+        "meta": {"request_id": "req_test", "credits_used": 2},
+    }
+    session = _gainflow_session(captured, 200, payload)
+
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", WebSearchProvider.GAINFLOW.value)
+    monkeypatch.setenv("GAINFLOW_API_KEY", "test-gainflow-key")
+    monkeypatch.setattr(
+        web_search.aiohttp,
+        "ClientSession",
+        lambda **_kwargs: session,
+    )
+
+    results = asyncio.run(web_search.search_web("presentation ai", max_results=3))
+
+    assert captured == {
+        "url": "https://api.gainflow.ai/v1/search",
+        "json": {"query": "presentation ai", "limit": 3, "max_snippet_chars": 600},
+        "headers": {"Authorization": "Bearer test-gainflow-key"},
+    }
+    assert results == [
+        web_search.WebSearchResult(
+            title="Presenton",
+            url="https://example.com/presenton",
+            snippet="Open-source AI presentations.",
+        ),
+        web_search.WebSearchResult(
+            title="Docs",
+            url="https://example.com/docs",
+            snippet="",
+        ),
+    ]
+
+
+def test_gainflow_search_tolerates_a_body_without_results(monkeypatch):
+    monkeypatch.setenv("GAINFLOW_API_KEY", "test-gainflow-key")
+
+    for payload in ({}, {"data": None}, {"data": {"query": "q"}}):
+        session = _gainflow_session({}, 200, payload)
+        assert asyncio.run(web_search._search_gainflow(session, "q", 3)) == []
+
+
+def test_gainflow_search_raises_on_api_error(monkeypatch):
+    monkeypatch.setenv("GAINFLOW_API_KEY", "bad-key")
+    session = _gainflow_session(
+        {},
+        401,
+        {"title": "Unauthorized", "status": 401, "code": "UNAUTHORIZED"},
+    )
+
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(web_search._search_gainflow(session, "presentation ai", 3))
+
+    assert error.value.status_code == 401
+    assert "UNAUTHORIZED" in error.value.detail
+
+
+def test_gainflow_search_requires_api_key(monkeypatch):
+    monkeypatch.delenv("GAINFLOW_API_KEY", raising=False)
+
+    class FakeSession:
+        def post(self, *_args, **_kwargs):
+            raise AssertionError("request should not be sent without an API key")
+
+    with pytest.raises(HTTPException, match="GAINFLOW_API_KEY is not configured"):
+        asyncio.run(web_search._search_gainflow(FakeSession(), "presentation ai", 3))
+
+
 def test_find_linked_urls_dedupes_trims_and_limits():
     content = (
         "Summarize https://example.com/a, then https://example.com/a again. "

@@ -55,6 +55,7 @@ const WEB_SEARCH_PROVIDER_OPTIONS = [
     WEB_SEARCH_PROVIDERS.brave,
     WEB_SEARCH_PROVIDERS.firecrawl,
     WEB_SEARCH_PROVIDERS.tinyfish,
+    WEB_SEARCH_PROVIDERS.gainflow,
 ];
 
 const PresentonMode = ({
