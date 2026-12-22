@@ -108,6 +108,11 @@ def is_disable_auth_enabled():
     return _is_truthy(get_disable_auth_env())
 
 
+def is_private_webhooks_allowed():
+    """Let every user's webhooks reach the server's own network."""
+    return _is_truthy(_getenv("ALLOW_PRIVATE_WEBHOOKS"))
+
+
 def is_presenton_electron_desktop():
     """True when running inside the Presenton Electron desktop app."""
     return _is_truthy(_getenv("PRESENTON_ELECTRON"))

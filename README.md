@@ -586,6 +586,12 @@ Usernames must contain at least 3 characters, and new passwords must contain at 
 | **AUTH_OVERRIDE_FROM_ENV**=[true/false] | Replace the primary administrator's credentials from the environment on the next startup. Use this for a deployment-managed credential rotation. |
 | **RESET_AUTH**=[true/false] | Recover access to the existing primary administrator without replacing the account or its data. |
 
+##### Webhooks to internal addresses
+
+Webhooks created by an administrator can call any address, including services on your
+own network. Webhooks created by other users can only call public addresses. Set
+**ALLOW_PRIVATE_WEBHOOKS**=true to let every user call internal addresses.
+
 ##### Presenton Cloud provider
 
 Presenton Cloud is an optional, installation-wide generation provider. It is not an
