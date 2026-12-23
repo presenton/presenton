@@ -4,6 +4,7 @@ from datetime import datetime
 import logging
 from typing import Optional
 
+from fastapi import HTTPException
 from llmai.shared import (
     JSONSchemaResponse,
     Message,
@@ -404,6 +405,7 @@ async def generate_ppt_outline(
             strict=False,
         )
         emitted_content = False
+        finish_reason: Optional[str] = None
         async for event in stream_generate_events(
             client,
             disconnect_checker=disconnect_checker,
@@ -426,6 +428,11 @@ async def generate_ppt_outline(
                 stream=True,
             ),
         ):
+            if (
+                isinstance(event, ResponseStreamCompletionChunk)
+                or getattr(event, "type", None) == "completion"
+            ):
+                finish_reason = getattr(event, "finish_reason", None)
             if getattr(event, "type", None) == "content":
                 chunk = getattr(event, "chunk", None)
                 if chunk:
@@ -437,5 +444,92 @@ async def generate_ppt_outline(
                 final_content = serialize_structured_content(event.content)
                 if final_content:
                     yield final_content
+        if finish_reason in {"length", "max_tokens"}:
+            # A truncated response is not a usable outline, even when HTTP 200
+            # was returned and the stream ended normally.
+            yield HTTPException(
+                status_code=422,
+                detail=(
+                    "The model reached its output-token limit before completing the "
+                    "presentation outline. Increase Max output tokens in Advanced "
+                    "text-provider settings or reduce the slide count/reasoning effort."
+                ),
+            )
     except Exception as e:
         yield handle_llm_client_exceptions(e)
+
+
+OUTLINE_REFORMAT_SYSTEM_PROMPT = """Convert the supplied presentation outline text into the required JSON schema.
+Rules:
+- Only restructure the existing content into the schema.
+- Do not add, remove, rewrite, translate, summarize, or reorder the slide content.
+- Do not change facts, numbers, names, or the language.
+- Keep the number of slides and each slide's Markdown exactly as supplied, including headings, lists, tables, and line breaks.
+- Return JSON only."""
+
+
+async def reformat_outline_response(
+    outline_text: str,
+    n_slides: Optional[int] = None,
+    disconnect_checker: Optional[DisconnectChecker] = None,
+) -> Optional[str]:
+    """Run at most one format-fix call that only restructures existing content.
+
+    Returns the raw response text so the caller can parse and validate it the
+    same way as a normal outline response. Returns ``None`` when the call fails
+    or produces no text.
+    """
+    if not (outline_text or "").strip():
+        return None
+
+    response_model = (
+        get_presentation_outline_model_with_n_slides(n_slides)
+        if n_slides is not None
+        else PresentationOutlineModel
+    )
+    user_content = (
+        f"Number of slides: {n_slides}\n\nOutline text:\n{outline_text}"
+        if n_slides is not None
+        else f"Outline text:\n{outline_text}"
+    )
+
+    try:
+        resolved, *_ = await asyncio.to_thread(_resolve_outline_request, False)
+        client, model = resolved.client, resolved.model
+        outline_schema = prepare_schema_for_validation(
+            response_model.model_json_schema(),
+            strict=False,
+        )
+        response_format = JSONSchemaResponse(
+            name="response",
+            json_schema=outline_schema,
+            strict=False,
+        )
+        parts: list[str] = []
+        async for event in stream_generate_events(
+            client,
+            disconnect_checker=disconnect_checker,
+            **get_generate_kwargs(
+                client=client,
+                model=model,
+                messages=[
+                    SystemMessage(content=OUTLINE_REFORMAT_SYSTEM_PROMPT),
+                    UserMessage(content=user_content),
+                ],
+                response_format=response_format,
+                stream=True,
+            ),
+        ):
+            if getattr(event, "type", None) == "content":
+                chunk = getattr(event, "chunk", None)
+                if isinstance(chunk, str):
+                    parts.append(chunk)
+            elif isinstance(event, ResponseStreamCompletionChunk) and not parts:
+                final_content = serialize_structured_content(event.content)
+                if final_content:
+                    parts.append(final_content)
+        text = "".join(parts).strip()
+        return text or None
+    except Exception:
+        LOGGER.warning("Outline format-fix retry failed", exc_info=True)
+        return None
