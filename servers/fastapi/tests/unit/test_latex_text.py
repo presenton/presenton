@@ -1,3 +1,5 @@
+import pytest
+
 from utils.latex_text import (
     parse_latex_tags,
     replace_text_runs,
@@ -50,6 +52,42 @@ def test_text_runs_to_tagged_text_round_trips():
 
     assert tagged == r"Result: <latex>x^2</latex>."
     assert parse_latex_tags(tagged) == runs
+
+
+@pytest.mark.parametrize(
+    "latex",
+    [
+        "x<y",
+        "0<x<1",
+        "a&b",
+        r"\begin{matrix}a&b\\c&d\end{matrix}",
+    ],
+)
+def test_parse_latex_tags_keeps_literal_operators(latex):
+    assert parse_latex_tags(f"If <latex>{latex}</latex>.") == [
+        {"text": "If "},
+        {"type": "latex", "latex": latex},
+        {"text": "."},
+    ]
+
+
+def test_parse_latex_tags_keeps_literal_operators_in_surrounding_text():
+    assert parse_latex_tags("For x<y in R&D, <latex>z</latex>") == [
+        {"text": "For x<y in R&D, "},
+        {"type": "latex", "latex": "z"},
+    ]
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "<latex>a<latex>b</latex></latex>",
+        "a</latex>",
+        "<latex> </latex>",
+    ],
+)
+def test_parse_latex_tags_rejects_invalid_tags(value):
+    assert parse_latex_tags(value) is None
 
 
 def test_malformed_latex_tag_is_kept_as_plain_text():
