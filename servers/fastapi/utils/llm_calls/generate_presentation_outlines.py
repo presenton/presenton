@@ -1,7 +1,9 @@
 import asyncio
 from dataclasses import dataclass
 from datetime import datetime
+import json
 import logging
+import time
 from typing import Optional
 
 from fastapi import HTTPException
@@ -26,8 +28,15 @@ from services.configured_llm import resolve_configured_llm
 from utils.llm_utils import (
     DisconnectChecker,
     get_generate_kwargs,
+    message_content_to_text,
     serialize_structured_content,
     stream_generate_events,
+)
+from utils.outline_debug import (
+    is_outline_debug_enabled,
+    is_outline_raw_debug_enabled,
+    log_outline_debug,
+    log_outline_raw,
 )
 from utils.schema_utils import prepare_schema_for_validation
 from utils.web_search import (
@@ -54,6 +63,70 @@ DIRECT_CONTENT_VOICE_RULES = """Content voice rules:
 @dataclass(frozen=True)
 class OutlineGenerationStatus:
     message: str
+
+
+# OpenAI-compatible proxies configured through the Custom provider often accept
+# Chat Completions but ignore or reject ``response_format`` JSON Schema. For
+# that provider only, ask for the outline JSON in the prompt and omit
+# ``response_format``; every other provider keeps its existing structured
+# output request.
+PROMPT_JSON_OUTLINE_PROVIDERS = {"custom"}
+
+PROMPT_JSON_OUTLINE_INSTRUCTION = (
+    "\n\nOutput format:\n"
+    "Return a single JSON object only, with no Markdown code fences and no commentary.\n"
+    'The JSON object must match: {"slides": [{"content": "..."}]}\n'
+    "Each slide content is the Markdown slide outline described above, starting "
+    "with a ## title line.\n"
+    "The slides array must contain exactly the requested number of slides."
+)
+
+OUTLINE_REFORMAT_JSON_INSTRUCTION = (
+    "\n\nOutput format:\n"
+    "Return a single JSON object only, with no Markdown code fences and no commentary.\n"
+    'The JSON object must match: {"slides": [{"content": "..."}]}\n'
+    "Put each supplied slide's Markdown into the content field."
+)
+
+
+def _provider_from_client(client) -> str:
+    environment = getattr(client, "_presenton_environment", None)
+    if environment is not None:
+        try:
+            value = environment.get("LLM")
+        except Exception:
+            value = None
+        if value:
+            return str(value).strip().lower()
+    return ""
+
+
+def _uses_prompt_based_outline_json(client) -> bool:
+    return _provider_from_client(client) in PROMPT_JSON_OUTLINE_PROVIDERS
+
+
+def _is_json_decode_failure(error: BaseException) -> bool:
+    """Detect llmai's final-content ``json.loads`` failure on non-JSON output."""
+    pending: list[BaseException] = [error]
+    seen: set[int] = set()
+    while pending:
+        item = pending.pop(0)
+        if id(item) in seen:
+            continue
+        seen.add(id(item))
+        if isinstance(item, json.JSONDecodeError):
+            return True
+        for attribute in ("cause", "__cause__", "__context__"):
+            cause = getattr(item, attribute, None)
+            if isinstance(cause, BaseException):
+                pending.append(cause)
+    return False
+
+
+def _request_base_url(resolved) -> Optional[str]:
+    config = getattr(resolved, "client_config", None)
+    base_url = getattr(config, "base_url", None)
+    return base_url if isinstance(base_url, str) and base_url else None
 
 
 def _resolve_outline_request(web_search: bool):
@@ -88,6 +161,7 @@ def get_system_prompt(
     verbosity: Optional[str] = None,
     include_title_slide: bool = True,
     include_table_of_contents: bool = False,
+    require_json_output: bool = False,
 ):
     verbosity_instruction = (
         "Slide content should be around 20 words but detailed enough to generate a good slide."
@@ -191,6 +265,9 @@ def get_system_prompt(
         "Prefer recent and authoritative sources, reconcile conflicting claims, and do not invent citations.\n"
     )
 
+    if require_json_output:
+        system = f"{system}{PROMPT_JSON_OUTLINE_INSTRUCTION}"
+
     return system
 
 
@@ -252,6 +329,7 @@ def get_messages(
     instructions: Optional[str] = None,
     include_title_slide: bool = True,
     include_table_of_contents: bool = False,
+    require_json_output: bool = False,
 ) -> list[Message]:
     return [
         SystemMessage(
@@ -259,6 +337,7 @@ def get_messages(
                 verbosity,
                 include_title_slide,
                 include_table_of_contents,
+                require_json_output,
             ),
         ),
         UserMessage(
@@ -300,6 +379,19 @@ async def generate_ppt_outline(
         _resolve_outline_request, web_search
     )
     client, model = resolved.client, resolved.model
+    provider_name = _provider_from_client(client) or "unknown"
+    use_prompt_json = _uses_prompt_based_outline_json(client)
+    log_outline_debug(
+        LOGGER,
+        "outline_request",
+        mode="standard",
+        provider=provider_name,
+        model=model,
+        base_url=_request_base_url(resolved),
+        prompt_json=use_prompt_json,
+        web_search=web_search,
+        n_slides=n_slides,
+    )
     use_search_tool = web_search and route_mode == "native"
     use_external_search = web_search and route_mode == "external"
     actual_provider_name = (
@@ -399,34 +491,64 @@ async def generate_ppt_outline(
             response_model.model_json_schema(),
             strict=False,
         )
-        response_format = JSONSchemaResponse(
-            name="response",
-            json_schema=outline_schema,
-            strict=False,
+        response_format = (
+            None
+            if use_prompt_json
+            else JSONSchemaResponse(
+                name="response",
+                json_schema=outline_schema,
+                strict=False,
+            )
         )
+        messages = get_messages(
+            content,
+            n_slides,
+            language,
+            additional_context,
+            tone,
+            verbosity,
+            instructions,
+            include_title_slide,
+            include_table_of_contents,
+            require_json_output=use_prompt_json,
+        )
+        generate_kwargs = get_generate_kwargs(
+            client=client,
+            model=model,
+            messages=messages,
+            response_format=response_format,
+            tools=([WebSearchTool()] if use_search_tool else None),
+            stream=True,
+        )
+        log_outline_debug(
+            LOGGER,
+            "outline_request_params",
+            request_param_names=sorted(generate_kwargs.keys()),
+            response_format=(
+                type(response_format).__name__ if response_format is not None else "none"
+            ),
+            stream=True,
+            max_tokens=generate_kwargs.get("max_tokens"),
+        )
+        if is_outline_raw_debug_enabled() and messages:
+            log_outline_raw(
+                LOGGER,
+                "prompt",
+                "\n\n".join(
+                    message_content_to_text(getattr(message, "content", None)) or ""
+                    for message in messages
+                ),
+            )
         emitted_content = False
+        emitted_length = 0
         finish_reason: Optional[str] = None
+        response_parts: list[str] = []
+        capture_raw = is_outline_raw_debug_enabled()
+        started_at = time.perf_counter()
         async for event in stream_generate_events(
             client,
             disconnect_checker=disconnect_checker,
-            **get_generate_kwargs(
-                client=client,
-                model=model,
-                messages=get_messages(
-                    content,
-                    n_slides,
-                    language,
-                    additional_context,
-                    tone,
-                    verbosity,
-                    instructions,
-                    include_title_slide,
-                    include_table_of_contents,
-                ),
-                response_format=response_format,
-                tools=([WebSearchTool()] if use_search_tool else None),
-                stream=True,
-            ),
+            **generate_kwargs,
         ):
             if (
                 isinstance(event, ResponseStreamCompletionChunk)
@@ -437,13 +559,31 @@ async def generate_ppt_outline(
                 chunk = getattr(event, "chunk", None)
                 if chunk:
                     emitted_content = True
+                    emitted_length += len(chunk)
+                    if capture_raw:
+                        response_parts.append(chunk)
                     yield chunk
             elif (
                 isinstance(event, ResponseStreamCompletionChunk) and not emitted_content
             ):
                 final_content = serialize_structured_content(event.content)
                 if final_content:
+                    emitted_content = True
+                    emitted_length += len(final_content)
+                    if capture_raw:
+                        response_parts.append(final_content)
                     yield final_content
+        log_outline_debug(
+            LOGGER,
+            "outline_stream_complete",
+            provider=provider_name,
+            model=model,
+            finish_reason=finish_reason,
+            response_chars=emitted_length,
+            elapsed_seconds=round(time.perf_counter() - started_at, 3),
+        )
+        if capture_raw and response_parts:
+            log_outline_raw(LOGGER, "response", "".join(response_parts))
         if finish_reason in {"length", "max_tokens"}:
             # A truncated response is not a usable outline, even when HTTP 200
             # was returned and the stream ended normally.
@@ -456,7 +596,51 @@ async def generate_ppt_outline(
                 ),
             )
     except Exception as e:
-        yield handle_llm_client_exceptions(e)
+        if emitted_content and _is_json_decode_failure(e):
+            # llmai validates structured responses with json.loads() after the
+            # stream finishes. A provider that ignores response_format can
+            # still return a usable Markdown/fenced-JSON outline; let the
+            # Standard-mode parser recover it instead of failing the stream.
+            log_outline_debug(
+                LOGGER,
+                "outline_non_json_fallback",
+                provider=provider_name,
+                model=model,
+                finish_reason=finish_reason,
+                response_chars=emitted_length,
+                exception_type=type(e).__name__,
+            )
+            safe_log(
+                LOGGER,
+                logging.WARNING,
+                "Outline provider returned non-JSON structured response "
+                "(provider=%s model=%s chars=%s); falling back to outline parser",
+                provider_name,
+                model,
+                emitted_length,
+            )
+        else:
+            log_outline_debug(
+                LOGGER,
+                "outline_stream_error",
+                provider=provider_name,
+                model=model,
+                finish_reason=finish_reason,
+                response_chars=emitted_length,
+                exception_type=type(e).__name__,
+                exception_message=str(e),
+            )
+            if is_outline_debug_enabled():
+                safe_log(
+                    LOGGER,
+                    logging.ERROR,
+                    "Outline stream failed (provider=%s model=%s exception=%s)",
+                    provider_name,
+                    model,
+                    type(e).__name__,
+                    exc_info=True,
+                )
+            yield handle_llm_client_exceptions(e)
 
 
 OUTLINE_REFORMAT_SYSTEM_PROMPT = """Convert the supplied presentation outline text into the required JSON schema.
@@ -496,14 +680,35 @@ async def reformat_outline_response(
     try:
         resolved, *_ = await asyncio.to_thread(_resolve_outline_request, False)
         client, model = resolved.client, resolved.model
+        provider_name = _provider_from_client(client) or "unknown"
+        use_prompt_json = _uses_prompt_based_outline_json(client)
         outline_schema = prepare_schema_for_validation(
             response_model.model_json_schema(),
             strict=False,
         )
-        response_format = JSONSchemaResponse(
-            name="response",
-            json_schema=outline_schema,
-            strict=False,
+        response_format = (
+            None
+            if use_prompt_json
+            else JSONSchemaResponse(
+                name="response",
+                json_schema=outline_schema,
+                strict=False,
+            )
+        )
+        system_prompt = (
+            f"{OUTLINE_REFORMAT_SYSTEM_PROMPT}{OUTLINE_REFORMAT_JSON_INSTRUCTION}"
+            if use_prompt_json
+            else OUTLINE_REFORMAT_SYSTEM_PROMPT
+        )
+        log_outline_debug(
+            LOGGER,
+            "outline_reformat_request",
+            provider=provider_name,
+            model=model,
+            prompt_json=use_prompt_json,
+            response_format=(
+                type(response_format).__name__ if response_format is not None else "none"
+            ),
         )
         parts: list[str] = []
         async for event in stream_generate_events(
@@ -513,7 +718,7 @@ async def reformat_outline_response(
                 client=client,
                 model=model,
                 messages=[
-                    SystemMessage(content=OUTLINE_REFORMAT_SYSTEM_PROMPT),
+                    SystemMessage(content=system_prompt),
                     UserMessage(content=user_content),
                 ],
                 response_format=response_format,
@@ -529,7 +734,22 @@ async def reformat_outline_response(
                 if final_content:
                     parts.append(final_content)
         text = "".join(parts).strip()
+        log_outline_debug(
+            LOGGER,
+            "outline_reformat_complete",
+            provider=provider_name,
+            model=model,
+            response_chars=len(text),
+        )
+        if is_outline_raw_debug_enabled() and text:
+            log_outline_raw(LOGGER, "reformat_response", text)
         return text or None
-    except Exception:
+    except Exception as exc:
+        log_outline_debug(
+            LOGGER,
+            "outline_reformat_error",
+            exception_type=type(exc).__name__,
+            exception_message=str(exc),
+        )
         LOGGER.warning("Outline format-fix retry failed", exc_info=True)
         return None

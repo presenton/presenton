@@ -26,6 +26,7 @@ from utils.outline_utils import (
     get_no_of_outlines_to_generate_for_n_slides,
     get_presentation_title_from_presentation_outline,
 )
+from utils.outline_debug import log_outline_debug, log_outline_raw
 from utils.outline_parsing import OutlineParseError, parse_presentation_outline
 from utils.llm_calls.generate_presentation_outlines import (
     OutlineGenerationStatus,
@@ -203,12 +204,35 @@ async def stream_outlines(
 
             presentation_outlines_text += chunk
 
+        log_outline_debug(
+            LOGGER,
+            "outline_stream_finished",
+            presentation_id=str(presentation.id),
+            response_chars=len(presentation_outlines_text),
+        )
+        log_outline_raw(LOGGER, "outline_response_text", presentation_outlines_text)
+
         try:
             presentation_outlines = parse_presentation_outline(
                 presentation_outlines_text,
                 max_slides=MAX_NUMBER_OF_SLIDES,
             )
-        except OutlineParseError:
+            log_outline_debug(
+                LOGGER,
+                "outline_parse_result",
+                presentation_id=str(presentation.id),
+                slides=len(presentation_outlines.slides),
+            )
+        except OutlineParseError as exc:
+            log_outline_debug(
+                LOGGER,
+                "outline_parse_failed",
+                presentation_id=str(presentation.id),
+                error=str(exc),
+                cause_type=(
+                    type(exc.__cause__).__name__ if exc.__cause__ is not None else None
+                ),
+            )
             LOGGER.info(
                 "Outline response was not usable JSON or Markdown; attempting one "
                 "format-fix retry: presentation_id=%s",
@@ -220,16 +244,42 @@ async def stream_outlines(
                 n_slides=n_slides_to_generate,
                 disconnect_checker=request.is_disconnected,
             )
+            log_outline_debug(
+                LOGGER,
+                "outline_reformat_result",
+                presentation_id=str(presentation.id),
+                response_chars=len(reformatted_text or ""),
+            )
             if reformatted_text:
+                log_outline_raw(LOGGER, "outline_reformat_text", reformatted_text)
                 try:
                     presentation_outlines = parse_presentation_outline(
                         reformatted_text,
                         max_slides=MAX_NUMBER_OF_SLIDES,
                     )
+                    log_outline_debug(
+                        LOGGER,
+                        "outline_parse_result",
+                        presentation_id=str(presentation.id),
+                        slides=len(presentation_outlines.slides),
+                        source="reformat_retry",
+                    )
                 except OutlineParseError:
+                    log_outline_debug(
+                        LOGGER,
+                        "outline_parse_failed",
+                        presentation_id=str(presentation.id),
+                        source="reformat_retry",
+                    )
                     presentation_outlines = None
 
         if presentation_outlines is None:
+            log_outline_debug(
+                LOGGER,
+                "outline_error",
+                presentation_id=str(presentation.id),
+                code="provider_invalid_response",
+            )
             yield SSEErrorResponse(
                 detail="The AI returned invalid presentation outlines. Please try again.",
                 code="provider_invalid_response",
