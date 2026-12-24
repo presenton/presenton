@@ -14,7 +14,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE_NAME: ghcr.io/presenton/presenton
+  # Fork: publish to the repository owner's GHCR namespace. Upstream hard-coded
+  # ghcr.io/presenton/presenton, which a fork's GITHUB_TOKEN cannot push to.
+  IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/presenton
   MOVING_TAG: dev
 
 jobs:
