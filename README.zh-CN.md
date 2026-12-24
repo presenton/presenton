@@ -25,7 +25,8 @@
 # 开源 AI 演示文稿生成器与 API（Gamma、Canva、Beautiful AI、Decktopus、Presentations AI 的开源替代）
 
 > **本仓库是 [presenton/presenton](https://github.com/presenton/presenton) 的 fork**：在官方 `0.9.13-beta` 基础上提供 **简体中文界面**，并补充了 Windows 桌面安装包的构建与打包支持。
-> 最新 Windows 预览版安装包：[`v0.9.13-beta-zh-win`](https://github.com/mamamii/presenton/releases/tag/v0.9.13-beta-zh-win)
+> Windows 预览版安装包：[`v0.9.13-beta-zh-win`](https://github.com/mamamii/presenton/releases/tag/v0.9.13-beta-zh-win) · Docker 镜像：`ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win`
+> 本版本为非官方社区维护版本，与原项目开发团队无隶属关系，详见文末[免责声明](#免责声明)。
 
 ---
 
@@ -75,6 +76,49 @@ PRESENTON_ELECTRON_DIST="<本地 electron-v42.x-win32-x64.zip>" node build.js
 产物位于 `electron/dist/`：`Presenton-0.9.13-beta.exe`（NSIS 安装包）、`Presenton-0.9.13-beta.appx`（未签名，仅供 Store 提交）、`latest.yml` 与 `.blockmap`（自动更新元数据）。
 
 > ⚠️ 安装包未做代码签名，Windows SmartScreen 会提示「未知发布者」，请选择「更多信息 → 仍要运行」。
+
+### Docker 镜像（简体中文版）
+
+上游 `.github/workflows/docker-release.yml` 把镜像名写死为 `ghcr.io/presenton/presenton`，fork 的 `GITHUB_TOKEN` 无法推送到官方命名空间（首次发布 `v0.9.13-beta-zh-win` 时该 workflow 正是在「Build and push multi-architecture image」这一步失败）。本轮改为跟随仓库所有者：`IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/presenton`，镜像标签沿用 release 标签名。
+
+| 项 | 值 |
+| --- | --- |
+| 镜像地址 | `ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win` |
+| 构建来源 | 发布 release 时由 `.github/workflows/docker-release.yml` 构建并推送（`linux/amd64` + `linux/arm64`） |
+| 手动触发 | Actions → **Docker Release** → Run workflow，产出 `ghcr.io/mamamii/presenton:dev` |
+| 本地构建 | 见下方命令，无需任何 registry |
+
+直接拉取运行：
+
+```bash
+docker run -it --name presenton -p 5001:80 \
+  -v "./app_data:/app_data" \
+  ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win
+```
+
+> 首次由 Actions 推送到 GHCR 的包默认是**私有**的。需要在 GitHub → 仓库 → Packages → `presenton` → Package settings 里改为 **Public**，否则别人 `docker pull` 会收到 `401 Unauthorized`。若暂时保持私有，请先执行 `docker login ghcr.io`。
+
+本地自行构建（不需要 ghcr）：
+
+```bash
+git checkout feat/zh-cn-locale   # 含简体中文语言包
+docker build -t presenton-zh:0.9.13-beta .
+docker run -it --name presenton -p 5001:80 -v "./app_data:/app_data" presenton-zh:0.9.13-beta
+```
+
+自行推送到 GHCR（需要带 `write:packages` 权限的 PAT）：
+
+```bash
+echo "$GITHUB_TOKEN" | docker login ghcr.io -u <你的 GitHub 用户名> --password-stdin
+docker buildx build --platform linux/amd64,linux/arm64 \
+  -t ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win --push .
+```
+
+说明：
+
+- 用 `docker compose up production` 时默认走 `docker-compose.yml` 里的 `build:`，在 `feat/zh-cn-locale` 分支上检出即为中文版；想用现成镜像，把 `build:` 段换成 `image: ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win`。
+- Web/Docker 下无需额外配置：next-intl 按 `Accept-Language` 协商语言，中文浏览器自动进入中文界面；`NEXT_LOCALE=zh` 的 Cookie 种子只在桌面端首次启动时写入。
+- 本文件中的 18 处 `docker run` 示例均已指向 `ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win`；英文 `README.md` 保持上游原文未改。
 
 ### 已知问题
 
@@ -375,10 +419,10 @@ Presenton 让你完全掌控自己的 AI 演示工作流：自选模型、自定
 
 - 启动 Presenton
   Linux/MacOS（Bash/Zsh）：
-  <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+  <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -v "./app_data:/app_data" ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win</code></pre>
 
   Windows（PowerShell）：
-  <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -v "${PWD}\app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+  <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -v "${PWD}\app_data:/app_data" ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win</code></pre>
 
 - 打开 Presenton
   <p>
@@ -606,7 +650,7 @@ docker run -it --name presenton \
   -e AUTH_USERNAME=admin \
   -e AUTH_PASSWORD=change-this-password \
   -v "./app_data:/app_data" \
-  ghcr.io/presenton/presenton:latest
+  ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win
 ```
 
 用户名至少 3 个字符，新密码至少 8 个字符。升级后，原有的 6～7 位密码仍然有效。
@@ -645,7 +689,7 @@ docker run -it --name presenton \
   -e AUTH_PASSWORD=new-secure-password \
   -e AUTH_OVERRIDE_FROM_ENV=true \
   -v "./app_data:/app_data" \
-  ghcr.io/presenton/presenton:latest
+  ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win
 ```
 
 账号恢复使用同样的命令，把 `AUTH_OVERRIDE_FROM_ENV=true` 换成 `RESET_AUTH=true`。两种操作都会保留管理员的用户 ID 及其归属数据，并使现有浏览器会话与 API Key 失效。启动成功后请移除这个一次性开关。
@@ -708,50 +752,50 @@ Presenton 在 `/mcp` 暴露一个与客户端无关的 MCP 2025-11-25 Streamable
 变量与 compose 相同；直接使用 `docker run` 时用 `-e` 代替 `.env`。
 
 - 使用 OpenAI
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="openai" -e OPENAI_API_KEY="******" -e IMAGE_PROVIDER="gpt-image-2.5-flare" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="openai" -e OPENAI_API_KEY="******" -e IMAGE_PROVIDER="gpt-image-2.5-flare" -v "./app_data:/app_data" ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win</code></pre>
 
 - 使用 Google
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="google" -e GOOGLE_API_KEY="******" -e IMAGE_PROVIDER="gemini_flash" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="google" -e GOOGLE_API_KEY="******" -e IMAGE_PROVIDER="gemini_flash" -v "./app_data:/app_data" ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win</code></pre>
 
 - 使用 Vertex AI（API Key 模式）
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="vertex" -e VERTEX_API_KEY="******" -e VERTEX_MODEL="gemini-3.8-flash" -e IMAGE_PROVIDER="gemini_flash" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="vertex" -e VERTEX_API_KEY="******" -e VERTEX_MODEL="gemini-3.8-flash" -e IMAGE_PROVIDER="gemini_flash" -v "./app_data:/app_data" ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win</code></pre>
 
 - 使用 Azure OpenAI
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="azure" -e AZURE_OPENAI_API_KEY="******" -e AZURE_OPENAI_MODEL="gpt-4.1" -e AZURE_OPENAI_API_VERSION="2024-10-21" -e AZURE_OPENAI_ENDPOINT="https://YOUR-RESOURCE.openai.azure.com" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="azure" -e AZURE_OPENAI_API_KEY="******" -e AZURE_OPENAI_MODEL="gpt-4.1" -e AZURE_OPENAI_API_VERSION="2024-10-21" -e AZURE_OPENAI_ENDPOINT="https://YOUR-RESOURCE.openai.azure.com" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -v "./app_data:/app_data" ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win</code></pre>
 
 - 使用 Amazon Bedrock（按需模型 ID）——推理配置文件、IAM 与故障排查见 **[docs/amazon-bedrock.md](docs/amazon-bedrock.md)**。
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="bedrock" -e BEDROCK_REGION="us-east-1" -e BEDROCK_AWS_ACCESS_KEY_ID="******" -e BEDROCK_AWS_SECRET_ACCESS_KEY="******" -e BEDROCK_MODEL="us.anthropic.claude-haiku-4-5-20251001-v1:0" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="bedrock" -e BEDROCK_REGION="us-east-1" -e BEDROCK_AWS_ACCESS_KEY_ID="******" -e BEDROCK_AWS_SECRET_ACCESS_KEY="******" -e BEDROCK_MODEL="us.anthropic.claude-haiku-4-5-20251001-v1:0" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -v "./app_data:/app_data" ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win</code></pre>
 
 - 使用 Amazon Bedrock（推理配置文件 ARN，例如 Claude Sonnet 4.6）
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="bedrock" -e BEDROCK_REGION="us-east-1" -e BEDROCK_AWS_ACCESS_KEY_ID="******" -e BEDROCK_AWS_SECRET_ACCESS_KEY="******" -e BEDROCK_MODEL="arn:aws:bedrock:us-east-1:YOUR_ACCOUNT_ID:inference-profile/us.anthropic.claude-sonnet-4-6" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="bedrock" -e BEDROCK_REGION="us-east-1" -e BEDROCK_AWS_ACCESS_KEY_ID="******" -e BEDROCK_AWS_SECRET_ACCESS_KEY="******" -e BEDROCK_MODEL="arn:aws:bedrock:us-east-1:YOUR_ACCOUNT_ID:inference-profile/us.anthropic.claude-sonnet-4-6" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -v "./app_data:/app_data" ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win</code></pre>
 
 - 使用 Fireworks
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="fireworks" -e FIREWORKS_API_KEY="******" -e FIREWORKS_MODEL="accounts/fireworks/models/llama-v3p1-8b-instruct" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="fireworks" -e FIREWORKS_API_KEY="******" -e FIREWORKS_MODEL="accounts/fireworks/models/llama-v3p1-8b-instruct" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -v "./app_data:/app_data" ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win</code></pre>
 
 - 使用 Together AI
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="together" -e TOGETHER_API_KEY="******" -e TOGETHER_MODEL="openai/gpt-oss-20b" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="together" -e TOGETHER_API_KEY="******" -e TOGETHER_MODEL="openai/gpt-oss-20b" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -v "./app_data:/app_data" ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win</code></pre>
 
 - 使用 Ollama
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="ollama" -e OLLAMA_MODEL="llama3.2:3b" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="*******" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="ollama" -e OLLAMA_MODEL="llama3.2:3b" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="*******" -v "./app_data:/app_data" ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win</code></pre>
 
 - 使用 Anthropic
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="anthropic" -e ANTHROPIC_API_KEY="******" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="anthropic" -e ANTHROPIC_API_KEY="******" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -v "./app_data:/app_data" ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win</code></pre>
 
 - 使用 LM Studio（本地）
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="lmstudio" -e LMSTUDIO_BASE_URL="http://host.docker.internal:1234" -e LMSTUDIO_MODEL="openai/gpt-oss-20b" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="lmstudio" -e LMSTUDIO_BASE_URL="http://host.docker.internal:1234" -e LMSTUDIO_MODEL="openai/gpt-oss-20b" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -v "./app_data:/app_data" ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win</code></pre>
 
 - 使用 OpenAI 兼容的 LLM API
-    <pre><code class="language-bash">docker run -it -p 5001:80  -e LLM="custom" -e CUSTOM_LLM_URL="http://*****" -e CUSTOM_LLM_API_KEY="*****" -e CUSTOM_MODEL="llama3.2:3b" -e IMAGE_PROVIDER="pexels" -e  PEXELS_API_KEY="********" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it -p 5001:80  -e LLM="custom" -e CUSTOM_LLM_URL="http://*****" -e CUSTOM_LLM_API_KEY="*****" -e CUSTOM_MODEL="llama3.2:3b" -e IMAGE_PROVIDER="pexels" -e  PEXELS_API_KEY="********" -v "./app_data:/app_data" ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win</code></pre>
 
 - 带 GPU 支持运行 Presenton
   要用 Ollama 模型获得 GPU 加速，需要安装并配置 NVIDIA Container Toolkit，让 Docker 容器可以访问 NVIDIA GPU。
   安装配置完成后，加上 `--gpus=all` 参数即可启用 GPU 支持：
-    <pre><code class="language-bash">docker run -it --name presenton --gpus=all -p 5001:80 -e LLM="ollama" -e OLLAMA_MODEL="llama3.2:3b" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="*******" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name presenton --gpus=all -p 5001:80 -e LLM="ollama" -e OLLAMA_MODEL="llama3.2:3b" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="*******" -v "./app_data:/app_data" ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win</code></pre>
 
 - 使用 OpenAI 兼容的图像服务商
 
   这会把所有幻灯片配图请求都经由你的 OpenAI 兼容网关（LiteLLM、Azure、vLLM 等）转发，而文本 LLM 的配置保持独立：
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e IMAGE_PROVIDER="openai_compatible" -e OPENAI_COMPAT_IMAGE_BASE_URL="https://proxy.example.com/v1" -e OPENAI_COMPAT_IMAGE_API_KEY="******" -e OPENAI_COMPAT_IMAGE_MODEL="gpt-image-1" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e IMAGE_PROVIDER="openai_compatible" -e OPENAI_COMPAT_IMAGE_BASE_URL="https://proxy.example.com/v1" -e OPENAI_COMPAT_IMAGE_API_KEY="******" -e OPENAI_COMPAT_IMAGE_MODEL="gpt-image-1" -v "./app_data:/app_data" ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win</code></pre>
 
 #
 
@@ -1015,3 +1059,13 @@ Presenton 仍会用已配置的文本 LLM 选择合适的版式，并把每一�
 - 本文是 [README.md](./README.md) 的简体中文版，内容对应本 fork 默认分支，并额外补充了上文「本轮修订说明」。
 - 环境变量名、命令、接口字段等保持英文原样，便于与官方文档及 `docker-compose.yml` 对照。
 - 上游项目：[presenton/presenton](https://github.com/presenton/presenton) · 官方文档：[docs.presenton.ai](https://docs.presenton.ai/) · 许可证：[Apache 2.0](./LICENSE)
+
+---
+
+## 免责声明
+
+本版本基于开源项目 [Presenton](https://github.com/presenton/presenton) 进行二次开发，主要提供中文界面、功能修复及使用体验优化。
+
+原项目采用 Apache License 2.0 开源许可证，相关版权归原权利人所有。本版本为非官方社区维护版本，与原项目开发团队无隶属关系。
+
+本软件按“原样”提供，不提供任何明示或暗示的担保。
