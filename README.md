@@ -3,6 +3,11 @@
 </p>
 
 <p align="center">
+  <strong>English</strong> &middot;
+  <a href="./README.zh-CN.md"><strong>简体中文</strong></a>
+</p>
+
+<p align="center">
   <a href="https://presenton.ai/download"><strong>Quickstart</strong></a> &middot;
   <a href="https://presenton.ai/explore"><strong>Templates</strong></a> &middot;
   <a href="https://docs.presenton.ai/"><strong>Docs</strong></a> &middot;
