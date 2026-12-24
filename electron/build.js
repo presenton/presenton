@@ -875,6 +875,14 @@ const config = {
   appId: APP_ID,
   productName: "Presenton",
   asar: true,
+  // Every native dependency (sharp, @parcel/watcher) ships N-API prebuilt
+  // binaries for the target platform, so rebuilding them with node-gyp against
+  // the Electron headers is unnecessary. Skipping it also avoids requiring a
+  // local MSVC/Windows SDK toolchain on the packaging machine.
+  npmRebuild: false,
+  // Optional: reuse a local Electron distribution (zip file or unpacked
+  // directory) instead of downloading it, for slow or offline networks.
+  electronDist: process.env.PRESENTON_ELECTRON_DIST || undefined,
   asarUnpack: [
     "resources/**",
     // LiteParse runs from FastAPI via Electron-as-Node and needs real package dirs.
