@@ -7,7 +7,6 @@ import random
 import re
 import traceback
 from typing import Annotated, Any, List, Literal, Optional, Tuple
-import dirtyjson
 from fastapi import (
     APIRouter,
     BackgroundTasks,
@@ -55,6 +54,7 @@ from utils.mcp_public_urls import absolute_mcp_result_links
 from utils.llm_calls.generate_presentation_outlines import (
     generate_ppt_outline,
     get_messages as get_outline_messages,
+    reformat_outline_response,
 )
 from models.sql.slide import SlideModel
 from models.sse_response import (
@@ -88,7 +88,7 @@ from utils.outline_utils import (
     get_presentation_outline_model_with_toc,
     get_presentation_title_from_presentation_outline,
 )
-from utils.outline_limits import normalize_outline_payload
+from utils.outline_parsing import OutlineParseError, parse_presentation_outline
 from utils.process_slides import (
     image_target_sizes_from_template,
     process_slide_add_placeholder_assets,
@@ -2804,21 +2804,31 @@ async def generate_presentation_handler(
                 presentation_outlines_text += chunk
 
             try:
-                presentation_outlines_json = dict(
-                    dirtyjson.loads(presentation_outlines_text)
+                presentation_outlines = parse_presentation_outline(
+                    presentation_outlines_text,
+                    max_slides=MAX_NUMBER_OF_SLIDES,
                 )
-            except Exception:
-                traceback.print_exc()
+            except OutlineParseError:
+                presentation_outlines = None
+                reformatted_text = await reformat_outline_response(
+                    presentation_outlines_text,
+                    n_slides=n_slides_to_generate,
+                    disconnect_checker=disconnect_checker,
+                )
+                if reformatted_text:
+                    try:
+                        presentation_outlines = parse_presentation_outline(
+                            reformatted_text,
+                            max_slides=MAX_NUMBER_OF_SLIDES,
+                        )
+                    except OutlineParseError:
+                        presentation_outlines = None
+
+            if presentation_outlines is None:
                 raise HTTPException(
                     status_code=400,
                     detail="Failed to generate presentation outlines. Please try again.",
                 )
-            presentation_outlines = PresentationOutlineModel(
-                **normalize_outline_payload(
-                    presentation_outlines_json,
-                    MAX_NUMBER_OF_SLIDES,
-                )
-            )
 
             if n_slides_to_generate is not None:
                 if len(presentation_outlines.slides) < n_slides_to_generate:

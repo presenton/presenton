@@ -7,12 +7,14 @@ import { getLocaleDir } from "@/i18n/config";
 import arabicMessages from "@/messages/ar.json";
 import germanMessages from "@/messages/de.json";
 import englishMessages from "@/messages/en.json";
+import chineseMessages from "@/messages/zh.json";
 import { store } from "@/store/store";
 import Chat, { type ChatApiAdapter } from "./Chat";
 import { TemplatePreviewLoadingState } from "../../template-preview/components/editor/TemplatePreviewStates";
 
 const locales = [
   { locale: "en", messages: englishMessages },
+  { locale: "zh", messages: chineseMessages },
   { locale: "de", messages: germanMessages },
   { locale: "ar", messages: arabicMessages },
 ] as const;

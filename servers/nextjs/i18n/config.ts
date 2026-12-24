@@ -2,6 +2,7 @@ export const LOCALE_COOKIE = "NEXT_LOCALE";
 
 export const SUPPORTED_LOCALES = [
   { code: "en", label: "English", short: "EN", dir: "ltr" },
+  { code: "zh", label: "简体中文", short: "中", dir: "ltr" },
   { code: "de", label: "Deutsch", short: "DE", dir: "ltr" },
   { code: "ar", label: "العربية", short: "ع", dir: "rtl" },
 ] as const;
