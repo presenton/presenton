@@ -119,6 +119,7 @@ docker buildx build --platform linux/amd64,linux/arm64 \
 - 用 `docker compose up production` 时默认走 `docker-compose.yml` 里的 `build:`，在 `feat/zh-cn-locale` 分支上检出即为中文版；想用现成镜像，把 `build:` 段换成 `image: ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win`。
 - Web/Docker 下无需额外配置：next-intl 按 `Accept-Language` 协商语言，中文浏览器自动进入中文界面；`NEXT_LOCALE=zh` 的 Cookie 种子只在桌面端首次启动时写入。
 - 本文件中的 18 处 `docker run` 示例均已指向 `ghcr.io/mamamii/presenton:v0.9.13-beta-zh-win`；英文 `README.md` 保持上游原文未改。
+- `v0.9.13-beta-zh-win` 这个镜像标签要重新构建后才会出现：原发布标签指向的提交 `15589080` 中的 workflow 仍写死 `ghcr.io/presenton/presenton`，需要把标签移到含本次 CI 修改的提交后重新发布（或重新运行 Docker Release）；在那之前可先手动触发 `Docker Release`，产出 `ghcr.io/mamamii/presenton:dev`。
 
 ### 已知问题
 
