@@ -52,7 +52,9 @@ import {
 } from "./utils/export-chromium";
 import { syncUserConfigFromEnv } from "./utils/user-config-env";
 import { resolveExportRuntimeRoot } from "./utils/export-msix-runtime";
-import { initializeDesktopSession } from "./utils/desktop-auth";
+import { initializeDesktopSession, seedRendererLocale } from "./utils/desktop-auth";
+import { t } from "./utils/i18n";
+import { installLocalizedApplicationMenu } from "./utils/menu";
 
 installSafeConsole();
 
@@ -234,9 +236,9 @@ function openUrlOutsideApp(mainWindow: BrowserWindow, url: string): void {
       safeWarn(`[Presenton] Failed to open external URL: ${result.message || "Unknown error"}`);
       await showOpenTargetErrorDialog({
         parent: mainWindow,
-        title: "Could Not Open Link",
-        message: "Presenton could not open this link in your browser.",
-        detail: `${result.message || "No application is registered to open this link."}\n\n${url}`,
+        title: t("main.openLink.title"),
+        message: t("main.openLink.message"),
+        detail: `${result.message || t("main.openLink.noApplication")}\n\n${url}`,
       });
     })
     .catch((error) => {
@@ -461,6 +463,10 @@ app.whenReady().then(async () => {
   // Ensure all required directories exist before starting
   ensureDirectoriesExist();
 
+  // Replace Electron's built-in English menu with a localized one on
+  // Chinese systems. Other locales keep the default Electron menu.
+  installLocalizedApplicationMenu();
+
   // Resolve runtime ports and publish their URLs before creating the first
   // renderer. Electron renderer processes snapshot their environment at
   // launch, so assigning these after loadFile/loadURL can leave window.env
@@ -471,6 +477,9 @@ app.whenReady().then(async () => {
   await initializeDesktopSession(session.defaultSession, [
     `${localhost}:${nextjsPort}`,
     `${localhost}:${fastApiPort}`,
+  ]);
+  await seedRendererLocale(session.defaultSession, [
+    `${localhost}:${nextjsPort}`,
   ]);
   setupIpcHandlers();
 
@@ -494,8 +503,8 @@ app.whenReady().then(async () => {
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     dialog.showErrorBox(
-      "Presenton Could Not Start",
-      `The local application servers failed to start.\n\n${detail}`,
+      t("main.startupFailed.title"),
+      t("main.startupFailed.message", { detail }),
     );
     await forceQuitApp(1);
     return;

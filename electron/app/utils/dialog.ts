@@ -1,5 +1,6 @@
 import { dialog } from "electron";
 import path from "path";
+import { t } from "./i18n";
 import { openLocalPath, showOpenTargetErrorDialog } from "./open-target";
 import { safeError } from "./safe-console";
 
@@ -7,10 +8,14 @@ export async function showFileDownloadedDialog(filePath: string): Promise<boolea
   try {
     const { response } = await dialog.showMessageBox({
       type: "question",
-      buttons: ["Open File", "Open Folder", "Cancel"],
+      buttons: [
+        t("dialog.downloaded.openFile"),
+        t("dialog.downloaded.openFolder"),
+        t("dialog.cancel"),
+      ],
       defaultId: 0,
-      title: "File Downloaded",
-      message: "What would you like to do?",
+      title: t("dialog.downloaded.title"),
+      message: t("dialog.downloaded.message"),
     });
 
     let targetPath: string | undefined;
@@ -27,10 +32,20 @@ export async function showFileDownloadedDialog(filePath: string): Promise<boolea
     if (targetPath && targetLabel) {
       const result = await openLocalPath(targetPath);
       if (!result.success) {
+        const targetName = t(
+          targetLabel === "file" ? "dialog.target.file" : "dialog.target.folder",
+        );
         await showOpenTargetErrorDialog({
-          title: `Could Not Open ${targetLabel === "file" ? "File" : "Folder"}`,
-          message: `The exported file was saved, but Presenton could not open the ${targetLabel}.`,
-          detail: `${result.message || "No application is registered to open this item."}\n\nSaved location:\n${filePath}`,
+          title: t(
+            targetLabel === "file"
+              ? "dialog.openFailed.fileTitle"
+              : "dialog.openFailed.folderTitle",
+          ),
+          message: t("dialog.openFailed.message", { target: targetName }),
+          detail: t("dialog.openFailed.detail", {
+            reason: result.message || t("dialog.openFailed.noApplication"),
+            path: filePath,
+          }),
         });
       }
     }

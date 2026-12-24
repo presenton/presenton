@@ -1,6 +1,7 @@
 import { net } from "electron";
 import { app, BrowserWindow } from "electron";
 import { isDev } from "./constants";
+import { t } from "./i18n";
 import { safeStderrWrite } from "./safe-console";
 
 /**
@@ -181,6 +182,16 @@ function escapeHtml(text: string): string {
     .replace(/\n/g, "<br>");
 }
 
+/** Builds the localized "new version available" line with highlighted versions. */
+function buildAvailableHtml(latest: string, current: string): string {
+  const template = escapeHtml(t("update.available"));
+  const latestHtml = `<strong style="color:#5141e5">${escapeHtml(latest)}</strong>`;
+  const currentHtml = `<strong>${escapeHtml(current)}</strong>`;
+  return template
+    .replace("{version}", latestHtml)
+    .replace("{current}", currentHtml);
+}
+
 /**
  * Injects an update banner at the bottom, aligned with the app UI.
  * Includes a "View details" overlay for changelog/message.
@@ -198,8 +209,13 @@ function injectUpdateBanner(
   const hasMessage = Boolean(message && message.trim());
   const safeMessage = hasMessage ? escapeHtml(message!.trim()) : "";
   const safeMessageJson = JSON.stringify(safeMessage);
+  const availableHtml = buildAvailableHtml(latest, CURRENT_VERSION);
+  const viewDetailsLabel = escapeHtml(t("update.viewDetails"));
+  const downloadLabel = escapeHtml(t("update.download"));
+  const dismissLabel = escapeHtml(t("update.dismiss"));
+  const whatsNewTitle = escapeHtml(t("update.whatsNew", { version: latest }));
   const viewDetailsBtnHtml = hasMessage
-    ? '<button id="__presenton_view_details_btn__" style="color:#64748b;background:none;border:none;cursor:pointer;font-size:12px;padding:4px 8px;text-decoration:underline;text-underline-offset:2px;">View details</button>'
+    ? `<button id="__presenton_view_details_btn__" style="color:#64748b;background:none;border:none;cursor:pointer;font-size:12px;padding:4px 8px;text-decoration:underline;text-underline-offset:2px;">${viewDetailsLabel}</button>`
     : "";
 
   const script = /* js */ `
@@ -238,14 +254,13 @@ function injectUpdateBanner(
         <span style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;">
           <span style="font-size:18px;">✨</span>
           <span>
-            Presenton&nbsp;<strong style="color:#5141e5">${latest}</strong>&nbsp;is available
-            &mdash;&nbsp;you have&nbsp;<strong>${CURRENT_VERSION}</strong>
+            ${availableHtml}
           </span>
         </span>
         <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
           ${viewDetailsBtnHtml}
-          <a href="${downloadUrl}" target="_blank" style="color:#fff;text-decoration:none;background:#5141e5;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:500;white-space:nowrap;">Download update</a>
-          <button onclick="document.getElementById('__presenton_update_banner__').remove();var o=document.getElementById('__presenton_update_overlay__');if(o)o.remove();" title="Dismiss" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:20px;line-height:1;padding:0 2px;">&times;</button>
+          <a href="${downloadUrl}" target="_blank" style="color:#fff;text-decoration:none;background:#5141e5;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:500;white-space:nowrap;">${downloadLabel}</a>
+          <button onclick="document.getElementById('__presenton_update_banner__').remove();var o=document.getElementById('__presenton_update_overlay__');if(o)o.remove();" title="${dismissLabel}" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:20px;line-height:1;padding:0 2px;">&times;</button>
         </div>
       \`;
 
@@ -259,7 +274,7 @@ function injectUpdateBanner(
         overlay.innerHTML = \`
           <div style="background:#fff;border-radius:16px;max-width:420px;width:100%;max-height:80vh;overflow:auto;box-shadow:0 24px 48px rgba(0,0,0,0.15);padding:24px;" onclick="event.stopPropagation()">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-              <h3 style="margin:0;font-size:18px;font-weight:600;color:#191919;">What's new in ${latest}</h3>
+              <h3 style="margin:0;font-size:18px;font-weight:600;color:#191919;">${whatsNewTitle}</h3>
               <button onclick="document.getElementById('__presenton_update_overlay__').style.display='none'" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:24px;line-height:1;padding:0;">&times;</button>
             </div>
             <div style="color:#475569;font-size:14px;line-height:1.6;" id="__presenton_overlay_content__"></div>

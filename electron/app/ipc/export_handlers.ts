@@ -11,6 +11,7 @@ import fs from "fs";
 import path from "path";
 
 import { showFileDownloadedDialog } from "../utils/dialog";
+import { t } from "../utils/i18n";
 import { ChildProcess, spawn } from "child_process";
 import { safeError, safeLog } from "../utils/safe-console";
 import { addMainBreadcrumb } from "../sentry/main";
@@ -61,10 +62,9 @@ export function setupExportHandlers() {
       if (!isExportChromiumAvailable()) {
         return {
           success: false,
-          message:
-            isDev
-              ? "The export runtime is missing. Run npm run setup:desktop-runtime in the electron directory, then restart the desktop development app."
-              : "The export browser is missing from this installation. Reinstall Presenton to restore export support.",
+          message: isDev
+            ? t("export.devRuntimeMissing")
+            : t("export.runtimeMissing"),
         };
       }
 
@@ -116,8 +116,7 @@ export function setupExportHandlers() {
       if (!chromiumExecutablePath) {
         return {
           success: false,
-          message:
-            "Export could not prepare Chromium for this Microsoft Store install. Restart Presenton and try again.",
+          message: t("export.storeChromiumMissing"),
         };
       }
       const puppeteerTempDir = path.join(tempDir, "puppeteer");
@@ -146,7 +145,7 @@ export function setupExportHandlers() {
       const exportFilePath = resolveExportedFilePath(responseData);
 
       if (!exportFilePath) {
-        return { success: false, message: "Export finished but output file was not found." };
+        return { success: false, message: t("export.outputMissing") };
       }
 
       const destinationPath = path.join(getDownloadsDir(), path.basename(exportFilePath));
@@ -158,7 +157,7 @@ export function setupExportHandlers() {
         success: true,
         memory: memorySnapshotMb(),
       });
-      return { success: true, message: "Export completed." };
+      return { success: true, message: t("export.completed") };
     } catch (error: any) {
       safeError("[Export] Error exporting presentation:", error);
       addMainBreadcrumb("export", "electron.ipc_export.error", {
@@ -167,7 +166,7 @@ export function setupExportHandlers() {
         message: error?.message,
         memory: memorySnapshotMb(),
       });
-      return { success: false, message: error?.message ?? "Export failed." };
+      return { success: false, message: error?.message ?? t("export.failed") };
     } finally {
       if (exportTempDir) {
         await fs.promises.rm(exportTempDir, { recursive: true, force: true }).catch(() => {});
@@ -268,7 +267,9 @@ async function runExportTaskWithRuntimeFallback(
   }
 
   throw new Error(
-    `Export failed to start with all runtimes.\n${failures.map((f) => `- ${f}`).join("\n")}`
+    t("export.allRuntimesFailed", {
+      failures: failures.map((f) => `- ${f}`).join("\n"),
+    })
   );
 }
 
@@ -298,7 +299,7 @@ async function runExportTaskAndReadResponse(
   }
   throw lastError instanceof Error
     ? lastError
-    : new Error("Export task completed without creating a response file.");
+    : new Error(t("export.responseMissing"));
 }
 
 function extractMissingChromeFolderFromError(error: unknown): string | null {

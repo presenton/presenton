@@ -1,6 +1,7 @@
 import { dialog, shell, type BrowserWindow } from "electron";
 import fs from "fs";
 import path from "path";
+import { t } from "./i18n";
 import { safeWarn } from "./safe-console";
 
 const ALLOWED_EXTERNAL_PROTOCOLS = new Set(["http:", "https:"]);
@@ -30,7 +31,7 @@ export async function openExternalUrl(url: string): Promise<IPCStatus> {
   if (!isSupportedExternalUrl(url)) {
     return {
       success: false,
-      message: "Only http and https links can be opened.",
+      message: t("openTarget.unsupportedUrl"),
     };
   }
 
@@ -40,7 +41,7 @@ export async function openExternalUrl(url: string): Promise<IPCStatus> {
   } catch (error) {
     return {
       success: false,
-      message: getErrorMessage(error, "The operating system could not open this link."),
+      message: getErrorMessage(error, t("openTarget.openLinkFailed")),
     };
   }
 }
@@ -51,7 +52,7 @@ export async function openLocalPath(targetPath: string): Promise<IPCStatus> {
   if (!normalizedPath || !path.isAbsolute(normalizedPath)) {
     return {
       success: false,
-      message: "The file path is invalid.",
+      message: t("openTarget.invalidPath"),
     };
   }
 
@@ -60,7 +61,7 @@ export async function openLocalPath(targetPath: string): Promise<IPCStatus> {
   } catch {
     return {
       success: false,
-      message: "The file or folder no longer exists.",
+      message: t("openTarget.missingPath"),
     };
   }
 
@@ -77,7 +78,7 @@ export async function openLocalPath(targetPath: string): Promise<IPCStatus> {
   } catch (error) {
     return {
       success: false,
-      message: getErrorMessage(error, "The operating system could not open this file or folder."),
+      message: getErrorMessage(error, t("openTarget.openPathFailed")),
     };
   }
 }
@@ -96,7 +97,7 @@ export async function showOpenTargetErrorDialog({
   try {
     const options = {
       type: "error" as const,
-      buttons: ["OK"],
+      buttons: [t("dialog.ok")],
       defaultId: 0,
       noLink: true,
       title,
