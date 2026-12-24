@@ -425,7 +425,7 @@ account setup available so an admin can finish configuration in Settings.
 | **ANTHROPIC_API_KEY** | Required for `LLM=anthropic` | Anthropic API key. |
 | **ANTHROPIC_MODEL** | `claude-sonnet-5-5` (default) | Anthropic model. |
 | **CODEX_MODEL** | Required for `LLM=codex` | Exact model ID selected from the connected ChatGPT account's dynamic catalog. See [ChatGPT model discovery](docs/chatgpt-model-discovery.md). The OAuth flow uses port `1455` for its callback. |
-| **CUSTOM_LLM_URL** | Required for `LLM=custom` | OpenAI-compatible base URL. The server must implement `POST /v1/chat/completions`; a provider-specific completion endpoint is insufficient. Model discovery supports local servers and proxy prefixes, requires a URL without a query or fragment, and does not follow redirects. |
+| **CUSTOM_LLM_URL** | Required for `LLM=custom` | OpenAI-compatible base URL. The server must implement `POST /v1/chat/completions`; a provider-specific completion endpoint is insufficient. Custom endpoints do not need to support `response_format` JSON Schema: Presenton requests structured JSON through the prompt instead. Model discovery supports local servers and proxy prefixes, requires a URL without a query or fragment, and does not follow redirects. |
 | **CUSTOM_LLM_API_KEY** | Provider-dependent | Custom-provider API key. |
 | **CUSTOM_MODEL** | Required for `LLM=custom` | Custom-provider model ID. |
 | **LITELLM_BASE_URL** | Required for `LLM=litellm` | LiteLLM proxy or gateway base URL. |
@@ -454,6 +454,8 @@ account setup available so an admin can finish configuration in Settings.
 <!-- Brave and Serper search providers and their credentials are hidden until they are tested. -->
 
 All advanced text-provider settings are optional. Use **Reset advanced settings** in Settings or onboarding to remove overrides and inherit application/provider defaults.
+
+For `LLM=custom`, Standard-mode outline generation and structured steps such as slide-structure selection, slide-content generation, and slide edits use prompt-based JSON rather than `response_format` JSON Schema, so local and proxy endpoints that stream plain text or fenced Markdown JSON are supported. If the first outline response cannot be parsed, Presenton retries once with a format-fix instruction. To diagnose outline failures, set `PRESENTON_OUTLINE_DEBUG=1` to log provider routing, request parameters, finish reasons, response lengths, and parse outcomes. Set `PRESENTON_OUTLINE_DEBUG_RAW=1` as well to include truncated, redacted prompt/response snippets; API keys, Authorization headers, and cookies are never logged. These flags are opt-in and not wired in `docker-compose.yml`; pass them with `-e` or `docker compose` overrides when needed.
 
 #### Ollama
 

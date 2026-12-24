@@ -2,6 +2,8 @@ import asyncio
 import json
 import logging
 import math
+import os
+import re
 import threading
 import time
 from collections.abc import AsyncGenerator, Awaitable, Callable, Sequence
@@ -16,6 +18,7 @@ from llmai.shared import (
     ReasoningConfig,
     ResponseFormat,
     ResponseStreamCompletionChunk,
+    SystemMessage,
     UserMessage,
     normalize_content_parts,
 )
@@ -27,6 +30,86 @@ LOGGER = logging.getLogger(__name__)
 CLIENT_DISCONNECT_POLL_SECONDS = 0.1
 DisconnectChecker = Callable[[], Awaitable[bool]]
 TextChunkCallback = Callable[[str], Awaitable[None]]
+
+# OpenAI-compatible proxies configured through the Custom provider often accept
+# Chat Completions but ignore or reject ``response_format`` JSON Schema. For
+# that provider only, request structured JSON in the prompt and omit
+# ``response_format``; every other provider keeps its structured output request.
+PROMPT_JSON_STRUCTURED_PROVIDERS = {"custom"}
+
+_CODE_FENCE_BLOCK = re.compile(
+    r"```(?:json)?[ \t]*\r?\n?(.*?)```",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def _provider_from_client(client: Any) -> str:
+    environment = getattr(client, "_presenton_environment", None)
+    if environment is not None:
+        try:
+            value = environment.get("LLM")
+        except Exception:
+            value = None
+        if value:
+            return str(value).strip().lower()
+    return str(os.environ.get("LLM") or "").strip().lower()
+
+
+def uses_prompt_based_structured_json(client: Any) -> bool:
+    return _provider_from_client(client) in PROMPT_JSON_STRUCTURED_PROVIDERS
+
+
+def _structured_json_instruction(json_schema: dict) -> str:
+    try:
+        schema_text = json.dumps(
+            json_schema,
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+    except Exception:
+        schema_text = "{}"
+    return (
+        "\n\nOutput format:\n"
+        "Return a single JSON object only, with no Markdown code fences and no "
+        "commentary. The JSON object must validate against this JSON Schema:\n"
+        f"{schema_text}"
+    )
+
+
+def _append_system_instruction(
+    messages: Sequence[Message],
+    instruction: str,
+) -> list[Message]:
+    updated = list(messages)
+    for index, message in enumerate(updated):
+        if isinstance(message, SystemMessage) and isinstance(message.content, str):
+            updated[index] = SystemMessage(content=f"{message.content}{instruction}")
+            return updated
+    return [SystemMessage(content=instruction.strip()), *updated]
+
+
+def _parse_json_dict(raw_text: str) -> Optional[dict]:
+    candidates = [raw_text]
+    for match in _CODE_FENCE_BLOCK.finditer(raw_text):
+        candidates.append(match.group(1))
+    stripped = raw_text.strip()
+    if "{" in stripped and "}" in stripped:
+        candidates.append(stripped[stripped.find("{") : stripped.rfind("}") + 1])
+
+    for candidate in candidates:
+        text = (candidate or "").strip()
+        if not text:
+            continue
+        try:
+            parsed = json.loads(text)
+        except (TypeError, ValueError):
+            try:
+                parsed = dirtyjson.loads(text)
+            except Exception:
+                continue
+        if isinstance(parsed, dict):
+            return dict(parsed)
+    return None
 
 
 @dataclass(frozen=True)
@@ -327,7 +410,14 @@ async def generate_structured_with_schema_retries(
     matching the overflow-mitigation behavior from structured generation with validate_schema.
     """
     max_validation_loops = max(1, validate_schema_max_loop_count)
+    use_prompt_json = uses_prompt_based_structured_json(client)
+    effective_response_format = None if use_prompt_json else response_format
     working_messages: list[Message] = list(messages)
+    if use_prompt_json:
+        working_messages = _append_system_instruction(
+            working_messages,
+            _structured_json_instruction(json_schema),
+        )
 
     for validation_attempt in range(max_validation_loops):
         content: Optional[dict] = None
@@ -345,7 +435,7 @@ async def generate_structured_with_schema_retries(
                     client=client,
                     model=model,
                     messages=working_messages,
-                    response_format=response_format,
+                    response_format=effective_response_format,
                 ),
             )
             if content is not None:
@@ -428,14 +518,7 @@ def extract_structured_content(content: Any) -> Optional[dict]:
     if not raw_text:
         return None
 
-    try:
-        parsed = dirtyjson.loads(raw_text)
-    except Exception:
-        return None
-
-    if isinstance(parsed, dict):
-        return dict(parsed)
-    return None
+    return _parse_json_dict(raw_text)
 
 
 def serialize_structured_content(content: Any) -> Optional[str]:
