@@ -43,6 +43,16 @@ test("German browser variants resolve to the left-to-right German interface", ()
   assert.equal(getLocaleDir("de"), "ltr");
 });
 
+test("Chinese browser variants resolve to the left-to-right Chinese interface", () => {
+  for (const variant of ["zh", "zh-CN", "zh-SG", "zh-Hans-CN", "zh-TW"]) {
+    assert.equal(resolveLocale(null, `${variant};q=0.9, en;q=0.5`), "zh");
+  }
+  assert.equal(resolveLocale("zh", "de-DE"), "zh");
+  assert.equal(resolveLocale("en", "zh-CN"), "en");
+  assert.equal(resolveLocale(null, "zh-CN;q=0, en;q=0.5"), "en");
+  assert.equal(getLocaleDir("zh"), "ltr");
+});
+
 test("browser negotiation skips refused and malformed weights", () => {
   for (const header of [
     "ar;q=0",
@@ -76,15 +86,16 @@ test("the Arabic settings catalog formats the saved reasoning effort", () => {
   assert.equal(translate("ar")("savedEffortUnavailable", { effort }), "high (محفوظ، غير متاح)");
 });
 
+const readCatalog = async (locale) =>
+  JSON.parse(await readFile(new URL(`../messages/${locale}.json`, import.meta.url), "utf8"));
+const messagePaths = (catalog, prefix = "") => Object.entries(catalog).flatMap(
+  ([key, value]) => {
+    const path = prefix ? `${prefix}.${key}` : key;
+    return typeof value === "string" && value.trim() ? [path] : messagePaths(value, path);
+  },
+);
+
 test("the German catalog covers the English messages and formats German copy", async () => {
-  const readCatalog = async (locale) =>
-    JSON.parse(await readFile(new URL(`../messages/${locale}.json`, import.meta.url), "utf8"));
-  const messagePaths = (catalog, prefix = "") => Object.entries(catalog).flatMap(
-    ([key, value]) => {
-      const path = prefix ? `${prefix}.${key}` : key;
-      return typeof value === "string" && value.trim() ? [path] : messagePaths(value, path);
-    },
-  );
   const [english, german] = await Promise.all([readCatalog("en"), readCatalog("de")]);
   assert.deepEqual(messagePaths(german).sort(), messagePaths(english).sort());
 
@@ -99,4 +110,26 @@ test("the German catalog covers the English messages and formats German copy", a
   assert.equal(translate("upload.attachments.selectedBody", { count: 1 }), "1 Datei wurde hinzugefügt.");
   assert.equal(translate("upload.attachments.selectedBody", { count: 2 }), "2 Dateien wurden hinzugefügt.");
   assert.equal(translate("editor.header.exporting", { format: "PDF" }), "Export als PDF läuft");
+});
+
+test("the Chinese catalog covers the English messages and formats Chinese copy", async () => {
+  const [english, chinese] = await Promise.all([readCatalog("en"), readCatalog("zh")]);
+  assert.deepEqual(messagePaths(chinese).sort(), messagePaths(english).sort());
+
+  const translate = createTranslator({
+    locale: "zh",
+    messages: getMessages("zh"),
+    onError(error) {
+      throw error;
+    },
+  });
+  assert.equal(translate("auth.signIn"), "登录");
+  assert.equal(translate("settings.locale.label"), "界面语言");
+  assert.equal(
+    translate("settings.providers.advanced.savedEffortUnavailable", { effort: "high" }),
+    "high（已保存，不可用）",
+  );
+  assert.equal(translate("upload.attachments.selectedBody", { count: 2 }), "已添加 2 个文件。");
+  assert.equal(translate("editor.header.exporting", { format: "PDF" }), "正在导出 PDF");
+  assert.equal(translate("templates.layoutCount", { count: 1 }), "1 个布局");
 });

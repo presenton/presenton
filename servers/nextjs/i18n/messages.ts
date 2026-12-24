@@ -1,6 +1,7 @@
 import en from "../messages/en.json";
 import ar from "../messages/ar.json";
 import de from "../messages/de.json";
+import zh from "../messages/zh.json";
 import { DEFAULT_LOCALE, isAppLocale, type AppLocale } from "./config";
 
 type Messages = Record<string, unknown>;
@@ -8,7 +9,7 @@ type Messages = Record<string, unknown>;
 // Catalogs are imported statically so they are bundled into the server output.
 // That removes any runtime file dependency, which is what makes `output:
 // "standalone"` (and the Docker images built from it) work without extra copies.
-const CATALOGS: Record<AppLocale, Messages> = { en, de, ar };
+const CATALOGS: Record<AppLocale, Messages> = { en, de, ar, zh };
 
 function isPlainObject(value: unknown): value is Messages {
   return typeof value === "object" && value !== null && !Array.isArray(value);

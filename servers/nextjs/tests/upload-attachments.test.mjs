@@ -84,7 +84,7 @@ test("single-file mode replaces the current file and keeps it when nothing is pi
 });
 
 test("every locale formats the limit and duplicate toasts", async () => {
-  for (const locale of ["en", "de", "ar"]) {
+  for (const locale of ["en", "zh", "de", "ar"]) {
     const messages = JSON.parse(
       await readFile(new URL(`../messages/${locale}.json`, import.meta.url), "utf8"),
     );
