@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { notify } from "@/components/ui/sonner";
 import { getApiErrorMessage, getApiUrl } from "@/utils/api";
 import { Switch } from "./ui/switch";
+import { useTranslations } from "next-intl";
 
 interface CustomConfigProps {
   customLlmUrl: string;
@@ -31,6 +32,7 @@ export default function CustomConfig({
   disableThinking,
   onInputChange,
 }: CustomConfigProps) {
+  const t = useTranslations("providers");
   const [customModels, setCustomModels] = useState<string[]>([]);
   const [customModelsLoading, setCustomModelsLoading] = useState(false);
   const [customModelsChecked, setCustomModelsChecked] = useState(false);
@@ -105,7 +107,7 @@ export default function CustomConfig({
           <input
             type="text"
             required
-            placeholder="Enter your URL"
+            placeholder={t("enterUrl")}
             className="w-full px-4 py-2.5 outline-none border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
             value={customLlmUrl}
             onChange={(e) => onUrlChange(e.target.value)}
@@ -122,7 +124,7 @@ export default function CustomConfig({
           <input
             type="text"
             required
-            placeholder="Enter your API Key"
+            placeholder={t("enterApiKeyCaps")}
             className="w-full px-4 py-2.5 outline-none border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
             value={customLlmApiKey}
             onChange={(e) => onApiKeyChange(e.target.value)}
@@ -198,9 +200,9 @@ export default function CustomConfig({
                 style={{ width: "var(--radix-popover-trigger-width)" }}
               >
                 <Command>
-                  <CommandInput placeholder="Search model..." />
+                  <CommandInput placeholder={t("searchModel")} />
                   <CommandList>
-                    <CommandEmpty>No model found.</CommandEmpty>
+                    <CommandEmpty>{t("noModelFound")}</CommandEmpty>
                     <CommandGroup>
                       {customModels.map((model, index) => (
                         <CommandItem

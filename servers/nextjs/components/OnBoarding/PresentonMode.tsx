@@ -29,6 +29,7 @@ import OllamaConfig from '../OllamaConfig';
 import OnboardingPresentonAccount from './OnboardingPresentonAccount';
 import CreatableModelInput from '@/components/CreatableModelInput';
 import AdvancedTextProviderSettings from '@/components/AdvancedTextProviderSettings';
+import { useTranslations } from "next-intl";
 
 const MANUAL_MODEL_PROVIDERS = new Set(["vertex", "azure", "bedrock"]);
 const LOCAL_PROVIDERS = ["ollama", "lmstudio"];
@@ -66,6 +67,7 @@ const PresentonMode = ({
     setStep: (step: number) => void,
     setProviderStep: (step: number) => void,
 }) => {
+  const t = useTranslations("onboarding");
     const pathname = usePathname();
     const router = useRouter();
     const userConfigState = useSelector((state: RootState) => state.userConfig);
@@ -479,7 +481,7 @@ const PresentonMode = ({
                             }));
                         }}>
                             <SelectTrigger className="w-full h-12 px-4 py-4 outline-none border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors hover:border-gray-400 justify-between">
-                                <SelectValue placeholder="Select a quality" />
+                                <SelectValue placeholder={t("selectQuality")} />
                             </SelectTrigger>
                             <SelectContent>
                                 {GPT_IMAGE_2_QUALITY_OPTIONS.map((option) => (
@@ -516,7 +518,7 @@ const PresentonMode = ({
                             <SelectTrigger
 
                                 className="w-full h-12 px-4 py-4 outline-none border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors hover:border-gray-400 justify-between">
-                                <SelectValue placeholder="Select a quality" />
+                                <SelectValue placeholder={t("selectQuality")} />
                             </SelectTrigger>
                             <SelectContent>
                                 {GPT_IMAGE_2_5_QUALITY_OPTIONS.map((option) => (
@@ -553,7 +555,7 @@ const PresentonMode = ({
                             target="_blank"
                             className="flex shrink-0 items-center gap-1 rounded-full border border-[#EDEEEF] bg-white px-3 py-1.5 text-xs font-medium text-[#666666] transition-colors hover:border-[#D9D6FE] hover:text-[#7A5AF8]"
                         >
-                            Get API Key <ArrowUpRight className="h-3.5 w-3.5" />
+                            {t("getApiKey")} <ArrowUpRight className="h-3.5 w-3.5" />
                         </a>
                     )}
                 </div>
@@ -615,7 +617,7 @@ const PresentonMode = ({
                                     Workflow JSON
                                 </label>
                                 <textarea
-                                    placeholder='Paste your ComfyUI workflow JSON here (export via "Export (API)" in ComfyUI)'
+                                    placeholder={t("comfyWorkflowPlaceholder")}
                                     className="w-full rounded-lg border border-gray-300 px-4 py-2.5 font-mono text-xs outline-none transition-colors focus:border-[#7A5AF8] focus:ring-2 focus:ring-[#7A5AF8]/20"
                                     rows={3}
                                     value={llmConfig.COMFYUI_WORKFLOW || ""}
@@ -654,7 +656,7 @@ const PresentonMode = ({
                                 <div className="relative">
                                     <input
                                         type={showApiKey ? "text" : "password"}
-                                        placeholder="API key"
+                                        placeholder={t("apiKeyPlaceholder")}
                                         className="h-12 w-full rounded-lg border border-gray-300 px-4 py-2.5 pr-12 outline-none transition-colors focus:border-[#7A5AF8] focus:ring-2 focus:ring-[#7A5AF8]/20"
                                         value={llmConfig.OPEN_WEBUI_IMAGE_API_KEY || ""}
                                         onChange={(e) => {
@@ -1133,7 +1135,7 @@ const PresentonMode = ({
                 providerStep === 1 ? 'mb-6' : 'my-[54px]'
             )}>
                 <Info className='w-4 h-4 shrink-0 fill-[#003399] stroke-white' />
-                <p className='text-sm text-[#5F6062] font-medium'>Your own provider keys and local generation setup stay on this machine.</p>
+                <p className='text-sm text-[#5F6062] font-medium'>{t("localKeysNote")}</p>
             </div>
 
             {providerStep === 1 && <>
@@ -1151,7 +1153,7 @@ const PresentonMode = ({
                     </div>
                     <div className='w-full'>
 
-                        <h3 className="text-xl font-normal text-[#191919] pb-1.5">Text Generation Settings</h3>
+                        <h3 className="text-xl font-normal text-[#191919] pb-1.5">{t("textGenerationSettings")}</h3>
                         <p className=" text-sm  text-gray-500">
                             Choosing where text content comes from
                         </p>
@@ -1256,9 +1258,9 @@ const PresentonMode = ({
 
                             >
                                 <Command>
-                                    <CommandInput placeholder="Search provider..." />
+                                    <CommandInput placeholder={t("searchProvider")} />
                                     <CommandList className='hide-scrollbar'>
-                                        <CommandEmpty>No provider found.</CommandEmpty>
+                                        <CommandEmpty>{t("noProviderFound")}</CommandEmpty>
                                         <CommandGroup >
                                             {OTHER_PROVIDERS.map(
                                                 (provider, index) => (
@@ -1335,7 +1337,7 @@ const PresentonMode = ({
                                         <label className="block text-sm font-medium capitalize text-gray-700 ">
                                             {providerApiKeyLabel}
                                         </label>
-                                        {llmConfig.LLM && LLM_PROVIDERS[llmConfig.LLM!]?.getApiKeyUrl && <a href={LLM_PROVIDERS[llmConfig.LLM!]?.getApiKeyUrl || ""} target='_blank' className='text-[#666666] text-xs font-normal flex items-center gap-1'>Get API Key <ArrowUpRight className='w-3.5 h-3.5' /></a>}
+                                        {llmConfig.LLM && LLM_PROVIDERS[llmConfig.LLM!]?.getApiKeyUrl && <a href={LLM_PROVIDERS[llmConfig.LLM!]?.getApiKeyUrl || ""} target='_blank' className='text-[#666666] text-xs font-normal flex items-center gap-1'>{t("getApiKey")} <ArrowUpRight className='w-3.5 h-3.5' /></a>}
                                     </div>
 
                                     <div className="grid">
@@ -1368,7 +1370,7 @@ const PresentonMode = ({
                                         CUSTOM_LLM_URL: e.target.value
                                     }))}
                                     className="w-full mt-2 px-2 py-3 outline-none border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
-                                    placeholder="OpenAI-compatible URL"
+                                    placeholder={t("openaiCompatibleUrl")}
                                 />
                             )}
                             {llmConfig.LLM === 'deepseek' && (
@@ -1382,7 +1384,7 @@ const PresentonMode = ({
                                             type="button"
                                             className="flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-gray-200 bg-[#F9F9FA] px-3 py-2.5 text-left text-sm font-medium text-gray-800 transition-colors hover:bg-gray-100"
                                         >
-                                            <span>Advanced settings</span>
+                                            <span>{t("advancedSettings")}</span>
                                             <ChevronDown
                                                 className={cn(
                                                     "h-4 w-4 shrink-0 text-gray-600 transition-transform duration-200",
@@ -1424,7 +1426,7 @@ const PresentonMode = ({
                                             LITELLM_BASE_URL: e.target.value
                                         }))}
                                         className="w-full px-2 py-3 outline-none border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
-                                        placeholder="e.g. http://host.docker.internal:4000/v1"
+                                        placeholder={t("openaiCompatibleUrlPlaceholder")}
                                     />
                                     <p className="mt-1.5 text-xs text-gray-500">
                                         OpenAI-compatible root (usually ends with /v1); /v1 is added if omitted. API key above is optional for local proxies with no auth.
@@ -1594,7 +1596,7 @@ const PresentonMode = ({
                     </div>
                     <div>
 
-                        <h3 className="text-xl font-normal text-[#191919] ">Image Generation Settings</h3>
+                        <h3 className="text-xl font-normal text-[#191919] ">{t("imageGenerationSettings")}</h3>
                         <p className=" text-sm  text-gray-500">
                             Choosing where images come from
                         </p>
@@ -1678,13 +1680,13 @@ const PresentonMode = ({
                             <Search className="h-9 w-9 text-[#5146E5]" />
                         </div>
                         <div>
-                            <h3 className="text-xl font-normal text-[#191919]">Web Search Settings</h3>
-                            <p className="text-sm text-gray-500">Bring current information into generated presentations</p>
+                            <h3 className="text-xl font-normal text-[#191919]">{t("webSearchSettings")}</h3>
+                            <p className="text-sm text-gray-500">{t("webSearchDescription")}</p>
                         </div>
                     </div>
                     {llmConfig.WEB_GROUNDING && <div className="space-y-4">
                             <div>
-                                <label className="mb-2 block text-sm font-medium text-gray-700">Select Web Search Provider</label>
+                                <label className="mb-2 block text-sm font-medium text-gray-700">{t("selectWebSearchProvider")}</label>
                                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                                     {webSearchProviderRows.map((row, rowIndex) => (
                                         <React.Fragment key={`web-search-provider-row-${rowIndex}`}>

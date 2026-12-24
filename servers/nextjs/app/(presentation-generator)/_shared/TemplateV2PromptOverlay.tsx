@@ -8,6 +8,7 @@ import {
   PRESENTON_BLANK_SLIDE_PROMPT_EVENT,
   type BlankSlidePromptEventDetail,
 } from "./blank-slide-prompt-event";
+import { useTranslations } from "next-intl";
 
 const TEMPLATE_V2_PREVIEW_SCALE = 0.085;
 
@@ -43,6 +44,7 @@ export function TemplateV2PromptOverlay({
   onDismiss,
   onSubmitPrompt,
 }: TemplateV2PromptOverlayProps) {
+  const t = useTranslations("editor.misc");
   const inputId = useId();
   const [prompt, setPrompt] = useState("");
   const [isPromptVisible, setIsPromptVisible] = useState(true);
@@ -130,7 +132,7 @@ export function TemplateV2PromptOverlay({
       ) : null}
       <form
         aria-busy={submitting}
-        aria-label="Create slide from prompt"
+        aria-label={t("createSlideFromPrompt")}
         onSubmit={submitPrompt}
         onPointerDown={(event) => event.stopPropagation()}
         style={{ translate: "none" }}
@@ -154,7 +156,7 @@ export function TemplateV2PromptOverlay({
               disabled={submitting}
               value={prompt}
               onChange={(event) => setPrompt(event.target.value)}
-              placeholder="Start with your idea... we'll handle the slides"
+              placeholder={t("ideaPlaceholder")}
               className="mt-3 h-8 w-full border-0 bg-transparent p-0 text-[18px] font-normal leading-8 text-[#191919] outline-none placeholder:text-[#9B9BA1] disabled:cursor-wait"
             />
           </div>

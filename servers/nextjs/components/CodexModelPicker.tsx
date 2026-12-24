@@ -7,11 +7,13 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useCodexModels } from "@/components/CodexModelCatalog";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 export default function CodexModelPicker({ value, onChange }: {
   value: string;
   onChange: (model: string) => void;
 }) {
+  const t = useTranslations("providers");
   const catalog = useCodexModels();
   const [open, setOpen] = useState(false);
   const listId = useId();
@@ -21,7 +23,7 @@ export default function CodexModelPicker({ value, onChange }: {
   return (
     <div className="space-y-2" data-cy="codex-model-picker">
       <div className="flex items-center justify-between gap-3">
-        <label className="text-sm font-medium text-gray-700">ChatGPT model</label>
+        <label className="text-sm font-medium text-gray-700">{t("chatgptModel")}</label>
         <button
           type="button"
           onClick={catalog.refresh}
@@ -38,7 +40,7 @@ export default function CodexModelPicker({ value, onChange }: {
             type="button"
             variant="outline"
             role="combobox"
-            aria-label="ChatGPT model"
+            aria-label={t("chatgptModel")}
             aria-expanded={open && ready}
             aria-controls={listId}
             disabled={!ready || catalog.models.length === 0}
@@ -50,9 +52,9 @@ export default function CodexModelPicker({ value, onChange }: {
         </PopoverTrigger>
         <PopoverContent className="p-0" align="start" style={{ width: "var(--radix-popover-trigger-width)" }}>
           <Command>
-            <CommandInput placeholder="Search models…" />
+            <CommandInput placeholder={t("searchModelsEllipsis")} />
             <CommandList id={listId}>
-              <CommandEmpty>No model found.</CommandEmpty>
+              <CommandEmpty>{t("noModelFound")}</CommandEmpty>
               <CommandGroup>
                 {ready && catalog.models.map((model) => (
                   <CommandItem key={model.id} value={model.id} keywords={[model.name]} onSelect={() => {
@@ -70,7 +72,7 @@ export default function CodexModelPicker({ value, onChange }: {
         </PopoverContent>
       </Popover>
       {catalog.error && <p role="alert" className="text-sm text-red-700">{catalog.error} Your saved model has not been changed.</p>}
-      {ready && catalog.models.length === 0 && <p role="alert" className="text-sm text-amber-800">No ChatGPT models are available for this account.</p>}
+      {ready && catalog.models.length === 0 && <p role="alert" className="text-sm text-amber-800">{t("noChatgptModels")}</p>}
       {ready && value && !selected && <p role="alert" className="text-sm text-amber-800">The selected model is no longer available. Choose a model; your saved selection has not been changed.</p>}
     </div>
   );

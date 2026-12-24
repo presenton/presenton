@@ -82,6 +82,7 @@ import {
   useAnalyticsPageView,
 } from "./editor/templatePreviewAnalytics";
 import { TemplateV2PromptOverlay } from "../../_shared/TemplateV2PromptOverlay";
+import { useTranslations } from "next-intl";
 
 type GroupLayoutPreviewProps = {
   useKonvaTemplateV2Preview?: boolean;
@@ -146,6 +147,7 @@ function blankLayoutWithFullSlideRectangle(layoutId: string): TemplateV2Layout {
 const GroupLayoutPreview = ({
   useKonvaTemplateV2Preview = true,
 }: GroupLayoutPreviewProps) => {
+  const t = useTranslations("templatePreview");
   void useKonvaTemplateV2Preview;
 
   const searchParams = useSearchParams();
@@ -1250,7 +1252,7 @@ const GroupLayoutPreview = ({
             !activeLayout ||
             !activePreviewLayout ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-4 text-sm text-[#696969]">
-              <p>No layouts available for this template.</p>
+              <p>{t("noLayoutsAvailable")}</p>
               {canEditTemplate ? (
                 <button
                   className="rounded-[8px] border border-[#D9D6FE] bg-white px-4 py-2 text-[13px] font-medium text-[#7A5AF8] transition-colors hover:bg-[#F8F6FF]"

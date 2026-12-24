@@ -16,6 +16,7 @@ import {
 } from "@/components/slide-editor/toolbar/FloatingToolbar";
 import { inlineStyles } from "@/components/slide-editor/toolbar/inlineStyles";
 
+import { useTranslations } from "next-intl";
 const DEFAULT_CHART_TOOLBAR_SIZE = { width: 2.5, height: 2.5 };
 const CHART_TYPE_OPTIONS: Array<{
   label: string;
@@ -47,6 +48,7 @@ export function ChartToolbarControls({
   onEdit?: () => void;
   onPaletteOpenChange?: (open: boolean) => void;
 }) {
+  const t = useTranslations("editor.chart");
   const [uncontrolledPaletteOpen, setUncontrolledPaletteOpen] =
     useState(false);
   const [activeColorIndex, setActiveColorIndex] = useState(0);
@@ -76,8 +78,8 @@ export function ChartToolbarControls({
       >
         <BarChart3 size={16} strokeWidth={2} />
         <select
-          aria-label="Chart type"
-          title="Chart type"
+          aria-label={t("chartType")}
+          title={t("chartType")}
           value={element.chart_type}
           onChange={(event) =>
             onChange({
@@ -104,8 +106,8 @@ export function ChartToolbarControls({
       {onEdit ? (
         <button
           type="button"
-          aria-label="Edit chart data"
-          title="Edit data"
+          aria-label={t("editChartData")}
+          title={t("editData")}
           onClick={() => {
             setPaletteOpen(false);
             onEdit();
@@ -120,8 +122,8 @@ export function ChartToolbarControls({
         <button
           type="button"
           aria-expanded={paletteOpen}
-          aria-label="Chart colors"
-          title="Chart colors"
+          aria-label={t("chartColors")}
+          title={t("chartColors")}
           onClick={() => setPaletteOpen(!paletteOpen)}
           style={{
             ...inlineStyles.iconButton,

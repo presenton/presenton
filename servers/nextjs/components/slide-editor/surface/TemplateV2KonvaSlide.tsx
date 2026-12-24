@@ -222,6 +222,7 @@ import {
   type TemplateV2InsertElementsDetail,
   type TemplateV2SurfaceSelectedDetail,
 } from "@/components/slide-editor/events/events";
+import { useTranslations } from "next-intl";
 
 function autoSizeInlineTextFrame(
   frame: TemplateV2InlineEditBox | null | undefined,
@@ -403,6 +404,7 @@ function TemplateV2KonvaSlideComponent({
   onHistoryAvailabilityChange,
   onLayoutChange,
 }: TemplateV2KonvaSlideProps) {
+  const t = useTranslations("editor.misc");
   const effectiveDisplayScale = Number.isFinite(displayScale)
     ? Math.max(0.1, Math.abs(displayScale))
     : 1;
@@ -2926,7 +2928,7 @@ function TemplateV2KonvaSlideComponent({
     return (
       <div className="flex h-full aspect-video flex-col items-center justify-center rounded-lg bg-gray-100">
         <Loader2 className="mb-2 h-4 w-4 animate-spin" />
-        <p className="text-center text-sm text-gray-600">Loading slide layout...</p>
+        <p className="text-center text-sm text-gray-600">{t("loadingSlideLayout")}</p>
       </div>
     );
   }

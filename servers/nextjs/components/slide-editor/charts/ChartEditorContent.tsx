@@ -50,6 +50,7 @@ import {
 import { ChartColorPaletteCard } from "@/components/slide-editor/charts/ChartColorPalette";
 import { TemplateV2ChartJsElement } from "@/components/slide-editor/charts/TemplateV2ChartJsElement";
 
+import { useTranslations } from "next-intl";
 const CHART_TYPES: Array<{ label: string; value: ChartType }> = [
   { label: "Bar Chart", value: "bar" },
   { label: "Horizontal Bar", value: "horizontal_bar" },
@@ -87,6 +88,7 @@ export function ChartEditorContent({
   onChange: (chart: ChartElement) => void;
   onClose?: () => void;
 }) {
+  const t = useTranslations("editor.chart");
   const [tab, setTab] = useState<"data" | "customize">("data");
   const [dataModalOpen, setDataModalOpen] = useState(false);
 
@@ -104,7 +106,7 @@ export function ChartEditorContent({
           {onClose ? (
             <button
               type="button"
-              aria-label="Close chart editor"
+              aria-label={t("closeChartEditor")}
               className="grid h-8 w-8 place-items-center rounded-full text-[#191919] transition hover:bg-[#F5F5F7]"
               onClick={onClose}
             >
@@ -179,11 +181,12 @@ function ChartTypeSelect({
   value: ChartType;
   onChange: (value: ChartType) => void;
 }) {
+  const t = useTranslations("editor.chart");
   return (
     <div className="relative">
       <BarChart3 className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#191919]" />
       <select
-        aria-label="Chart type"
+        aria-label={t("chartType")}
         className={`${compact ? "h-9 rounded-lg pl-10 pr-9 text-[12px]" : "h-12 rounded-xl pl-11 pr-10 text-[13px]"} w-full appearance-none border border-[#E6E6EA] bg-white font-medium text-[#191919] outline-none transition focus:border-[#7C51F8]`}
         value={value}
         onChange={(event) => onChange(event.target.value as ChartType)}
@@ -206,6 +209,7 @@ function DataLabelsControl({
   value: DataLabelPosition | null;
   onChange: (value: DataLabelPosition | null) => void;
 }) {
+  const t = useTranslations("editor.chart");
   const enabled = value != null;
   const [lastPosition, setLastPosition] = useState<DataLabelPosition>(
     value ?? "top",
@@ -230,16 +234,16 @@ function DataLabelsControl({
   return (
     <div className="space-y-2">
       <div className="flex min-h-6 items-center justify-between gap-3 text-[12px] font-medium text-[#191919]">
-        <span>Data labels</span>
+        <span>{t("dataLabels")}</span>
         <CompactSwitch
           checked={enabled}
-          label="Data labels"
+          label={t("dataLabels")}
           onChange={setEnabled}
         />
       </div>
       <div
         role="tablist"
-        aria-label="Data label position"
+        aria-label={t("dataLabelPosition")}
         className={`grid grid-cols-4 rounded-lg bg-[#F3F4F7] p-1 transition ${enabled ? "" : "opacity-55"}`}
       >
         {DATA_LABEL_TABS.map((item) => {
@@ -359,6 +363,7 @@ function ChartCustomizePanel({
   defaultTextOpen?: boolean;
   onChange: (chart: ChartElement) => void;
 }) {
+  const t = useTranslations("editor.chart");
   const hasCartesianAxes =
     chart.chart_type !== "pie" &&
     chart.chart_type !== "donut" &&
@@ -376,16 +381,16 @@ function ChartCustomizePanel({
         compact={compact}
         defaultOpen={defaultTextOpen}
         icon={<Type size={17} />}
-        label="Text"
+        label={t("text")}
       >
         <TextField
-          label="Title"
-          placeholder="Chart title"
+          label={t("title")}
+          placeholder={t("chartTitle")}
           value={chart.title ?? ""}
           onChange={(title) => onChange({ ...chart, title: title || null })}
         />
         <ColorRow
-          label="Title color"
+          label={t("titleColor")}
           value={chart.title_color ?? "344054"}
           onChange={(titleColor) =>
             onChange({ ...chart, title_color: titleColor })
@@ -404,16 +409,16 @@ function ChartCustomizePanel({
           <AccordionSection
             compact={compact}
             icon={<BarChart3 size={17} />}
-            label="X Axis"
+            label={t("xAxis")}
           >
             <ToggleRow
               checked={chart.x_axis ?? true}
-              label="Show axis"
+              label={t("showAxis")}
               onChange={(xAxis) => onChange({ ...chart, x_axis: xAxis })}
             />
             <TextField
-              label="Title"
-              placeholder="X-axis title"
+              label={t("title")}
+              placeholder={t("xAxisTitle")}
               value={chart.x_axis_title ?? ""}
               onChange={(xAxisTitle) =>
                 onChange({ ...chart, x_axis_title: xAxisTitle || null })
@@ -421,7 +426,7 @@ function ChartCustomizePanel({
             />
             <ToggleRow
               checked={chart.x_axis_grid ?? true}
-              label="Show grid"
+              label={t("showGrid")}
               onChange={(xAxisGrid) =>
                 onChange({ ...chart, x_axis_grid: xAxisGrid })
               }
@@ -430,16 +435,16 @@ function ChartCustomizePanel({
           <AccordionSection
             compact={compact}
             icon={<BarChart3 size={17} />}
-            label="Y Axis"
+            label={t("yAxis")}
           >
             <ToggleRow
               checked={chart.y_axis ?? true}
-              label="Show axis"
+              label={t("showAxis")}
               onChange={(yAxis) => onChange({ ...chart, y_axis: yAxis })}
             />
             <TextField
-              label="Title"
-              placeholder="Y-axis title"
+              label={t("title")}
+              placeholder={t("yAxisTitle")}
               value={chart.y_axis_title ?? ""}
               onChange={(yAxisTitle) =>
                 onChange({ ...chart, y_axis_title: yAxisTitle || null })
@@ -447,7 +452,7 @@ function ChartCustomizePanel({
             />
             <ToggleRow
               checked={chart.y_axis_grid ?? true}
-              label="Show grid"
+              label={t("showGrid")}
               onChange={(yAxisGrid) =>
                 onChange({ ...chart, y_axis_grid: yAxisGrid })
               }
@@ -461,16 +466,16 @@ function ChartCustomizePanel({
           <AccordionSection
             compact={compact}
             icon={<BarChart3 size={17} />}
-            label="X Axis"
+            label={t("xAxis")}
           >
             <ToggleRow
               checked={chart.x_axis ?? true}
-              label="Category labels"
+              label={t("categoryLabels")}
               onChange={(xAxis) => onChange({ ...chart, x_axis: xAxis })}
             />
             <ToggleRow
               checked={chart.x_axis_grid ?? true}
-              label="Spokes"
+              label={t("spokes")}
               onChange={(xAxisGrid) =>
                 onChange({ ...chart, x_axis_grid: xAxisGrid })
               }
@@ -479,16 +484,16 @@ function ChartCustomizePanel({
           <AccordionSection
             compact={compact}
             icon={<BarChart3 size={17} />}
-            label="Y Axis"
+            label={t("yAxis")}
           >
             <ToggleRow
               checked={chart.y_axis ?? true}
-              label="Value labels"
+              label={t("valueLabels")}
               onChange={(yAxis) => onChange({ ...chart, y_axis: yAxis })}
             />
             <ToggleRow
               checked={chart.y_axis_grid ?? true}
-              label="Rings"
+              label={t("rings")}
               onChange={(yAxisGrid) =>
                 onChange({ ...chart, y_axis_grid: yAxisGrid })
               }
@@ -500,18 +505,18 @@ function ChartCustomizePanel({
       <AccordionSection
         compact={compact}
         icon={<Settings size={17} />}
-        label="Settings"
+        label={t("settings")}
       >
         {legendApplies ? (
           <ToggleRow
             checked={showLegend}
-            label="Show legend"
+            label={t("showLegend")}
             onChange={(legend) => onChange({ ...chart, legend })}
           />
         ) : null}
         {showLegend ? (
           <ColorRow
-            label="Legend color"
+            label={t("legendColor")}
             value={chart.legend_color ?? "475467"}
             onChange={(legendColor) =>
               onChange({ ...chart, legend_color: legendColor })
@@ -522,14 +527,14 @@ function ChartCustomizePanel({
         {hasAxes ? (
           <>
             <ColorRow
-              label="Axis color"
+              label={t("axisColor")}
               value={chart.axis_color ?? "9AA7BD"}
               onChange={(axisColor) =>
                 onChange({ ...chart, axis_color: axisColor })
               }
             />
             <ColorRow
-              label="Grid color"
+              label={t("gridColor")}
               value={chart.grid_color ?? chart.axis_color ?? "D0D5DD"}
               onChange={(gridColor) =>
                 onChange({ ...chart, grid_color: gridColor })
@@ -582,6 +587,7 @@ function ChartSeriesColorControls({
   chart: ChartElement;
   onChange: (chart: ChartElement) => void;
 }) {
+  const t = useTranslations("editor.chart");
   const [paletteAnchor, setPaletteAnchor] = useState<{
     index: number;
     rect: DOMRect;
@@ -632,9 +638,9 @@ function ChartSeriesColorControls({
         {targets.length < 12 ? (
           <button
             type="button"
-            aria-label="Add chart color"
+            aria-label={t("addChartColor")}
             className="grid h-8 w-8 place-items-center rounded-full border border-dashed border-[#B8A3F8] bg-white text-[#7C51F8] transition hover:bg-[#F7F3FF]"
-            title="Add chart color"
+            title={t("addChartColor")}
             onClick={() => onChange(appendChartColorTarget(chart))}
           >
             <Plus size={15} strokeWidth={2.2} />
@@ -900,6 +906,7 @@ function ChartDataModal({
   onChange: (chart: ChartElement) => void;
   onClose: () => void;
 }) {
+  const t = useTranslations("editor.chart");
   const [draftChart, setDraftChart] = useState<ChartElement>(() => chart);
   const categories = safeCategoriesForChart(draftChart);
   const series = normalizedSeries(draftChart, categories.length);
@@ -1101,7 +1108,7 @@ function ChartDataModal({
         </div>
         <button
           type="button"
-          aria-label="Close data editor"
+          aria-label={t("closeDataEditor")}
           className="absolute -right-14 top-0 grid h-11 w-11 place-items-center rounded-full bg-white text-[#191919] shadow-sm transition hover:bg-[#F7F7FA]"
           onClick={onClose}
         >
@@ -1133,6 +1140,7 @@ function EditableDataTable({
   series: ChartSeries[];
   colors: string[];
 }) {
+  const t = useTranslations("editor.chart");
   const safeCategories = categories.length > 0 ? categories : ["Item 1"];
   const safeSeries =
     series.length > 0
@@ -1336,7 +1344,7 @@ function EditableDataTable({
           />
           <button
             type="button"
-            aria-label="Delete selected series"
+            aria-label={t("deleteSelectedSeries")}
             className="grid h-7 w-7 shrink-0 place-items-center border-l border-[#ECECF1] text-[#191919] disabled:cursor-not-allowed disabled:opacity-30"
             disabled={safeSeries.length <= 1}
             onClick={() => deleteSeries(selectedSeriesIndex)}
@@ -1346,7 +1354,7 @@ function EditableDataTable({
           <button
             type="button"
             aria-expanded={columnMenuOpen}
-            aria-label="More column actions"
+            aria-label={t("moreColumnActions")}
             className="grid h-7 w-5 shrink-0 place-items-center text-[#191919]"
             onClick={() => setColumnMenuOpen((current) => !current)}
           >
@@ -1362,7 +1370,7 @@ function EditableDataTable({
         >
           <ColumnMenuItem
             icon={<Trash2 size={16} />}
-            label="Delete Row"
+            label={t("deleteRow")}
             disabled={safeCategories.length <= 1}
             onClick={() => {
               deleteRow(selectedRowIndex);
@@ -1371,13 +1379,13 @@ function EditableDataTable({
           />
           <ColumnMenuItem
             icon={<Trash2 size={16} />}
-            label="Delete Column"
+            label={t("deleteColumn")}
             disabled={safeSeries.length <= 1}
             onClick={() => deleteSeries(selectedSeriesIndex)}
           />
           <ColumnMenuItem
             icon={<Plus size={16} />}
-            label="Add Row"
+            label={t("addRow")}
             onClick={() => {
               addRow();
               setColumnMenuOpen(false);
@@ -1385,7 +1393,7 @@ function EditableDataTable({
           />
           <ColumnMenuItem
             icon={<Plus size={16} />}
-            label="Add Column"
+            label={t("addColumn")}
             disabled={!allowMultipleSeries}
             onClick={() => {
               addSeries();
@@ -1395,13 +1403,13 @@ function EditableDataTable({
           <div className="my-2 h-px bg-[#ECECF1]" />
           <ColumnMenuItem
             icon={<ChevronRight size={16} />}
-            label="Move Column Right"
+            label={t("moveColumnRight")}
             disabled={selectedSeriesIndex >= safeSeries.length - 1}
             onClick={() => moveSeries(selectedSeriesIndex, 1)}
           />
           <ColumnMenuItem
             icon={<ChevronLeft size={16} />}
-            label="Move Column Left"
+            label={t("moveColumnLeft")}
             disabled={selectedSeriesIndex <= 0}
             onClick={() => moveSeries(selectedSeriesIndex, -1)}
           />

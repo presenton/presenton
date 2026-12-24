@@ -100,12 +100,12 @@ export function KeyboardShortcutsDialog({
             >
               <PlatformButton
                 active={!applePlatform}
-                label="Windows / Linux"
+                label={t("windowsLinux")}
                 onClick={() => setPlatformOverride(false)}
               />
               <PlatformButton
                 active={applePlatform}
-                label="macOS"
+                label={t("macos")}
                 onClick={() => setPlatformOverride(true)}
               />
             </div>

@@ -44,6 +44,7 @@ import { resolveBackendAssetSource } from "@/utils/api";
 import { ImagesApi } from "@/app/(presentation-generator)/services/api/images";
 import { notify } from "@/components/ui/sonner";
 
+import { useTranslations } from "next-intl";
 type ImagePanel = "fit" | "crop" | "radius" | "opacity" | null;
 type ImageFit = "contain" | "cover" | "fill";
 type CropPoint = { x: number; y: number };
@@ -295,6 +296,7 @@ export function ImageToolbar({
   onChange: (index: number, element: ImageSlideElement) => void;
   onCropModeChange?: (active: boolean) => void;
 }) {
+  const t = useTranslations("editor.image");
   const [openPanel, setOpenPanel] = useState<ImagePanel>(null);
   const [imagePickerOpen, setImagePickerOpen] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
@@ -614,8 +616,8 @@ export function ImageToolbar({
 
         <button
           type="button"
-          title="Upload image"
-          aria-label="Upload image"
+          title={t("uploadImage")}
+          aria-label={t("uploadImage")}
           onClick={() => uploadInputRef.current?.click()}
           disabled={isUploadingImage}
           className="rounded-[2px] border-0 bg-transparent p-1 text-[#05070A] hover:bg-[#F4F3FF] disabled:cursor-wait disabled:opacity-50"
@@ -629,8 +631,8 @@ export function ImageToolbar({
 
         <button
           type="button"
-          title="Replace image"
-          aria-label="Replace image"
+          title={t("replaceImage")}
+          aria-label={t("replaceImage")}
           onClick={() => {
             setOpenPanel(null);
             setImagePickerOpen(true);
@@ -652,8 +654,8 @@ export function ImageToolbar({
         <div className="flex items-center gap-3">
           <button
             type="button"
-            title="Crop image"
-            aria-label="Crop image"
+            title={t("cropImage")}
+            aria-label={t("cropImage")}
             aria-pressed={openPanel === "crop"}
             onClick={() => togglePanel("crop")}
             className={cn(
@@ -666,8 +668,8 @@ export function ImageToolbar({
 
           <button
             type="button"
-            title="Flip horizontally"
-            aria-label="Flip horizontally"
+            title={t("flipHorizontally")}
+            aria-label={t("flipHorizontally")}
             aria-pressed={element.flip_h === true}
             onClick={() => update({ flip_h: !(element.flip_h ?? false) })}
             className={cn(
@@ -680,8 +682,8 @@ export function ImageToolbar({
 
           <button
             type="button"
-            title="Flip vertically"
-            aria-label="Flip vertically"
+            title={t("flipVertically")}
+            aria-label={t("flipVertically")}
             aria-pressed={element.flip_v === true}
             onClick={() => update({ flip_v: !(element.flip_v ?? false) })}
             className={cn(
@@ -695,8 +697,8 @@ export function ImageToolbar({
           <div className="relative">
             <button
               type="button"
-              title="Image border radius"
-              aria-label="Image border radius"
+              title={t("imageBorderRadius")}
+              aria-label={t("imageBorderRadius")}
               aria-pressed={openPanel === "radius"}
               onClick={() => togglePanel("radius")}
               className={cn(
@@ -710,13 +712,13 @@ export function ImageToolbar({
               <Panel className="w-[220px] p-3">
                 <label className="block text-[12px] font-medium text-[#4B5563]">
                   <span className="mb-2 flex items-center justify-between">
-                    <span>Border radius</span>
+                    <span>{t("borderRadius")}</span>
                     <span className="font-medium text-[#191919]">
                       {formatRadiusValue(radiusDraft)}
                     </span>
                   </span>
                   <input
-                    aria-label="Image border radius"
+                    aria-label={t("imageBorderRadius")}
                     type="range"
                     min={0}
                     max={maxRadius}
@@ -746,8 +748,8 @@ export function ImageToolbar({
         <div className="relative">
           <button
             type="button"
-            title="Image opacity"
-            aria-label="Image opacity"
+            title={t("imageOpacity")}
+            aria-label={t("imageOpacity")}
             aria-pressed={openPanel === "opacity"}
             onClick={() => togglePanel("opacity")}
             className={cn(
@@ -760,7 +762,7 @@ export function ImageToolbar({
           {openPanel === "opacity" ? (
             <Panel className="flex min-w-[115px] items-center p-2.5">
               <input
-                aria-label="Image opacity"
+                aria-label={t("imageOpacity")}
                 type="range"
                 min={0}
                 max={1}
@@ -1076,6 +1078,7 @@ function CropActions({
   onReset: () => void;
   onClose: () => void;
 }) {
+  const t = useTranslations("editor.image");
   return (
     <div
       data-template-v2-floating-toolbar="true"
@@ -1092,8 +1095,8 @@ function CropActions({
     >
       <button
         type="button"
-        title="Reset crop"
-        aria-label="Reset crop"
+        title={t("resetCrop")}
+        aria-label={t("resetCrop")}
         onClick={onReset}
         className="rounded-[6px] p-2 text-[#4B5563] hover:bg-[#F4F3FF] hover:text-[#191919]"
       >
@@ -1101,8 +1104,8 @@ function CropActions({
       </button>
       <button
         type="button"
-        title="Apply crop"
-        aria-label="Apply crop"
+        title={t("applyCrop")}
+        aria-label={t("applyCrop")}
         onClick={onDone}
         className="rounded-[6px] bg-[#111827] p-2 text-white hover:bg-[#0B1220]"
       >
@@ -1110,8 +1113,8 @@ function CropActions({
       </button>
       <button
         type="button"
-        title="Close crop controls"
-        aria-label="Close crop controls"
+        title={t("closeCropControls")}
+        aria-label={t("closeCropControls")}
         onClick={onClose}
         className="rounded-[6px] p-2 text-[#4B5563] hover:bg-[#F4F3FF] hover:text-[#191919]"
       >

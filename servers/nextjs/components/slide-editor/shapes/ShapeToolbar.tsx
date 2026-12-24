@@ -36,6 +36,7 @@ import {
   sanitizeNumericInput,
 } from "@/components/slide-editor/toolbar/numericInput";
 
+import { useTranslations } from "next-intl";
 type ShapePanel =
   | "fill"
   | "stroke"
@@ -102,6 +103,7 @@ export function ShapeToolbar({
   componentActions?: ComponentActionsMenuActions | null;
   onChange: (index: number, element: ShapeSlideElement) => void;
 }) {
+  const t = useTranslations("editor.shape");
   const [openPanel, setOpenPanel] = useState<ShapePanel>(null);
   const rawBox = elementBox(element);
   const box = anchorBox
@@ -245,9 +247,9 @@ export function ShapeToolbar({
       <div className="relative">
         <button
           type="button"
-          aria-label="Shape fill"
+          aria-label={t("shapeFill")}
           aria-expanded={openPanel === "fill"}
-          title="Shape fill"
+          title={t("shapeFill")}
           onClick={() => togglePanel("fill")}
           className={cn(
             "grid h-[22px] w-[22px] place-items-center rounded-[999px] border border-[#D7DAE3] hover:bg-[#F8F8FA]",
@@ -266,19 +268,19 @@ export function ShapeToolbar({
         {openPanel === "fill" ? (
           <Panel className="w-[220px] space-y-3 p-3">
             <ToggleRow
-              label="Fill"
+              label={t("fill")}
               enabled={fillEnabled}
               onToggle={() => setFillEnabled(!fillEnabled)}
             />
             {fillEnabled ? (
               <>
                 <ColorField
-                  label="Fill color"
+                  label={t("fillColor")}
                   color={fill.color}
                   onCommit={(color) => update({ fill: { ...fill, color } })}
                 />
                 <SliderField
-                  label="Fill opacity"
+                  label={t("fillOpacity")}
                   value={fill.opacity ?? 1}
                   min={0}
                   max={1}
@@ -296,7 +298,7 @@ export function ShapeToolbar({
 
       <div className="relative">
         <ToolbarButton
-          title="Shape border"
+          title={t("shapeBorder")}
           pressed={openPanel === "stroke" || strokeEnabled}
           onClick={() => togglePanel("stroke")}
         >
@@ -305,19 +307,19 @@ export function ShapeToolbar({
         {openPanel === "stroke" ? (
           <Panel className="w-[220px] space-y-3 p-3">
             <ToggleRow
-              label="Stroke"
+              label={t("stroke")}
               enabled={strokeEnabled}
               onToggle={() => setStrokeEnabled(!strokeEnabled)}
             />
             {strokeEnabled ? (
               <>
                 <ColorField
-                  label="Border color"
+                  label={t("borderColor")}
                   color={stroke.color}
                   onCommit={(color) => update({ stroke: { ...stroke, color } })}
                 />
                 <SliderField
-                  label="Border width"
+                  label={t("borderWidth")}
                   value={stroke.width ?? DEFAULT_SHAPE_STROKE.width}
                   min={0}
                   max={16}
@@ -326,7 +328,7 @@ export function ShapeToolbar({
                   onCommit={(width) => update({ stroke: { ...stroke, width } })}
                 />
                 <SliderField
-                  label="Border opacity"
+                  label={t("borderOpacity")}
                   value={stroke.opacity ?? 1}
                   min={0}
                   max={1}
@@ -345,7 +347,7 @@ export function ShapeToolbar({
       {canUseLineMarkers ? (
         <div className="relative">
           <ToolbarButton
-            title="Line start and end"
+            title={t("lineStartEnd")}
             pressed={
               openPanel === "markers" ||
               startMarker !== "none" ||
@@ -358,7 +360,7 @@ export function ShapeToolbar({
           {openPanel === "markers" ? (
             <Panel className="w-[260px] space-y-3 p-3">
               <MarkerSelect
-                label="Start"
+                label={t("start")}
                 value={startMarker}
                 onChange={(start_marker) => updateVector({ start_marker })}
               />
@@ -378,7 +380,7 @@ export function ShapeToolbar({
       {canRoundCorners ? (
         <div className="relative">
           <ToolbarButton
-            title="Border radius"
+            title={t("borderRadius")}
             pressed={openPanel === "radius"}
             onClick={() => togglePanel("radius")}
           >
@@ -387,7 +389,7 @@ export function ShapeToolbar({
           {openPanel === "radius" ? (
             <Panel className="w-[252px] space-y-3 p-3">
               <SliderField
-                label="Border radius"
+                label={t("borderRadius")}
                 value={radius}
                 min={0}
                 max={maxRadius}
@@ -419,7 +421,7 @@ export function ShapeToolbar({
 
       <div className="relative">
         <ToolbarButton
-          title="Vector path"
+          title={t("vectorPath")}
           pressed={openPanel === "vector"}
           onClick={() => togglePanel("vector")}
         >
@@ -458,7 +460,7 @@ export function ShapeToolbar({
                     onClick={() => updateVector({ closed: !vectorClosed })}
                     className="flex w-full items-center justify-between rounded-md border border-[#EDEEEF] px-3 py-2 text-left text-xs text-[#4B5563] hover:bg-[#F8F8FA]"
                   >
-                    <span className="font-medium text-[#191919]">Closed path</span>
+                    <span className="font-medium text-[#191919]">{t("closedPath")}</span>
                     <span className="flex items-center gap-1 text-[#7A5AF8]">
                       {vectorClosed ? (
                         <ToggleRight size={17} aria-hidden="true" />
@@ -495,7 +497,7 @@ export function ShapeToolbar({
                   {vectorCurveMode === "smooth" ? (
                     <div className="space-y-3">
                       <SliderField
-                        label="Tension"
+                        label={t("tension")}
                         value={vectorTension}
                         min={0}
                         max={1}
@@ -504,7 +506,7 @@ export function ShapeToolbar({
                         onCommit={(tension) => updateCurve({ tension })}
                       />
                       <SliderField
-                        label="Smoothness"
+                        label={t("smoothness")}
                         value={vectorSegments}
                         min={1}
                         max={96}
@@ -527,7 +529,7 @@ export function ShapeToolbar({
 
       <div className="relative">
         <ToolbarButton
-          title="Shape shadow"
+          title={t("shapeShadow")}
           pressed={openPanel === "shadow" || shadowEnabled}
           onClick={() => togglePanel("shadow")}
         >
@@ -546,7 +548,7 @@ export function ShapeToolbar({
 
       <div className="relative">
         <ToolbarButton
-          title="Shape opacity"
+          title={t("shapeOpacity")}
           pressed={openPanel === "opacity"}
           onClick={() => togglePanel("opacity")}
         >
@@ -555,7 +557,7 @@ export function ShapeToolbar({
         {openPanel === "opacity" ? (
           <Panel className="left-auto right-0 w-[220px] translate-x-0 p-3">
             <SliderField
-              label="Shape opacity"
+              label={t("shapeOpacity")}
               value={element.opacity ?? 1}
               min={0}
               max={1}
@@ -672,10 +674,11 @@ export function ShadowPanel({
   shadow: ShadowValue;
   onChange: (changes: Partial<ShadowValue>) => void;
 }) {
+  const t = useTranslations("editor.shape");
   return (
     <Panel className="left-auto right-0 w-[282px] translate-x-0 space-y-4 p-4">
       {onToggle ? (
-        <ToggleRow label="Shadow" enabled={enabled} onToggle={onToggle} />
+        <ToggleRow label={t("shadow")} enabled={enabled} onToggle={onToggle} />
       ) : null}
 
       {enabled ? (
@@ -707,7 +710,7 @@ export function ShadowPanel({
           <div className="space-y-2">
             <div className="text-[12px] font-medium text-[#4B5563]">Blur</div>
             <NumberField
-              label="Amount"
+              label={t("amount")}
               value={shadow.blur ?? fallback.blur}
               min={0}
               max={100}
@@ -719,14 +722,14 @@ export function ShadowPanel({
           <div className="space-y-2">
             <div className="text-[12px] font-medium text-[#4B5563]">Color</div>
             <ColorField
-              label="Color"
+              label={t("color")}
               color={shadow.color ?? fallback.color}
               onCommit={(color) => onChange({ color })}
             />
           </div>
 
           <SliderField
-            label="Opacity"
+            label={t("opacity")}
             value={shadow.opacity ?? fallback.opacity}
             min={0}
             max={1}

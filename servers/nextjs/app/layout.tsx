@@ -77,16 +77,16 @@ export default async function RootLayout({
 
               </MixpanelInitializer>
             </Providers>
+            {/* Below the page headers (68px app bars, the Settings summary pill and the
+                header controls) so toasts don't cover them. */}
+            <Toaster
+              position="top-center"
+              offset={{ top: TOAST_TOP_OFFSET }}
+              mobileOffset={{ top: TOAST_TOP_OFFSET }}
+            />
           </AppDirectionProvider>
         </NextIntlClientProvider>
         <TailwindBrowserRuntime />
-        {/* Below the page headers (68px app bars, the Settings summary pill and the
-            header controls) so toasts don't cover them. */}
-        <Toaster
-          position="top-center"
-          offset={{ top: TOAST_TOP_OFFSET }}
-          mobileOffset={{ top: TOAST_TOP_OFFSET }}
-        />
       </body>
     </html>
   );

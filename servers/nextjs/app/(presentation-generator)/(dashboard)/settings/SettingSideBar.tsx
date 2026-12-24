@@ -12,6 +12,7 @@ export type SettingsSection = 'text-provider' | 'image-provider' | 'web-search-p
 const SettingSideBar = ({ selectedProvider, setSelectedProvider, presentonSelected = false, showAccountSections = true, className = '' }: { selectedProvider: SettingsSection, setSelectedProvider: (provider: SettingsSection) => void, presentonSelected?: boolean, showAccountSections?: boolean, className?: string }) => {
     const { llm_config } = useSelector((state: RootState) => state.userConfig)
     const t = useTranslations('settings')
+    const tMisc = useTranslations('appMisc')
     const textProviderIcon = LLM_PROVIDERS[llm_config.LLM as keyof typeof LLM_PROVIDERS]?.icon
     const imageProviderIcon = IMAGE_PROVIDERS[llm_config.IMAGE_PROVIDER as keyof typeof IMAGE_PROVIDERS]?.icon || '/providers/pexel.png'
     return (
@@ -31,7 +32,7 @@ const SettingSideBar = ({ selectedProvider, setSelectedProvider, presentonSelect
                         <>
                             <button className={` w-full rounded-[6px] px-3 py-4 flex items-center gap-1.5 border  ${selectedProvider === 'image-provider' ? 'bg-[#F4F3FF] border-[#D9D6FE]' : 'bg-white border-[#EDEEEF]'}`} onClick={() => setSelectedProvider('image-provider')}>
                                 <div className='relative w-[18px] h-[18px] rounded-full overflow-hidden border border-[#EDEEEF]'>
-                                    <img src={imageProviderIcon} className=' object-cover w-full h-full overflow-hidden' alt='image provider' />
+                                    <img src={imageProviderIcon} className=' object-cover w-full h-full overflow-hidden' alt={tMisc('imageProvider')} />
                                 </div>
                                 <p className='text-[#191919] text-xs  font-medium' >{t('imageProvider')}</p>
                             </button>

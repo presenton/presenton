@@ -38,11 +38,12 @@ export const ActivityStatusIcon = ({
 }: {
   activity: AssistantActivity;
 }) => {
+  const t = useTranslations("editor.misc");
   if (activity.state === "running") {
     return (
       <span
         className="activity-flow-dots relative mt-1 h-[9px] w-[22px] shrink-0"
-        aria-label="Working"
+        aria-label={t("working")}
       >
         <span className="absolute left-0 top-[1.5px] h-[6px] w-[6px] rounded-full bg-[#C3C3CB]" />
         <span className="absolute left-[8px] top-[1.5px] h-[6px] w-[6px] rounded-full bg-[#C3C3CB]" />
@@ -106,6 +107,7 @@ export const EditComparisonPreview = ({
   isApplying: boolean;
   onSelectVersion: (version: "original" | "modified") => void;
 }) => {
+  const t = useTranslations("editor.misc");
   if (!preview.modifiedSlides?.length) return null;
 
   const cards = [
@@ -161,7 +163,7 @@ export const EditComparisonPreview = ({
           height={14}
           className="h-[14px] w-[14px] shrink-0"
         />
-        <span className="font-semibold text-[#191919]">Select edits</span>
+        <span className="font-semibold text-[#191919]">{t("selectEdits")}</span>
         <span className="ml-auto text-[11px] font-medium leading-[normal] text-[#7A5AF8]">
           {preview.changeCount} {preview.changeCount === 1 ? "Change" : "Changes"}
         </span>

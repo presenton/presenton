@@ -16,6 +16,7 @@ import {
   preventInvalidNumberInput,
   sanitizeNumericInput,
 } from "@/components/slide-editor/toolbar/numericInput";
+import { useTranslations } from "next-intl";
 
 type RawRecord = Record<string, unknown>;
 type InfographicPanelId = "items" | "infographic-range";
@@ -45,6 +46,7 @@ export function TemplateV2InfographicToolbarControls({
   onToggle: (panel: InfographicPanelId) => void;
   openPanel: string | null;
 }) {
+  const t = useTranslations("editor.misc");
   const data = readInfographicData(element);
   const infographicType = data.type;
   const minValue = data.min_value;
@@ -82,7 +84,7 @@ export function TemplateV2InfographicToolbarControls({
     <>
       {isMeter ? (
         <InlineNumberInput
-          label="Value"
+          label={t("value")}
           value={value}
           onCommit={(nextValue) => commitDataChange({ value: nextValue })}
         />
@@ -91,7 +93,7 @@ export function TemplateV2InfographicToolbarControls({
       {isMeter ? (
         <div className="relative">
           <ToolbarIconButton
-            title="Range"
+            title={t("range")}
             open={openPanel === "infographic-range"}
             onClick={() => onToggle("infographic-range")}
           >
@@ -133,7 +135,7 @@ export function TemplateV2InfographicToolbarControls({
       ) : null}
 
       {onEdit ? (
-        <ToolbarIconButton title="Edit infographic" open={false} onClick={onEdit}>
+        <ToolbarIconButton title={t("editInfographic")} open={false} onClick={onEdit}>
           <Pencil size={15} strokeWidth={1.8} aria-hidden />
         </ToolbarIconButton>
       ) : null}
@@ -158,6 +160,7 @@ function InfographicItemsControl({
   onToggle: () => void;
   open: boolean;
 }) {
+  const t = useTranslations("editor.misc");
   const addItem = () => {
     if (!canAdd) return;
     onAdd();
@@ -171,7 +174,7 @@ function InfographicItemsControl({
 
   return (
     <div className="relative">
-      <ToolbarIconButton title="Items" open={open} onClick={onToggle}>
+      <ToolbarIconButton title={t("items")} open={open} onClick={onToggle}>
         <PlusCircle size={16} strokeWidth={1} aria-hidden />
       </ToolbarIconButton>
       {open ? (
@@ -187,7 +190,7 @@ function InfographicItemsControl({
             )}
           >
             <Plus size={16} strokeWidth={1} aria-hidden />
-            <span>Add Item</span>
+            <span>{t("addItem")}</span>
           </button>
           <div className="my-1 h-px bg-[#E7E8EC]" aria-hidden />
           <button
@@ -201,7 +204,7 @@ function InfographicItemsControl({
             )}
           >
             <Trash2 size={16} strokeWidth={1} aria-hidden />
-            <span>Last Item</span>
+            <span>{t("lastItem")}</span>
             <span className="ml-auto text-[11px] text-[#8A8D96]">{count}</span>
           </button>
         </Panel>

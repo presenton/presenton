@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import TemplateService, {
   TemplateCreateTaskResponse,
   TemplateListItem,
@@ -77,6 +78,7 @@ export function useTemplateSummaries({
   includeProcessingTemplateTasks?: boolean;
   presentonCloudOnly?: boolean;
 } = {}) {
+  const t = useTranslations("appMisc");
   const [templates, setTemplates] = useState<TemplateListItem[]>([]);
   const [processingTemplateTasks, setProcessingTemplateTasks] = useState<
     TemplateCreateTaskResponse[]
@@ -140,7 +142,7 @@ export function useTemplateSummaries({
               ? error.message
               : "The template service could not be reached. Please try again.";
           setError(message);
-          toast.error("Could not load templates", { description: message });
+          toast.error(t("couldNotLoadTemplates"), { description: message });
         }
       } finally {
         if (!cancelled) {

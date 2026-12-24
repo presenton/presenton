@@ -9,18 +9,23 @@ import OpenAICompatibleImageFields from '@/components/OpenAICompatibleImageField
 import { GPT_IMAGE_2_QUALITY_OPTIONS, GPT_IMAGE_2_5_QUALITY_OPTIONS, IMAGE_PROVIDERS, isGPTImage25Provider } from '@/utils/providerConstants';
 import { cn } from '@/lib/utils';
 import { Select, SelectItem, SelectContent, SelectTrigger, SelectValue } from './ui/select';
+import { useTranslations } from "next-intl";
 
-const renderQualitySelector = (llmConfig: LLMConfig, input_field_changed: (value: string, field: string) => void) => {
+const renderQualitySelector = (
+    llmConfig: LLMConfig,
+    input_field_changed: (value: string, field: string) => void,
+    t: ReturnType<typeof useTranslations>
+) => {
     if (llmConfig.IMAGE_PROVIDER === "gpt-image-2") {
         return (
             <div className="w-[295px]">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                    GPT Image 2 Quality
+                    {t("gptImage2Quality")}
                 </label>
                 <div className="">
                     <Select value={llmConfig.GPT_IMAGE_2_QUALITY || "medium"} onValueChange={(value) => input_field_changed(value, "gpt_image_2_quality")}>
                         <SelectTrigger className="w-full h-12 px-4 py-4 outline-none border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors hover:border-gray-400 justify-between">
-                            <SelectValue placeholder="Select a quality" />
+                            <SelectValue placeholder={t("selectQuality")} />
                         </SelectTrigger>
                         <SelectContent>
                             {GPT_IMAGE_2_QUALITY_OPTIONS.map((option) => (
@@ -47,7 +52,7 @@ const renderQualitySelector = (llmConfig: LLMConfig, input_field_changed: (value
                         <SelectTrigger
 
                             className="w-full h-12 px-4 py-4 outline-none border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors hover:border-gray-400 justify-between">
-                            <SelectValue placeholder="Select a quality" />
+                            <SelectValue placeholder={t("selectQuality")} />
                         </SelectTrigger>
                         <SelectContent>
                             {GPT_IMAGE_2_5_QUALITY_OPTIONS.map((option) => (
@@ -65,11 +70,12 @@ const renderQualitySelector = (llmConfig: LLMConfig, input_field_changed: (value
 };
 
 const ImageSelectionConfig = ({ isImageGenerationDisabled, openImageProviderSelect, setOpenImageProviderSelect, llmConfig, input_field_changed, getApiKeyValue, handleApiKeyInputChange }: { isImageGenerationDisabled: boolean, openImageProviderSelect: boolean, setOpenImageProviderSelect: (open: boolean) => void, llmConfig: LLMConfig, input_field_changed: (value: string, field: string) => void, getApiKeyValue: (field: string) => string, handleApiKeyInputChange: (field: string, value: string) => void }) => {
+  const t = useTranslations("providers");
     return (
         <div className='mt-7'>
             <div className="p-10 flex justify-between items-center bg-white rounded-[12px]">
                 <div>
-                    <h4 className="text-xl font-normal text-[#191919]">Image Generation Settings</h4>
+                    <h4 className="text-xl font-normal text-[#191919]">{t("imageGenerationSettings")}</h4>
                     <p className="mt-2 text-sm max-w-[205px] text-gray-500">
                         Choosing where images come from.
                     </p>
@@ -113,9 +119,9 @@ const ImageSelectionConfig = ({ isImageGenerationDisabled, openImageProviderSele
                                             style={{ width: "var(--radix-popover-trigger-width)" }}
                                         >
                                             <Command>
-                                                <CommandInput placeholder="Search provider..." />
+                                                <CommandInput placeholder={t("searchProvider")} />
                                                 <CommandList>
-                                                    <CommandEmpty>No provider found.</CommandEmpty>
+                                                    <CommandEmpty>{t("noProviderFound")}</CommandEmpty>
                                                     <CommandGroup>
                                                         {Object.values(IMAGE_PROVIDERS).map(
                                                             (provider, index) => (
@@ -158,7 +164,7 @@ const ImageSelectionConfig = ({ isImageGenerationDisabled, openImageProviderSele
                                 </div>
                             </div>
 
-                            {renderQualitySelector(llmConfig, input_field_changed)}
+                            {renderQualitySelector(llmConfig, input_field_changed, t)}
 
                             {/* Dynamic API Key Input for Image Provider */}
                             {llmConfig.IMAGE_PROVIDER &&
@@ -253,7 +259,7 @@ const ImageSelectionConfig = ({ isImageGenerationDisabled, openImageProviderSele
                                                     <div className="relative">
                                                         <input
                                                             type="text"
-                                                            placeholder="Open WebUI API key"
+                                                            placeholder={t("openWebuiApiKey")}
                                                             className="w-full px-4 py-2.5 outline-none border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
                                                             value={llmConfig.OPEN_WEBUI_IMAGE_API_KEY || ""}
                                                             onChange={(e) => {
@@ -303,7 +309,7 @@ const ImageSelectionConfig = ({ isImageGenerationDisabled, openImageProviderSele
                                                     </label>
                                                     <div className="relative">
                                                         <textarea
-                                                            placeholder='Paste your ComfyUI workflow JSON here (export via "Export (API)" in ComfyUI)'
+                                                            placeholder={t("comfyWorkflowPlaceholder")}
                                                             className="w-full px-4 py-2.5 outline-none border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors font-mono text-xs"
                                                             rows={6}
                                                             value={llmConfig.COMFYUI_WORKFLOW || ""}

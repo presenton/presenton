@@ -2,10 +2,12 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { clampSlideCountValue, MAX_NUMBER_OF_SLIDES } from '@/utils/presentationLimits';
 import React, { useState } from 'react'
+import { useTranslations } from "next-intl";
 
 const SLIDE_OPTIONS: string[] = ["5", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"];
 
 const NumberOfSlide = ({ value, onValueChange }: { value: string, onValueChange: (value: string) => void }) => {
+  const t = useTranslations("appMisc");
     const [customInput, setCustomInput] = useState(
         value && !SLIDE_OPTIONS.includes(value) ? value : ""
     );
@@ -26,7 +28,7 @@ const NumberOfSlide = ({ value, onValueChange }: { value: string, onValueChange:
                 className="w-[180px] font-manrope font-medium bg-blue-100 border-blue-200 focus-visible:ring-blue-300"
                 data-testid="slides-select"
             >
-                <SelectValue placeholder="Select Slides" />
+                <SelectValue placeholder={t("selectSlides")} />
             </SelectTrigger>
             <SelectContent className="font-manrope">
                 {/* Sticky custom input at the top */}

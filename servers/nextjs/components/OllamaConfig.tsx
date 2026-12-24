@@ -36,6 +36,7 @@ import {
   OllamaLibraryModel,
   OllamaPullProgressEvent,
 } from "@/utils/providerUtils";
+import { useTranslations } from "next-intl";
 
 interface CombinedModel {
   name: string;
@@ -57,6 +58,7 @@ export default function OllamaConfig({
   ollamaUrl,
   onInputChange,
 }: OllamaConfigProps) {
+  const t = useTranslations("providers");
   const [combinedModels, setCombinedModels] = useState<CombinedModel[]>([]);
   const [ollamaModelsLoading, setOllamaModelsLoading] = useState(false);
   const [modelsChecked, setModelsChecked] = useState(false);
@@ -447,9 +449,9 @@ export default function OllamaConfig({
               style={{ width: "var(--radix-popover-trigger-width)" }}
             >
               <Command>
-                <CommandInput placeholder="Search model..." />
+                <CommandInput placeholder={t("searchModel")} />
                 <CommandList>
-                  <CommandEmpty>No model found.</CommandEmpty>
+                  <CommandEmpty>{t("noModelFound")}</CommandEmpty>
                   {pulledModels.length > 0 && (
                     <CommandGroup heading="Downloaded">
                       {pulledModels.map((model) => (

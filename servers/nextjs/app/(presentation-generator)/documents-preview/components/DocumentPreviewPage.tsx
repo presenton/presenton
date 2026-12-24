@@ -50,6 +50,7 @@ interface FileItem {
 
 const DocumentsPreviewPage: React.FC = () => {
   const t = useTranslations("loading");
+  const tMisc = useTranslations("appMisc");
   // Hooks
   const dispatch = useDispatch();
   const router = useRouter();
@@ -251,7 +252,7 @@ const DocumentsPreviewPage: React.FC = () => {
                   <img
                     className="h-6 w-6 border border-gray-200"
                     src={getIconFromFile(key)}
-                    alt="Document icon"
+                    alt={tMisc("documentIcon")}
                   />
                   <span className="text-sm h-6 text-[#2E2E2E] overflow-hidden">
                     {key.split("/").pop() ?? "file.txt"}

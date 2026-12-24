@@ -75,6 +75,7 @@ import {
 
 
 
+import { useTranslations } from "next-intl";
 type StudioStep = 1 | 2 | 3;
 
 const pillGradient = "#7A5AF8";
@@ -152,14 +153,15 @@ function UploadPanel({
   onRemove: () => void;
   onStart: () => void;
 }) {
+  const t = useTranslations("customTemplate");
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const chooseFile = () => inputRef.current?.click();
 
   return (
     <main className="mx-auto mt-7 w-full max-w-[742px] px-4 pb-12 font-syne">
-      <section aria-label="Upload PowerPoint" aria-busy={isProcessing} className="rounded-xl border border-[#DBDBDB99] bg-white px-[9px] py-[11px] shadow-[0_4px_12px_rgba(0,0,0,0.08)]">
-        <input ref={inputRef} type="file" accept=".pptx" aria-label="PowerPoint file" className="hidden" disabled={isProcessing} onChange={(event) => { onFileInput(event); event.target.value = ""; }} />
+      <section aria-label={t("uploadSectionAria")} aria-busy={isProcessing} className="rounded-xl border border-[#DBDBDB99] bg-white px-[9px] py-[11px] shadow-[0_4px_12px_rgba(0,0,0,0.08)]">
+        <input ref={inputRef} type="file" accept=".pptx" aria-label={t("fileInputAria")} className="hidden" disabled={isProcessing} onChange={(event) => { onFileInput(event); event.target.value = ""; }} />
         <div
           className={`relative flex h-[127px] items-center overflow-hidden rounded-[10px] ${isDragging ? "bg-[#F3EFFF] ring-2 ring-[#7A5AF8]" : "bg-[#F9F9FA]"}`}
           onDragOver={(event) => { event.preventDefault(); if (!isProcessing) setIsDragging(true); }}
@@ -172,14 +174,14 @@ function UploadPanel({
               <p className="text-xs text-[#666] [font-family:var(--font-manrope)]">{formatFileSize(selectedFile.size)}<span className="px-2">·</span>{isProcessing ? "Processing" : "Ready"}</p>
             </div>
             <div className="flex h-full w-[62px] shrink-0 items-center justify-center rounded-lg border-4 border-[#F6F6F9] bg-white">
-              <button type="button" onClick={onRemove} disabled={isProcessing} aria-label="Remove file" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F6F6F9] focus-visible:ring-2 focus-visible:ring-[#7A5AF8] disabled:opacity-50"><img src="/custom-template/processing-imgFrame.svg" alt="" /></button>
+              <button type="button" onClick={onRemove} disabled={isProcessing} aria-label={t("removeFileAria")} className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F6F6F9] focus-visible:ring-2 focus-visible:ring-[#7A5AF8] disabled:opacity-50"><img src="/custom-template/processing-imgFrame.svg" alt="" /></button>
             </div>
           </> : <button type="button" onClick={chooseFile} className="flex h-full w-full flex-col items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7A5AF8]"><UploadIllustration /><span className="text-sm text-[#808080]">Drag &amp; Drop your files here</span></button>}
         </div>
         <div className="mt-2.5 flex items-center justify-between gap-3">
           <AttachmentButton onClick={chooseFile} disabled={isProcessing} />
           <div className="flex items-center gap-3.5">
-            {isProcessing && <ProcessingStatus label="Processing..." />}
+            {isProcessing && <ProcessingStatus label={t("processing")} />}
             <ContinueButton onClick={selectedFile ? onStart : chooseFile} disabled={isProcessing} label={selectedFile ? "Analyze PowerPoint" : "Choose PowerPoint file"} />
           </div>
         </div>
@@ -217,6 +219,7 @@ function FontFallbackPicker({
   onLoadOptions: () => void;
   onChange: (option: LocalFontOption) => void;
 }) {
+  const t = useTranslations("customTemplate");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [scrollTop, setScrollTop] = useState(0);
@@ -337,7 +340,7 @@ function FontFallbackPicker({
           <CommandInput
             value={query}
             onValueChange={setQuery}
-            placeholder="Search fonts"
+            placeholder={t("searchFonts")}
             className="font-syne text-sm"
           />
           <CommandList
@@ -416,6 +419,7 @@ function AnalyzePanel({
   isAutoContinuing?: boolean;
   onReplaceFile: () => void;
 }) {
+  const t = useTranslations("customTemplate");
   const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const [resolvingFont, setResolvingFont] = useState<FontItem | null>(null);
   const missingFonts = fontsData?.unavailable_fonts ?? [];
@@ -441,9 +445,9 @@ function AnalyzePanel({
 
   return (
     <main className="mx-auto mt-7 w-full max-w-[742px] px-4 pb-12 font-syne">
-      <section aria-label="Analyze fonts" aria-busy={isUploading || isAutoContinuing}>
+      <section aria-label={t("analyzeAria")} aria-busy={isUploading || isAutoContinuing}>
         <div className="rounded-xl border border-[#DBDBDB99] bg-white px-[9px] py-[11px] shadow-[0_4px_12px_rgba(0,0,0,0.08)]">
-          <p className="sr-only">Select a highlighted font to upload its original file or choose a replacement. Selected replacement fonts will be used when you continue.</p>
+          <p className="sr-only">{t("fontSelectionHint")}</p>
           <div className="grid min-h-[127px] grid-cols-2 items-start gap-3 sm:grid-cols-4">
             {fontChips.length > 0 ? (
               fontChips.map((font, index) => {
@@ -494,7 +498,7 @@ function AnalyzePanel({
             <AttachmentButton onClick={onReplaceFile} disabled={isUploading || isAutoContinuing} />
             <div className="flex items-center gap-5">
               <ProcessingStatus label={isUploading || isAutoContinuing ? "Preparing preview..." : missingFonts.some((font) => !uploadedFontNames.has(font.name)) ? "Review missing fonts" : "Fonts ready"} />
-              <ContinueButton onClick={onContinue} disabled={isUploading || isAutoContinuing} label="Continue to slide preview" />
+              <ContinueButton onClick={onContinue} disabled={isUploading || isAutoContinuing} label={t("continueToPreview")} />
             </div>
           </div>
         </div>
@@ -505,7 +509,7 @@ function AnalyzePanel({
               <button
                 type="button"
                 onClick={() => setResolvingFont(null)}
-                aria-label="Close"
+                aria-label={t("closeAria")}
                 className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#20222B] shadow-sm"
               >
                 <X className="h-6 w-6" />
@@ -762,6 +766,7 @@ function ThumbnailStrip({
   bottomOffset?: string;
   inline?: boolean;
 }) {
+  const t = useTranslations("customTemplate");
   const count = slides?.length ?? urls?.length ?? 0;
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -830,7 +835,7 @@ function ThumbnailStrip({
         <button
           type="button"
           onClick={() => scrollThumbnails(-1)}
-          aria-label="Scroll thumbnails left"
+          aria-label={t("scrollLeftAria")}
           className={`absolute left-0 top-1/2 z-10 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#E6E7ED] bg-white/95 text-black shadow-[0_2px_10px_rgba(16,24,40,0.14)] transition sm:h-9 sm:w-9 ${canScrollLeft ? "opacity-100" : "pointer-events-none opacity-0"}`}
         >
           <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -878,7 +883,7 @@ function ThumbnailStrip({
         <button
           type="button"
           onClick={() => scrollThumbnails(1)}
-          aria-label="Scroll thumbnails right"
+          aria-label={t("scrollRightAria")}
           className={`absolute right-0 top-1/2 z-10 flex h-8 w-8 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#E6E7ED] bg-white/95 text-black shadow-[0_2px_10px_rgba(16,24,40,0.14)] transition sm:h-9 sm:w-9 ${canScrollRight ? "opacity-100" : "pointer-events-none opacity-0"}`}
         >
           <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -972,12 +977,13 @@ function PreviewPanel({
   selectedIndex: number;
   onSelect: (index: number) => void;
 }) {
+  const t = useTranslations("customTemplate");
   const selectedUrl = previewUrls[selectedIndex] ?? previewUrls[0];
 
   return (
     <main className="mx-auto mt-7 w-full max-w-[1312px] px-4 pb-24 font-syne">
       <div className="relative aspect-video w-full overflow-hidden rounded-[10px] border border-[#EDEEEF] bg-[#F9F8F8] shadow-[0_0_14px_rgba(0,0,0,0.14)]">
-        {selectedUrl ? <img src={resolveBackendAssetUrl(selectedUrl)} alt={`Slide ${selectedIndex + 1}`} className="absolute inset-0 block h-full w-full object-contain" draggable={false} /> : <div className="flex h-full items-center justify-center text-sm text-[#777985]">Preview unavailable</div>}
+        {selectedUrl ? <img src={resolveBackendAssetUrl(selectedUrl)} alt={t("slideAlt", { index: selectedIndex + 1 })} className="absolute inset-0 block h-full w-full object-contain" draggable={false} /> : <div className="flex h-full items-center justify-center text-sm text-[#777985]">{t("previewUnavailable")}</div>}
       </div>
       <ThumbnailStrip urls={previewUrls} selectedIndex={selectedIndex} onSelect={onSelect} inline />
     </main>
@@ -1003,6 +1009,7 @@ function ReviewPanel({
   enableEditing?: boolean;
   isGenerating?: boolean;
 }) {
+  const t = useTranslations("customTemplate");
   const selectedSlide = slides[selectedIndex] ?? slides[0];
   const isReady =
     Boolean(selectedSlide?.processed && !selectedSlide.processing && selectedSlide.v2Layout) ||
@@ -1039,7 +1046,7 @@ function ReviewPanel({
                     onClick={handleDelete}
                     disabled={!isReady}
                     className="flex h-8 w-8 items-center justify-center rounded-[4px] text-black transition hover:bg-[#F6F6F9] disabled:cursor-not-allowed disabled:opacity-50 2xl:h-9 2xl:w-9"
-                    aria-label="Delete slide"
+                    aria-label={t("deleteSlideAria")}
                   >
                     <Trash2 className="h-4 w-4 2xl:h-[18px] 2xl:w-[18px]" />
                   </button>
@@ -1085,6 +1092,7 @@ function SaveTemplateModal({
   onClose: () => void;
   onSave: (name: string, description: string) => Promise<void>;
 }) {
+  const t = useTranslations("customTemplate");
   const [name, setName] = useState(defaultName);
   const [description, setDescription] = useState("");
 
@@ -1110,7 +1118,7 @@ function SaveTemplateModal({
           type="button"
           onClick={onClose}
           disabled={isSaving}
-          aria-label="Close"
+          aria-label={t("closeAria")}
           className="absolute right-3 top-5 flex h-8 w-8 items-center justify-center rounded-full bg-white text-black shadow-sm disabled:opacity-50"
         >
           <X className="h-6 w-6 2xl:h-7 2xl:w-7" />
@@ -1140,7 +1148,7 @@ function SaveTemplateModal({
               value={name}
               onChange={(event) => setName(event.target.value)}
               disabled={isSaving}
-              placeholder="e.g. Modern Tech Pitch Deck"
+              placeholder={t("namePlaceholder")}
               className="h-9 2xl:h-10 w-full rounded-[5px] border border-[#E1E2E8] bg-white px-3 2xl:px-4 text-[13px] 2xl:text-[15px] text-black outline-none placeholder:text-[#8C8E96] focus:border-[#B9ABFF]"
             />
           </label>
@@ -1152,7 +1160,7 @@ function SaveTemplateModal({
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               disabled={isSaving}
-              placeholder="Briefly describe when or how this template should be used."
+              placeholder={t("descriptionPlaceholder")}
               rows={4}
               className="h-[86px] 2xl:h-[100px] w-full resize-none rounded-[5px] border border-[#E1E2E8] bg-white px-3 2xl:px-4 py-3 2xl:py-3.5 text-[13px] 2xl:text-[15px] text-black outline-none placeholder:text-[#8C8E96] focus:border-[#B9ABFF]"
             />

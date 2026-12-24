@@ -56,6 +56,7 @@ import { defaultInfographicIcon } from "@/components/slide-editor/infographics/i
 import { resizedInfographicFrame } from "@/components/slide-editor/infographics/infographic-sizing";
 import { buildSvgUpdateUrl } from "@/lib/svg-color";
 
+import { useTranslations } from "next-intl";
 type RawRecord = Record<string, unknown>;
 
 const TYPE_LABELS: Record<InfographicType, string> = {
@@ -117,6 +118,7 @@ export function InfographicDataEditorContent({
   onChange: (element: TemplateV2InfographicToolbarElement) => void;
   onClose: () => void;
 }) {
+  const t = useTranslations("editor.infographic");
   const [draft, setDraft] = useState<TemplateV2InfographicToolbarElement>(
     () => ({ ...element }),
   );
@@ -263,7 +265,7 @@ export function InfographicDataEditorContent({
                   </div>
                 </div>
                 <DeferredColorInput
-                  aria-label="Infographic text color"
+                  aria-label={t("textColor")}
                   className="h-8 w-full cursor-pointer rounded-lg border border-[#E6E6EA] bg-white p-1"
                   value={textColor}
                   onCommit={(text_color) =>
@@ -274,7 +276,7 @@ export function InfographicDataEditorContent({
 
               <div className="mt-3 flex gap-2 rounded-lg border border-[#ECECF1] bg-[#F8F8FA] p-3 text-[10px] leading-4 text-[#686873]">
                 <Palette size={14} className="mt-0.5 shrink-0 text-[#7C51F8]" />
-                <span>The slide background remains visible behind the infographic.</span>
+                <span>{t("backgroundNote")}</span>
               </div>
             </aside>
 
@@ -396,7 +398,7 @@ export function InfographicDataEditorContent({
 
         <button
           type="button"
-          aria-label="Close infographic editor"
+          aria-label={t("closeEditor")}
           className="absolute -right-14 top-0 grid h-11 w-11 place-items-center rounded-full bg-white text-[#191919] shadow-sm transition hover:bg-[#F7F7FA]"
           onClick={onClose}
         >
@@ -416,6 +418,7 @@ function ColorEditor({
   meter: boolean;
   onChange: (colors: string[]) => void;
 }) {
+  const t = useTranslations("editor.infographic");
   const firstEditableIndex = meter ? 0 : 1;
   const editableColors = colors.slice(firstEditableIndex);
 
@@ -463,21 +466,21 @@ function ColorEditor({
               </span>
               <div className="flex items-center opacity-60 transition group-hover:opacity-100">
                 <MiniButton
-                  label="Move color up"
+                  label={t("moveColorUp")}
                   disabled={!canMoveUp}
                   onClick={() => onChange(moveCollectionItem(colors, index, -1))}
                 >
                   <ChevronUp size={13} />
                 </MiniButton>
                 <MiniButton
-                  label="Move color down"
+                  label={t("moveColorDown")}
                   disabled={!canMoveDown}
                   onClick={() => onChange(moveCollectionItem(colors, index, 1))}
                 >
                   <ChevronDown size={13} />
                 </MiniButton>
                 <MiniButton
-                  label="Delete color"
+                  label={t("deleteColor")}
                   disabled={editableColors.length <= (meter ? 2 : 1)}
                   onClick={() => onChange(removeInfographicColor(colors, index))}
                 >
@@ -507,21 +510,22 @@ function MeterEditor({
   data: MeterInfographicData;
   onChange: (data: MeterInfographicData) => void;
 }) {
+  const t = useTranslations("editor.infographic");
   return (
-    <EditorSection title="Values" description="Set the displayed value and range.">
+    <EditorSection title={t("values")} description={t("valuesDescription")}>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <NumberInput
-          label="Minimum"
+          label={t("minimum")}
           value={data.min_value}
           onChange={(min_value) => onChange({ ...data, min_value })}
         />
         <NumberInput
-          label="Maximum"
+          label={t("maximum")}
           value={data.max_value}
           onChange={(max_value) => onChange({ ...data, max_value })}
         />
         <NumberInput
-          label="Value"
+          label={t("value")}
           value={data.value}
           onChange={(value) => onChange({ ...data, value })}
         />
@@ -537,6 +541,7 @@ function GanttEditor({
   data: GanttInfographicData;
   onChange: (data: GanttInfographicData) => void;
 }) {
+  const t = useTranslations("editor.infographic");
   const setRows = (rows: GanttInfographicData["rows"]) =>
     onChange({ ...data, rows });
   const [expandedRowIndex, setExpandedRowIndex] = useState<number | null>(() =>
@@ -634,12 +639,12 @@ function GanttEditor({
   return (
     <div className="space-y-5">
       <EditorSection
-        title="Timeline columns"
+        title={t("timelineColumns")}
         description={`${data.columns.length} columns define the horizontal schedule.`}
         action={
           <AddButton
             compact
-            label="Add column"
+            label={t("addColumn")}
             onClick={() =>
               onChange({
                 ...data,
@@ -664,7 +669,7 @@ function GanttEditor({
                 </span>
                 <div className="flex items-center gap-0.5">
                   <MiniButton
-                    label="Move column left"
+                    label={t("moveColumnLeft")}
                     disabled={index === 0}
                     onClick={() =>
                       onChange({
@@ -676,7 +681,7 @@ function GanttEditor({
                     <ChevronLeft size={13} />
                   </MiniButton>
                   <MiniButton
-                    label="Move column right"
+                    label={t("moveColumnRight")}
                     disabled={index === data.columns.length - 1}
                     onClick={() =>
                       onChange({
@@ -688,7 +693,7 @@ function GanttEditor({
                     <ChevronRight size={13} />
                   </MiniButton>
                   <MiniButton
-                    label="Delete column"
+                    label={t("deleteColumn")}
                     disabled={data.columns.length <= 1}
                     onClick={() => onChange(removeGanttColumn(data, index))}
                   >
@@ -714,12 +719,12 @@ function GanttEditor({
       </EditorSection>
 
       <EditorSection
-        title="Rows and tasks"
+        title={t("rowsAndTasks")}
         description={`${data.rows.length} rows. Expand one row to edit its tasks and schedule.`}
         action={
           <AddButton
             compact
-            label="Add row"
+            label={t("addRow")}
             onClick={addRow}
           />
         }
@@ -780,7 +785,7 @@ function GanttEditor({
                       onMove={(direction) => moveRow(rowIndex, direction)}
                     />
                     <MiniButton
-                      label="Delete row"
+                      label={t("deleteRow")}
                       disabled={data.rows.length <= 1}
                       onClick={() => deleteRow(rowIndex)}
                     >
@@ -792,7 +797,7 @@ function GanttEditor({
                 {isExpanded ? (
                   <div id={rowPanelId} className="mt-4">
                     <div className="flex items-end gap-3">
-                      <LabeledField className="min-w-0 flex-1" label="Row label">
+                      <LabeledField className="min-w-0 flex-1" label={t("rowLabel")}>
                         <TextInput
                           ariaLabel={`Row ${rowIndex + 1} label`}
                           className="font-semibold"
@@ -810,7 +815,7 @@ function GanttEditor({
                       </LabeledField>
                       <AddButton
                         compact
-                        label="Add task"
+                        label={t("addTask")}
                         onClick={() => addTask(rowIndex)}
                       />
                     </div>
@@ -896,6 +901,7 @@ function GanttTaskEditor({
   onChange: (item: GanttInfographicItem) => void;
   onDelete: () => void;
 }) {
+  const t = useTranslations("editor.infographic");
   const commit = (next: GanttInfographicItem) =>
     onChange(normalizeGanttItem(next, columnCount));
   return (
@@ -909,12 +915,12 @@ function GanttTaskEditor({
             Task {taskIndex + 1}
           </span>
         </div>
-        <MiniButton label="Delete task" onClick={onDelete}>
+        <MiniButton label={t("deleteTask")} onClick={onDelete}>
           <Trash2 size={13} />
         </MiniButton>
       </div>
       <div className="p-3">
-        <LabeledField label="Task name">
+        <LabeledField label={t("taskName")}>
           <TextInput
             ariaLabel={`Task ${taskIndex + 1} name`}
             value={item.name}
@@ -928,7 +934,7 @@ function GanttTaskEditor({
         />
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <GanttPositionEditor
-            label="Start"
+            label={t("start")}
             columns={columns}
             value={item.start}
             onChange={(start) => commit({ ...item, start })}
@@ -954,18 +960,19 @@ function GanttTaskRangePreview({
   columns: GanttInfographicData["columns"];
   item: GanttInfographicItem;
 }) {
+  const t = useTranslations("editor.infographic");
   const count = Math.max(1, columnCount);
   const startUnits = Math.min(count, Math.max(0, ganttPositionToUnits(item.start)));
   const endUnits = Math.min(count, Math.max(startUnits, ganttPositionToUnits(item.end)));
   const left = (startUnits / count) * 100;
   const width = Math.max(1.5, ((endUnits - startUnits) / count) * 100);
-  const startLabel = columns[item.start.column]?.label || `Column ${item.start.column + 1}`;
-  const endLabel = columns[item.end.column]?.label || `Column ${item.end.column + 1}`;
+  const startLabel = columns[item.start.column]?.label || `${t("column")} ${item.start.column + 1}`;
+  const endLabel = columns[item.end.column]?.label || `${t("column")} ${item.end.column + 1}`;
 
   return (
     <div className="mt-3 rounded-xl border border-[#E5E6EB] bg-white p-3">
       <div className="mb-2 flex items-center justify-between gap-3 text-[10px]">
-        <span className="font-medium text-[#686873]">Schedule preview</span>
+        <span className="font-medium text-[#686873]">{t("schedulePreview")}</span>
         <span className="truncate text-[#8B8B94]">
           {startLabel} → {endLabel}
         </span>
@@ -991,6 +998,7 @@ function GanttPositionEditor({
   value: GanttInfographicPosition;
   onChange: (value: GanttInfographicPosition) => void;
 }) {
+  const t = useTranslations("editor.infographic");
   const offset = value.offset ?? 0;
   return (
     <div className="rounded-xl border border-[#E5E6EB] bg-white p-3">
@@ -1001,7 +1009,7 @@ function GanttPositionEditor({
         </span>
       </div>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_120px]">
-        <LabeledField label="Column">
+        <LabeledField label={t("column")}>
           <select
             aria-label={`${label} column`}
             className={inputClassName}
@@ -1017,7 +1025,7 @@ function GanttPositionEditor({
             ))}
           </select>
         </LabeledField>
-        <LabeledField label="Position (%)">
+        <LabeledField label={t("positionPercent")}>
           <NumberInput
             compact
             label={`${label} position percentage`}
@@ -1196,12 +1204,13 @@ function RadialCycleEditor({
   data: RadialCycleInfographicData;
   onChange: (data: RadialCycleInfographicData) => void;
 }) {
+  const t = useTranslations("editor.infographic");
   const [imagePickerOpen, setImagePickerOpen] = useState(false);
   return (
     <div className="space-y-4">
       <EditorSection
-        title="Center image"
-        description="Choose the image displayed at the center of the cycle."
+        title={t("centerImage")}
+        description={t("centerImageDescription")}
       >
         <button
           type="button"
@@ -1231,7 +1240,7 @@ function RadialCycleEditor({
         </button>
       </EditorSection>
       <ItemCollectionEditor
-        description="Edit every cycle stage's heading, description, and order."
+        description={t("cycleDescription")}
         itemLabel="stage"
         items={data.items}
         maxItems={8}
@@ -1265,9 +1274,10 @@ function FunnelEditor({
     data: ConversionFunnelInfographicData | VerticalFunnelInfographicData,
   ) => void;
 }) {
+  const t = useTranslations("editor.infographic");
   return (
     <ItemCollectionEditor<ConversionFunnelInfographicItem>
-      description="Edit each funnel stage's percentage, heading, description, and order."
+      description={t("funnelDescription")}
       itemLabel="stage"
       items={data.items}
       maxItems={8}
@@ -1290,6 +1300,7 @@ function BeforeAfterEditor({
   data: BeforeAfterInfographicData;
   onChange: (data: BeforeAfterInfographicData) => void;
 }) {
+  const t = useTranslations("editor.infographic");
   const [expandedRow, setExpandedRow] = useState<number | null>(0);
   const [editingIconIndex, setEditingIconIndex] = useState<number | null>(null);
   const rowRefs = useRef(new Map<number, HTMLDivElement>());
@@ -1376,18 +1387,18 @@ function BeforeAfterEditor({
   return (
     <div className="space-y-4">
       <EditorSection
-        title="Column labels"
-        description="Edit the labels shown above the two comparison columns."
+        title={t("columnLabels")}
+        description={t("columnLabelsDescription")}
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <LabeledField label="Before label">
+          <LabeledField label={t("beforeLabel")}>
             <TextInput
               ariaLabel="Before comparison label"
               value={data.before_label ?? "Before"}
               onChange={(before_label) => onChange({ ...data, before_label })}
             />
           </LabeledField>
-          <LabeledField label="After label">
+          <LabeledField label={t("afterLabel")}>
             <TextInput
               ariaLabel="After comparison label"
               value={data.after_label ?? "After"}
@@ -1398,13 +1409,13 @@ function BeforeAfterEditor({
       </EditorSection>
 
       <EditorSection
-        title="Comparison rows"
-        description="Edit each before-and-after pair, including both icons and descriptions."
+        title={t("comparisonRows")}
+        description={t("comparisonRowsDescription")}
         action={
           <AddButton
             compact
             disabled={pairs.length >= 5}
-            label="Add row"
+            label={t("addRow")}
             onClick={addPair}
           />
         }
@@ -1447,7 +1458,7 @@ function BeforeAfterEditor({
                       onMove={(direction) => movePair(rowIndex, direction)}
                     />
                     <MiniButton
-                      label="Delete comparison"
+                      label={t("deleteComparison")}
                       disabled={pairs.length <= 1}
                       onClick={() => deletePair(rowIndex)}
                     >
@@ -1478,7 +1489,7 @@ function BeforeAfterEditor({
                                 <span className="grid size-11 place-items-center rounded-xl bg-[#506FBE]">
                                   <InfographicIconPreview color={icon.color} url={icon.url} />
                                 </span>
-                                <span className="text-[9px] font-semibold text-[#7C51F8]">Change icon</span>
+                                <span className="text-[9px] font-semibold text-[#7C51F8]">{t("changeIcon")}</span>
                               </button>
                               <div className="mt-2">
                                 <DeferredColorInput
@@ -1490,14 +1501,14 @@ function BeforeAfterEditor({
                               </div>
                             </div>
                             <div>
-                              <LabeledField label="Heading">
+                              <LabeledField label={t("heading")}>
                                 <TextInput
                                   ariaLabel={`${sideLabel} row ${rowIndex + 1} heading`}
                                   value={item.heading ?? ""}
                                   onChange={(heading) => updatePairItem(rowIndex, sideIndex as 0 | 1, { heading })}
                                 />
                               </LabeledField>
-                              <LabeledField className="mt-2" label="Description">
+                              <LabeledField className="mt-2" label={t("description")}>
                                 <textarea
                                   aria-label={`${sideLabel} row ${rowIndex + 1} description`}
                                   className="min-h-[72px] w-full resize-y rounded-lg border border-[#E6E6EA] bg-white px-3 py-2 text-[12px] leading-5 text-[#191919] outline-none focus:border-[#7C51F8]"
@@ -1547,11 +1558,12 @@ function MindMapEditor({
   data: MindMapInfographicData;
   onChange: (data: MindMapInfographicData) => void;
 }) {
+  const t = useTranslations("editor.infographic");
   const nested = data.items.length === 1 ? data.items[0]?.items ?? [] : [];
   const items = nested.length > 0 ? nested : data.items;
   return (
     <ItemCollectionEditor
-      description="Edit every visible node's icon, heading, description, and order."
+      description={t("nodesDescription")}
       itemLabel="node"
       items={items}
       onChange={(nextItems) =>
@@ -1574,13 +1586,14 @@ function PillarFrameworkEditor({ data, onChange }: {
   data: PillarFrameworkInfographicData;
   onChange: (data: PillarFrameworkInfographicData) => void;
 }) {
+  const t = useTranslations("editor.infographic");
   return (
     <div className="space-y-4">
-      <EditorSection title="Framework title" description="Edit the title displayed inside the roof.">
+      <EditorSection title={t("frameworkTitle")} description={t("frameworkTitleDescription")}>
         <TextInput ariaLabel="Pillar framework title" value={data.title} onChange={(title) => onChange({ ...data, title })} />
       </EditorSection>
       <ItemCollectionEditor
-        description="Edit each pillar's icon, title, description, and focus label."
+        description={t("pillarsDescription")}
         itemLabel="pillar"
         items={data.items}
         minItems={3}
@@ -1597,13 +1610,14 @@ function TransformationHubEditor({ data, onChange }: {
   data: TransformationHubInfographicData;
   onChange: (data: TransformationHubInfographicData) => void;
 }) {
+  const t = useTranslations("editor.infographic");
   return (
     <div className="space-y-4">
-      <EditorSection title="Center label" description="Edit the transformation hub label.">
+      <EditorSection title={t("centerLabel")} description={t("hubDescription")}>
         <TextInput ariaLabel="Transformation hub center label" value={data.center_label} onChange={(center_label) => onChange({ ...data, center_label })} />
       </EditorSection>
       <ItemCollectionEditor
-        description="Edit the capability names connected to the central hub."
+        description={t("capabilitiesDescription")}
         itemLabel="capability"
         items={data.items}
         minItems={2}
@@ -1621,13 +1635,14 @@ function RiskMatrixEditor({ data, onChange }: {
   data: RiskMatrixInfographicData;
   onChange: (data: RiskMatrixInfographicData) => void;
 }) {
+  const t = useTranslations("editor.infographic");
   return (
     <div className="space-y-4">
-      <EditorSection title="Center label" description="Use four characters for the central risk mark.">
+      <EditorSection title={t("centerLabel")} description={t("riskCenterDescription")}>
         <TextInput ariaLabel="Risk matrix center label" value={data.center_label} onChange={(center_label) => onChange({ ...data, center_label: center_label.slice(0, 4) })} />
       </EditorSection>
       <ItemCollectionEditor
-        description="Edit the four risk activities and their icons. Their positions stay fixed."
+        description={t("riskActivitiesDescription")}
         itemLabel="activity"
         items={data.items}
         minItems={4}
@@ -1646,11 +1661,12 @@ function ImpactEffortEditor({
   data: ImpactEffortMatrixInfographicData;
   onChange: (data: ImpactEffortMatrixInfographicData) => void;
 }) {
+  const t = useTranslations("editor.infographic");
   return (
     <div className="space-y-4">
       <EditorSection
-        title="Axis labels"
-        description="Edit the impact and effort axis captions and their range labels."
+        title={t("axisLabels")}
+        description={t("axisLabelsDescription")}
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {([
@@ -1670,7 +1686,7 @@ function ImpactEffortEditor({
         </div>
       </EditorSection>
       <ItemCollectionEditor
-        description="Edit the four quadrant titles and explanations. Their positions stay fixed."
+        description={t("quadrantDescription")}
         itemLabel="quadrant"
         items={data.items}
         minItems={4}
@@ -1690,6 +1706,7 @@ function ComparisonMatrixEditor({
   data: ComparisonMatrixInfographicData;
   onChange: (data: ComparisonMatrixInfographicData) => void;
 }) {
+  const t = useTranslations("editor.infographic");
   const [editingIconIndex, setEditingIconIndex] = useState<number | null>(null);
   const updateCriteria = (criteria: string[]) =>
     onChange({
@@ -1713,23 +1730,23 @@ function ComparisonMatrixEditor({
   return (
     <div className="space-y-4">
       <EditorSection
-        title="Criteria"
-        description="Add, rename, or remove the criteria shown as matrix rows."
-        action={<AddButton compact disabled={data.criteria.length >= 8} label="Add criterion" onClick={() => updateCriteria([...data.criteria, `Criterion ${data.criteria.length + 1}`])} />}
+        title={t("criteria")}
+        description={t("criteriaDescription")}
+        action={<AddButton compact disabled={data.criteria.length >= 8} label={t("addCriterion")} onClick={() => updateCriteria([...data.criteria, `Criterion ${data.criteria.length + 1}`])} />}
       >
         <div className="space-y-2">
           {data.criteria.map((criterion, index) => (
             <div key={`criterion-${index}`} className="flex gap-2">
               <TextInput ariaLabel={`Criterion ${index + 1}`} value={criterion} onChange={(value) => updateCriteria(data.criteria.map((current, itemIndex) => itemIndex === index ? value : current))} />
-              <MiniButton label="Delete criterion" disabled={data.criteria.length <= 1} onClick={() => updateCriteria(data.criteria.filter((_, itemIndex) => itemIndex !== index))}><Trash2 size={14} /></MiniButton>
+              <MiniButton label={t("deleteCriterion")} disabled={data.criteria.length <= 1} onClick={() => updateCriteria(data.criteria.filter((_, itemIndex) => itemIndex !== index))}><Trash2 size={14} /></MiniButton>
             </div>
           ))}
         </div>
       </EditorSection>
       <EditorSection
-        title="Options"
-        description="Edit every option's icon, heading, and value for each criterion."
-        action={<AddButton compact disabled={data.items.length >= 6} label="Add option" onClick={() => onChange({ ...data, items: [...data.items, { icon: defaultInfographicIcon(data.items.length), heading: `Option ${data.items.length + 1}`, values: data.criteria.map(() => "") }] })} />}
+        title={t("options")}
+        description={t("optionsDescription")}
+        action={<AddButton compact disabled={data.items.length >= 6} label={t("addOption")} onClick={() => onChange({ ...data, items: [...data.items, { icon: defaultInfographicIcon(data.items.length), heading: `Option ${data.items.length + 1}`, values: data.criteria.map(() => "") }] })} />}
       >
         <div className="space-y-3">
           {data.items.map((item, index) => {
@@ -1741,10 +1758,10 @@ function ComparisonMatrixEditor({
                     <InfographicIconPreview color={icon.color} url={icon.url} />
                   </button>
                   <div className="min-w-[180px] flex-1">
-                    <LabeledField label="Heading"><TextInput ariaLabel={`Option ${index + 1} heading`} value={item.heading} onChange={(heading) => updateItem(index, { heading })} /></LabeledField>
+                    <LabeledField label={t("heading")}><TextInput ariaLabel={`Option ${index + 1} heading`} value={item.heading} onChange={(heading) => updateItem(index, { heading })} /></LabeledField>
                   </div>
                   <DeferredColorInput aria-label={`Option ${index + 1} icon color`} className="h-9 w-14 rounded-lg border border-[#E6E6EA] bg-white p-1" value={icon.color} onCommit={(color) => updateItem(index, { icon: { ...icon, color } })} />
-                  <MiniButton label="Delete option" disabled={data.items.length <= 1} onClick={() => onChange({ ...data, items: data.items.filter((_, itemIndex) => itemIndex !== index) })}><Trash2 size={14} /></MiniButton>
+                  <MiniButton label={t("deleteOption")} disabled={data.items.length <= 1} onClick={() => onChange({ ...data, items: data.items.filter((_, itemIndex) => itemIndex !== index) })}><Trash2 size={14} /></MiniButton>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {data.criteria.map((criterion, valueIndex) => (
@@ -1777,6 +1794,7 @@ function HierarchyEditor({
   data: OrgChartInfographicData | DecisionTreeInfographicData;
   onChange: (data: OrgChartInfographicData | DecisionTreeInfographicData) => void;
 }) {
+  const t = useTranslations("editor.infographic");
   const updateItem = (index: number, patch: Partial<(typeof data.items)[number]>) =>
     onChange({ ...data, items: data.items.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item) });
   const addItem = () => {
@@ -1791,24 +1809,24 @@ function HierarchyEditor({
   return (
     <EditorSection
       title={data.type === "org_chart" ? "People and reporting lines" : "Decision nodes"}
-      description="Edit each node and choose its parent to control the hierarchy."
-      action={<AddButton compact disabled={data.items.length >= 16} label="Add item" onClick={addItem} />}
+      description={t("hierarchyDescription")}
+      action={<AddButton compact disabled={data.items.length >= 16} label={t("addItem")} onClick={addItem} />}
     >
       <div className="space-y-3">
         {data.items.map((item, index) => (
           <div key={item.id} className="rounded-xl border border-[#ECECF1] bg-white p-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_220px_auto]">
               <LabeledField label={data.type === "org_chart" ? "Name" : "Label"}><TextInput ariaLabel={`Item ${index + 1} heading`} value={item.heading} onChange={(heading) => updateItem(index, { heading })} /></LabeledField>
-              <LabeledField label="Parent">
+              <LabeledField label={t("parent")}>
                 <select className={inputClassName} value={item.parent_id ?? ""} onChange={(event) => updateItem(index, { parent_id: event.target.value || null })}>
-                  <option value="">Top level</option>
+                  <option value="">{t("topLevel")}</option>
                   {data.items.map((candidate) => candidate.id !== item.id ? <option key={candidate.id} value={candidate.id}>{candidate.heading || candidate.id}</option> : null)}
                 </select>
               </LabeledField>
-              <div className="flex justify-end sm:pt-7"><MiniButton label="Delete item" disabled={data.items.length <= 1} onClick={() => deleteItem(index)}><Trash2 size={14} /></MiniButton></div>
+              <div className="flex justify-end sm:pt-7"><MiniButton label={t("deleteItem")} disabled={data.items.length <= 1} onClick={() => deleteItem(index)}><Trash2 size={14} /></MiniButton></div>
             </div>
             {data.type === "org_chart" ? (
-              <LabeledField className="mt-3" label="Role"><TextInput ariaLabel={`Item ${index + 1} role`} value={item.description ?? ""} onChange={(description) => updateItem(index, { description })} /></LabeledField>
+              <LabeledField className="mt-3" label={t("role")}><TextInput ariaLabel={`Item ${index + 1} role`} value={item.description ?? ""} onChange={(description) => updateItem(index, { description })} /></LabeledField>
             ) : null}
           </div>
         ))}
@@ -1842,6 +1860,7 @@ function ItemCollectionEditor<T extends TimelineInfographicItem>({
   showFocus?: boolean;
   showValue?: boolean;
 }) {
+  const t = useTranslations("editor.infographic");
   const [editingIconIndex, setEditingIconIndex] = useState<number | null>(null);
   const [expandedIndex, setExpandedIndex] = useState<number | null>(() =>
     items.length > 0 ? 0 : null,
@@ -2013,7 +2032,7 @@ function ItemCollectionEditor<T extends TimelineInfographicItem>({
                           </span>
                         </button>
                         <div className="mt-3">
-                          <LabeledField label="Icon color">
+                          <LabeledField label={t("iconColor")}>
                             <DeferredColorInput
                               aria-label={`${capitalize(itemLabel)} ${index + 1} icon color`}
                               className="h-8 w-full rounded-lg border border-[#E6E6EA] bg-white p-1"
@@ -2042,7 +2061,7 @@ function ItemCollectionEditor<T extends TimelineInfographicItem>({
                     <div className="min-w-0">
                       {showValue ? (
                         <NumberInput
-                          label="Percentage"
+                          label={t("percentage")}
                           max={100}
                           min={0}
                           value={
@@ -2063,7 +2082,7 @@ function ItemCollectionEditor<T extends TimelineInfographicItem>({
                       ) : null}
                       <LabeledField
                         className={showValue ? "mt-3" : ""}
-                        label="Heading"
+                        label={t("heading")}
                       >
                         <TextInput
                           ariaLabel={`${capitalize(itemLabel)} ${index + 1} heading`}
@@ -2080,7 +2099,7 @@ function ItemCollectionEditor<T extends TimelineInfographicItem>({
                         />
                       </LabeledField>
                       {showDescription ? (
-                        <LabeledField className="mt-3" label="Description">
+                        <LabeledField className="mt-3" label={t("description")}>
                           <textarea
                             aria-label={`${capitalize(itemLabel)} ${index + 1} description`}
                             className="min-h-[82px] w-full resize-y rounded-lg border border-[#E6E6EA] bg-white px-3 py-2 text-[12px] leading-5 text-[#191919] outline-none transition focus:border-[#7C51F8]"
@@ -2102,7 +2121,7 @@ function ItemCollectionEditor<T extends TimelineInfographicItem>({
                         </LabeledField>
                       ) : null}
                       {showFocus ? (
-                        <LabeledField className="mt-3" label="Focus">
+                        <LabeledField className="mt-3" label={t("focus")}>
                           <TextInput
                             ariaLabel={`${capitalize(itemLabel)} ${index + 1} focus`}
                             value={item.focus ?? ""}

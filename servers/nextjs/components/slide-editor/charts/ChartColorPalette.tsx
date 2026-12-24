@@ -6,6 +6,7 @@ import {
 } from "@/components/slide-editor/charts/chart-data";
 import { DeferredColorInput } from "@/components/slide-editor/toolbar/DeferredColorInput";
 
+import { useTranslations } from "next-intl";
 type ChartColorPaletteCardProps = {
   className?: string;
   colors: string[];
@@ -29,6 +30,7 @@ export function ChartColorPaletteCard({
   selectedIndex,
   style,
 }: ChartColorPaletteCardProps) {
+  const t = useTranslations("editor.chart");
   const themeColors =
     colors.length > 0
       ? colors.map((color) => normalizeChartColor(color))
@@ -75,12 +77,12 @@ export function ChartColorPaletteCard({
     >
       <div style={styles.header}>
         <div style={styles.headerText}>
-          <div style={styles.title}>Chart colors</div>
+          <div style={styles.title}>{t("chartColors")}</div>
         </div>
         {onClose ? (
           <button
             type="button"
-            aria-label="Close color palette"
+            aria-label={t("closeColorPalette")}
             style={styles.closeButton}
             onClick={onClose}
           >
@@ -103,8 +105,8 @@ export function ChartColorPaletteCard({
         {onAddColor ? (
           <button
             type="button"
-            aria-label="Add chart color"
-            title="Add chart color"
+            aria-label={t("addChartColor")}
+            title={t("addChartColor")}
             style={styles.addSwatch}
             onClick={onAddColor}
           >
@@ -115,11 +117,11 @@ export function ChartColorPaletteCard({
 
       <div style={styles.divider} />
 
-      <div style={styles.heading}>System colors</div>
+      <div style={styles.heading}>{t("systemColors")}</div>
       <div style={styles.systemGrid}>
         <label
-          aria-label="Custom chart color"
-          title="Custom color"
+          aria-label={t("customChartColor")}
+          title={t("customColor")}
           style={{
             ...styles.swatch,
             ...styles.customSwatch,

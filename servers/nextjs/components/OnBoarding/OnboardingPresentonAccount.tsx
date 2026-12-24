@@ -14,6 +14,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { notify } from "@/components/ui/sonner";
 import { getApiUrl } from "@/utils/api";
 import { MixpanelEvent, trackEvent } from "@/utils/mixpanel";
+import { useTranslations } from "next-intl";
 
 export type PresentonStatus = {
   enabled: boolean;
@@ -63,6 +64,7 @@ export default function OnboardingPresentonAccount({
   onStatusChange?: (status: PresentonStatus) => void;
   onDisconnect?: () => void | Promise<void>;
 }) {
+  const t = useTranslations("onboarding");
   const [status, setStatus] = useState<PresentonStatus>(initialStatus);
   const [isLoading, setIsLoading] = useState(true);
   const [isStarting, setIsStarting] = useState(false);
@@ -318,7 +320,7 @@ export default function OnboardingPresentonAccount({
   if (isLoading) {
     return (
       <section
-        aria-label="Loading Presenton account connection"
+        aria-label={t("loadingAccountConnection")}
         className="h-[82px] animate-pulse rounded-[12px] border border-[#EDEEEF] bg-[#FAFAFC]"
       />
     );
@@ -326,7 +328,7 @@ export default function OnboardingPresentonAccount({
 
   return (
       <section
-        aria-label="Presenton Cloud connection"
+        aria-label={t("cloudConnection")}
         className="relative isolate font-syne"
       >
         <div className="relative z-10 overflow-hidden rounded-[12px] border border-[#EDEEEF] bg-white">
@@ -382,8 +384,8 @@ export default function OnboardingPresentonAccount({
               type="button"
               onClick={() => void signOut()}
               disabled={isLoggingOut}
-              title="Disconnect Presenton Cloud"
-              aria-label="Disconnect Presenton Cloud"
+              title={t("disconnectCloud")}
+              aria-label={t("disconnectCloud")}
               className="absolute right-5 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#EDEEEF] bg-white text-[#4C4C4C] shadow-[0_3px_10px_rgba(16,24,40,0.04)] transition hover:border-[#DDD9E8] hover:bg-[#F7F6F9] disabled:opacity-50"
             >
               {isLoggingOut ? (
@@ -413,8 +415,8 @@ export default function OnboardingPresentonAccount({
                   type="button"
                   onClick={() => void signOut()}
                   disabled={isLoggingOut}
-                  title="Disconnect Presenton Cloud"
-                  aria-label="Disconnect Presenton Cloud"
+                  title={t("disconnectCloud")}
+                  aria-label={t("disconnectCloud")}
                   className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#EDEEEF] text-[#4C4C4C] transition hover:bg-[#F7F6F9] disabled:opacity-50"
                 >
                   {isLoggingOut ? (
@@ -481,8 +483,8 @@ export default function OnboardingPresentonAccount({
               <button
                 type="button"
                 onClick={() => void copyDeviceCode()}
-                aria-label="Copy authorization code"
-                title="Copy authorization code"
+                aria-label={t("copyAuthCode")}
+                title={t("copyAuthCode")}
                 className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-[#333333] transition-colors hover:bg-[#EDEEEF]"
               >
                 <Copy className="h-4 w-4" strokeWidth={1.8} />

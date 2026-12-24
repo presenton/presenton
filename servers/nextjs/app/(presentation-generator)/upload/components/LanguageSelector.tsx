@@ -6,6 +6,7 @@ import { Check, ChevronDown } from 'lucide-react';
 import React, { useState } from 'react'
 import { LanguageType } from '../type';
 import { cn } from '@/lib/utils';
+import { useTranslations } from "next-intl";
 
 
 export const LanguageSelector: React.FC<{
@@ -13,6 +14,7 @@ export const LanguageSelector: React.FC<{
     onValueChange: (value: string) => void;
 
 }> = ({ value, onValueChange }) => {
+  const t = useTranslations("appMisc");
     const [openLanguage, setOpenLanguage] = useState(false);
     return (
         <Popover open={openLanguage} onOpenChange={setOpenLanguage}>
@@ -34,11 +36,11 @@ export const LanguageSelector: React.FC<{
             <PopoverContent className="w-[300px] p-0" align="end">
                 <Command>
                     <CommandInput
-                        placeholder="Search language..."
+                        placeholder={t("searchLanguage")}
                         className="font-manrope"
                     />
                     <CommandList>
-                        <CommandEmpty>No language found.</CommandEmpty>
+                        <CommandEmpty>{t("noLanguageFound")}</CommandEmpty>
                         <CommandGroup>
                             {Object.values(LanguageType).map((language) => (
                                 <CommandItem

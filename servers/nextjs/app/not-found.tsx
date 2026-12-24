@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useTranslations } from "next-intl";
 
 export const metadata: Metadata = {
   title: "Page not found | Presenton",
@@ -11,13 +12,14 @@ export const metadata: Metadata = {
  * so the illustration never scales to full-viewport (the old w-3/4-only layout could).
  */
 export default function NotFound() {
+  const t = useTranslations("appMisc");
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-gray-100 p-6 text-center">
       <div className="mx-auto w-full max-w-lg rounded-lg bg-white p-8 shadow-md">
         <div className="mx-auto mb-6 flex h-48 w-full max-w-[300px] items-center justify-center overflow-hidden sm:h-56 sm:max-w-sm">
           <img
             src="/404.svg"
-            alt="Page not found"
+            alt={t("pageNotFound")}
             width={500}
             height={500}
             className="h-full w-full object-contain object-center"

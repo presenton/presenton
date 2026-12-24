@@ -36,6 +36,7 @@ import {
   isTemplateFreePresentation,
 } from "../../_shared/blank-slide";
 import { MAX_NUMBER_OF_SLIDES } from "@/utils/presentationLimits";
+import { useTranslations } from "next-intl";
 
 interface SidePanelProps {
   selectedSlide: number;
@@ -58,6 +59,7 @@ const SidePanel = ({
 
   loading,
 }: SidePanelProps) => {
+  const t = useTranslations("editor.misc");
   const pathname = usePathname();
   const [showNewSlideSelection, setShowNewSlideSelection] = useState(false);
   const thumbnailScrollRef = useRef<HTMLDivElement | null>(null);
@@ -238,7 +240,7 @@ const SidePanel = ({
   return (
     <aside
       className="relative h-full w-[165px] bg-white px-4 py-5"
-      aria-label="Presentation slides"
+      aria-label={t("presentationSlides")}
     >
       <div
         className={`

@@ -736,6 +736,7 @@ function ChartsPanel({
   onItemSelect?: (item: PaletteItem) => void;
   theme: TemplateTheme;
 }) {
+  const t = useTranslations("editor.elements");
   const [query, setQuery] = useState("");
   const visibleItems = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -750,12 +751,12 @@ function ChartsPanel({
     <div className="h-full overflow-y-auto bg-white hide-scrollbar">
       <div className="sticky top-0 z-20 border-b border-[#F4F4F5] bg-white/95 px-[clamp(14px,1.4vw,20px)] pb-4 pt-5 backdrop-blur-sm">
         <label className="relative block">
-          <span className="sr-only">Search charts</span>
+          <span className="sr-only">{t("searchCharts")}</span>
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search Charts..."
+            placeholder={t("searchChartsPlaceholder")}
             className="h-11 w-full appearance-none border-0 border-b border-[#E4E4E7] bg-transparent px-0 pr-8 text-[15px] font-normal text-[#191919] outline-none transition-colors placeholder:text-[#A1A1AA] focus:border-[#7A5AF8] [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
@@ -763,7 +764,7 @@ function ChartsPanel({
               type="button"
               onClick={() => setQuery("")}
               className="absolute right-0 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#A1A1AA] transition-colors hover:bg-[#F0EEFF] hover:text-[#6938EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8]/40"
-              aria-label="Clear chart search"
+              aria-label={t("clearChartSearch")}
             >
               <X className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
             </button>
@@ -919,6 +920,7 @@ function ShapesPanel({
   onItemSelect?: (item: PaletteItem) => void;
   theme: TemplateTheme;
 }) {
+  const t = useTranslations("editor.elements");
   const [query, setQuery] = useState("");
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(
     () =>
@@ -947,12 +949,12 @@ function ShapesPanel({
     <div className="h-full overflow-y-auto bg-white hide-scrollbar">
       <div className="sticky top-0 z-30 border-b border-[#F4F4F5] bg-white/95 px-[clamp(14px,1.4vw,20px)] pb-4 pt-5 backdrop-blur-sm">
         <label className="relative block">
-          <span className="sr-only">Search elements</span>
+          <span className="sr-only">{t("searchElements")}</span>
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search Elements..."
+            placeholder={t("searchElementsPlaceholder")}
             className="h-11 w-full appearance-none border-0 border-b border-[#E4E4E7] bg-transparent px-0 pr-8 text-[15px] font-normal text-[#191919] outline-none transition-colors placeholder:text-[#A1A1AA] focus:border-[#7A5AF8] [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
@@ -960,7 +962,7 @@ function ShapesPanel({
               type="button"
               onClick={() => setQuery("")}
               className="absolute right-0 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#A1A1AA] transition-colors hover:bg-[#F0EEFF] hover:text-[#6938EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8]/40"
-              aria-label="Clear element search"
+              aria-label={t("clearElementSearch")}
             >
               <X className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
             </button>
@@ -1086,6 +1088,7 @@ function InfographicsPanel({
   onItemSelect?: (item: PaletteItem) => void;
   theme: TemplateTheme;
 }) {
+  const t = useTranslations("editor.elements");
   const [query, setQuery] = useState("");
   const visibleItems = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -1100,12 +1103,12 @@ function InfographicsPanel({
     <div className="h-full overflow-y-auto bg-white hide-scrollbar">
       <div className="sticky top-0 z-20 border-b border-[#F4F4F5] bg-white/95 px-[clamp(14px,1.4vw,20px)] pb-4 pt-5 backdrop-blur-sm">
         <label className="relative block">
-          <span className="sr-only">Search infographics</span>
+          <span className="sr-only">{t("searchInfographics")}</span>
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search Infographics..."
+            placeholder={t("searchInfographicsPlaceholder")}
             className="h-11 w-full appearance-none border-0 border-b border-[#E4E4E7] bg-transparent px-0 pr-8 text-[15px] font-normal text-[#191919] outline-none transition-colors placeholder:text-[#A1A1AA] focus:border-[#7A5AF8] [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
@@ -1113,7 +1116,7 @@ function InfographicsPanel({
               type="button"
               onClick={() => setQuery("")}
               className="absolute right-0 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#A1A1AA] transition-colors hover:bg-[#F0EEFF] hover:text-[#6938EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8]/40"
-              aria-label="Clear infographic search"
+              aria-label={t("clearInfographicSearch")}
             >
               <X className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
             </button>
@@ -1676,6 +1679,7 @@ export const BlocksPanel = ({
   presentationData?: unknown;
   onInsertBlock: (block: TemplateBlock) => void;
 }) => {
+  const t = useTranslations("editor.elements");
   const [blockPrompt, setBlockPrompt] = useState("");
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [{ blocks, error, loading }, dispatchBlockState] = useReducer(
@@ -1759,12 +1763,12 @@ export const BlocksPanel = ({
     <div className="h-full overflow-y-auto hide-scrollbar">
       <div className="sticky top-0 z-20 border-b border-[#F4F4F5] bg-white/95 px-[clamp(14px,1.4vw,20px)] pb-4 pt-5 backdrop-blur-sm">
         <label className="relative block">
-          <span className="sr-only">Search blocks</span>
+          <span className="sr-only">{t("searchBlocks")}</span>
           <input
             type="search"
             value={blockPrompt}
             onChange={(event) => setBlockPrompt(event.target.value)}
-            placeholder="Search Blocks..."
+            placeholder={t("searchBlocksPlaceholder")}
             className="h-11 w-full appearance-none border-0 border-b border-[#E4E4E7] bg-transparent px-0 pr-8 text-[15px] font-normal text-[#191919] outline-none transition-colors placeholder:text-[#A1A1AA] focus:border-[#7A5AF8] [&::-webkit-search-cancel-button]:hidden"
           />
           {blockPrompt ? (
@@ -1772,7 +1776,7 @@ export const BlocksPanel = ({
               type="button"
               onClick={() => setBlockPrompt("")}
               className="absolute right-0 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#A1A1AA] transition-colors hover:bg-[#F0EEFF] hover:text-[#6938EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8]/40"
-              aria-label="Clear block search"
+              aria-label={t("clearBlockSearch")}
             >
               <X className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
             </button>
@@ -1794,7 +1798,7 @@ export const BlocksPanel = ({
 
       <div className="px-[clamp(14px,1.4vw,20px)] pb-[clamp(24px,2.2vw,32px)] pt-2">
         {loading && (
-          <div className="space-y-4 py-2" aria-label="Loading block layouts">
+          <div className="space-y-4 py-2" aria-label={t("loadingBlockLayouts")}>
             {[0, 1, 2].map((item) => (
               <div key={item} className="animate-pulse">
                 <div className="mb-3 flex items-center gap-2">
@@ -2003,6 +2007,7 @@ function ActionsPanel({
   presentationId: string;
   templateTheme: TemplateTheme;
 }) {
+  const t = useTranslations("editor.elements");
   const galleryPreviewTheme = useMemo(
     () =>
       hasExplicitThemeBackground(presentationData)
@@ -2052,7 +2057,7 @@ function ActionsPanel({
         {!aiOnly && activeAction === "tables" && (
           <InsertPanel
             disabled={editingDisabled}
-            title="Tables"
+            title={t("tables")}
             groups={[{ label: "Table Type", items: tableTypeItems }]}
             onItemSelect={onTableItemSelect}
             previewKind="table"

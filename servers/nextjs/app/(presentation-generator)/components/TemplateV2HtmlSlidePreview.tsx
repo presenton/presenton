@@ -13,6 +13,7 @@ import {
   templateV2UiToHtmlFragment,
 } from "@/lib/template-v2-json-to-html";
 import { fitTemplateV2HtmlText } from "@/components/slide-editor/text/text-autofit";
+import { useTranslations } from "next-intl";
 
 type PresentonChartGlobalState = {
   status: "pending" | "ready" | "error";
@@ -237,6 +238,7 @@ export function TemplateV2HtmlSlidePreview({
   className?: string;
   contentClassName?: string;
 }) {
+  const t = useTranslations("editor.misc");
   const containerRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
@@ -485,7 +487,7 @@ export function TemplateV2HtmlSlidePreview({
         <div
           ref={contentRef}
           dir="ltr"
-          aria-label="Template v2 slide preview"
+          aria-label={t("templateV2SlidePreview")}
           data-tailwind-runtime-scope
           className={`block h-full w-full bg-white ${contentClassName}`}
           style={{ pointerEvents: "none" }}

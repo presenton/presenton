@@ -23,6 +23,7 @@ import { ImageAssetResponse } from "../services/api/types";
 import { resolveBackendAssetSource } from "@/utils/api";
 import { ImageEditorToolbar } from "./ImageEditorToolbar";
 
+import { useTranslations } from "next-intl";
 const STOCK_IMAGE_PROVIDERS = new Set(["pexels", "pixabay"]);
 
 interface ImageEditorProps {
@@ -54,6 +55,7 @@ const ImageEditor = ({
   onFocusPointClick,
   onImageChange,
 }: ImageEditorProps) => {
+  const t = useTranslations("editor.imageEditor");
   const llmConfig = useSelector((state: RootState) => state.userConfig.llm_config);
   const stockImageProvider = useMemo(() => {
     if (llmConfig?.DISABLE_IMAGE_GENERATION) return null;
@@ -373,7 +375,7 @@ const ImageEditor = ({
           onClick={(e) => e.stopPropagation()}
         >
           <SheetHeader>
-            <SheetTitle>Update Image</SheetTitle>
+            <SheetTitle>{t("updateImage")}</SheetTitle>
           </SheetHeader>
 
           <div className="mt-6">
@@ -393,7 +395,7 @@ const ImageEditor = ({
               <TabsContent value="generate" className="mt-4 space-y-4 overflow-y-auto hide-scrollbar h-[85vh]">
                 <div className="space-y-4">
                   <div>
-                    <h3 className="text-sm font-medium mb-1">Current Prompt</h3>
+                    <h3 className="text-sm font-medium mb-1">{t("currentPrompt")}</h3>
                     <p className="text-sm text-gray-500">{promptContent}</p>
                   </div>
 
@@ -594,7 +596,7 @@ const ImageEditor = ({
                             >
                               <img
                                 src={uploadedImageUrl}
-                                alt="Uploaded preview"
+                                alt={t("uploadedPreview")}
                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                               />
                               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-200" />
@@ -631,7 +633,7 @@ const ImageEditor = ({
                               }}/>
                               <img
                               src={resolveEditorImageSource(image)}
-                                alt="Uploaded preview"
+                                alt={t("uploadedPreview")}
                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                               />
                               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-200" />
@@ -658,7 +660,7 @@ const ImageEditor = ({
                     onToggleFocusPoint={toggleFocusPointMode}
                     onReplaceImage={() => setActiveTab("generate")}
                   />
-                  <h3 className="text-sm font-medium mb-2">Current Image</h3>
+                  <h3 className="text-sm font-medium mb-2">{t("currentImage")}</h3>
                   <div
                     onClick={(e) => {
                       if (isFocusPointMode) {

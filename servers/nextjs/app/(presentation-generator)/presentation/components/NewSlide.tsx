@@ -71,6 +71,7 @@ function createTemplateV2PreviewSlide(layout: TemplateV2Layout, layoutId: string
 }
 
 const LayoutItem = memo(({ layout, onSelect }: LayoutItemProps) => {
+  const t = useTranslations("editor.misc");
   const previewRef = useRef<HTMLDivElement | null>(null);
   const [scale, setScale] = useState(0.2);
   const {
@@ -134,7 +135,7 @@ const LayoutItem = memo(({ layout, onSelect }: LayoutItemProps) => {
                 <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E2E2EA] bg-[#FAFAFB]">
                   <Plus className="h-4 w-4" />
                 </span>
-                <span className="text-sm font-medium">Empty Slide</span>
+                <span className="text-sm font-medium">{t("emptySlide")}</span>
               </div>
             </div>
           ) : v2Layout ? (
@@ -173,6 +174,7 @@ const NewSlideV1 = ({
   onSlideAdded,
 }: NewSlideV1Props) => {
   const t = useTranslations("loading");
+  const tMisc = useTranslations("editor.misc");
   const dispatch = useDispatch();
   const pathname = usePathname();
   const presentationLayout = useSelector(
@@ -323,7 +325,7 @@ const NewSlideV1 = ({
     >
       <button
         type="button"
-        aria-label="Close layout picker"
+        aria-label={tMisc("closeLayoutPicker")}
         onClick={() => setShowNewSlideSelection(false)}
         className="absolute right-0 top-[-52px] z-50 flex h-10 w-10 items-center justify-center rounded-full border border-[#EDEEEF] bg-white text-[#191919] shadow-[0_6.6px_13.2px_rgba(0,0,0,0.10)] transition hover:bg-[#F7F6F9]"
       >

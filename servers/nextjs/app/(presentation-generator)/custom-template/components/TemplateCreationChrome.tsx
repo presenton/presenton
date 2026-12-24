@@ -4,14 +4,16 @@
 import React from "react";
 import styles from "./TemplateCreationChrome.module.css";
 
+import { useTranslations } from "next-intl";
 const asset = (name: string) => `/custom-template/${name}`;
 
 export function TemplateCreationTitle({ activeStep }: { activeStep: 1 | 2 | 3 }) {
+  const t = useTranslations("customTemplate");
   return (
     <div className="px-4 pt-12 text-center font-syne sm:pt-[66px]">
-      <h1 className="text-[34px] font-medium leading-[1.2] tracking-[-0.58px] text-[#101323] sm:text-[48px] lg:text-[58px]">Create a New Template</h1>
-      <p className="mx-auto mt-1.5 max-w-[635px] text-base leading-[1.4] tracking-[0.2px] text-[#101323CC] sm:text-xl">Turn your PowerPoint into a reusable AI presentation template.</p>
-      <nav aria-label="Template creation progress" className="mt-7 flex items-center justify-center gap-[5px]">
+      <h1 className="text-[34px] font-medium leading-[1.2] tracking-[-0.58px] text-[#101323] sm:text-[48px] lg:text-[58px]">{t("title")}</h1>
+      <p className="mx-auto mt-1.5 max-w-[635px] text-base leading-[1.4] tracking-[0.2px] text-[#101323CC] sm:text-xl">{t("subtitle")}</p>
+      <nav aria-label={t("progressAria")} className="mt-7 flex items-center justify-center gap-[5px]">
         {["Upload", "Analyze", "Preview"].map((label, index) => (
           <React.Fragment key={label}>
             {index > 0 && <img src={asset("steps-imgVector63.svg")} alt="" />}
@@ -46,7 +48,8 @@ export function UploadIllustration() {
 }
 
 export function AttachmentButton({ onClick, disabled = false }: { onClick: () => void; disabled?: boolean }) {
-  return <button type="button" onClick={onClick} disabled={disabled} aria-label="Choose PowerPoint file" className="flex h-[34px] w-[42px] shrink-0 items-center justify-center rounded-full border border-[#EDEEEF] bg-white hover:bg-[#F9F9FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8] disabled:opacity-50"><img src={asset("upload-imgFrame.svg")} alt="" /></button>;
+  const t = useTranslations("customTemplate");
+  return <button type="button" onClick={onClick} disabled={disabled} aria-label={t("chooseFileAria")} className="flex h-[34px] w-[42px] shrink-0 items-center justify-center rounded-full border border-[#EDEEEF] bg-white hover:bg-[#F9F9FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8] disabled:opacity-50"><img src={asset("upload-imgFrame.svg")} alt="" /></button>;
 }
 
 export function ContinueButton({ onClick, disabled, label }: { onClick: () => void; disabled?: boolean; label: string }) {

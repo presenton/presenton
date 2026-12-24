@@ -11,6 +11,7 @@ import {
 import { marked } from "marked";
 
 import { Textarea } from "@/components/ui/textarea";
+import { useTranslations } from "next-intl";
 
 interface OutlineItemProps {
   slideOutline: {
@@ -36,6 +37,7 @@ export function OutlineItem({
   isStableStreaming = false,
   onUpdate,
 }: OutlineItemProps) {
+  const t = useTranslations("outline");
   useEffect(() => {
     if (isStreaming) {
       const outlineItem = document.getElementById(`outline-item-${index}`);
@@ -213,7 +215,7 @@ export function OutlineItem({
               onBlur={handleMarkdownBlur}
               onKeyDown={handleMarkdownKeyDown}
               spellCheck={false}
-              placeholder="Enter markdown content here..."
+              placeholder={t("enterMarkdown")}
               className="min-h-[140px] resize-y rounded-[8px] border-[#D8D8DF] bg-[#FBFBFC] px-3 py-3 font-mono text-[13px] leading-6 text-[#191919] shadow-none focus-visible:border-[#7A5AF8] focus-visible:ring-2 focus-visible:ring-[#7A5AF8]/20"
             />
           ) : (

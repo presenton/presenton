@@ -32,6 +32,7 @@ import type { RootState } from "@/store/store";
 import { resolveBackendAssetSource } from "@/utils/api";
 import { IMAGE_PROVIDERS } from "@/utils/providerConstants";
 
+import { useTranslations } from "next-intl";
 type PickerView = "discover" | "uploads";
 type PickerImageSource = "generated" | "uploaded";
 type PickerImage = {
@@ -92,6 +93,7 @@ export function ImagePickerModal({
   onClose: () => void;
   onSelect: (url: string, prompt?: string) => void;
 }) {
+  const t = useTranslations("editor.imagePicker");
   const llmConfig = useSelector((state: RootState) => state.userConfig.llm_config);
   const provider = normalizedProvider(llmConfig?.IMAGE_PROVIDER);
   const stockProvider = STOCK_IMAGE_PROVIDERS.has(provider) ? provider : null;
@@ -405,8 +407,8 @@ export function ImagePickerModal({
               </div>
               <button
                 type="button"
-                aria-label="Upload an image"
-                title="Upload an image"
+                aria-label={t("uploadAnImage")}
+                title={t("uploadAnImage")}
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isUploading}
                 className="flex h-9 w-[100px] items-center justify-center rounded-full border border-[#EDEEEF] bg-white transition hover:bg-[#F9FAFB] disabled:cursor-wait"
@@ -432,7 +434,7 @@ export function ImagePickerModal({
                 <PickerNavButton
                   active={view === "discover"}
                   icon={<ImagePlus className="size-4" strokeWidth={1.7} />}
-                  label="Discover Image"
+                  label={t("discoverImage")}
                   onClick={() => {
                     setView("discover");
                     setIsLoadingLibrary(false);
@@ -442,7 +444,7 @@ export function ImagePickerModal({
                 <PickerNavButton
                   active={view === "uploads"}
                   icon={<Grid2X2 className="size-4" strokeWidth={1.7} />}
-                  label="Use Your Image"
+                  label={t("useYourImage")}
                   onClick={() => {
                     setView("uploads");
                     setError(null);
@@ -521,7 +523,7 @@ export function ImagePickerModal({
                   <div className="pointer-events-none absolute inset-4 z-20 flex items-center justify-center rounded-[16px] border-2 border-dashed border-[#191919] bg-white/95 text-center">
                     <div>
                       <Upload className="mx-auto mb-2 size-6" aria-hidden="true" />
-                      <p className="text-[14px] font-medium">Drop image to upload</p>
+                      <p className="text-[14px] font-medium">{t("dropImageToUpload")}</p>
                       <p className="mt-1 text-[12px] text-[#808080]">Maximum file size: 5MB</p>
                     </div>
                   </div>
@@ -531,7 +533,7 @@ export function ImagePickerModal({
           </div>
 
           <DialogPrimitive.Close
-            aria-label="Close image picker"
+            aria-label={t("closeImagePicker")}
             className="absolute right-3 top-3 flex size-11 items-center justify-center rounded-full bg-white text-[#191919] shadow-sm transition hover:bg-[#F6F6F9] sm:-right-[68px] sm:top-0 sm:size-[52px]"
           >
             <X className="size-5" strokeWidth={1.5} aria-hidden="true" />
@@ -591,6 +593,7 @@ function DiscoverControls({
   onRun: () => void;
   onVariationChange: (delta: number) => void;
 }) {
+  const t = useTranslations("editor.imagePicker");
   const canRun = query.trim().length > 0 && !isWorking && !disabled;
 
   if (isStock) {
@@ -609,7 +612,7 @@ function DiscoverControls({
                 if (canRun) onRun();
               }
             }}
-            placeholder="Search Image"
+            placeholder={t("searchImage")}
             className="h-full min-w-0 flex-1 resize-none bg-transparent px-0 py-3 text-[14px] font-normal leading-[21px] outline-none placeholder:text-[#999]"
           />
         </label>
@@ -637,14 +640,14 @@ function DiscoverControls({
             onRun();
           }
         }}
-        placeholder="Describe your image"
+        placeholder={t("describeYourImage")}
         className="min-w-0 flex-1 resize-none rounded-[8px] border border-[rgba(219,219,219,0.6)] bg-white px-2.5 py-3 text-[14px] font-normal outline-none shadow-[0_4px_7px_rgba(0,0,0,0.04)] placeholder:text-[#999] focus:border-[#B9BBC1]"
       />
       <div className="flex w-[150px] flex-none flex-col gap-2.5">
         <div className="flex h-[34px] items-center rounded-full border border-[#EDEEEF] bg-white">
           <button
             type="button"
-            aria-label="Fewer variations"
+            aria-label={t("fewerVariations")}
             disabled={variationCount <= 1 || isWorking}
             onClick={() => onVariationChange(-1)}
             className="flex h-full w-9 items-center justify-center rounded-l-full hover:bg-[#F9FAFB] disabled:opacity-35"
@@ -656,7 +659,7 @@ function DiscoverControls({
           </span>
           <button
             type="button"
-            aria-label="More variations"
+            aria-label={t("moreVariations")}
             disabled={variationCount >= 4 || isWorking}
             onClick={() => onVariationChange(1)}
             className="flex h-full w-9 items-center justify-center rounded-r-full hover:bg-[#F9FAFB] disabled:opacity-35"
@@ -706,6 +709,7 @@ function ImageResults({
   onDelete?: (image: PickerImage) => void;
   onSelect: (image: PickerImage) => void;
 }) {
+  const t = useTranslations("editor.imagePicker");
   if (!images.length) {
     return (
       <div className="flex h-full min-h-[220px] items-center justify-center rounded-[14px] border border-dashed border-[#E1E1E5] bg-[#F9FAFB] px-6 text-center">
@@ -726,7 +730,7 @@ function ImageResults({
         >
           <button
             type="button"
-            aria-label="Use this image"
+            aria-label={t("useThisImage")}
             onClick={() => onSelect(image)}
             className="absolute inset-0 h-full w-full overflow-hidden rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#191919]"
           >
@@ -739,13 +743,13 @@ function ImageResults({
               className="object-cover transition duration-300 group-hover:scale-[1.025]"
             />
             <span className="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/45 via-transparent to-transparent p-2 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
-              <span className="rounded-full bg-white/95 px-3 py-1 text-[11px] font-medium text-[#191919]">Use image</span>
+              <span className="rounded-full bg-white/95 px-3 py-1 text-[11px] font-medium text-[#191919]">{t("useImage")}</span>
             </span>
           </button>
           {onDelete && image.deletable && image.id ? (
             <button
               type="button"
-              aria-label="Delete uploaded image"
+              aria-label={t("deleteUploadedImage")}
               onClick={(event) => {
                 event.stopPropagation();
                 onDelete(image);

@@ -11,6 +11,7 @@ import {
   readLayoutId,
   readLayoutIdValue,
 } from "./templatePreviewUtils";
+import { useTranslations } from "next-intl";
 
 const LAYOUT_ID_MAX_LENGTH = 80;
 const LAYOUT_DESCRIPTION_MAX_LENGTH = 300;
@@ -44,6 +45,7 @@ export function LayoutsPanel({
   onLayoutDescriptionChange,
   onSelectLayout,
 }: LayoutsPanelProps) {
+  const t = useTranslations("templatePreview");
   const [searchQuery, setSearchQuery] = useState("");
 
   const layoutItems = useMemo<LayoutPanelItem[]>(
@@ -87,10 +89,10 @@ export function LayoutsPanel({
         <label className="relative mt-5 block">
           <Search className="pointer-events-none absolute left-[10px] top-1/2 h-[14px] w-[14px] -translate-y-1/2 text-[#4C4C4C]" />
           <Input
-            aria-label="Search slides"
+            aria-label={t("searchSlides")}
             className="h-[30px] rounded-[8px] border-[rgba(219,219,219,0.6)] bg-white pl-[30px] pr-3 text-[12px] font-normal text-[#191919] shadow-none placeholder:text-[#4C4C4C] focus-visible:ring-0"
             onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Search Slides"
+            placeholder={t("searchSlidesPlaceholder")}
             value={searchQuery}
           />
         </label>
@@ -155,6 +157,7 @@ function LayoutRow({
   onIdChange: (value: string) => void;
   onSelect: () => void;
 }) {
+  const t = useTranslations("templatePreview");
   return (
     <div
       className={cn(
@@ -182,7 +185,7 @@ function LayoutRow({
               event.stopPropagation();
               onCopy();
             }}
-            title="Copy ID"
+            title={t("copyId")}
             type="button"
           >
             <Copy className="h-[14px] w-[14px]" />
@@ -212,7 +215,7 @@ function LayoutRow({
                 className="w-full bg-transparent pr-[48px] text-[14px] font-normal leading-normal text-[#191919] outline-none placeholder:text-[#191919]"
                 maxLength={LAYOUT_ID_MAX_LENGTH}
                 onChange={(event) => onIdChange(event.target.value)}
-                placeholder="Add Slide ID"
+                placeholder={t("addSlideId")}
                 type="text"
                 value={idValue}
               />
@@ -229,7 +232,7 @@ function LayoutRow({
                 className="min-h-[70px] resize-none rounded-[8px] border-[rgba(219,219,219,0.6)] bg-white px-[10px] pb-[22px] pt-[10px] text-[14px] font-normal leading-[18px] text-[#191919] shadow-none placeholder:text-[#191919] focus-visible:ring-0"
                 maxLength={LAYOUT_DESCRIPTION_MAX_LENGTH}
                 onChange={(event) => onDescriptionChange(event.target.value)}
-                placeholder="Add Source Text"
+                placeholder={t("addSourceText")}
                 value={description}
               />
               <span className="pointer-events-none absolute bottom-[8px] right-[10px] text-[10px] leading-none text-[#666666]">

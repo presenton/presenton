@@ -14,6 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useTranslations } from "next-intl";
 
 export type ComponentActionsMenuActions = {
   canUngroup: boolean;
@@ -61,6 +62,7 @@ export function ComponentActionsMenu({
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
+  const t = useTranslations("editor.misc");
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const menuOpen = open ?? uncontrolledOpen;
   const setMenuOpen = onOpenChange ?? setUncontrolledOpen;
@@ -70,8 +72,8 @@ export function ComponentActionsMenu({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          title="More"
-          aria-label="More"
+          title={t("more")}
+          aria-label={t("more")}
           className={cn(
             "grid h-8 w-8 place-items-center rounded-[4px] border-0 bg-transparent font-manrope text-black hover:bg-[#F6F6F9]",
             menuOpen && "bg-[#F6F6F9]",
@@ -98,7 +100,7 @@ export function ComponentActionsMenu({
         <ComponentActionsMenuItem
           strong
           icon={Copy}
-          label="Duplicate"
+          label={t("duplicate")}
           onClick={actions.onDuplicate}
         />
         {COMPONENT_LAYER_ACTIONS.map(({ action, label, shortcut }) => {
@@ -121,7 +123,7 @@ export function ComponentActionsMenu({
         <ComponentActionsMenuItem
           strong
           icon={Trash2}
-          label="Delete Component"
+          label={t("deleteComponent")}
           onClick={actions.onDelete}
         />
       </DropdownMenuContent>
@@ -134,11 +136,12 @@ export function ComponentUngroupButton({
 }: {
   actions: ComponentActionsMenuActions;
 }) {
+  const t = useTranslations("editor.misc");
   if (!actions.canUngroup) return null;
   return (
     <button
       type="button"
-      title="Ungroup"
+      title={t("ungroup")}
       onClick={actions.onUngroup}
       className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-[6px] px-2 font-manrope text-[14px] font-medium leading-4 text-[#191919] hover:bg-[#F6F6F9]"
     >

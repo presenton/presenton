@@ -13,6 +13,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { PresentationGenerationApi } from "@/app/(presentation-generator)/services/api/presentation-generation";
 import { notify } from "@/components/ui/sonner";
 
+import { useTranslations } from "next-intl";
 const ICON_WEIGHTS = [
   "thin",
   "light",
@@ -127,6 +128,7 @@ const IconsEditor = ({
   onClose,
   onIconChange,
 }: IconsEditorProps) => {
+  const t = useTranslations("editor.icons");
   const dispatch = useDispatch();
   const presentationData = useSelector(
     (state: RootState) => state.presentationGeneration.presentationData
@@ -308,8 +310,8 @@ const IconsEditor = ({
                       </p>
                       <span
                         role="img"
-                        aria-label="Choose the visual weight used for icon search and replacement."
-                        title="Choose the visual weight used for icon search and replacement."
+                        aria-label={t("weightDescription")}
+                        title={t("weightDescription")}
                         className="inline-flex size-4 items-center justify-center text-[#A1A1AA]"
                       >
                         <Info className="size-3" />
@@ -373,7 +375,7 @@ const IconsEditor = ({
                     </p>
                   </div>
                   <Switch
-                    aria-label="Apply icon weight to entire presentation"
+                    aria-label={t("applyWeightToPresentation")}
                     checked={applyStylesToPresentation}
                     onCheckedChange={setApplyStylesToPresentation}
                     className="h-5 w-9 flex-none data-[state=checked]:bg-[#7C3AED] data-[state=unchecked]:bg-[#DDDEE3]"
@@ -400,13 +402,13 @@ const IconsEditor = ({
                         autoFocus
                         value={searchQuery}
                         onChange={(event) => setSearchQuery(event.target.value)}
-                        placeholder="Search similar icons"
+                        placeholder={t("searchSimilarIcons")}
                         className="h-full min-w-0 flex-1 bg-transparent text-[14px] font-normal outline-none placeholder:text-[#999]"
                       />
                     </label>
                     <button
                       type="submit"
-                      aria-label="Search icons"
+                      aria-label={t("searchIcons")}
                       disabled={!activeQuery || loading}
                       className="flex w-[104px] items-center justify-center gap-1.5 rounded-[38.4px] bg-[#EDEEEF] px-3 text-[12px] text-[#191919] transition hover:bg-[#E1E1E5] disabled:cursor-not-allowed disabled:text-[#999]"
                     >
@@ -521,7 +523,7 @@ const IconsEditor = ({
           </div>
 
           <DialogPrimitive.Close
-            aria-label="Close icon editor"
+            aria-label={t("closeIconEditor")}
             className="absolute right-3 top-3 flex size-11 items-center justify-center rounded-full bg-white text-[#191919] shadow-sm transition hover:bg-[#F6F6F9] sm:-right-[68px] sm:top-0 sm:size-[52px]"
           >
             <X className="size-5" strokeWidth={1.5} aria-hidden="true" />

@@ -33,6 +33,7 @@ import {
   type PaletteItem,
   type TemplateBlock,
 } from "../../../presentation/components/PresentationActions";
+import { useTranslations } from "next-intl";
 
 type RailIcon = React.ComponentType<{ className?: string }>;
 
@@ -192,6 +193,7 @@ export function TemplateInsertPanel({
   templateId: string;
   templateTheme: TemplateTheme;
 }) {
+  const t = useTranslations("templatePreview");
   return (
     <aside className="hidden w-[299px] shrink-0 overflow-hidden bg-[#FEFEFF] lg:block">
       {activePanel === "blocks" ? (
@@ -202,7 +204,7 @@ export function TemplateInsertPanel({
         />
       ) : activePanel === "texts" ? (
         <InsertPanel
-          title="Texts"
+          title={t("texts")}
           groups={[{ label: "Add", items: textItems }]}
           onItemSelect={onTextItemSelect}
           previewKind="text"
@@ -210,7 +212,7 @@ export function TemplateInsertPanel({
         />
       ) : activePanel === "charts" ? (
         <InsertPanel
-          title="Charts"
+          title={t("charts")}
           groups={[{ label: "Chart Type", items: chartTypeItems }]}
           onItemSelect={onChartItemSelect}
           previewKind="chart"
@@ -218,7 +220,7 @@ export function TemplateInsertPanel({
         />
       ) : activePanel === "infographics" ? (
         <InsertPanel
-          title="Infographics"
+          title={t("infographics")}
           groups={[{ label: "Layouts", items: infographicItems }]}
           onItemSelect={onInfographicItemSelect}
           previewKind="infographic"
@@ -226,7 +228,7 @@ export function TemplateInsertPanel({
         />
       ) : activePanel === "tables" ? (
         <InsertPanel
-          title="Tables"
+          title={t("tables")}
           groups={[{ label: "Table Type", items: tableTypeItems }]}
           onItemSelect={onTableItemSelect}
           previewKind="table"
@@ -234,7 +236,7 @@ export function TemplateInsertPanel({
         />
       ) : activePanel === "images" ? (
         <InsertPanel
-          title="Images"
+          title={t("images")}
           groups={[{ label: "Add", items: imageItems }]}
           onItemSelect={onImageItemSelect}
           previewKind="image"
@@ -242,7 +244,7 @@ export function TemplateInsertPanel({
         />
       ) : activePanel === "elements" ? (
         <InsertPanel
-          title="Elements"
+          title={t("elements")}
           groups={elementItemGroups}
           onItemSelect={onElementItemSelect}
           previewKind="element"
@@ -262,6 +264,7 @@ export function AiPanel({
   onPromptChange: (prompt: string) => void;
   onSubmit: () => void;
 }) {
+  const t = useTranslations("templatePreview");
   const quickPrompts = ["Make it shorter", "Make it more engaging"];
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -287,7 +290,7 @@ export function AiPanel({
             <Textarea
               value={prompt}
               onChange={(event) => onPromptChange(event.target.value)}
-              placeholder={"Ask anything.\nType / to get Quick prompts."}
+              placeholder={t("askAnythingPlaceholder")}
               className="min-h-[79px] resize-none border-0 bg-transparent p-0 text-[14px] font-normal leading-[18px] text-[#191919] shadow-none placeholder:text-[#999999] focus-visible:ring-0"
             />
             <div className="mt-2 flex h-[28px] items-center justify-between">
@@ -302,7 +305,7 @@ export function AiPanel({
                 <button
                   type="button"
                   className="flex h-[28px] w-[28px] items-center justify-center rounded-full border border-[#EDEEEF] text-[#191919]"
-                  title="AI options"
+                  title={t("aiOptions")}
                 >
                   <Sparkles className="h-[13px] w-[13px] text-[#7A5AF8]" />
                 </button>
@@ -318,7 +321,7 @@ export function AiPanel({
                 type="submit"
                 className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EFEFF2] text-[#191919] disabled:text-[#9A9A9A]"
                 disabled={!prompt.trim()}
-                title="Send"
+                title={t("send")}
               >
                 <ArrowUp className="h-4 w-4" />
               </button>
@@ -407,6 +410,7 @@ export function SchemaPanel({
   onFieldChange: (field: SchemaField, value: string) => void;
   onOpenFieldChange: (fieldId: string) => void;
 }) {
+  const t = useTranslations("templatePreview");
   const fieldGroups = [
     {
       id: "non-decorative",
@@ -431,11 +435,11 @@ export function SchemaPanel({
             Content Density
           </p>
           <button
-            aria-label="Reset content density preview"
+            aria-label={t("resetDensityPreview")}
             className="flex h-7 items-center gap-1.5 rounded-[6px] border border-[#EDEEEF] bg-white px-2 text-[11px] font-medium text-[#667085] transition-colors hover:border-[#D9D6FE] hover:bg-[#F8F6FF] hover:text-[#7A5AF8] disabled:cursor-not-allowed disabled:opacity-40"
             disabled={!canResetDensity}
             onClick={onDensityReset}
-            title="Restore the original slide content"
+            title={t("restoreOriginalContent")}
             type="button"
           >
             <RotateCcw className="h-3 w-3" />
@@ -521,6 +525,7 @@ function SchemaFieldRow({
   onDecorativeChange: (decorative: boolean) => void;
   onToggle: () => void;
 }) {
+  const t = useTranslations("templatePreview");
   const Icon =
     field.type === "image"
       ? ImageIcon
@@ -605,7 +610,7 @@ function SchemaFieldRow({
           {field.type === "text" || field.type === "text-list" ? (
             <>
               <label className="flex h-[30px] items-center rounded-[4px] border border-[#E7E8EC] bg-[#FEFEFF] px-[10px] text-[14px] font-normal tracking-[0.56px] text-[#17181E]">
-                <span>Min Chars</span>
+                <span>{t("minChars")}</span>
                 <input
                   className={cn(
                     "ml-auto h-[24px] w-[76px] rounded-[4px] border border-transparent bg-transparent text-right text-[#191919] outline-none transition-colors focus:border-[#D9D6FE] focus:bg-[#F8F6FF]",
@@ -622,7 +627,7 @@ function SchemaFieldRow({
                 />
               </label>
               <label className="flex h-[30px] items-center rounded-[4px] border border-[#E7E8EC] bg-[#FEFEFF] px-[10px] text-[14px] font-normal tracking-[0.56px] text-[#17181E]">
-                <span>Max Chars</span>
+                <span>{t("maxChars")}</span>
                 <input
                   className={cn(
                     "ml-auto h-[24px] w-[76px] rounded-[4px] border border-transparent bg-transparent text-right text-[#191919] outline-none transition-colors focus:border-[#D9D6FE] focus:bg-[#F8F6FF]",

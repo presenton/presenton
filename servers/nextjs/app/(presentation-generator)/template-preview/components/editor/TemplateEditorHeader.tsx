@@ -11,6 +11,7 @@ import {
   Undo2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 const SAVE_BUTTON_GRADIENT =
   "linear-gradient(270deg, rgb(213, 202, 252) 2.4038%, rgb(227, 210, 235) 27.885%, rgb(244, 220, 211) 69.231%, rgb(253, 228, 194) 100%)";
@@ -79,15 +80,16 @@ export function TemplateEditorHeader({
   onSave,
   onUndo,
 }: TemplateEditorHeaderProps) {
+  const t = useTranslations("templatePreview");
   const skipNameCommitRef = useRef(false);
 
   return (
     <header className="flex h-[68px] shrink-0 items-center justify-between border-b border-[#EDEEEF] bg-white">
       <div className="flex h-full min-w-0 flex-1 items-center gap-[12px] px-5 text-left sm:w-[347px] sm:flex-none sm:px-[24px]">
-        <button onClick={onBack} aria-label="Dashboard" type="button">
+        <button onClick={onBack} aria-label={t("dashboard")} type="button">
           <img
             src="/logo-with-bg.png"
-            alt="Presenton"
+            alt={t("presenton")}
             className="h-10 w-10 cursor-pointer object-contain"
           />
         </button>
@@ -101,7 +103,7 @@ export function TemplateEditorHeader({
           title={canEdit ? "Edit template name" : "Default template"}
         >
           <input
-            aria-label="Template name"
+            aria-label={t("templateName")}
             className="h-[24px] min-w-0 flex-1 truncate bg-transparent p-0 text-[16px] font-semibold leading-normal tracking-[0.16px] text-[#101323] outline-none placeholder:text-[#9B9B9B] disabled:opacity-60"
             aria-readonly={!canEdit}
             onBlur={() => {
@@ -128,7 +130,7 @@ export function TemplateEditorHeader({
                 event.currentTarget.blur();
               }
             }}
-            placeholder="Untitled Template"
+            placeholder={t("untitledTemplate")}
             readOnly={!canEdit}
             spellCheck={false}
             tabIndex={canEdit ? 0 : -1}
@@ -161,7 +163,7 @@ export function TemplateEditorHeader({
                 className="flex h-[34px] w-[24px] items-center justify-center rounded-full text-[#101323] transition-colors hover:bg-[#F7F6F9] disabled:text-[#B9B9B9]"
                 disabled={!canUndo}
                 onClick={onUndo}
-                title="Undo"
+                title={t("undo")}
                 type="button"
               >
                 <Undo2 className="h-[14px] w-[14px]" />
@@ -170,7 +172,7 @@ export function TemplateEditorHeader({
                 className="flex h-[34px] w-[24px] items-center justify-center rounded-full text-[#101323] transition-colors hover:bg-[#F7F6F9] disabled:text-[#B9B9B9]"
                 disabled={!canRedo}
                 onClick={onRedo}
-                title="Redo"
+                title={t("redo")}
                 type="button"
               >
                 <Redo2 className="h-[14px] w-[14px]" />
@@ -184,11 +186,11 @@ export function TemplateEditorHeader({
             <button
               className="hidden h-[33px] items-center gap-[6px] rounded-[48px] px-[10px] py-[8px] text-[14px] font-medium text-red-600 transition-colors hover:bg-red-50 md:flex"
               onClick={onDelete}
-              title="Delete template"
+              title={t("deleteTemplate")}
               type="button"
             >
               <Trash2 className="h-4 w-4" />
-              <span className="hidden xl:inline">Delete Template</span>
+              <span className="hidden xl:inline">{t("deleteTemplateTitle")}</span>
             </button>
             <div className="hidden h-[16.5px] w-px bg-[#EDEEEF] md:block" />
           </>

@@ -11,6 +11,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { PresentationGenerationApi } from "../services/api/presentation-generation";
 import { toast } from "sonner";
 import { Edit, Loader2, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 type HtmlSelectionEditorProps = {
   containerRef: RefObject<HTMLDivElement | null>;
@@ -23,6 +24,7 @@ const HtmlSelectionEditor = ({
   slide,
   enableEditMode = false,
 }: HtmlSelectionEditorProps) => {
+  const t = useTranslations("editor.misc");
   const dispatch = useDispatch();
   const enableHtmlSelector = useSelector(
     (s: any) => s?.presentationGeneration?.enableHtmlSelector
@@ -550,7 +552,7 @@ const HtmlSelectionEditor = ({
   const handleSubmitEdit = useCallback(async () => {
     try {
       if (promptValue.trim().length === 0) {
-        toast.error("Please enter a prompt to edit the selection");
+        toast.error(t("enterPromptToEdit"));
         return;
       }
       setUpdatingSelection(true);
@@ -582,13 +584,13 @@ const HtmlSelectionEditor = ({
       setSelectionRects([]);
       setInputPos(null);
 
-      toast.success("Selection edited successfully", {
+      toast.success(t("selectionEdited"), {
         description: "The selection has been edited successfully",
       });
     } catch (error: any) {
       setUpdatingSelection(false);
       console.error("error in editing selection HTML", error);
-      toast.error("Error editing selection HTML", {
+      toast.error(t("errorEditingSelection"), {
         description:
           error?.message || "The selection has not been edited successfully",
       });
@@ -627,11 +629,11 @@ const HtmlSelectionEditor = ({
                 e.stopPropagation();
                 activateEditor();
               }}
-              aria-label="Open AI Editor"
-              title="AI Edit"
+              aria-label={t("openAiEditor")}
+              title={t("aiEdit")}
             >
               <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-              <span>AI Edit</span>
+              <span>{t("aiEdit")}</span>
             </button>
           )}
           <div
@@ -734,7 +736,7 @@ const HtmlSelectionEditor = ({
                 id="selection-editor-prompt"
                 name="selection-editor-prompt"
                 onChange={(e) => setPromptValue(e.target.value)}
-                placeholder="Explain the changes you want to make to the selection eg. make the heading larger"
+                placeholder={t("aiEditPlaceholder")}
                 className="w-full p-2 rounded-md border border-gray-200 bg-white text-black placeholder-gray-400 outline-none resize-y focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400"
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {

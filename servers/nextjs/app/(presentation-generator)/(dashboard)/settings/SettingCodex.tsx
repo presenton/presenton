@@ -22,6 +22,7 @@ import {
     normalizeChatGptAuthMessage,
     requestChatGptReauth,
 } from "@/utils/chatgptAuth";
+import { useTranslations } from "next-intl";
 
 interface CodexConfigProps {
     codexModel: string;
@@ -34,6 +35,7 @@ export default function CodexConfig({
     codexModel,
     onInputChange,
 }: CodexConfigProps) {
+  const t = useTranslations("providers");
     const [authStatus, setAuthStatus] = useState<AuthStatus>("checking");
     const [accountId, setAccountId] = useState<string | null>(null);
     const [username, setUsername] = useState<string | null>(null);
@@ -130,12 +132,12 @@ export default function CodexConfig({
                     }
                     setAuthStatus("authenticated");
                     applyProfile(result.profile);
-                    notify.success("Signed in to ChatGPT", "Your ChatGPT account is connected and ready to use.");
+                    notify.success(t("signedInChatgpt"), t("signedInChatgptDesc"));
                 } else {
                     trackEvent(MixpanelEvent.Codex_SignIn_Failed, { method: "browser_poll" });
                     setAuthStatus("unauthenticated");
                     applyProfile({});
-                    notify.error("Sign-in failed", result.message);
+                    notify.error(t("signInFailed"), result.message);
                 }
             });
         } catch (err) {
@@ -145,8 +147,8 @@ export default function CodexConfig({
                 error_message: sanitizeAnalyticsError(err, "Failed to initiate auth"),
             });
             notify.error(
-                "Sign-in failed",
-                "Could not start the sign-in flow. Please try again."
+                t("signInFailed"),
+                t("signInStartFailed")
             );
             setAuthStatus("unauthenticated");
             applyProfile({});
@@ -166,7 +168,7 @@ export default function CodexConfig({
             });
             if (!res.ok) {
                 const err = await res.json().catch(() => ({}));
-                throw new Error(err.detail || "Exchange failed");
+                throw new Error(err.detail || t("exchangeFailed"));
             }
             const data = await res.json();
             if (signal?.aborted) return;
@@ -185,8 +187,8 @@ export default function CodexConfig({
             setSessionId(null);
             setManualCode("");
             notify.success(
-                "Signed in to ChatGPT",
-                "Your ChatGPT account is connected and ready to use."
+                t("signedInChatgpt"),
+                t("signedInChatgptDesc")
             );
         } catch (err: any) {
             if (signal?.aborted) return;
@@ -195,8 +197,8 @@ export default function CodexConfig({
                 error_message: sanitizeAnalyticsError(err, "Exchange failed"),
             });
             notify.error(
-                "Sign-in failed",
-                err.message || "The verification code could not be accepted. Please try again."
+                t("signInFailed"),
+                err.message || t("verificationCodeRejected")
             );
         } finally {
             if (!signal?.aborted) setIsExchanging(false);
@@ -336,7 +338,7 @@ export default function CodexConfig({
                     <div className="flex gap-2">
                         <input
                             type="text"
-                            placeholder="Paste URL or code…"
+                            placeholder={t("pasteUrlOrCode")}
                             className="flex-1 px-2 py-2 outline-none border border-gray-300 rounded-lg text-xs focus:border-gray-400 transition-colors"
                             value={manualCode}
                             onChange={(e) => setManualCode(e.target.value)}
@@ -378,13 +380,13 @@ export default function CodexConfig({
                         {!email && accountId && (
                             <p className="text-xs text-gray-500 truncate">ID: {accountId}</p>
                         )}
-                        <p className="text-xs text-gray-400">Signed in to ChatGPT</p>
+                        <p className="text-xs text-gray-400">{t("signedInChatgpt")}</p>
                     </div>
                     <div className="flex gap-1.5 shrink-0">
                         <button
                             onClick={handleRefreshToken}
                             disabled={isRefreshing}
-                            title="Refresh token"
+                            title={t("refreshToken")}
                             className="w-8 h-8 flex items-center justify-center rounded-full bg-[#EDEEEF] hover:bg-[#E4E5E6] disabled:opacity-40 transition-colors"
                         >
                             {isRefreshing ? (
@@ -396,7 +398,7 @@ export default function CodexConfig({
                         <button
                             onClick={handleSignOut}
                             disabled={isLoggingOut}
-                            title="Sign out"
+                            title={t("signOut")}
                             className="w-8 h-8 flex items-center justify-center rounded-full bg-[#EDEEEF] hover:bg-[#E4E5E6] disabled:opacity-40 transition-colors"
                         >
                             {isLoggingOut ? (

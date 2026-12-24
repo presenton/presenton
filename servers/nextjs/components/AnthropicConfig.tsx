@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { notify } from "@/components/ui/sonner";
 import { Switch } from "./ui/switch";
 import { getApiErrorMessage, getApiUrl } from "@/utils/api";
+import { useTranslations } from "next-intl";
 
 interface AnthropicConfigProps {
   anthropicApiKey: string;
@@ -32,6 +33,7 @@ export default function AnthropicConfig({
   webGrounding,
   onInputChange,
 }: AnthropicConfigProps) {
+  const t = useTranslations("providers");
   const [openModelSelect, setOpenModelSelect] = useState(false);
   const [availableModels, setAvailableModels] = useState<string[]>([]);
   const [modelsLoading, setModelsLoading] = useState(false);
@@ -94,7 +96,7 @@ export default function AnthropicConfig({
       {/* API Key Input */}
       <div className="mb-4 flex items-center justify-between bg-white p-10">
         <div className="">
-          <h3 className="text-xl font-normal text-[#191919]">Anthropic API key</h3>
+          <h3 className="text-xl font-normal text-[#191919]">{t("anthropicApiKey")}</h3>
           <p className="mt-2 text-sm max-w-[205px] text-gray-500">
             Your API key will be stored locally and never shared
           </p>
@@ -110,7 +112,7 @@ export default function AnthropicConfig({
                 value={anthropicApiKey}
                 onChange={(e) => onApiKeyChange(e.target.value)}
                 className="w-full px-2 py-3 outline-none border  border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
-                placeholder="Enter your Anthropic API key"
+                placeholder={t("anthropicApiKeyPlaceholder")}
               />
             </div>
 
@@ -179,9 +181,9 @@ export default function AnthropicConfig({
                       style={{ width: "var(--radix-popover-trigger-width)" }}
                     >
                       <Command>
-                        <CommandInput placeholder="Search models..." />
+                        <CommandInput placeholder={t("searchModels")} />
                         <CommandList>
-                          <CommandEmpty>No model found.</CommandEmpty>
+                          <CommandEmpty>{t("noModelFound")}</CommandEmpty>
                           <CommandGroup>
                             {availableModels.map((model, index) => (
                               <CommandItem
@@ -226,7 +228,7 @@ export default function AnthropicConfig({
       {/* Web Grounding Toggle - show at the end, below models dropdown */}
       <div className="bg-white flex justify-between items-center p-10 rounded-[12px]">
         <div>
-          <h4 className="text-xl font-normal text-[#191919]">Model Controls</h4>
+          <h4 className="text-xl font-normal text-[#191919]">{t("modelControls")}</h4>
           <p className="mt-2 text-sm max-w-[205px] text-gray-500">
             Configure web access and advanced AI features.
           </p>
