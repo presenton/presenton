@@ -171,6 +171,37 @@ async def _run_service(service, streaming):
     return await service._run_llm_with_tools(_messages())
 
 
+@pytest.mark.parametrize(
+    ("tool", "result", "status"),
+    [
+        ("addNewSlideLayout", {"saved": False, "message": "Layout not found."}, "error"),
+        ("saveSlide", {"saved": False, "validation_errors": ["Missing title"]}, "error"),
+        ("addNewSlide", {"added": False}, "error"),
+        ("updateElement", {"updated": False}, "error"),
+        ("deleteSlide", {"deleted": False}, "error"),
+        ("addNewSlideLayout", {"saved": True, "index": 0}, "success"),
+        ("getSlideAtIndex", {"found": True, "slide": {"editable": False}}, "success"),
+        ("getSlideAtIndex", {"found": False}, "success"),
+    ],
+)
+def test_stream_traces_tool_outcome_without_changing_model_result(monkeypatch, tool, result, status):
+    call = AssistantToolCall(id="call", name=tool, arguments='{"index":0}')
+    client = _Client([_completion([call]), _completion()])
+    service = _service(monkeypatch, client)
+    response = {"ok": True, "tool": tool, "result": result}
+    service._tools.execute_tool_call.return_value = response
+    original = json.dumps(response)
+
+    events = asyncio.run(_run_service(service, streaming=True))
+    traces = [value for kind, value in events if kind == "trace" and value.get("tool") == tool]
+    assert [trace["status"] for trace in traces] == ["start", status]
+    if "message" in result:
+        assert traces[-1]["message"] == result["message"]
+    sent = client.requests[1]["messages"][-1]
+    assert isinstance(sent, ToolResponseMessage)
+    assert json.loads(sent.content[0].text) == json.loads(original)
+
+
 @pytest.mark.parametrize("streaming", [False, True])
 def test_overflow_retries_failed_call_without_replaying_successful_edits(monkeypatch, streaming):
     client = _Client([
