@@ -209,14 +209,13 @@ class PresentationChatService:
                         tool_name=tool_call.name,
                         tool_result=tool_result,
                     )
+                    status, message = self._tool_trace_outcome(tool_call.name, tool_result)
                     complete_trace: dict[str, Any] = {
                         "kind": "tool_call",
                         "round": round_index + 1,
                         "tool": tool_call.name,
-                        "status": "success" if tool_result.get("ok") else "error",
-                        "message": self._summarize_tool_result(
-                            tool_call.name, tool_result
-                        ),
+                        "status": status,
+                        "message": message,
                     }
                     if resolved_tool_focus:
                         complete_trace.update(resolved_tool_focus)
@@ -863,6 +862,23 @@ class PresentationChatService:
             "I completed several tool operations but could not finalize the response "
             "within the tool limit. Please ask a follow-up and I will continue."
         )
+
+    @classmethod
+    def _tool_trace_outcome(
+        cls, tool_name: str, tool_result: dict[str, Any]
+    ) -> tuple[str, str]:
+        # A handler can run successfully but reject the requested mutation.
+        result = tool_result.get("result")
+        if tool_result.get("ok") and isinstance(result, dict) and any(
+            result.get(key) is False for key in ("added", "saved", "updated", "deleted")
+        ):
+            message = result.get("message")
+            if isinstance(message, str) and message.strip():
+                return "error", message.strip()
+            return "error", f"{tool_name} failed."
+
+        status = "success" if tool_result.get("ok") else "error"
+        return status, cls._summarize_tool_result(tool_name, tool_result)
 
     @staticmethod
     def _summarize_tool_result(tool_name: str, tool_result: dict[str, Any]) -> str:

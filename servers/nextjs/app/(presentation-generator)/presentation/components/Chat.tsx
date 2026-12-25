@@ -1773,6 +1773,7 @@ const Chat = ({
 
     try {
       await onBeforeSend?.();
+      let mutationSucceeded: boolean | undefined;
       const response = await chatAdapter.streamMessage(
         {
           resourceId: activeResourceId,
@@ -1819,10 +1820,13 @@ const Chat = ({
                 metrics.readToolCount += 1;
               }
             }
+            const isMutation = trace.tool && MUTATING_TOOLS.has(trace.tool);
+            if (isMutation && (trace.status === "success" || trace.status === "error")) {
+              mutationSucceeded ||= trace.status === "success";
+            }
             if (
-              trace.tool &&
-              trace.status === "start" &&
-              MUTATING_TOOLS.has(trace.tool) &&
+              isMutation &&
+              trace.status === "success" &&
               activeEditPreviewRef.current?.assistantMessageId ===
               assistantMessageId
             ) {
@@ -1864,11 +1868,7 @@ const Chat = ({
               );
             }
             maybeFollowAgentSlide(trace);
-            if (
-              trace.status === "success" &&
-              trace.tool &&
-              MUTATING_TOOLS.has(trace.tool)
-            ) {
+            if (isMutation && trace.status === "success") {
               void refreshPresentationIncrementally();
             }
             if (trace.status === "start") {
@@ -1913,9 +1913,12 @@ const Chat = ({
         rememberConversation(nextConversationId, outboundMessage);
       }
 
-      await refreshPresentationIfNeeded(
-        Array.isArray(response.tool_calls) ? response.tool_calls : []
-      );
+      // The final tool list includes failed attempts. Fall back to it only without outcomes.
+      if (mutationSucceeded !== false) {
+        await refreshPresentationIfNeeded(
+          Array.isArray(response.tool_calls) ? response.tool_calls : []
+        );
+      }
       const metrics = promptMetricsRef.current;
       const responseToolCalls = Array.isArray(response.tool_calls)
         ? response.tool_calls
