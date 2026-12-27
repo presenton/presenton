@@ -745,6 +745,216 @@ def test_tinyfish_search_requires_api_key(monkeypatch):
         asyncio.run(web_search._search_tinyfish(FakeSession(), "presentation ai", 3))
 
 
+def test_explicit_searchapi_search_is_supported(monkeypatch):
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", WebSearchProvider.SEARCHAPI.value)
+
+    assert web_search.resolve_external_web_search_provider() == WebSearchProvider.SEARCHAPI
+    assert web_search.should_expose_external_web_search_tool() is True
+
+
+_SEARCHAPI_FAVICON = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA"
+_SEARCHAPI_THUMBNAIL = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJ"
+
+
+def _searchapi_fake_session(captured, payload, status=200):
+    class FakeResponse:
+        def __init__(self):
+            self.status = status
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return None
+
+        async def text(self):
+            return '{"error":"Invalid API key."}'
+
+        async def json(self, content_type=None):
+            return payload
+
+    class FakeSession:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return None
+
+        def get(self, url, params, headers):
+            captured.update(url=url, params=params, headers=headers)
+            return FakeResponse()
+
+    return FakeSession
+
+
+def _searchapi_google_payload():
+    # Shaped like a real ``engine=google`` reply: inline base64 images on the rows and in the
+    # side blocks, and ``google.com/goto`` redirect links on some rows next to the ``domain``.
+    return {
+        "search_metadata": {"status": "Success"},
+        "organic_results": [
+            {
+                "position": 1,
+                "title": "Presenton",
+                "link": "https://www.google.com/goto?url=https://example.com/presenton&opi=1",
+                "link_token": "token-1",
+                "domain": "example.com",
+                "displayed_link": "https://example.com",
+                "snippet": "Open-source AI presentations.",
+                "favicon": _SEARCHAPI_FAVICON,
+                "thumbnail": _SEARCHAPI_THUMBNAIL,
+            },
+            {
+                "position": 2,
+                "title": "Missing link",
+                "snippet": "Skipped.",
+                "favicon": _SEARCHAPI_FAVICON,
+            },
+            {
+                "position": 3,
+                "link": "https://example.com/docs",
+                "domain": "example.com",
+                "snippet": "A row without a title keeps its link.",
+                "favicon": _SEARCHAPI_FAVICON,
+            },
+            {
+                "position": 4,
+                "title": "Blog",
+                "link": "https://example.com/blog",
+                "domain": "example.com",
+                "snippet": "Third result.",
+                "date": "Dec 1, 2026",
+                "favicon": _SEARCHAPI_FAVICON,
+                "thumbnail": _SEARCHAPI_THUMBNAIL,
+            },
+            {
+                "position": 5,
+                "title": "Over limit",
+                "link": "https://example.com/over-limit",
+                "domain": "example.com",
+                "snippet": "Dropped by the limit.",
+                "favicon": _SEARCHAPI_FAVICON,
+            },
+        ],
+        "inline_recipes": [
+            {"title": "Recipe", "link": "https://example.com/recipe", "thumbnail": _SEARCHAPI_THUMBNAIL}
+        ],
+        "related_questions": [
+            {"question": "What is Presenton?", "answer": "A presentation generator.", "favicon": _SEARCHAPI_FAVICON}
+        ],
+    }
+
+
+def test_searchapi_search_requests_google_results_and_maps_results(monkeypatch):
+    captured = {}
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", WebSearchProvider.SEARCHAPI.value)
+    monkeypatch.setenv("SEARCHAPI_API_KEY", "test-searchapi-key")
+    monkeypatch.setattr(
+        web_search.aiohttp,
+        "ClientSession",
+        lambda **_kwargs: _searchapi_fake_session(captured, _searchapi_google_payload())(),
+    )
+
+    results = asyncio.run(web_search.search_web("presentation ai", max_results=3))
+
+    assert captured == {
+        "url": "https://www.searchapi.io/api/v1/search",
+        "params": {"engine": "google", "q": "presentation ai"},
+        "headers": {"Authorization": "Bearer test-searchapi-key"},
+    }
+    assert results == [
+        web_search.WebSearchResult(
+            title="Presenton",
+            url="https://www.google.com/goto?url=https://example.com/presenton&opi=1",
+            snippet="Open-source AI presentations.",
+        ),
+        web_search.WebSearchResult(
+            title="https://example.com/docs",
+            url="https://example.com/docs",
+            snippet="A row without a title keeps its link.",
+        ),
+        web_search.WebSearchResult(
+            title="Blog",
+            url="https://example.com/blog",
+            snippet="Third result.",
+        ),
+    ]
+
+
+def test_searchapi_search_keeps_inline_images_out_of_the_model_context(monkeypatch):
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", WebSearchProvider.SEARCHAPI.value)
+    monkeypatch.setenv("SEARCHAPI_API_KEY", "test-searchapi-key")
+    monkeypatch.setattr(
+        web_search.aiohttp,
+        "ClientSession",
+        lambda **_kwargs: _searchapi_fake_session({}, _searchapi_google_payload())(),
+    )
+
+    context = asyncio.run(web_search.get_web_search_context("presentation ai"))
+
+    assert "1. Presenton" in context
+    assert "Summary: Third result." in context
+    assert "data:image" not in context
+    assert "favicon" not in context
+    assert "thumbnail" not in context
+    assert "Recipe" not in context
+    assert "What is Presenton?" not in context
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"search_metadata": {"status": "Success"}, "error": "Google didn't return any results."},
+        {"search_metadata": {"status": "Success"}},
+    ],
+)
+def test_searchapi_search_returns_no_results_only_for_a_search_that_found_nothing(monkeypatch, payload):
+    monkeypatch.setenv("SEARCHAPI_API_KEY", "test-searchapi-key")
+
+    results = asyncio.run(
+        web_search._search_searchapi(_searchapi_fake_session({}, payload)(), "presentation ai", 3)
+    )
+
+    assert results == []
+
+
+def test_searchapi_search_reports_a_search_that_did_not_run_as_an_error(monkeypatch):
+    monkeypatch.setenv("SEARCHAPI_API_KEY", "test-searchapi-key")
+    payload = {"search_metadata": {"status": "Error"}, "error": "Engine is temporarily unavailable."}
+
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(
+            web_search._search_searchapi(_searchapi_fake_session({}, payload)(), "presentation ai", 3)
+        )
+
+    assert error.value.status_code == 502
+    assert error.value.detail == "Web search request failed: Engine is temporarily unavailable."
+
+
+def test_searchapi_search_rejected_key_names_the_setting_and_hides_the_key(monkeypatch):
+    monkeypatch.setenv("SEARCHAPI_API_KEY", "test-searchapi-key")
+
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(
+            web_search._search_searchapi(_searchapi_fake_session({}, {}, status=401)(), "presentation ai", 3)
+        )
+
+    assert error.value.status_code == 401
+    assert "SEARCHAPI_API_KEY" in error.value.detail
+    assert "test-searchapi-key" not in error.value.detail
+
+
+def test_searchapi_search_requires_api_key(monkeypatch):
+    monkeypatch.delenv("SEARCHAPI_API_KEY", raising=False)
+
+    class FakeSession:
+        def get(self, *_args, **_kwargs):
+            raise AssertionError("request should not be sent without an API key")
+
+    with pytest.raises(HTTPException, match="SEARCHAPI_API_KEY is not configured"):
+        asyncio.run(web_search._search_searchapi(FakeSession(), "presentation ai", 3))
+
+
 def test_find_linked_urls_dedupes_trims_and_limits():
     content = (
         "Summarize https://example.com/a, then https://example.com/a again. "

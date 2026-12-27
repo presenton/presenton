@@ -359,6 +359,11 @@ export const getLLMConfigValidationError = (
           return "TinyFish API key is required.";
         }
         break;
+      case "searchapi":
+        if (!isProvided(llmConfig.SEARCHAPI_API_KEY)) {
+          return "SearchApi API key is required.";
+        }
+        break;
       case "auto":
         break;
       default:
