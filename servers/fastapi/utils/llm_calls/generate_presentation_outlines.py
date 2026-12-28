@@ -17,7 +17,7 @@ from enums.web_search_provider import WebSearchProvider
 from models.presentation_outline_model import PresentationOutlineModel
 from constants.presentation import MAX_NUMBER_OF_SLIDES, MAX_OUTLINE_CONTENT_WORDS
 from utils.get_dynamic_models import get_presentation_outline_model_with_n_slides
-from utils.get_env import use_environment_snapshot
+from utils.get_env import get_context_dev_read_links_env, use_environment_snapshot
 from utils.llm_calls.generate_web_search_query import (
     generate_web_search_query,
     generate_web_search_query_with_objective,
@@ -84,6 +84,7 @@ def _web_search_provider_display_name(provider_name: str) -> str:
         "serper": "Serper",
         "firecrawl": "Firecrawl",
         "tinyfish": "TinyFish",
+        "contextdev": "Context.dev",
         "model-native": "model-native web search",
     }.get(provider_name, provider_name)
 
@@ -409,10 +410,15 @@ async def generate_ppt_outline(
                 part for part in (additional_context, search_context) if part
             )
 
-        if actual_provider == WebSearchProvider.WEBROUTER and find_linked_urls(content):
+        with use_environment_snapshot(client._presenton_environment):
+            read_links = actual_provider == WebSearchProvider.WEBROUTER or (
+                actual_provider == WebSearchProvider.CONTEXT_DEV and get_context_dev_read_links_env()
+            )
+        if read_links and find_linked_urls(content):
             if emit_statuses:
-                yield OutlineGenerationStatus("Reading linked pages with WebRouter")
-            linked_context = await get_linked_pages_context(content)
+                yield OutlineGenerationStatus(f"Reading linked pages with {actual_provider_display_name}")
+            with use_environment_snapshot(client._presenton_environment):
+                linked_context = await get_linked_pages_context(content, actual_provider)
             if linked_context:
                 additional_context = "\n\n".join(
                     part for part in (additional_context, linked_context) if part

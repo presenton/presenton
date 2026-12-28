@@ -580,7 +580,10 @@ def test_presentation_outline_model_schema_validation_rejects_invalid_ai_payload
         PresentationOutlineModel.model_validate(invalid_payload)
 
 
-def _run_external_outline(provider, content, linked_context="Pages linked in Content:\n1. Report\nRevenue grew 12%"):
+def _run_external_outline(
+    provider, content, *, read_links=False,
+    linked_context="Pages linked in Content:\n1. Report\nRevenue grew 12%",
+):
     captured_kwargs = {}
     linked_calls = []
 
@@ -588,11 +591,14 @@ def _run_external_outline(provider, content, linked_context="Pages linked in Con
         captured_kwargs.update(kwargs)
         yield content_event('{"slides": [{"content": "## Current facts"}]}')
 
-    async def fake_linked_pages_context(value):
+    async def fake_linked_pages_context(value, selected_provider):
+        assert selected_provider == provider
         linked_calls.append(value)
         return linked_context
 
-    with patch.object(outline_module, "_resolve_outline_request", return_value=_outline_resolution("external", provider)), patch.object(
+    resolution = _outline_resolution("external", provider)
+    resolution[0].client._presenton_environment["CONTEXT_DEV_READ_LINKS"] = str(read_links)
+    with patch.object(outline_module, "_resolve_outline_request", return_value=resolution), patch.object(
         outline_module, "generate_web_search_query", return_value="revenue report"
     ), patch.object(
         outline_module, "get_web_search_context", return_value="Search facts"
@@ -619,6 +625,19 @@ def _run_external_outline(provider, content, linked_context="Pages linked in Con
         if isinstance(chunk, outline_module.OutlineGenerationStatus)
     ]
     return str(captured_kwargs["messages"][1].content), statuses, linked_calls
+
+
+@pytest.mark.parametrize("read_links", [True, False])
+def test_context_dev_only_reads_prompt_links_when_enabled(read_links):
+    content = "Make a deck from https://example.com/report"
+    prompt, statuses, linked_calls = _run_external_outline(
+        WebSearchProvider.CONTEXT_DEV, content, read_links=read_links
+    )
+    assert linked_calls == ([content] if read_links else [])
+    assert "Searching with Context.dev: revenue report" in statuses
+    assert ("Reading linked pages with Context.dev" in statuses) is read_links
+    assert "Search facts" in prompt
+    assert ("Revenue grew 12%" in prompt) is read_links
 
 
 def test_generate_ppt_outline_reads_linked_pages_with_webrouter():

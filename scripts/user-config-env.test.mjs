@@ -132,6 +132,15 @@ test("environment config carries the Firecrawl web search provider and key", () 
   assert.equal(config.FIRECRAWL_API_KEY, "test-firecrawl-key");
 });
 
+test("Context.dev search supports both anonymous and authenticated requests", () => {
+  const env = { WEB_SEARCH_PROVIDER: "contextdev" };
+  const anonymous = buildUserConfigFromEnv({}, env);
+  assert.equal(anonymous.WEB_SEARCH_PROVIDER, "contextdev");
+  assert.ok(!anonymous.CONTEXT_DEV_API_KEY);
+  const configured = buildUserConfigFromEnv({}, { ...env, CONTEXT_DEV_API_KEY: "test-key" });
+  assert.equal(configured.CONTEXT_DEV_API_KEY, "test-key");
+});
+
 test("environment config carries the TinyFish web search provider and key", () => {
   const config = buildUserConfigFromEnv({}, {
     WEB_SEARCH_PROVIDER: "tinyfish", TINYFISH_API_KEY: "test-tinyfish-key",

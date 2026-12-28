@@ -26,6 +26,7 @@ const EXTERNAL_WEB_SEARCH_OPTIONS = [
   "firecrawl",
   "keenable",
   "webrouter",
+  "contextdev",
   "tinyfish",
   // "serper",
   "searxng",

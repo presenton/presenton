@@ -85,6 +85,7 @@ from utils.get_env import (
     get_keenable_api_key_env,
     get_serper_api_key_env,
     get_firecrawl_api_key_env,
+    get_context_dev_api_key_env,
     get_tinyfish_api_key_env,
     get_codex_access_token_env,
     get_codex_refresh_token_env,
@@ -185,6 +186,7 @@ from utils.set_env import (
     set_keenable_api_key_env,
     set_serper_api_key_env,
     set_firecrawl_api_key_env,
+    set_context_dev_api_key_env,
     set_tinyfish_api_key_env,
     set_codex_access_token_env,
     set_codex_refresh_token_env,
@@ -400,6 +402,9 @@ def get_user_config():
         SERPER_API_KEY=existing_config.SERPER_API_KEY or get_serper_api_key_env(),
         FIRECRAWL_API_KEY=existing_config.FIRECRAWL_API_KEY
         or get_firecrawl_api_key_env(),
+        CONTEXT_DEV_API_KEY=existing_config.CONTEXT_DEV_API_KEY
+        if existing_config.CONTEXT_DEV_API_KEY is not None
+        else get_context_dev_api_key_env(),
         TINYFISH_API_KEY=existing_config.TINYFISH_API_KEY
         or get_tinyfish_api_key_env(),
         CODEX_MODEL=existing_config.CODEX_MODEL or get_codex_model_env(),
@@ -614,6 +619,8 @@ def update_env_with_user_config():
         set_serper_api_key_env(user_config.SERPER_API_KEY)
     if user_config.FIRECRAWL_API_KEY:
         set_firecrawl_api_key_env(user_config.FIRECRAWL_API_KEY)
+    if user_config.CONTEXT_DEV_API_KEY is not None:
+        set_context_dev_api_key_env(user_config.CONTEXT_DEV_API_KEY)
     if user_config.TINYFISH_API_KEY:
         set_tinyfish_api_key_env(user_config.TINYFISH_API_KEY)
     if user_config.CODEX_MODEL:

@@ -439,6 +439,14 @@ def get_firecrawl_api_key_env():
     return _getenv("FIRECRAWL_API_KEY")
 
 
+def get_context_dev_api_key_env():
+    return _getenv("CONTEXT_DEV_API_KEY")
+
+
+def get_context_dev_read_links_env() -> bool:
+    return _is_truthy(_getenv("CONTEXT_DEV_READ_LINKS"))
+
+
 def get_tinyfish_api_key_env():
     return _getenv("TINYFISH_API_KEY")
 
