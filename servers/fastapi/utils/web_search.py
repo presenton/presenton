@@ -20,6 +20,7 @@ from utils.get_env import (
     get_firecrawl_api_key_env,
     get_keenable_api_key_env,
     get_keenable_send_context_env,
+    get_searchapi_api_key_env,
     get_searxng_base_url_env,
     get_serper_api_key_env,
     get_tavily_api_key_env,
@@ -39,6 +40,8 @@ _LINK_PATTERN = re.compile(r"https?://[^\s<>\"'()\[\]]+", re.IGNORECASE)
 KEENABLE_MAX_OBJECTIVE_CHARS = 1000
 _KEENABLE_SESSION_ID_PATTERN = re.compile(r"[A-Za-z0-9._-]{8,64}")
 _KEENABLE_CLIENT_MODEL_PATTERN = re.compile(r"[A-Za-z0-9._:/@+-]{1,100}")
+SEARCHAPI_SEARCH_URL = "https://www.searchapi.io/api/v1/search"
+SEARCHAPI_NO_RESULTS_ERROR = "Google didn't return any results."
 NATIVE_WEB_SEARCH_PROVIDERS = frozenset(
     {LLMProvider.OPENAI, LLMProvider.GOOGLE, LLMProvider.ANTHROPIC}
 )
@@ -199,6 +202,8 @@ async def search_web(
                 results = await _search_webrouter(query, limit)
             elif provider == WebSearchProvider.TINYFISH:
                 results = await _search_tinyfish(session, query, limit)
+            elif provider == WebSearchProvider.SEARCHAPI:
+                results = await _search_searchapi(session, query, limit)
             else:
                 raise HTTPException(
                     status_code=400,
@@ -496,6 +501,41 @@ async def _search_tinyfish(session: aiohttp.ClientSession, query: str, limit: in
         for item in payload.get("results", [])[:limit]
         if item.get("title") and item.get("url")
     ]
+
+
+async def _search_searchapi(session: aiohttp.ClientSession, query: str, limit: int) -> list[WebSearchResult]:
+    api_key = _required(get_searchapi_api_key_env(), "SEARCHAPI_API_KEY")
+    # Google no longer takes a result count: a page holds up to ten results, so the limit is applied here.
+    async with session.get(
+        SEARCHAPI_SEARCH_URL,
+        params={"engine": "google", "q": query},
+        headers={"Authorization": f"Bearer {api_key}"},
+    ) as response:
+        if response.status in {401, 403}:
+            raise HTTPException(
+                response.status,
+                detail="Web search request failed: SearchApi rejected SEARCHAPI_API_KEY",
+            )
+        payload = await _json_response(response)
+    # A search that did not run still answers HTTP 200 with an ``error`` field. Only Google's own
+    # "no results" sentence, or a successful reply without organic rows, means zero results.
+    error = _clean_text(payload.get("error"))
+    if error and error != SEARCHAPI_NO_RESULTS_ERROR:
+        raise HTTPException(status_code=502, detail=f"Web search request failed: {error}")
+    results: list[WebSearchResult] = []
+    for item in payload.get("organic_results") or []:
+        if not isinstance(item, dict):
+            continue
+        url = str(item.get("link") or "")
+        if not url:
+            continue
+        # Only the text fields are read: rows also carry ``favicon`` and ``thumbnail`` as inline images.
+        results.append(
+            WebSearchResult(_clean_text(item.get("title")) or url, url, _clean_text(item.get("snippet")))
+        )
+        if len(results) >= limit:
+            break
+    return results
 
 
 def find_linked_urls(content: str, limit: int = MAX_LINKED_PAGES) -> list[str]:
