@@ -129,6 +129,65 @@ def test_damaged_archive_with_unsupported_zip_header_is_reported_as_damaged(
         extract_office_document_text(str(path))
 
 
+def test_xlsx_keeps_values_in_their_columns_when_cells_are_empty(tmp_path):
+    path = tmp_path / "sales.xlsx"
+    _write_zip(
+        path,
+        {
+            "xl/worksheets/sheet1.xml": (
+                "<worksheet><sheetData>"
+                '<row r="1">'
+                '<c r="A1" t="inlineStr"><is><t>Region</t></is></c>'
+                '<c r="B1" t="inlineStr"><is><t>Q1</t></is></c>'
+                '<c r="C1" t="inlineStr"><is><t>Q2</t></is></c>'
+                "</row>"
+                # B2 is omitted, as writers do for cells that were never filled.
+                '<row r="2">'
+                '<c r="A2" t="inlineStr"><is><t>North</t></is></c>'
+                '<c r="C2"><v>300</v></c>'
+                "</row>"
+                # A3 and B3 exist (e.g. formatted) but hold no value.
+                '<row r="3"><c r="A3" s="1"/><c r="B3" s="1"/><c r="C3"><v>5</v></c></row>'
+                '<row r="4"><c r="A4" s="1"/></row>'
+                "</sheetData></worksheet>"
+            )
+        },
+    )
+
+    assert extract_office_document_text(str(path)) == (
+        "Region\tQ1\tQ2\nNorth\t\t300\n\t\t5"
+    )
+
+
+def test_xlsx_caps_empty_columns_and_keeps_values_under_their_header(tmp_path):
+    path = tmp_path / "wide.xlsx"
+    _write_zip(
+        path,
+        {
+            "xl/worksheets/sheet1.xml": (
+                "<worksheet><sheetData>"
+                '<row r="1"><c r="A1"><v>1</v></c><c r="XFD1"><v>2</v></c></row>'
+                '<row r="2"><c r="A2"><v>3</v></c><c r="C2"><v>4</v></c>'
+                '<c r="XFD2"><v>5</v></c></row>'
+                '<row r="3"><c r="XFD3"><v>6</v></c></row>'
+                "</sheetData></worksheet>"
+            )
+        },
+    )
+
+    rows = [
+        line.split("\t") for line in extract_office_document_text(str(path)).split("\n")
+    ]
+
+    # B is empty and D:XFC is shortened to 10 columns, the same in every row.
+    gap = [""] * 10
+    assert rows == [
+        ["1", "", "", *gap, "2"],
+        ["3", "", "4", *gap, "5"],
+        ["", "", "", *gap, "6"],
+    ]
+
+
 def test_joins_split_runs_without_inserting_spaces(tmp_path):
     runs = "".join(
         f"<r><t>{text}</t></r>" for text in ("Revenue was $1", ",250", " in Q", "3")

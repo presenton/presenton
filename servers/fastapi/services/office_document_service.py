@@ -29,6 +29,8 @@ _OOXML_SEPARATORS = {
     "noBreakHyphen": "-",
 }
 _ODF_SEPARATORS = {"s": " ", "tab": "\t", "line-break": "\n"}
+# Longest run of columns left empty by a whole sheet that is kept in its text.
+_XLSX_MAX_EMPTY_COLUMNS = 10
 _LEGACY_FORMAT_HINTS = {
     ".doc": ("an old Word .doc file", ".docx"),
     ".ppt": ("an old PowerPoint .ppt file", ".pptx"),
@@ -164,6 +166,39 @@ def _extract_shared_strings(archive: zipfile.ZipFile) -> list[str]:
     return [_ooxml_text(item) for item in items]
 
 
+def _column_index(cell_reference: str) -> int | None:
+    """Zero-based column of a cell reference such as "C2"."""
+    match = re.match(r"[A-Z]{1,3}(?=\d)", cell_reference)
+    if not match:
+        return None
+    number = 0
+    for letter in match.group():
+        number = number * 26 + ord(letter) - ord("A") + 1
+    return number - 1
+
+
+def _join_xlsx_rows(rows: list[dict[int, str]]) -> str:
+    """Tab-separated rows, given the values of each one by column. Runs of
+    columns that no row uses are shortened for the whole sheet at once, so a
+    value in a far-right column doesn't pad the text with thousands of tabs and
+    values still line up with their header."""
+    positions: dict[int, int] = {}
+    position = previous = -1
+    for column in sorted({column for row in rows for column in row}):
+        position += min(column - previous, _XLSX_MAX_EMPTY_COLUMNS + 1)
+        positions[column] = position
+        previous = column
+
+    lines: list[str] = []
+    for row in rows:
+        fields: list[str] = []
+        for column, value in row.items():
+            fields.extend([""] * (positions[column] - len(fields)))
+            fields.append(value)
+        lines.append("\t".join(fields))
+    return "\n".join(lines)
+
+
 def _extract_xlsx(archive: zipfile.ZipFile) -> str:
     shared_strings = _extract_shared_strings(archive)
     sheet_members = sorted(
@@ -177,14 +212,18 @@ def _extract_xlsx(archive: zipfile.ZipFile) -> str:
     sheets: list[str] = []
     for member in sheet_members:
         root = _read_xml(archive, member)
-        rows: list[str] = []
+        rows: list[dict[int, str]] = []
         for row in root.iter():
             if _local_name(row.tag) != "row":
                 continue
-            values: list[str] = []
+            values: dict[int, str] = {}
+            column = -1
             for cell in row:
                 if _local_name(cell.tag) != "c":
                     continue
+                # Empty cells may be left out of the file; "r" is optional.
+                referenced = _column_index(cell.attrib.get("r", ""))
+                column = max(column + 1, -1 if referenced is None else referenced)
                 cell_type = cell.attrib.get("t")
                 if cell_type == "inlineStr":
                     value = _ooxml_text(cell)
@@ -207,11 +246,11 @@ def _extract_xlsx(archive: zipfile.ZipFile) -> str:
                     else:
                         value = raw_value
                 if value:
-                    values.append(value)
+                    values[column] = value
             if values:
-                rows.append("\t".join(values))
+                rows.append(values)
         if rows:
-            sheets.append("\n".join(rows))
+            sheets.append(_join_xlsx_rows(rows))
     return "\n\n".join(sheets)
 
 
