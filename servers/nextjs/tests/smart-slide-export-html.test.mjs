@@ -170,6 +170,92 @@ test("keeps row and cell classes on their own elements", () => {
   assert.match(result, /class="cell-tone" style="display:table-cell;/);
 });
 
+test("carries colgroup column widths over to the cells", () => {
+  const html =
+    '<table class="w-full table-fixed border-collapse text-left">' +
+    '<colgroup><col style="width:15%"><col style="width:85%"></colgroup>' +
+    "<thead><tr><th>Name</th><th>Value</th></tr></thead>" +
+    '<tbody class="text-sm text-gray-300"><tr class="align-top"><td>A</td><td>B</td></tr></tbody>' +
+    "</table>";
+
+  const result = normalize(html);
+
+  assert.ok(
+    !/<(?:colgroup|col|table|tr|t[hd])[\s/>]/i.test(result),
+    "table markup should be gone",
+  );
+  assert.match(
+    result,
+    /<div class="w-full table-fixed border-collapse text-left" style="display:table;">/,
+    "the table class survives on the table container",
+  );
+  assert.equal(
+    (result.match(/width:15%;/g) ?? []).length,
+    2,
+    "the column width is repeated on every cell of that column",
+  );
+  assert.equal((result.match(/width:85%;/g) ?? []).length, 2);
+
+  const cells = result.match(/<div [^>]*display:table-cell[^>]*>/g) ?? [];
+  assert.equal(cells.length, 4, "one cell div per table cell");
+  for (const cell of cells) {
+    assert.ok(
+      cell.indexOf("width:") < cell.indexOf("display:table-cell"),
+      "the width declaration is emitted before the layout declaration",
+    );
+  }
+  assert.doesNotMatch(
+    cells[0],
+    /text-align:center;/,
+    "a table-level text-left suppresses the header centring default",
+  );
+  assert.match(cells[0], /font-weight:700;/, "the header is still bold by default");
+
+  assert.match(
+    result,
+    /class="text-sm text-gray-300 align-top" style="display:table-row;"/,
+    "tbody classes are merged into the rows it contains",
+  );
+});
+
+test("keeps an explicit cell width over the column width", () => {
+  const html =
+    '<table><colgroup><col style="width:40%"><col style="width:60%"></colgroup>' +
+    '<tr><td style="width:30%">A</td><td class="w-1/3">B</td></tr></table>';
+
+  const result = normalize(html);
+  const cells = result.match(/<div [^>]*display:table-cell[^>]*>/g) ?? [];
+
+  assert.equal(cells.length, 2);
+  assert.match(cells[0], /width:30%;/);
+  assert.doesNotMatch(cells[0], /width:40%;/);
+  assert.doesNotMatch(cells[1], /width:60%;/);
+});
+
+test("merges section attributes into their rows", () => {
+  const html =
+    '<table><tbody bgcolor="#111" valign="top" style="color:#fff">' +
+    '<tr align="right" style="background-color:#222"><td>A</td></tr></tbody></table>';
+
+  const result = normalize(html);
+  const row = (result.match(/<div [^>]*display:table-row[^>]*>/) ?? [""])[0];
+  const cell = (result.match(/<div [^>]*display:table-cell[^>]*>/) ?? [""])[0];
+
+  assert.match(row, /background-color:#111;/, "the section fill is replayed on the row");
+  assert.match(row, /color:#fff;/, "the section style is replayed on the row");
+  assert.match(row, /text-align:right;/, "the row alignment still applies");
+  assert.ok(
+    row.indexOf("background-color:#111;") < row.indexOf("background-color:#222;"),
+    "row declarations come after the section ones",
+  );
+  assert.match(cell, /vertical-align:top;/, "the section valign reaches the cells");
+  assert.doesNotMatch(
+    result,
+    /bgcolor=|valign=/,
+    "legacy section attributes are removed from the markup",
+  );
+});
+
 test("leaves tables alone when the rewrite could change the layout", () => {
   const cases = {
     "colspan": '<table><tr><td colspan="2">A</td><td>B</td></tr></table>',
@@ -183,6 +269,24 @@ test("leaves tables alone when the rewrite could change the layout", () => {
       '<table class="divide-y divide-gray-200"><tr><td>A</td></tr></table>',
     "table element styles":
       "<style>td{padding:8px}</style><table><tr><td>A</td></tr></table>",
+    "colgroup with attributes":
+      '<table><colgroup class="tone"><col style="width:50%"></colgroup>' +
+      "<tr><td>A</td></tr></table>",
+    "col without width":
+      '<table><colgroup><col></colgroup><tr><td>A</td></tr></table>',
+    "col span": '<table><colgroup><col span="2" style="width:50%"></colgroup>' +
+      "<tr><td>A</td></tr></table>",
+    "col class":
+      '<table><colgroup><col class="w-1/2"></colgroup><tr><td>A</td></tr></table>',
+    "col count mismatch":
+      '<table><colgroup><col style="width:50%"></colgroup>' +
+      "<tr><td>A</td><td>B</td></tr></table>",
+    "colgroup after rows":
+      '<table><tr><td>A</td></tr><colgroup><col style="width:100%"></colgroup></table>',
+    "section id attribute":
+      '<table><tbody id="rows"><tr><td>A</td></tr></tbody></table>',
+    "section divide utility":
+      '<table><tbody class="divide-y"><tr><td>A</td></tr></tbody></table>',
   };
 
   for (const [name, html] of Object.entries(cases)) {
