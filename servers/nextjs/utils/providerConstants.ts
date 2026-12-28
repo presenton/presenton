@@ -108,6 +108,13 @@ export const WEB_SEARCH_PROVIDERS: Record<string, WebSearchProviderOption> = {
     apiKeyField: "TINYFISH_API_KEY",
     apiKeyLabel: "TinyFish API key",
   },
+  gainflow: {
+    value: "gainflow",
+    label: "Gainflow",
+    description: "Gainflow Search API for web search results.",
+    apiKeyField: "GAINFLOW_API_KEY",
+    apiKeyLabel: "Gainflow API key",
+  },
   // serper: {
   //   value: "serper",
   //   label: "Serper",

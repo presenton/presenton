@@ -139,3 +139,11 @@ test("environment config carries the TinyFish web search provider and key", () =
   assert.equal(config.WEB_SEARCH_PROVIDER, "tinyfish");
   assert.equal(config.TINYFISH_API_KEY, "test-tinyfish-key");
 });
+
+test("environment config carries the Gainflow web search provider and key", () => {
+  const config = buildUserConfigFromEnv({}, {
+    WEB_SEARCH_PROVIDER: "gainflow", GAINFLOW_API_KEY: "test-gainflow-key",
+  });
+  assert.equal(config.WEB_SEARCH_PROVIDER, "gainflow");
+  assert.equal(config.GAINFLOW_API_KEY, "test-gainflow-key");
+});

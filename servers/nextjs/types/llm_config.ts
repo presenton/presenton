@@ -141,6 +141,7 @@ export interface LLMConfig {
   SERPER_API_KEY?: string;
   FIRECRAWL_API_KEY?: string;
   TINYFISH_API_KEY?: string;
+  GAINFLOW_API_KEY?: string;
 
   // Codex OAuth (ChatGPT)
   CODEX_MODEL?: string;

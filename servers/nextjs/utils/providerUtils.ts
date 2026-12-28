@@ -168,6 +168,7 @@ export const updateLLMConfig = (
     serper_api_key: "SERPER_API_KEY",
     firecrawl_api_key: "FIRECRAWL_API_KEY",
     tinyfish_api_key: "TINYFISH_API_KEY",
+    gainflow_api_key: "GAINFLOW_API_KEY",
     comfyui_url: "COMFYUI_URL",
     comfyui_workflow: "COMFYUI_WORKFLOW",
     gpt_image_2_quality: "GPT_IMAGE_2_QUALITY",
