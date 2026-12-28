@@ -35,7 +35,7 @@ def test_extracts_docx_paragraphs(tmp_path):
         {
             "word/document.xml": (
                 "<w:document xmlns:w='w'><w:body>"
-                "<w:p><w:r><w:t>Hello</w:t></w:r><w:r><w:t>world</w:t></w:r></w:p>"
+                "<w:p><w:r><w:t>Hello</w:t></w:r><w:r><w:t xml:space='preserve'> world</w:t></w:r></w:p>"
                 "<w:p><w:r><w:t>Second paragraph</w:t></w:r></w:p>"
                 "</w:body></w:document>"
             )
@@ -120,3 +120,86 @@ def test_damaged_archive_with_unsupported_zip_header_is_reported_as_damaged(
 
     with pytest.raises(OfficeDocumentError, match="odd.xlsx: the file is damaged"):
         extract_office_document_text(str(path))
+
+
+def test_joins_split_runs_without_inserting_spaces(tmp_path):
+    runs = "".join(
+        f"<r><t>{text}</t></r>" for text in ("Revenue was $1", ",250", " in Q", "3")
+    )
+    files = {
+        "deck.pptx": {"ppt/slides/slide1.xml": f"<sld><p>{runs}</p></sld>"},
+        "document.docx": {"word/document.xml": f"<document><p>{runs}</p></document>"},
+        "sheet.xlsx": {
+            "xl/sharedStrings.xml": f"<sst><si>{runs}</si></sst>",
+            "xl/worksheets/sheet1.xml": (
+                "<worksheet><row><c t='s'><v>0</v></c>"
+                f"<c t='inlineStr'><is>{runs}</is></c></row></worksheet>"
+            ),
+        },
+        "text.odt": {
+            "content.xml": (
+                "<document><p>Revenue was $1<span>,250</span> in Q<span>3</span></p>"
+                "</document>"
+            )
+        },
+    }
+
+    extracted = {}
+    for name, content in files.items():
+        _write_zip(tmp_path / name, content)
+        extracted[name] = extract_office_document_text(str(tmp_path / name))
+
+    line = "Revenue was $1,250 in Q3"
+    assert extracted == {
+        "deck.pptx": line,
+        "document.docx": line,
+        "sheet.xlsx": f"{line}\t{line}",
+        "text.odt": line,
+    }
+
+
+def test_keeps_words_apart_across_breaks_tabs_and_paragraphs(tmp_path):
+    runs = "<r><t>one</t><br/><t>two</t><tab/><t>three</t></r>"
+    files = {
+        "deck.pptx": {
+            "ppt/slides/slide1.xml": f"<sld><p>{runs}</p><p/><p><t>four</t></p></sld>"
+        },
+        "document.docx": {
+            "word/document.xml": f"<document><p>{runs}</p><p><t>four</t></p></document>"
+        },
+        "text.odt": {
+            "content.xml": (
+                "<document><p><span>one</span><line-break/>two<tab/>three</p>"
+                "<p><span>four</span><s/><span>five</span> <span>six</span></p>"
+                "</document>"
+            )
+        },
+    }
+
+    extracted = {}
+    for name, content in files.items():
+        _write_zip(tmp_path / name, content)
+        extracted[name] = extract_office_document_text(str(tmp_path / name))
+
+    assert extracted == {
+        "deck.pptx": "one\ntwo\tthree\nfour",
+        "document.docx": "one\ntwo\tthree\nfour",
+        "text.odt": "one\ntwo\tthree\nfour five six",
+    }
+
+
+def test_ignores_phonetic_guides_in_shared_strings(tmp_path):
+    path = tmp_path / "sheet.xlsx"
+    _write_zip(
+        path,
+        {
+            "xl/sharedStrings.xml": (
+                "<sst><si><t>東京</t><rPh><t>トウキョウ</t></rPh></si></sst>"
+            ),
+            "xl/worksheets/sheet1.xml": (
+                "<worksheet><row><c t='s'><v>0</v></c></row></worksheet>"
+            ),
+        },
+    )
+
+    assert extract_office_document_text(str(path)) == "東京"

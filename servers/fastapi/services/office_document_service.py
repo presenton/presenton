@@ -20,6 +20,14 @@ _XLSX_EXTENSIONS = {".xlsx", ".xlsm"}
 _ODF_EXTENSIONS = {".odt", ".odp", ".ods"}
 _TEXT_EXTENSIONS = {".csv", ".tsv"}
 _UNSUPPORTED_LEGACY_EXTENSIONS = {".doc", ".ppt", ".xls", ".rtf"}
+_OOXML_SEPARATORS = {
+    "p": "\n",
+    "br": "\n",
+    "cr": "\n",
+    "tab": "\t",
+    "noBreakHyphen": "-",
+}
+_ODF_SEPARATORS = {"s": " ", "tab": "\t", "line-break": "\n"}
 _LEGACY_FORMAT_HINTS = {
     ".doc": ("an old Word .doc file", ".docx"),
     ".ppt": ("an old PowerPoint .ppt file", ".pptx"),
@@ -86,13 +94,19 @@ def _read_xml(archive: zipfile.ZipFile, member: str) -> ElementTree.Element:
         raise _DamagedDocumentError(f"Missing {member}") from exc
 
 
-def _text_nodes(root: ElementTree.Element) -> list[str]:
-    return [
-        value
-        for element in root.iter()
-        if _local_name(element.tag) == "t"
-        and (value := (element.text or "").strip())
-    ]
+def _ooxml_text(root: ElementTree.Element) -> str:
+    """Text of a paragraph, slide or cell. Runs are joined as stored, since a
+    word or number can be split across several of them; only paragraphs,
+    breaks and tabs separate text."""
+    parts: list[str] = []
+    for element in root.iter():
+        name = _local_name(element.tag)
+        if name == "t":
+            parts.append(element.text or "")
+        else:
+            parts.append(_OOXML_SEPARATORS.get(name, ""))
+    lines = (line.strip() for line in "".join(parts).split("\n"))
+    return "\n".join(line for line in lines if line)
 
 
 def _extract_docx(archive: zipfile.ZipFile) -> str:
@@ -101,7 +115,7 @@ def _extract_docx(archive: zipfile.ZipFile) -> str:
     for paragraph in root.iter():
         if _local_name(paragraph.tag) != "p":
             continue
-        text = " ".join(_text_nodes(paragraph))
+        text = _ooxml_text(paragraph)
         if text:
             paragraphs.append(text)
     return "\n".join(paragraphs)
@@ -116,7 +130,7 @@ def _extract_pptx(archive: zipfile.ZipFile) -> str:
         ),
         key=_natural_key,
     )
-    slides = [" ".join(_text_nodes(_read_xml(archive, member))) for member in slide_members]
+    slides = [_ooxml_text(_read_xml(archive, member)) for member in slide_members]
     return "\n\n".join(slide for slide in slides if slide)
 
 
@@ -124,11 +138,12 @@ def _extract_shared_strings(archive: zipfile.ZipFile) -> list[str]:
     if "xl/sharedStrings.xml" not in archive.namelist():
         return []
     root = _read_xml(archive, "xl/sharedStrings.xml")
-    return [
-        " ".join(_text_nodes(item))
-        for item in root.iter()
-        if _local_name(item.tag) == "si"
-    ]
+    items = [item for item in root.iter() if _local_name(item.tag) == "si"]
+    for item in items:
+        # rPh holds the phonetic reading of East Asian text, not cell content.
+        for child in [c for c in item if _local_name(c.tag) == "rPh"]:
+            item.remove(child)
+    return [_ooxml_text(item) for item in items]
 
 
 def _extract_xlsx(archive: zipfile.ZipFile) -> str:
@@ -154,7 +169,7 @@ def _extract_xlsx(archive: zipfile.ZipFile) -> str:
                     continue
                 cell_type = cell.attrib.get("t")
                 if cell_type == "inlineStr":
-                    value = " ".join(_text_nodes(cell))
+                    value = _ooxml_text(cell)
                 else:
                     raw_value = next(
                         (
@@ -182,10 +197,21 @@ def _extract_xlsx(archive: zipfile.ZipFile) -> str:
     return "\n\n".join(sheets)
 
 
+def _odf_text(element: ElementTree.Element) -> str:
+    name = _local_name(element.tag)
+    if name in _ODF_SEPARATORS:
+        return _ODF_SEPARATORS[name]
+    text = (element.text or "") + "".join(
+        _odf_text(child) + (child.tail or "") for child in element
+    )
+    # A paragraph can be nested in another one (text boxes, footnotes).
+    return f"\n{text}" if name in {"p", "h"} else text
+
+
 def _extract_odf(archive: zipfile.ZipFile) -> str:
     root = _read_xml(archive, "content.xml")
     values = [
-        " ".join(text.strip() for text in element.itertext() if text.strip())
+        _odf_text(element).strip()
         for element in root.iter()
         if _local_name(element.tag) in {"p", "h"}
     ]
