@@ -164,24 +164,26 @@ docker exec -it presenton curl -sI "https://fonts.googleapis.com/css2?family=Rob
 
 NAS 一般不适合在本机现场构建（Next.js 构建 + FastEmbed 模型预热，耗时长、占内存，部分 NAS 的 Docker 界面也不支持 BuildKit 缓存挂载），推荐由 GitHub Actions 构建、NAS 只负责拉取：
 
-1. 先按上一节触发 **Docker Release**（分支选 `feat/zh-cn-locale`），产出 `ghcr.io/mamamii/presenton:dev`（同时含 `linux/amd64` 与 `linux/arm64`，x86 与 ARM NAS 都可用）。
-2. 在 NAS 上拉取新镜像（SSH 或网页端的「拉取镜像」都可以）：
+1. 先按上一节触发 **Docker Release**（分支选 `feat/zh-cn-locale`），产出 `ghcr.io/mamamii/presenton:dev`（同时含 `linux/amd64` 与 `linux/arm64`，x86 与 ARM NAS 都可用）。在 GitHub Actions 的 `Docker Release` 运行记录里确认最近一次运行是在分支 `feat/zh-cn-locale`、提交为 `2e6f764d`（或其后）且两个 job 均成功——本次修订包含提交 `2e6f764d`、`5575ef93`、`814b5b01`、`0e7c3773`；旧镜像（例如 2026-12-24 构建的 `dev`）不含这些改动。
+2. 在 NAS 上查看当前在用的镜像，并在**拉取新镜像之前**先给它在本地打一个备份标签（`docker tag` 只能作用于本地已存在的镜像，所以这里不能直接写 `ghcr.io/mamamii/presenton:dev`，除非你已经 pull 过）：
 
 ```bash
-docker pull ghcr.io/mamamii/presenton:dev
+docker images | grep -i presenton                          # 看本地有哪些 presenton 镜像
+docker ps --format '{{.Names}}\t{{.Image}}' | grep -i presenton   # 看正在运行的容器用的是哪个镜像
+docker tag <上面看到的当前镜像:标签> presenton:backup-$(date +%Y%m%d)
 ```
 
-   - 若 GHCR 包是私有的：先在 NAS 上 `docker login ghcr.io -u <用户名> -p <带 read:packages 权限的 PAT>`，或在 NAS 的镜像仓库/Registry 设置里填同样的账号密码。
-3. 重建容器，**保留原来的 `/app_data` 挂载**（`fastapi.db`、已生成的演示文稿、导出文件、字体、模板都在里面，不会随容器重建丢失）：
+3. 拉取新镜像并重建容器，**保留原来的 `/app_data` 挂载**（`fastapi.db`、已生成的演示文稿、导出文件、字体、模板都在里面，不会随容器重建丢失）：
    - Compose（群晖 Container Manager 的「项目」、威联通 Container Station、Unraid Compose 插件、TrueNAS 均可用）：把 `docker-compose.yml` 里 `production` 服务的 `build:` 两行换成 `image: ghcr.io/mamamii/presenton:dev`；若 NAS 是 ARM 架构，另把 `platform:` 改为 `linux/arm64`（或删掉该行），然后：
 
 ```bash
-# 先给当前在用的镜像留一份本地备份标签（要在 pull 之前执行，否则备份到的是新镜像）
-docker tag ghcr.io/mamamii/presenton:dev presenton:backup-$(date +%Y%m%d)
+docker pull ghcr.io/mamamii/presenton:dev
 docker compose pull production && docker compose up -d production
 ```
 
    - 纯网页操作：在「映像/Registry」里拉取 `ghcr.io/mamamii/presenton:dev`，编辑原容器把镜像标签改为该值（或删除容器后用原挂载路径、`5001:80` 端口、原环境变量重新创建）。
+   - 若 GHCR 包是私有的：先在 NAS 上 `docker login ghcr.io -u <用户名> -p <带 read:packages 权限的 PAT>`，或在 NAS 的镜像仓库/Registry 设置里填同样的账号密码。
+   - 拉完可核对新镜像的创建时间是否就是刚才 CI 的运行时间：`docker image inspect ghcr.io/mamamii/presenton:dev --format '{{.Created}}'`。
 4. 验证：容器重启后**重新导出**那份 PPTX（旧文件不会更新），在 PowerPoint 里能直接编辑表格单元格文字即生效。若仍是图片，在 NAS 上检查容器能否访问 Google Fonts：
 
 ```bash
@@ -189,7 +191,7 @@ docker exec -it presenton curl -sI "https://fonts.googleapis.com/css2?family=Rob
 ```
 
    返回 `200` 才正常；家庭网络访问不了时给容器加代理（`-e HTTPS_PROXY=... -e HTTP_PROXY=...`），或改用内置的本地 `/vendor/fonts/...` 字体后重新导出。
-5. 回滚：把 Compose 的 `image:` 指回上一步 `docker tag` 留存的 `presenton:backup-YYYYMMDD` 后 `docker compose up -d production`。
+5. 回滚：把 Compose 的 `image:` 指回第 2 步 `docker tag` 留存的 `presenton:backup-YYYYMMDD` 后 `docker compose up -d production`。
 
 ### 后续修订：PPTX 表格导出为可编辑文本
 
