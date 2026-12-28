@@ -183,7 +183,21 @@ docker compose pull production && docker compose up -d production
 
    - 纯网页操作：在「映像/Registry」里拉取 `ghcr.io/mamamii/presenton:dev`，编辑原容器把镜像标签改为该值（或删除容器后用原挂载路径、`5001:80` 端口、原环境变量重新创建）。
    - 若 GHCR 包是私有的：先在 NAS 上 `docker login ghcr.io -u <用户名> -p <带 read:packages 权限的 PAT>`，或在 NAS 的镜像仓库/Registry 设置里填同样的账号密码。
+   - 国内网络拉取慢时可用南京大学镜像站（同一镜像、匿名可用）：`docker pull ghcr.nju.edu.cn/mamamii/presenton:dev`，之后 `docker tag ghcr.nju.edu.cn/mamamii/presenton:dev ghcr.io/mamamii/presenton:dev` 统一名字即可；镜像站可能缓存旧构建，用 `docker image inspect ... --format '{{.Created}}'` 核对时间。
    - 拉完可核对新镜像的创建时间是否就是刚才 CI 的运行时间：`docker image inspect ghcr.io/mamamii/presenton:dev --format '{{.Created}}'`。
+   - 用 `docker run` 起的容器（非 Compose）：按旧容器自动生成新容器的启动参数，并保留旧容器便于回滚：
+
+```bash
+# 生成启动参数（只读，不做任何改动；docker inspect 的 .Name 带前导斜杠，用 slice 去掉）
+docker inspect presenton --format '{{range .Config.Env}}-e {{printf "%q" .}} {{end}}{{range $p, $b := .HostConfig.PortBindings}}{{range $b}}-p {{if .HostIp}}{{.HostIp}}:{{end}}{{.HostPort}}:{{$p}} {{end}}{{end}}{{range .Mounts}}{{if eq .Type "bind"}}{{if .RW}}-v {{printf "%q" (printf "%s:%s" .Source .Destination)}} {{else}}-v {{printf "%q" (printf "%s:%s:ro" .Source .Destination)}} {{end}}{{else if eq .Type "volume"}}-v {{printf "%q" (printf "%s:%s" .Name .Destination)}} {{end}}{{end}}{{if and .HostConfig.RestartPolicy.Name (ne .HostConfig.RestartPolicy.Name "no")}}--restart {{.HostConfig.RestartPolicy.Name}} {{end}}--name {{slice .Name 1}}' > /tmp/presenton-args.txt
+
+docker stop presenton && docker rename presenton presenton-old
+# 必须用 eval：$(cat ...) 不会重新解析参数里的双引号，-v "/path:/app_data" 会被当成卷名而报 invalid characters
+eval "docker run -d $(cat /tmp/presenton-args.txt) ghcr.io/mamamii/presenton:dev"
+docker ps --filter name=presenton && docker logs --tail 40 presenton
+```
+
+   确认新容器正常后 `docker rm presenton-old`；出问题时 `docker rm -f presenton && docker rename presenton-old presenton && docker start presenton` 回滚。
 4. 验证：容器重启后**重新导出**那份 PPTX（旧文件不会更新），在 PowerPoint 里能直接编辑表格单元格文字即生效。若仍是图片，在 NAS 上检查容器能否访问 Google Fonts：
 
 ```bash
