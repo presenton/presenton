@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+import logging
 from typing import Any
 
 import httpx
@@ -24,14 +26,22 @@ from utils.get_env import (
     get_presenton_oauth_issuer,
     is_disable_auth_enabled,
 )
+from utils.provider_errors import ProviderHTTPException
 from utils.user_config import update_env_with_user_config
 
+LOGGER = logging.getLogger(__name__)
 PRESENTON_OAUTH_ROUTER = APIRouter(
     prefix="/presenton",
     tags=["Presenton Provider"],
 )
 DEVICE_GRANT_TYPE = "urn:ietf:params:oauth:grant-type:device_code"
 NO_STORE_HEADERS = {"Cache-Control": "no-store", "Pragma": "no-cache"}
+_CLOUD_TIMEOUT = httpx.Timeout(10.0, connect=5.0)
+_CLOUD_ATTEMPTS = 3
+_CLOUD_RETRY_DELAY_SECONDS = 0.5
+_CLOUD_UNREACHABLE_DETAIL = (
+    "Could not reach Presenton Cloud. Check your internet connection and try again."
+)
 
 
 class PresentonDeviceStartRequest(BaseModel):
@@ -80,10 +90,55 @@ async def _provider_request(
     **kwargs: Any,
 ) -> httpx.Response:
     async with httpx.AsyncClient(
-        timeout=httpx.Timeout(15.0),
+        timeout=_CLOUD_TIMEOUT,
         follow_redirects=False,
     ) as client:
         return await client.request(method, url, **kwargs)
+
+
+def _log_cloud_failure(url: str, reason: httpx.Response | httpx.HTTPError) -> None:
+    LOGGER.warning(
+        "Presenton Cloud request failed: path=%s reason=%s",
+        httpx.URL(url).path,
+        f"HTTP {reason.status_code}"
+        if isinstance(reason, httpx.Response)
+        else type(reason).__name__,
+    )
+
+
+async def _repeatable_provider_request(
+    method: str,
+    url: str,
+    **kwargs: Any,
+) -> httpx.Response:
+    """Send a request that is safe to repeat, retrying temporary failures."""
+    for attempt in range(1, _CLOUD_ATTEMPTS + 1):
+        is_last_attempt = attempt == _CLOUD_ATTEMPTS
+        try:
+            response = await _provider_request(method, url, **kwargs)
+        except httpx.HTTPError as exc:
+            _log_cloud_failure(url, exc)
+            if is_last_attempt:
+                raise
+        else:
+            if response.status_code < 500:
+                return response
+            _log_cloud_failure(url, response)
+            if is_last_attempt:
+                return response
+        await asyncio.sleep(_CLOUD_RETRY_DELAY_SECONDS * attempt)
+    raise AssertionError("unreachable")
+
+
+def _cloud_error(detail: str) -> ProviderHTTPException:
+    # The API error handler hides the detail of other 5xx errors from the user.
+    return ProviderHTTPException(
+        status_code=502,
+        detail=detail,
+        code="provider_unavailable",
+        retryable=True,
+        source="presenton_cloud",
+    )
 
 
 def _provider_json(response: httpx.Response) -> dict[str, Any]:
@@ -168,7 +223,7 @@ async def start_presenton_provider_connection(
 ):
     issuer, client_id = _oauth_config()
     try:
-        response = await _provider_request(
+        response = await _repeatable_provider_request(
             "POST",
             f"{issuer}/oauth/device_authorization",
             data={
@@ -177,15 +232,14 @@ async def start_presenton_provider_connection(
             },
         )
     except httpx.HTTPError as exc:
-        raise HTTPException(
-            status_code=502,
-            detail="Could not connect to the Presenton authorization service",
-        ) from exc
+        raise _cloud_error(_CLOUD_UNREACHABLE_DETAIL) from exc
 
     payload = _provider_json(response)
+    if response.status_code >= 500:
+        raise _cloud_error(_CLOUD_UNREACHABLE_DETAIL)
     if not response.is_success:
         raise HTTPException(
-            status_code=502 if response.status_code >= 500 else response.status_code,
+            status_code=response.status_code,
             detail=_provider_error(payload, "Could not connect Presenton Cloud"),
         )
     required = {
@@ -197,9 +251,8 @@ async def start_presenton_provider_connection(
         "interval",
     }
     if not required.issubset(payload):
-        raise HTTPException(
-            status_code=502,
-            detail="Presenton returned an invalid device authorization response",
+        raise _cloud_error(
+            "Presenton Cloud returned an unexpected response. Please try again."
         )
     # Always send the browser to the plain approval page. The user enters the
     # displayed code there, keeping it out of URLs, browser history, and logs.
@@ -221,10 +274,16 @@ async def poll_presenton_provider_connection(
     _current_manager: User | None = Depends(require_presenton_manager),
 ):
     issuer, client_id = _oauth_config()
+    token_url = f"{issuer}/oauth/token"
+    still_waiting = JSONResponse(
+        status_code=202,
+        content={"status": "pending", "error": "temporarily_unavailable"},
+        headers=NO_STORE_HEADERS,
+    )
     try:
         token_response = await _provider_request(
             "POST",
-            f"{issuer}/oauth/token",
+            token_url,
             data={
                 "grant_type": DEVICE_GRANT_TYPE,
                 "client_id": client_id,
@@ -232,10 +291,13 @@ async def poll_presenton_provider_connection(
             },
         )
     except httpx.HTTPError as exc:
-        raise HTTPException(
-            status_code=502,
-            detail="Could not connect to the Presenton authorization service",
-        ) from exc
+        # A dropped poll must not cancel the login: the user may still be
+        # approving it, and the client polls again until the code expires.
+        _log_cloud_failure(token_url, exc)
+        return still_waiting
+    if token_response.status_code >= 500:
+        _log_cloud_failure(token_url, token_response)
+        return still_waiting
 
     token_payload = _provider_json(token_response)
     if not token_response.is_success:
@@ -247,42 +309,40 @@ async def poll_presenton_provider_connection(
                 headers=NO_STORE_HEADERS,
             )
         raise HTTPException(
-            status_code=400 if token_response.status_code < 500 else 502,
+            status_code=400,
             detail=_provider_error(token_payload, "Presenton connection failed"),
         )
 
     access_token = token_payload.get("access_token")
     expires_in = token_payload.get("expires_in")
     if not isinstance(access_token, str) or not access_token:
-        raise HTTPException(
-            status_code=502, detail="Presenton did not return an access token"
+        raise _cloud_error(
+            "Presenton Cloud returned an unexpected response. Please try again."
         )
 
     expires_in_value = expires_in if isinstance(expires_in, int) else 30 * 24 * 60 * 60
     credentials_stored = False
     try:
         try:
-            userinfo_response = await _provider_request(
+            # The device code is already used up, so failing here would waste
+            # the user's approval.
+            userinfo_response = await _repeatable_provider_request(
                 "GET",
                 f"{issuer}/oauth/userinfo",
                 headers={"Authorization": f"Bearer {access_token}"},
             )
         except httpx.HTTPError as exc:
-            raise HTTPException(
-                status_code=502,
-                detail="Could not verify the Presenton account",
-            ) from exc
+            raise _cloud_error(_CLOUD_UNREACHABLE_DETAIL) from exc
         userinfo_payload = _provider_json(userinfo_response)
         if not userinfo_response.is_success:
-            raise HTTPException(
-                status_code=502, detail="Could not verify the Presenton account"
+            raise _cloud_error(
+                "Could not verify your Presenton account. Please try again."
             )
         try:
             profile = PresentonUserInfo.model_validate(userinfo_payload)
         except ValueError as exc:
-            raise HTTPException(
-                status_code=502,
-                detail="Presenton returned an invalid user profile",
+            raise _cloud_error(
+                "Could not verify your Presenton account. Please try again."
             ) from exc
         try:
             await store_presenton_credentials(
