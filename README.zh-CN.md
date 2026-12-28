@@ -242,6 +242,23 @@ docker exec -it presenton curl -sI "https://fonts.googleapis.com/css2?family=Rob
 
 **同步到 Docker 镜像**：`Dockerfile` 的 `nextjs-builder` 阶段直接从源码执行 `npm ci && npm run build`（`.dockerignore` 已排除本地的 `.next`/`.next-build`），因此只要镜像基于包含上述提交的源码重新构建，改进就会自动进入镜像，无需手动拷贝构建产物。具体步骤见上方「Docker 镜像（简体中文版）→ 重新构建以包含最新修订」。
 
+### 后续修订：导出文件名保留中文标题
+
+**问题**：中文标题的演示文稿导出后，下载的文件名变成 `-_f19ce633-....pptx` 这类「横线 + UUID」的名字，界面里设定的标题丢失。
+
+**原因**：两层原因叠加——
+
+1. 导出运行时 `@presenton/export-core`（`presentation-export/node_modules/@presenton/export-core/dist/index.js`）自带的 `sanitizeFilename` 只保留 `[a-zA-Z0-9-]`，中文标题被清空后只剩分隔符，于是保存为 `-_<uuid>.pptx`。
+2. 浏览器下载时，服务端响应头 `Content-Disposition` 的优先级高于 `<a download="...">` 属性，而 `/api/export-presentation/file` 之前用的就是导出运行时落盘的文件名，所以前端 `buildSafeExportFileName()` 算好的中文名被覆盖了。
+
+**做法**：
+
+- `servers/nextjs/app/api/export-presentation/route.ts`：导出完成后，在返回的下载地址上附带 `download` 查询参数（由 `buildSafeExportFileName(title, format)` 生成，例如 `季度报告-Q1.pptx`）。
+- `servers/nextjs/app/api/export-presentation/file/route.ts`：读取 `download` 参数并做校验（长度 ≤ 120、禁止 `/`、`\`、控制字符与 `.`/`..`、扩展名必须是 `.pdf`/`.pptx`），合法时用作 `Content-Disposition` 的文件名（`filename*` 按 RFC 5987 编码），否则回退到落盘文件名。存储路径与权限校验逻辑不变。
+- `servers/nextjs/tests/export-download-name.test.mjs`：新增 4 个用例，覆盖中文标题、ASCII 标题、非法 `download` 参数回退以及路径校验不受影响。
+
+**验证**：`cd servers/nextjs && node --test tests/export-download-name.test.mjs tests/export-file-name.test.mjs` → 9/9 通过。
+
 ### 已知问题
 
 - 页面 `<head>` 的 title/description 等 metadata 仍为英文（不影响界面显示）。

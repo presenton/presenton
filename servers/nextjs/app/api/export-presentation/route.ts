@@ -8,6 +8,7 @@ import {
   runBundledPresentationExport,
 } from "@/lib/run-bundled-presentation-export";
 import { authStatusForRequest } from "@/lib/server-auth-role";
+import { buildSafeExportFileName } from "@/lib/export-file-name";
 
 function isValidFormat(value: unknown): value is BundledPresentationExportFormat {
   return value === "pdf" || value === "pptx";
@@ -31,7 +32,12 @@ async function readExportRequestBody(req: NextRequest): Promise<{
   return parsed as { format?: unknown; id?: unknown; title?: unknown };
 }
 
-function buildExportDownloadUrl(outPath: string): string {
+/**
+ * `download` carries the title-based file name the browser should save as.
+ * The export runtime names files after an ASCII-only slug of the title, so
+ * without it titles such as "季度报告" would download as "-_<uuid>.pptx".
+ */
+function buildExportDownloadUrl(outPath: string, downloadName?: string): string {
   const appDataDirectory = process.env.APP_DATA_DIRECTORY?.trim();
   if (!appDataDirectory) {
     throw new Error("APP_DATA_DIRECTORY is required to download exported files.");
@@ -47,7 +53,11 @@ function buildExportDownloadUrl(outPath: string): string {
     throw new Error("Export finished outside the configured exports directory.");
   }
 
-  return `/api/export-presentation/file?name=${encodeURIComponent(relativePath)}`;
+  const params = new URLSearchParams({ name: relativePath });
+  if (downloadName) {
+    params.set("download", downloadName);
+  }
+  return `/api/export-presentation/file?${params.toString()}`;
 }
 
 async function moveExportIntoOwnerDirectory(
@@ -142,6 +152,10 @@ export async function POST(req: NextRequest) {
       title: typeof title === "string" ? title : undefined,
       cookieHeader,
     });
+    const downloadName = buildSafeExportFileName(
+      typeof title === "string" ? title : undefined,
+      format
+    );
     const outPath = await moveExportIntoOwnerDirectory(
       unscopedOutPath,
       auth.user_id
@@ -149,7 +163,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      path: buildExportDownloadUrl(outPath),
+      path: buildExportDownloadUrl(outPath, downloadName),
     });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);

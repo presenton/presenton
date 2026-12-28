@@ -52,7 +52,36 @@ function getSafeExportName(
 
 function contentDisposition(filename: string): string {
   const fallback = filename.replace(/[^a-zA-Z0-9._-]/g, "_");
-  return `attachment; filename="${fallback}"; filename*=UTF-8''${encodeURIComponent(filename)}`;
+  const encoded = encodeURIComponent(filename).replace(
+    /['()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`
+  );
+  return `attachment; filename="${fallback}"; filename*=UTF-8''${encoded}`;
+}
+
+const MAX_DOWNLOAD_NAME_LENGTH = 120;
+
+/**
+ * Optional title-based file name (`download` query parameter) that the browser
+ * should save the export as. Browsers prefer `Content-Disposition` over the
+ * anchor's `download` attribute, and the export runtime names files after an
+ * ASCII-only slug of the title, so this keeps Chinese titles intact.
+ */
+function getRequestedDownloadName(request: NextRequest): string | null {
+  const requested = request.nextUrl.searchParams.get("download")?.trim();
+  if (!requested || requested.length > MAX_DOWNLOAD_NAME_LENGTH) {
+    return null;
+  }
+  if (requested === "." || requested === "..") {
+    return null;
+  }
+  if (/[\\/\x00-\x1f\x7f]/.test(requested)) {
+    return null;
+  }
+  if (!/\.(pdf|pptx)$/i.test(requested)) {
+    return null;
+  }
+  return requested;
 }
 
 export async function GET(request: NextRequest) {
@@ -68,6 +97,7 @@ export async function GET(request: NextRequest) {
   if (!filename) {
     return NextResponse.json({ error: "Invalid export file name" }, { status: 400 });
   }
+  const downloadName = getRequestedDownloadName(request) ?? path.basename(filename);
 
   try {
     const exportsDirectory = getExportsDirectory();
@@ -88,7 +118,7 @@ export async function GET(request: NextRequest) {
     return new NextResponse(stream as unknown as BodyInit, {
       headers: {
         "Content-Type": CONTENT_TYPES[ext] ?? "application/octet-stream",
-        "Content-Disposition": contentDisposition(path.basename(filename)),
+        "Content-Disposition": contentDisposition(downloadName),
         "Content-Length": String(stats.size),
         "Cache-Control": "no-store",
       },
