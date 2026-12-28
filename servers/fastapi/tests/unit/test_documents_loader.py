@@ -76,6 +76,47 @@ def test_load_pdf_requires_temp_dir_when_images_are_requested():
     assert "temp_dir is required" in exc.value.detail
 
 
+def test_load_text_decodes_cp1252_file(tmp_path, monkeypatch):
+    text_file = _managed_upload(
+        tmp_path, monkeypatch, "notes.txt", "Presentación\nCafé con ñ".encode("cp1252")
+    )
+    loader = DocumentsLoader(file_paths=[text_file])
+
+    assert asyncio.run(loader.load_text(text_file)) == "Presentación\nCafé con ñ"
+
+
+def test_load_text_strips_utf8_bom(tmp_path, monkeypatch):
+    text_file = _managed_upload(
+        tmp_path,
+        monkeypatch,
+        "notes.txt",
+        b"\xef\xbb\xbf" + "Presentación".encode(),
+    )
+    loader = DocumentsLoader(file_paths=[text_file])
+
+    assert asyncio.run(loader.load_text(text_file)) == "Presentación"
+
+
+def test_load_text_decodes_utf16_file_with_bom(tmp_path, monkeypatch):
+    text_file = _managed_upload(
+        tmp_path, monkeypatch, "notes.txt", "Presentación\r\nCafé".encode("utf-16")
+    )
+    loader = DocumentsLoader(file_paths=[text_file])
+
+    assert asyncio.run(loader.load_text(text_file)) == "Presentación\nCafé"
+
+
+def test_load_documents_reads_cp1252_text_file(tmp_path, monkeypatch):
+    text_file = _managed_upload(
+        tmp_path, monkeypatch, "notes.txt", "Presentación".encode("cp1252")
+    )
+    loader = DocumentsLoader(file_paths=[text_file])
+
+    asyncio.run(loader.load_documents())
+
+    assert loader.documents == ["Presentación"]
+
+
 def test_convert_image_to_png_writes_png_file(tmp_path):
     source_path = tmp_path / "upload.jpg"
     output_dir = tmp_path / "converted"

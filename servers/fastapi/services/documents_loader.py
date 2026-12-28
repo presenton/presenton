@@ -25,6 +25,7 @@ from services.document_conversion_service import (
 from services.liteparse_service import LiteParseError, LiteParseService
 from services.office_document_service import (
     OfficeDocumentError,
+    decode_text_bytes,
     extract_office_document_text,
     unreadable_document_message,
 )
@@ -325,8 +326,8 @@ class DocumentsLoader:
             return False
 
     async def load_text(self, file_path: str) -> str:
-        with open(file_path, "r", encoding="utf-8") as file:
-            return await asyncio.to_thread(file.read)
+        data = await asyncio.to_thread(Path(file_path).read_bytes)
+        return decode_text_bytes(data)
 
     @staticmethod
     def load_office_document(file_path: str) -> str:
