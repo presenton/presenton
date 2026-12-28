@@ -320,6 +320,10 @@ def set_firecrawl_api_key_env(value):
 def set_tinyfish_api_key_env(value):
     os.environ["TINYFISH_API_KEY"] = value
 
+
+def set_olostep_api_key_env(value):
+    os.environ["OLOSTEP_API_KEY"] = value
+
 def set_comfyui_url_env(value):
     os.environ["COMFYUI_URL"] = value
 

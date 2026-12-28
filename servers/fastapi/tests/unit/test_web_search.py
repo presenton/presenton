@@ -745,6 +745,105 @@ def test_tinyfish_search_requires_api_key(monkeypatch):
         asyncio.run(web_search._search_tinyfish(FakeSession(), "presentation ai", 3))
 
 
+def test_explicit_olostep_search_is_supported(monkeypatch):
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", WebSearchProvider.OLOSTEP.value)
+
+    assert web_search.resolve_external_web_search_provider() == WebSearchProvider.OLOSTEP
+    assert web_search.should_expose_external_web_search_tool() is True
+
+
+def test_olostep_search_requests_links_and_maps_results(monkeypatch):
+    captured = {}
+
+    class FakeResponse:
+        status = 200
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return None
+
+        async def json(self, content_type=None):
+            return {
+                "id": "search_test",
+                "object": "search",
+                "query": "presentation ai",
+                "result": {
+                    "links": [
+                        {
+                            "url": "https://example.com/presenton",
+                            "title": "Presenton",
+                            "description": "Open-source AI presentations.",
+                        },
+                        {
+                            "title": "Missing URL",
+                            "description": "Skipped.",
+                        },
+                        {
+                            "url": "https://example.com/docs",
+                            "title": "Docs",
+                        },
+                        {
+                            "url": "https://example.com/over-limit",
+                            "title": "Over limit",
+                            "description": "Dropped by the limit.",
+                        },
+                    ],
+                },
+            }
+
+    class FakeSession:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return None
+
+        def post(self, url, json, headers):
+            captured.update(url=url, json=json, headers=headers)
+            return FakeResponse()
+
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", WebSearchProvider.OLOSTEP.value)
+    monkeypatch.setenv("OLOSTEP_API_KEY", "test-olostep-key")
+    monkeypatch.setattr(
+        web_search.aiohttp,
+        "ClientSession",
+        lambda **_kwargs: FakeSession(),
+    )
+
+    results = asyncio.run(web_search.search_web("presentation ai", max_results=3))
+
+    assert captured == {
+        "url": "https://api.olostep.com/v1/searches",
+        "json": {"query": "presentation ai", "limit": 3},
+        "headers": {"Authorization": "Bearer test-olostep-key"},
+    }
+    assert results == [
+        web_search.WebSearchResult(
+            title="Presenton",
+            url="https://example.com/presenton",
+            snippet="Open-source AI presentations.",
+        ),
+        web_search.WebSearchResult(
+            title="Docs",
+            url="https://example.com/docs",
+            snippet="",
+        ),
+    ]
+
+
+def test_olostep_search_requires_api_key(monkeypatch):
+    monkeypatch.delenv("OLOSTEP_API_KEY", raising=False)
+
+    class FakeSession:
+        def post(self, *_args, **_kwargs):
+            raise AssertionError("request should not be sent without an API key")
+
+    with pytest.raises(HTTPException, match="OLOSTEP_API_KEY is not configured"):
+        asyncio.run(web_search._search_olostep(FakeSession(), "presentation ai", 3))
+
+
 def test_find_linked_urls_dedupes_trims_and_limits():
     content = (
         "Summarize https://example.com/a, then https://example.com/a again. "

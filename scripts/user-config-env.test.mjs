@@ -139,3 +139,11 @@ test("environment config carries the TinyFish web search provider and key", () =
   assert.equal(config.WEB_SEARCH_PROVIDER, "tinyfish");
   assert.equal(config.TINYFISH_API_KEY, "test-tinyfish-key");
 });
+
+test("environment config carries the Olostep web search provider and key", () => {
+  const config = buildUserConfigFromEnv({}, {
+    WEB_SEARCH_PROVIDER: "olostep", OLOSTEP_API_KEY: "test-olostep-key",
+  });
+  assert.equal(config.WEB_SEARCH_PROVIDER, "olostep");
+  assert.equal(config.OLOSTEP_API_KEY, "test-olostep-key");
+});
