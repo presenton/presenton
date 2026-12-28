@@ -10,6 +10,7 @@ from utils import ollama
 @pytest.fixture
 def transport(monkeypatch):
     monkeypatch.delenv("OLLAMA_URL", raising=False)
+    monkeypatch.delenv("OLLAMA_API_KEY", raising=False)
     calls = []
 
     class Response:
@@ -103,14 +104,14 @@ def test_list_preserves_local_and_unsaved_proxy_roots(transport, url, expected):
     calls, _ = transport
     models = asyncio.run(ollama.list_available_ollama_models(url))
     assert [model.name for model in models] == ["custom-local:latest"]
-    assert calls == [("GET", expected + "/api/tags", {"allow_redirects": False})]
+    assert calls == [("GET", expected + "/api/tags", {"allow_redirects": False, "headers": {}})]
 
 
 def test_saved_proxy_is_used_without_request_override(monkeypatch, transport):
     calls, _ = transport
     monkeypatch.setenv("OLLAMA_URL", "http://ollama.internal:11434/private/proxy/")
     asyncio.run(ollama.list_available_ollama_models())
-    assert calls == [("GET", "http://ollama.internal:11434/private/proxy/api/tags", {"allow_redirects": False})]
+    assert calls == [("GET", "http://ollama.internal:11434/private/proxy/api/tags", {"allow_redirects": False, "headers": {}})]
 
 
 @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
@@ -134,6 +135,7 @@ def test_pull_preserves_body_and_stream_frames(transport):
     assert calls == [("POST", "http://192.168.0.10:11434/team/ollama/api/pull", {
         "json": {"name": "custom-local:latest", "stream": True, "insecure": False},
         "allow_redirects": False,
+        "headers": {},
     })]
 
 
