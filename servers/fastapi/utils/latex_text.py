@@ -3,92 +3,54 @@ from __future__ import annotations
 import copy
 import re
 from collections.abc import Iterator
-from html.parser import HTMLParser
 from typing import Any
 
 
-class _LatexTagParser(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__(convert_charrefs=False)
-        self.runs: list[dict[str, str]] = []
-        self._buffer: list[str] = []
-        self._in_latex = False
-        self.saw_latex = False
-        self.invalid = False
-
-    def handle_starttag(self, tag: str, attrs) -> None:
-        if tag.casefold() != "latex":
-            self._buffer.append(self.get_starttag_text() or f"<{tag}>")
-            return
-        if self._in_latex:
-            self.invalid = True
-            return
-        self._flush()
-        self._in_latex = True
-        self.saw_latex = True
-
-    def handle_startendtag(self, tag: str, attrs) -> None:
-        self._buffer.append(self.get_starttag_text() or f"<{tag}/>")
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag.casefold() != "latex":
-            self._buffer.append(f"</{tag}>")
-            return
-        if not self._in_latex:
-            self.invalid = True
-            return
-        self._flush()
-        self._in_latex = False
-
-    def handle_data(self, data: str) -> None:
-        self._buffer.append(data)
-
-    def handle_entityref(self, name: str) -> None:
-        self._buffer.append(f"&{name};")
-
-    def handle_charref(self, name: str) -> None:
-        self._buffer.append(f"&#{name};")
-
-    def handle_comment(self, data: str) -> None:
-        self._buffer.append(f"<!--{data}-->")
-
-    def handle_decl(self, decl: str) -> None:
-        self._buffer.append(f"<!{decl}>")
-
-    def finish(self) -> list[dict[str, str]] | None:
-        self.close()
-        if self._in_latex:
-            self.invalid = True
-        self._flush()
-        if self.invalid or not self.saw_latex:
-            return None
-        return self.runs
-
-    def _flush(self) -> None:
-        content = "".join(self._buffer)
-        self._buffer.clear()
-        if content == "":
-            return
-        if self._in_latex:
-            latex = normalize_latex(content)
-            if not latex:
-                self.invalid = True
-                return
-            run = {"type": "latex", "latex": latex}
-        else:
-            run = {"text": content}
-
-        if self.runs and _is_latex_run(self.runs[-1]) == _is_latex_run(run):
-            key = "latex" if _is_latex_run(run) else "text"
-            self.runs[-1][key] += run[key]
-        else:
-            self.runs.append(run)
+# Only the latex tags are markup. Any other "<" or "&" is literal content.
+_LATEX_TAG = re.compile(r"<(/?)latex(?:\s[^<>]*)?(?<!/)>", re.IGNORECASE)
 
 
 def parse_latex_tags(value: str) -> list[dict[str, str]] | None:
-    parser = _LatexTagParser()
-    parser.feed(value)
-    return parser.finish()
+    runs: list[dict[str, str]] = []
+    in_latex = False
+    saw_latex = False
+    cursor = 0
+    for match in _LATEX_TAG.finditer(value):
+        is_closing = bool(match.group(1))
+        if is_closing != in_latex:
+            return None
+        if not _append_run(runs, value[cursor : match.start()], in_latex):
+            return None
+        in_latex = not is_closing
+        saw_latex = True
+        cursor = match.end()
+
+    if in_latex or not saw_latex:
+        return None
+    _append_run(runs, value[cursor:], False)
+    return runs
+
+
+def _append_run(runs: list[dict[str, str]], content: str, is_latex: bool) -> bool:
+    """Append content, merging it into a previous run of the same kind.
+
+    Returns False when a latex tag holds no expression.
+    """
+    if content == "":
+        return True
+    if is_latex:
+        content = normalize_latex(content)
+        if not content:
+            return False
+        run = {"type": "latex", "latex": content}
+    else:
+        run = {"text": content}
+
+    if runs and _is_latex_run(runs[-1]) == is_latex:
+        runs[-1]["latex" if is_latex else "text"] += content
+    else:
+        runs.append(run)
+    return True
 
 
 def replace_text_runs(
