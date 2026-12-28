@@ -38,7 +38,9 @@ from enums.tone import Tone
 from enums.verbosity import Verbosity
 from models.presentation_structure_model import PresentationStructureModel
 from models.presentation_with_slides import (
+    PresentationSlidesSummary,
     PresentationWithSlides,
+    SlideSummary,
 )
 from services.documents_loader import DocumentsLoader
 from services.provider_settings import get_provider_settings
@@ -1573,6 +1575,36 @@ async def get_presentation(
     )
 
 
+@PRESENTATION_ROUTER.get(
+    "/{id}/slides",
+    response_model=PresentationSlidesSummary,
+    operation_id="get_presentation_slides",
+)
+async def get_presentation_slides(
+    id: uuid.UUID,
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    """Return presentation metadata and compact slide entries without internal UI trees."""
+    presentation = await sql_session.get(PresentationModel, id)
+    if not presentation:
+        raise HTTPException(404, "Presentation not found")
+    slides_result = await sql_session.scalars(
+        select(SlideModel)
+        .where(SlideModel.presentation == id)
+        .order_by(SlideModel.index)
+    )
+    slides = [SlideSummary.model_validate(slide) for slide in slides_result]
+    return PresentationSlidesSummary(
+        presentation_id=presentation.id,
+        title=presentation.title,
+        generation_mode=(
+            "smart" if presentation.generation_mode == "smart" else "standard"
+        ),
+        n_slides=presentation.n_slides,
+        slides=slides,
+    )
+
+
 @PRESENTATION_ROUTER.delete("/{id}", status_code=204)
 async def delete_presentation(
     id: uuid.UUID, sql_session: AsyncSession = Depends(get_async_session)
@@ -1676,9 +1708,12 @@ async def export_existing_presentation(
         cookie_header=build_export_cookie_header(request_http),
     )
 
-    return PresentationPathAndEditPath(
+    payload = {
         **presentation_and_path.model_dump(),
-        edit_path=f"/presentation?id={presentation.id}",
+        "edit_path": f"/presentation?id={presentation.id}",
+    }
+    return PresentationPathAndEditPath(
+        **absolute_mcp_result_links(request_http, payload)
     )
 
 

@@ -35,7 +35,7 @@ def _is_template_layout_payload(layout: object) -> bool:
     return isinstance(layout, dict) and isinstance(layout.get("layouts"), list)
 
 
-@SLIDE_ROUTER.post("/edit")
+@SLIDE_ROUTER.post("/edit", response_model=SlideModel)
 async def edit_slide(
     id: Annotated[uuid.UUID, Body()],
     prompt: Annotated[str, Body()],
