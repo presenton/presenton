@@ -148,8 +148,7 @@ export function setupExportHandlers() {
         return { success: false, message: t("export.outputMissing") };
       }
 
-      const destinationPath = path.join(getDownloadsDir(), path.basename(exportFilePath));
-      await moveFile(exportFilePath, destinationPath);
+      const destinationPath = await moveExportIntoDownloads(exportFilePath, title);
       showFileDownloadedDialogInBackground(destinationPath);
       addMainBreadcrumb("export", "electron.ipc_export.finish", {
         id,
@@ -470,6 +469,60 @@ function resolveExportedFilePath(responseData: any): string | null {
   }
 
   return null;
+}
+
+const DOWNLOAD_NAME_COLLISION_ATTEMPTS = 100;
+
+function sanitizeDownloadBaseName(title: string | undefined): string {
+  const cleaned = (title ?? "")
+    .normalize("NFC")
+    .replace(/\.(pptx|pdf)$/i, "")
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "-")
+    .replace(/\s+/g, " ")
+    .replace(/[. ]+$/g, "")
+    .trim();
+  return cleaned || "presentation";
+}
+
+/**
+ * Export-core writes `<title>_<uuid>.pptx`; the desktop shell saves the
+ * finished file as `<title>.pptx` so the user never sees the internal id.
+ * When that name already exists in Downloads a numeric suffix is added
+ * instead of overwriting the previous export.
+ */
+async function moveExportIntoDownloads(
+  exportFilePath: string,
+  title: string | undefined
+): Promise<string> {
+  const downloadsDir = getDownloadsDir();
+  const extension = path.extname(exportFilePath) || ".pptx";
+  const baseName = sanitizeDownloadBaseName(title);
+
+  for (let attempt = 0; attempt < DOWNLOAD_NAME_COLLISION_ATTEMPTS; attempt += 1) {
+    const suffix = attempt === 0 ? "" : ` (${attempt})`;
+    const destinationPath = path.join(
+      downloadsDir,
+      `${baseName}${suffix}${extension}`
+    );
+    const exists = await fs.promises
+      .access(destinationPath)
+      .then(
+        () => true,
+        () => false
+      );
+    if (exists) {
+      continue;
+    }
+    await moveFile(exportFilePath, destinationPath);
+    return destinationPath;
+  }
+
+  const fallbackPath = path.join(
+    downloadsDir,
+    `${baseName}-${Date.now()}${extension}`
+  );
+  await moveFile(exportFilePath, fallbackPath);
+  return fallbackPath;
 }
 
 async function moveFile(sourcePath: string, destinationPath: string) {

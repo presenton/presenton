@@ -344,3 +344,63 @@ test("leaves the legend out for a single series with differently coloured bars",
     true,
   );
 });
+
+test("renders charts with a 2x backing store for export fidelity", () => {
+  const html = renderer.templateV2UiToHtmlFragment(
+    {
+      elements: [
+        {
+          type: "chart",
+          size: { width: 400, height: 300 },
+          chart_type: "bar",
+          categories: ["A", "B", "C"],
+          series: [{ name: "Lanes", values: [1, 2, 3] }],
+        },
+      ],
+    },
+    { width: 400, height: 300 },
+  );
+
+  const match = html.match(/data-chart-config="([^"]*)"/);
+  assert.ok(match, "chart config is rendered");
+  const config = JSON.parse(
+    match[1]
+      .replaceAll("&quot;", '"')
+      .replaceAll("&#39;", "'")
+      .replaceAll("&lt;", "<")
+      .replaceAll("&gt;", ">")
+      .replaceAll("&amp;", "&"),
+  );
+  assert.equal(config.options.devicePixelRatio, 2);
+});
+
+test("keeps the rounded frame off the exported <img> element", () => {
+  const html = renderer.templateV2UiToHtmlFragment(
+    {
+      elements: [
+        {
+          type: "image",
+          size: { width: 480, height: 320 },
+          data: "https://example.com/photo.jpg",
+          fit: "cover",
+          borderRadius: { tl: 16 },
+        },
+      ],
+    },
+    { width: 480, height: 320 },
+  );
+
+  const imageTag = html.match(/<img\b[^>]*>/)?.[0] ?? "";
+  assert.ok(imageTag, "an <img> element is rendered");
+  assert.doesNotMatch(
+    imageTag,
+    /border-radius/,
+    "the picture itself must stay rectangular so the exporter embeds the original bytes",
+  );
+
+  const wrapper = html.match(/<div\b[^>]*style="([^"]*)"[^>]*>\s*<img/);
+  assert.ok(wrapper, "the image is wrapped in a frame element");
+  assert.match(wrapper[1], /border-radius:16px 16px 16px 16px;/, "the frame carries the radius");
+  assert.match(wrapper[1], /overflow:hidden;/, "the frame clips the picture");
+  assert.match(wrapper[1], /width:480px;height:320px;/, "the frame keeps the fixed box");
+});

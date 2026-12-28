@@ -129,18 +129,6 @@ input[type="number"] {
   -moz-appearance: textfield;
 }
 
-thead,
-tbody tr {
-  display: table;
-  width: 100%;
-  table-layout: fixed;
-}
-
-thead {
-  width: calc(100% - 1em);
-  /* scrollbar is average 1em/16px width, remove it from thead width */
-}
-
 /* Add this to your global CSS or a specific CSS module */
 @keyframes typing {
   from {

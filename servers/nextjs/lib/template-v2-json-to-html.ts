@@ -153,6 +153,9 @@ const DEFAULT_CHART_COLORS = [
 ];
 
 const CHART_FONT_FAMILY = "Manrope, Arial, sans-serif";
+// Slide screenshots are captured at a 2x device scale, so Chart.js must draw
+// into a 2x backing store or the chart looks blurred in the exported deck.
+const CHART_DEVICE_PIXEL_RATIO = 2;
 const TEMPLATE_V2_MATH_CSS = `
 .presenton-math{line-height:normal;overflow:visible}
 .presenton-math>.katex{color:inherit;font:inherit;line-height:inherit;white-space:nowrap}
@@ -386,19 +389,16 @@ function renderImage(item: JsonRecord, mode: RenderMode): string {
   const fit = imageFit(item.fit);
   const focusStyle = imageFocusStyle(item);
   const cropTransformStyle = imageCropTransformStyle(item);
-  if (cropTransformStyle) {
+  // A border-radius on the <img> itself makes the PPTX exporter rasterize the
+  // photo (it cannot clip a picture to rounded corners). Keeping the radius on
+  // a wrapper box leaves the <img> a plain picture, so the exporter embeds the
+  // original image bytes and only rounds the surrounding frame.
+  if (cropTransformStyle || clipPath || imageHasRoundedFrame(item)) {
     return `<div style="${frameStyle(item, mode)}${boxStyle(
       item
     )}${clipPath}overflow:hidden;"><img alt="" src="${escapeAttribute(
       source
     )}" style="display:block;max-width:none;max-height:none;height:100%;width:100%;object-fit:${fit};${focusStyle}${cropTransformStyle}"></div>`;
-  }
-  if (clipPath) {
-    return `<div style="${frameStyle(item, mode)}${boxStyle(
-      item
-    )}${clipPath}overflow:hidden;"><img alt="" src="${escapeAttribute(
-      source
-    )}" style="display:block;max-width:none;max-height:none;height:100%;width:100%;object-fit:${fit};${focusStyle}"></div>`;
   }
   return `<img alt="" src="${escapeAttribute(source)}" style="${frameStyle(
     item,
@@ -406,6 +406,14 @@ function renderImage(item: JsonRecord, mode: RenderMode): string {
   )}${boxStyle(
     item
   )}display:block;max-width:none;max-height:none;object-fit:${fit};${focusStyle}${clipPath}">`;
+}
+
+/** True when the image frame has rounded corners and a fixed box to wrap. */
+function imageHasRoundedFrame(item: JsonRecord): boolean {
+  const radius = readRecord(item.borderRadius ?? item.border_radius);
+  if (!borderRadiusStyle(radius)) return false;
+  const box = readBox(item);
+  return box.width != null && box.height != null;
 }
 
 function renderText(item: JsonRecord, mode: RenderMode): string {
@@ -2401,6 +2409,7 @@ function chartConfig(item: JsonRecord, height: number): JsonRecord {
       },
       responsive: false,
       maintainAspectRatio: false,
+      devicePixelRatio: CHART_DEVICE_PIXEL_RATIO,
       animation: false,
       normalized: true,
       plugins: {

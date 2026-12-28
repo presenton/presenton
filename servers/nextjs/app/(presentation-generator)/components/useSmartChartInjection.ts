@@ -4,6 +4,10 @@ import { useEffect, type RefObject } from "react";
 
 import { loadChartBrowserRuntime } from "@/lib/chart-browser";
 
+// Slide exports are captured at a 2x device scale. Charts drawn into a 1x
+// canvas backing store get upscaled and look blurred in the exported deck.
+const SMART_CHART_DEVICE_PIXEL_RATIO = 2;
+
 export function useSmartChartInjection({
   html,
   instanceId,
@@ -89,9 +93,38 @@ export function useSmartChartInjection({
                   configurable: true,
                   get: function () { return root; }
                 });
-                (function (document, Chart, ChartDataLabels) {
-                  ${sourceCode}
-                })(scopedDocument, window.Chart, window.ChartDataLabels);
+                var realChart = window.Chart;
+                var chartConstructor = realChart;
+                if (realChart && typeof Proxy === 'function') {
+                  try {
+                    chartConstructor = new Proxy(realChart, {
+                      construct: function (target, args) {
+                        var config = args[1];
+                        if (config && typeof config === 'object') {
+                          var options = config.options;
+                          if (!options || typeof options !== 'object') {
+                            options = config.options = {};
+                          }
+                          if (options.devicePixelRatio == null) {
+                            options.devicePixelRatio = ${SMART_CHART_DEVICE_PIXEL_RATIO};
+                          }
+                        }
+                        return Reflect.construct(target, args);
+                      }
+                    });
+                  } catch (_) {
+                    chartConstructor = realChart;
+                  }
+                }
+                var previousWindowChart = window.Chart;
+                try {
+                  window.Chart = chartConstructor;
+                  (function (document, Chart, ChartDataLabels) {
+                    ${sourceCode}
+                  })(scopedDocument, chartConstructor, window.ChartDataLabels);
+                } finally {
+                  window.Chart = previousWindowChart;
+                }
               })();
             } catch (error) {
               console.error('Smart slide chart failed to render', error);

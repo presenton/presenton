@@ -22,6 +22,7 @@ import {
 import { normalizeBackendAssetUrls } from "@/utils/api";
 import { ensureTailwindBrowserScript } from "@/lib/tailwind-browser";
 import { useSmartChartInjection } from "@/app/(presentation-generator)/components/useSmartChartInjection";
+import { normalizeSmartSlideHtmlForExport } from "@/lib/smart-slide-export-html";
 
 const PDF_PRINT_STYLE = `
   html,
@@ -113,7 +114,10 @@ const SmartHtmlPdfSlide = ({
   index: number;
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const html = slide.html_content?.trim() ?? "";
+  const html = useMemo(
+    () => normalizeSmartSlideHtmlForExport(slide.html_content?.trim() ?? ""),
+    [slide.html_content]
+  );
   const instanceId = useMemo(
     () => `pdf-smart-${slide.id ?? index}`,
     [index, slide.id]

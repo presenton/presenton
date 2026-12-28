@@ -11,7 +11,8 @@
     "test:template-converter": "node --test scripts/convert-template.test.mjs scripts/convert-presentation-template.test.mjs",
     "sync:presentation-export": "node scripts/sync-presentation-export.cjs",
     "sync:presentation-export:force": "node scripts/sync-presentation-export.cjs --force",
-    "check:presentation-export": "node scripts/sync-presentation-export.cjs --check-only"
+    "check:presentation-export": "node scripts/sync-presentation-export.cjs --check-only",
+    "report:export-fidelity": "node scripts/export-fidelity-report.mjs"
   },
   "dependencies": {
     "@llamaindex/liteparse": "^1.5.2",

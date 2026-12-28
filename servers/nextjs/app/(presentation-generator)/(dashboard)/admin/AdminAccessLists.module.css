@@ -14,7 +14,7 @@
   line-height: 20px;
 }
 
-/* Restore native table layout after the application's global scroll-table rules. */
+/* Keep native table layout for these admin tables. */
 .table thead { display: table-header-group; width: auto; }
 .table tbody { display: table-row-group; }
 .table thead tr, .table tbody tr { display: table-row; width: auto; table-layout: auto; }
