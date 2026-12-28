@@ -17,6 +17,7 @@ from api.v1.webhook.router import API_V1_WEBHOOK_ROUTER
 from api.v2.router import API_V2_ROUTER
 from utils.get_env import (
     get_app_data_directory_env,
+    get_cors_allowed_origins,
     get_sentry_dsn_env,
     get_sentry_send_default_pii_env,
     get_sentry_traces_sample_rate_env,
@@ -86,15 +87,13 @@ static_dir = get_resource_path("static")
 if os.path.isdir(static_dir):
     app.mount("/static", StaticFiles(directory=static_dir), name="static")
 
-# Electron serves Next.js and FastAPI from separate loopback ports. When its
-# runtime Next.js origin is available, use that exact origin so credentialed
-# requests remain standards-compliant. Docker stays same-origin behind nginx;
-# the wildcard fallback preserves standalone FastAPI development behavior.
-next_public_origin = (os.getenv("NEXT_PUBLIC_URL") or "").strip().rstrip("/")
-origins = [next_public_origin] if next_public_origin else ["*"]
+# Electron serves Next.js and FastAPI from separate loopback ports, so its exact
+# runtime origin is allowed. Docker stays same-origin behind nginx. Never fall
+# back to a wildcard: with credentials it lets any website read and change
+# provider settings when login is disabled.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
+    allow_origins=get_cors_allowed_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

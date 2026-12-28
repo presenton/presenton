@@ -44,6 +44,26 @@ def get_presenton_public_url() -> str | None:
     return None
 
 
+def get_cors_allowed_origins() -> list[str]:
+    """Browser origins allowed to call FastAPI across origins.
+
+    Docker and local development are same-origin and need none. Electron sets
+    NEXT_PUBLIC_URL to its runtime Next.js origin. CORS_ALLOWED_ORIGINS adds a
+    comma-separated list of exact origins. Credentials are allowed for these
+    origins, so ``*`` and ``null`` are ignored rather than trusting every site.
+    """
+    values = [
+        _getenv("NEXT_PUBLIC_URL") or "",
+        *(_getenv("CORS_ALLOWED_ORIGINS") or "").split(","),
+    ]
+    origins = (value.strip().rstrip("/") for value in values)
+    return list(
+        dict.fromkeys(
+            origin for origin in origins if origin.startswith(("http://", "https://"))
+        )
+    )
+
+
 def get_presentation_generation_mode() -> PresentationGenerationMode:
     """Return the enabled generation mode, matching the web UI's fallback."""
     value = (_getenv("PRESENTATION_GENERATION_MODE") or "").strip().lower()

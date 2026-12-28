@@ -379,6 +379,7 @@ account setup available so an admin can finish configuration in Settings.
 | Variable | Values / default | Purpose |
 | --- | --- | --- |
 | **PRESENTON_PUBLIC_URL** | Optional URL | Browser-reachable Presenton origin, such as `http://localhost:5001` or `https://slides.example.com`. Generated download, edit, and preview links use this origin. |
+| **CORS_ALLOWED_ORIGINS** | Empty (default); comma-separated origins | Other websites whose browser code may call the Presenton API, such as `https://app.example.com`. Use exact origins; `*` is ignored. The Presenton UI, desktop app, and server-side API clients do not need this. |
 | **PRESENTATION_GENERATION_MODE** | `both` (default), `standard`, `smart` | Controls the modes available in the UI and MCP server. A single-mode value hides the selector; `smart` also hides template features. See the **[presentation generation modes guide](docs/presentation-generation-modes.md)**. |
 | **PRESENTON_COMMUNITY_ENABLED** | `true` (default), `false` | Controls the cloud-backed Community gallery and design references. Set to `false` for air-gapped deployments to hide the feature and prevent community API requests. |
 | **PRESENTON_COMMUNITY_API_URL** | `https://api.presenton.ai/api/v3/community/presentations` (default) | Community API base URL. Requests use the catalog or a positive presentation ID and do not follow redirects; configure the service's final API URL. |
