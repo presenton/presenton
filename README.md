@@ -466,6 +466,31 @@ Use when **LLM** is **ollama**:
 | **OLLAMA_MODEL** | For example `llama3.2:3b` | Ollama model name. |
 | **START_OLLAMA** | `false` (default), `true` | Allows the container entrypoint (`start.js`) to install Ollama and run `ollama serve`. |
 
+##### Custom Ollama model parameters
+
+Presenton uses Ollama's OpenAI-compatible API. Native Ollama parameters such as `num_ctx` and `repeat_penalty` are not supported as per-request settings by that API. To configure them for a local model, create a named model on the same Ollama server that Presenton uses.
+
+For example, with `llama3.2:3b` already available, save the following as `Modelfile`:
+
+```dockerfile
+FROM llama3.2:3b
+PARAMETER num_ctx 8192
+PARAMETER repeat_penalty 1.1
+```
+
+Create the model and inspect its configuration:
+
+```bash
+ollama create shared-llama:8k -f Modelfile
+ollama show --modelfile shared-llama:8k
+```
+
+Select `shared-llama:8k` in Presenton's Ollama model settings (or set `OLLAMA_MODEL=shared-llama:8k`). If sharing the server with another application, select the same named model there and avoid conflicting per-request runtime options. After a request, run `ollama ps` on the Ollama server to check the model's loaded context length.
+
+Set Presenton's `LLM_CONTEXT_WINDOW` to match the deployed context limit when needed. This setting controls the AI editor's context budgeting; it does not resize Ollama's runtime context. Choose a context size appropriate for your model and available memory.
+
+See Ollama's [OpenAI compatibility guide](https://docs.ollama.com/api/openai-compatibility#setting-the-local-context-size) and [Modelfile reference](https://docs.ollama.com/modelfile) for details.
+
 #### Presentation memory (Mem0 OSS)
 
 Mem0 uses local Qdrant + SQLite (OSS); memory is scoped per presentation.
