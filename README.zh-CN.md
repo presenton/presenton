@@ -205,6 +205,11 @@ docker exec -it presenton curl -sI "https://fonts.googleapis.com/css2?family=Rob
 ```
 
    返回 `200` 才正常；家庭网络访问不了时给容器加代理（`-e HTTPS_PROXY=... -e HTTP_PROXY=...`），或改用内置的本地 `/vendor/fonts/...` 字体后重新导出。
+   - **若更新后界面变回英文、表格又变回图片**：说明拉到的 `dev` 是从 `main` 构建的——`main` 不含简体中文语言包和表格导出改写（`servers/nextjs/messages/zh.json`、`i18n/config.ts` 的 `zh` 项、`lib/smart-slide-export-html.ts` 都只在 `feat/zh-cn-locale` 上）。到 Actions 里看那次 `Docker Release` 运行的 Branch 是否为 `feat/zh-cn-locale`，不是就重新触发；拉完先在 NAS 上验证镜像内容再重建容器：
+     ```bash
+     docker run --rm --entrypoint sh ghcr.nju.edu.cn/mamamii/presenton:dev -c 'grep -rl "简体中文" /app/servers/nextjs/.next-build | head -n 2; grep -rl "\"tr\",\"colgroup\",\"col\"" /app/servers/nextjs/.next-build | head -n 2'
+     ```
+     两条命令都应有 js 文件路径输出；若没有输出，就是构建分支不对（或镜像站缓存了旧构建，`docker image inspect ... --format '{{.Created}}'` 核对时间）。
 5. 回滚：把 Compose 的 `image:` 指回第 2 步 `docker tag` 留存的 `presenton:backup-YYYYMMDD` 后 `docker compose up -d production`。
 
 ### 后续修订：PPTX 表格导出为可编辑文本
