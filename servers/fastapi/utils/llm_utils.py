@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Any, Optional
 
 import dirtyjson
+from dirtyjson.loader import DirtyJSONLoader
 from fastapi import HTTPException
 from llmai.shared import (
     LLMTool,
@@ -21,6 +22,7 @@ from llmai.shared import (
 )
 
 from utils.llm_config import get_extra_body
+from utils.provider_errors import ProviderHTTPException
 from utils.schema_utils import get_schema_validation_errors
 
 LOGGER = logging.getLogger(__name__)
@@ -65,13 +67,43 @@ async def _raise_if_client_disconnected(
         raise asyncio.CancelledError
 
 
-async def _generate_structured_content(
+@dataclass(frozen=True)
+class _StructuredContentAttempt:
+    content: Optional[dict]
+    saw_non_empty_response: bool
+
+
+def _has_non_empty_response_payload(
+    completion_content: Any,
+    streamed_text: Sequence[str],
+) -> bool:
+    if any(chunk.strip() for chunk in streamed_text if isinstance(chunk, str)):
+        return True
+    if completion_content is None:
+        return False
+    raw_text = extract_text(completion_content)
+    if raw_text and raw_text.strip():
+        return True
+    if isinstance(completion_content, str):
+        return False
+    if isinstance(completion_content, (bytes, bytearray)):
+        return bool(completion_content.strip())
+    if isinstance(completion_content, Sequence):
+        return any(
+            not isinstance(part, str)
+            and not isinstance(getattr(part, "text", None), str)
+            for part in completion_content
+        )
+    return True
+
+
+async def _generate_structured_attempt(
     client: Any,
     *,
     disconnect_checker: Optional[DisconnectChecker],
     text_chunk_callback: Optional[TextChunkCallback] = None,
     **kwargs: Any,
-) -> Optional[dict]:
+) -> _StructuredContentAttempt:
     # Always stream, even with nothing to stream *to*. Structured generation
     # runs without an explicit max_tokens, so providers default to the model
     # ceiling, and the Anthropic SDK refuses a non-streaming request whose
@@ -103,8 +135,38 @@ async def _generate_structured_content(
             serialized = serialize_structured_content(completion_content)
             if serialized:
                 await text_chunk_callback(serialized)
-        return content
-    return extract_structured_content("".join(streamed_text))
+        return _StructuredContentAttempt(content=content, saw_non_empty_response=True)
+
+    streamed_content = extract_structured_content("".join(streamed_text))
+    if streamed_content is not None:
+        return _StructuredContentAttempt(
+            content=streamed_content,
+            saw_non_empty_response=True,
+        )
+
+    return _StructuredContentAttempt(
+        content=None,
+        saw_non_empty_response=_has_non_empty_response_payload(
+            completion_content,
+            streamed_text,
+        ),
+    )
+
+
+async def _generate_structured_content(
+    client: Any,
+    *,
+    disconnect_checker: Optional[DisconnectChecker],
+    text_chunk_callback: Optional[TextChunkCallback] = None,
+    **kwargs: Any,
+) -> Optional[dict]:
+    attempt = await _generate_structured_attempt(
+        client,
+        disconnect_checker=disconnect_checker,
+        text_chunk_callback=text_chunk_callback,
+        **kwargs,
+    )
+    return attempt.content
 
 
 def get_generate_kwargs(
@@ -331,9 +393,10 @@ async def generate_structured_with_schema_retries(
 
     for validation_attempt in range(max_validation_loops):
         content: Optional[dict] = None
+        saw_non_empty_response = False
         for attempt in range(3):
             await _raise_if_client_disconnected(disconnect_checker)
-            content = await _generate_structured_content(
+            attempt_result = await _generate_structured_attempt(
                 client,
                 disconnect_checker=disconnect_checker,
                 text_chunk_callback=(
@@ -348,12 +411,27 @@ async def generate_structured_with_schema_retries(
                     response_format=response_format,
                 ),
             )
+            saw_non_empty_response = (
+                saw_non_empty_response or attempt_result.saw_non_empty_response
+            )
+            content = attempt_result.content
             if content is not None:
                 break
             if attempt < 2:
                 await asyncio.sleep(0.5 * (attempt + 1))
 
         if content is None:
+            if saw_non_empty_response:
+                raise ProviderHTTPException(
+                    status_code=400,
+                    detail=(
+                        "LLM returned non-JSON content instead of a structured JSON object. "
+                        "Ensure the configured model and provider support structured JSON output."
+                    ),
+                    code="provider_invalid_response",
+                    retryable=True,
+                    source="llm",
+                )
             raise HTTPException(
                 status_code=400,
                 detail="LLM did not return any content",
@@ -414,6 +492,40 @@ def extract_text(content: Any) -> Optional[str]:
     return None
 
 
+_JSON_CODE_FENCE_INFO_STRINGS = frozenset(
+    {"", "json", "jsonc", "json5", "javascript", "js"}
+)
+
+
+def _unwrap_single_json_code_fence(raw_text: str) -> Optional[str]:
+    """Return the body of a single outer Markdown JSON code fence, or None."""
+    stripped = raw_text.strip()
+    if not stripped or stripped[0] not in {"`", "~"}:
+        return None
+
+    lines = stripped.splitlines()
+    if len(lines) < 3:
+        return None
+
+    first_line = lines[0]
+    fence_char = first_line[0]
+    fence_len = len(first_line) - len(first_line.lstrip(fence_char))
+    if fence_len < 3:
+        return None
+
+    info = first_line[fence_len:].strip()
+    if fence_char == "`" and "`" in info:
+        return None
+    if info.lower() not in _JSON_CODE_FENCE_INFO_STRINGS:
+        return None
+
+    last_line = lines[-1].strip()
+    if len(last_line) < fence_len or set(last_line) != {fence_char}:
+        return None
+
+    return "\n".join(lines[1:-1])
+
+
 def extract_structured_content(content: Any) -> Optional[dict]:
     if content is None:
         return None
@@ -430,10 +542,23 @@ def extract_structured_content(content: Any) -> Optional[dict]:
 
     try:
         parsed = dirtyjson.loads(raw_text)
+        if isinstance(parsed, dict):
+            return dict(parsed)
+    except Exception:
+        pass
+
+    fenced_body = _unwrap_single_json_code_fence(raw_text)
+    if fenced_body is None:
+        return None
+
+    try:
+        loader = DirtyJSONLoader(fenced_body)
+        parsed = loader.decode()
     except Exception:
         return None
 
-    if isinstance(parsed, dict):
+    # Reject multi-block responses where another fence or prose follows the first object.
+    if isinstance(parsed, dict) and not fenced_body[loader.pos :].strip():
         return dict(parsed)
     return None
 

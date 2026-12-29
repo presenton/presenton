@@ -7,7 +7,6 @@ import random
 import re
 import traceback
 from typing import Annotated, Any, List, Literal, Optional, Tuple
-import dirtyjson
 from fastapi import (
     APIRouter,
     BackgroundTasks,
@@ -95,7 +94,12 @@ from utils.process_slides import (
     process_slide_and_fetch_assets,
 )
 from utils.icon_weights import DEFAULT_ICON_TYPE, extract_icon_type_from_settings
-from utils.llm_utils import TextGenerationMetrics, message_content_to_text
+from utils.llm_utils import (
+    TextGenerationMetrics,
+    extract_structured_content,
+    message_content_to_text,
+)
+from utils.provider_errors import ProviderHTTPException
 from utils.sse import safe_sse_stream
 from api.v1.auth.config import SESSION_COOKIE_NAME
 from utils.web_search import get_selected_web_search_provider, get_web_search_route
@@ -2803,15 +2807,16 @@ async def generate_presentation_handler(
 
                 presentation_outlines_text += chunk
 
-            try:
-                presentation_outlines_json = dict(
-                    dirtyjson.loads(presentation_outlines_text)
-                )
-            except Exception:
-                traceback.print_exc()
-                raise HTTPException(
+            presentation_outlines_json = extract_structured_content(
+                presentation_outlines_text
+            )
+            if presentation_outlines_json is None:
+                raise ProviderHTTPException(
                     status_code=400,
                     detail="Failed to generate presentation outlines. Please try again.",
+                    code="provider_invalid_response",
+                    retryable=True,
+                    source="llm",
                 )
             presentation_outlines = PresentationOutlineModel(
                 **normalize_outline_payload(
