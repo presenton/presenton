@@ -99,6 +99,12 @@ def test_deep_update_single_dict_into_list_slot_with_scalar_original():
     assert deep_update({"a": [99]}, {"a": [{"k": True}]}) == {"a": [{"k": True}]}
 
 
+def test_deep_update_single_dict_into_empty_list():
+    assert deep_update({"items": []}, {"items": [{"title": "New"}]}) == {
+        "items": [{"title": "New"}]
+    }
+
+
 def test_json_path_guide_type_adapter_round_trip():
     guide = JsonPathGuide(
         guides=[DictGuide(key="x"), ListGuide(index=0), DictGuide(key="y")]

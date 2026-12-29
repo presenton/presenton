@@ -59,10 +59,10 @@ def deep_update(original: dict, updates: dict) -> dict:
                 elif len(value) == 1 and isinstance(value[0], dict):
                     if len(original[key]) > 0 and isinstance(original[key][0], dict):
                         deep_update(original[key][0], value[0])
+                    elif len(original[key]) > 0:
+                        original[key][0] = value[0]
                     else:
-                        original[key][0] = (
-                            value[0] if len(original[key]) > 0 else value[0]
-                        )
+                        original[key].append(value[0])
                 else:
                     min_length = min(len(original[key]), len(value))
                     for i in range(min_length):
