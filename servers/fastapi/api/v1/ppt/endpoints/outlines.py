@@ -1,9 +1,7 @@
 import asyncio
 import json
 import logging
-import traceback
 import uuid
-import dirtyjson
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,7 +21,7 @@ from services.documents_loader import DocumentsLoader
 from services.mem0_presentation_memory_service import (
     MEM0_PRESENTATION_MEMORY_SERVICE,
 )
-from utils.llm_utils import message_content_to_text
+from utils.llm_utils import extract_structured_content, message_content_to_text
 from utils.outline_utils import (
     get_no_of_outlines_to_generate_for_n_slides,
     get_presentation_title_from_presentation_outline,
@@ -204,12 +202,10 @@ async def stream_outlines(
 
             presentation_outlines_text += chunk
 
-        try:
-            presentation_outlines_json = dict(
-                dirtyjson.loads(presentation_outlines_text)
-            )
-        except Exception as e:
-            traceback.print_exc()
+        presentation_outlines_json = extract_structured_content(
+            presentation_outlines_text
+        )
+        if presentation_outlines_json is None:
             yield SSEErrorResponse(
                 detail="The AI returned invalid presentation outlines. Please try again.",
                 code="provider_invalid_response", retryable=True,
