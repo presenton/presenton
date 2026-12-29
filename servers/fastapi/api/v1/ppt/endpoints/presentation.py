@@ -2567,8 +2567,14 @@ async def update_presentation(
             )
         # Just to make sure id is UUID
         for slide in slides:
-            slide.presentation = uuid.UUID(slide.presentation)
-            slide.id = uuid.UUID(slide.id)
+            try:
+                slide.presentation = uuid.UUID(str(slide.presentation))
+                slide.id = uuid.UUID(str(slide.id))
+            except (AttributeError, TypeError, ValueError) as exc:
+                raise HTTPException(
+                    status_code=422,
+                    detail="Slide and presentation IDs must be valid UUIDs",
+                ) from exc
 
         await sql_session.execute(
             delete(SlideModel).where(

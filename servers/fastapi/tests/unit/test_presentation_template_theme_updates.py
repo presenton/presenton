@@ -87,6 +87,52 @@ def test_presentation_updates_preserve_template_theme(update):
     assert session.commit_count == 1
 
 
+def test_presentation_update_accepts_slides_without_optional_id_and_rejects_bad_uuids():
+    presentation = _presentation()
+    session = FakeAsyncSession(get_results={presentation.id: presentation})
+    client = TestClient(_app(session))
+
+    response = client.patch(
+        "/api/v1/ppt/presentation/update",
+        json={
+            "id": str(presentation.id),
+            "slides": [
+                {
+                    "presentation": str(presentation.id),
+                    "layout_group": "template-v2",
+                    "layout": "title",
+                    "index": 0,
+                    "content": {"title": "New Slide"},
+                    "properties": None,
+                }
+            ],
+        },
+    )
+
+    assert response.status_code == 200, response.text
+    assert isinstance(session.added_all[0].id, uuid.UUID)
+    assert session.added_all[0].presentation == presentation.id
+
+    invalid = client.patch(
+        "/api/v1/ppt/presentation/update",
+        json={
+            "id": str(presentation.id),
+            "slides": [
+                {
+                    "id": "not-a-uuid",
+                    "presentation": str(presentation.id),
+                    "layout_group": "template-v2",
+                    "layout": "title",
+                    "index": 0,
+                    "content": {"title": "Bad"},
+                    "properties": None,
+                }
+            ],
+        },
+    )
+    assert invalid.status_code == 422
+
+
 @pytest.mark.parametrize("source", ["app", "mcp"])
 def test_theme_customization_routes_and_update_field_are_removed(source):
     schema = (
