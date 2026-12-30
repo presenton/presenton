@@ -1,6 +1,7 @@
 import asyncio
 import base64
 import binascii
+import json
 from io import BytesIO
 import logging
 import os
@@ -13,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextvars import copy_context
 from datetime import datetime
 from functools import partial
+from pathlib import Path as FilePath
 from typing import Annotated, Any, Optional
 from urllib.parse import unquote, urlencode, urlparse
 
@@ -56,8 +58,9 @@ from api.v1.auth.context import (
 )
 from services.export_task_service import EXPORT_TASK_SERVICE
 from templates.cloning import clone_builtin_template
+from templates.portable import build_bundle, unpack_bundle
 from utils.font_uploads import read_upload_with_size_limit
-from utils.get_env import get_presenton_public_url, get_temp_directory_env
+from utils.get_env import get_app_data_directory_env, get_fastapi_public_base_url, get_presenton_public_url, get_temp_directory_env
 from utils.mcp_public_urls import is_mcp_request
 from templates.fonts_and_slides_preview import (
     FONT_CHECK_UPLOAD_SIZE_ERROR,
@@ -89,7 +92,11 @@ from templates.v2.theme import (
     materialize_theme,
     select_theme_roles_deterministically,
 )
-from utils.asset_directory_utils import resolve_app_path_to_filesystem
+from utils.asset_directory_utils import (
+    absolute_fastapi_asset_url,
+    get_pptx_to_json_directory,
+    resolve_app_path_to_filesystem,
+)
 from utils.file_utils import get_original_file_name
 from utils.icon_weights import (
     ALLOWED_ICON_TYPES,
@@ -2378,6 +2385,79 @@ async def get_template_theme(
             await sql_session.commit()
 
     return TemplateThemeResponse(template_id=template.id, theme=theme)
+
+
+@TEMPLATE_ROUTER.get("/{template_id}/export")
+async def export_template_bundle(
+    template_id: str = Path(...),
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    template = await sql_session.get(TemplateV2, template_id)
+    if not template:
+        raise HTTPException(404, "Template not found")
+    _require_private_template(template)
+    fields = {field: getattr(template, field) for field in (
+        "name", "description", "raw_layouts", "components", "merged_components",
+        "layouts", "theme", "assets",
+    )}
+    try:
+        bundle = await asyncio.to_thread(
+            build_bundle, fields, resolve_app_path_to_filesystem,
+            tuple(filter(None, (get_fastapi_public_base_url(), get_presenton_public_url()))),
+        )
+    except (ValueError, OSError) as exc:
+        raise HTTPException(400, "Could not include all template assets") from exc
+    payload = json.dumps(bundle, ensure_ascii=False).encode("utf-8")
+    if len(payload) > 96 * 1024 * 1024:
+        raise HTTPException(413, "Template file exceeds the 96 MB limit")
+    return Response(payload, media_type="application/json")
+
+
+@TEMPLATE_ROUTER.post("/import", status_code=201, response_model=str)
+async def import_template_bundle(
+    file: UploadFile = File(...),
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    # Allow for base64 overhead and template metadata in addition to assets.
+    limit = 96 * 1024 * 1024
+    content = bytearray()
+    while chunk := await file.read(1024 * 1024):
+        content.extend(chunk)
+        if len(content) > limit:
+            raise HTTPException(413, "Template file exceeds the 96 MB limit")
+    template_id = str(uuid.uuid4())
+    app_data = FilePath(get_app_data_directory_env() or "/tmp/presenton")
+    destination = FilePath(get_pptx_to_json_directory()) / template_id
+    relative = destination.relative_to(app_data).as_posix()
+    prefix = absolute_fastapi_asset_url(f"/app_data/{relative}/")
+    try:
+        bundle = json.loads(content)
+        fields, files = unpack_bundle(bundle, lambda name: prefix + name)
+        SlideLayouts.model_validate(fields["layouts"])
+        if fields["merged_components"] is not None:
+            MergedComponents.model_validate(fields["merged_components"])
+        for key in ("raw_layouts", "components", "theme", "assets"):
+            if fields[key] is not None and not isinstance(fields[key], dict):
+                raise ValueError(f"Invalid template field: {key}")
+        fields["assets"] = {**(fields["assets"] or {}), "template_id": template_id}
+        fields["name"] = fields["name"].strip()
+    except (ValueError, TypeError, ValidationError) as exc:
+        raise HTTPException(400, "Invalid template file") from exc
+
+    def write_assets():
+        destination.mkdir(parents=True, exist_ok=False)
+        for name, data in files.items():
+            (destination / name).write_bytes(data)
+
+    try:
+        await asyncio.to_thread(write_assets)
+        sql_session.add(TemplateV2(id=template_id, is_default=False, **fields))
+        await sql_session.commit()
+    except Exception:
+        await sql_session.rollback()
+        await asyncio.to_thread(shutil.rmtree, destination, ignore_errors=True)
+        raise
+    return template_id
 
 
 @TEMPLATE_ROUTER.get(

@@ -296,6 +296,22 @@ class TemplateService {
         }
     }
 
+    static async exportTemplate(templateId: string): Promise<Blob> {
+        const id = this.normalizeTemplateId(templateId);
+        const response = await apiFetch(getApiUrl(`/api/v1/ppt/template/${encodeURIComponent(id)}/export`));
+        if (!response.ok) await ApiResponseHandler.handleResponse(response, "Failed to export template");
+        return response.blob();
+    }
+
+    static async importTemplate(file: File): Promise<string> {
+        const form = new FormData();
+        form.append("file", file);
+        const response = await apiFetch(getApiUrl("/api/v1/ppt/template/import"), {
+            method: "POST", headers: getHeaderForFormData(), body: form,
+        });
+        return ApiResponseHandler.handleResponse(response, "Failed to import template");
+    }
+
     static async cloneTemplate(templateId: string): Promise<string> {
         const apiTemplateId = this.normalizeTemplateId(templateId);
         const response = await apiFetch(

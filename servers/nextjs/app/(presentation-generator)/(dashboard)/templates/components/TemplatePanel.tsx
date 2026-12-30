@@ -1,10 +1,11 @@
 "use client";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ChevronRight, CirclePlus } from "lucide-react";
+import { ChevronRight, CirclePlus, Upload } from "lucide-react";
 import { toast } from "sonner";
 import CreateCustomTemplate from "./CreateCustomTemplate";
+import TemplateService from "../../../services/api/template";
 import Link from "next/link";
 import { trackEvent, MixpanelEvent } from "@/utils/mixpanel";
 import { ensureTailwindBrowserScript } from "@/lib/tailwind-browser";
@@ -25,6 +26,8 @@ const LayoutPreview = () => {
   const t = useTranslations("templates");
   const [tab, setTab] = useState<TemplateTab>("default");
   const router = useRouter();
+  const importRef = useRef<HTMLInputElement>(null);
+  const [importing, setImporting] = useState(false);
   const {
     defaultTemplates,
     customTemplates,
@@ -86,6 +89,35 @@ const LayoutPreview = () => {
     [retryTemplateTask, t]
   );
 
+  const handleImport = async (file: File) => {
+    setImporting(true);
+    try {
+      const id = await TemplateService.importTemplate(file);
+      toast.success(t("portable.imported"));
+      router.push(`/template-preview?templateV2Id=${encodeURIComponent(id)}`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t("portable.importFailed"));
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const handleExport = async (id: string, name: string) => {
+    try {
+      const blob = await TemplateService.exportTemplate(id);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${name.replace(/[\\/:*?"<>|]/g, "_") || "template"}.presenton.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t("portable.exportFailed"));
+    }
+  };
+
   const activeTemplates = tab === "default" ? defaultTemplates : customTemplates;
   const normalizedQuery = query.trim().toLowerCase();
   const visibleTemplates = useMemo(
@@ -115,6 +147,16 @@ const LayoutPreview = () => {
             {t("heading")}
           </h3>
           <div className="flex gap-2.5 max-sm:w-full max-md:justify-center max-sm:flex-wrap">
+            <input ref={importRef} type="file" accept=".json,application/json" className="hidden"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (file) void handleImport(file);
+              }} />
+            <button type="button" disabled={importing} onClick={() => importRef.current?.click()}
+              className="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold disabled:opacity-50">
+              <Upload aria-hidden="true" className="h-4 w-4" />{t("portable.import")}
+            </button>
             <Link
               href="/custom-template"
               onClick={() => trackEvent(MixpanelEvent.Templates_New_Template_Clicked)}
@@ -165,6 +207,7 @@ const LayoutPreview = () => {
                     key={template.id}
                     template={template}
                     onOpen={() => handleOpenTemplate(template.id, template.name, false)}
+                    onExport={() => void handleExport(template.id, template.name)}
                   />
                 ))}
               </div>
