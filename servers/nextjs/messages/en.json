@@ -763,6 +763,13 @@
     "thumbnailAria": "{name} thumbnail",
     "suggested": "Suggested",
     "openTemplate": "Open template",
+    "portable": {
+      "import": "Import template",
+      "export": "Export template",
+      "imported": "Template imported",
+      "importFailed": "Could not import template",
+      "exportFailed": "Could not export template"
+    },
     "openAria": "Open {name} template",
     "selectAria": "Select {name} template",
     "optionsAria": "Options for {name}",

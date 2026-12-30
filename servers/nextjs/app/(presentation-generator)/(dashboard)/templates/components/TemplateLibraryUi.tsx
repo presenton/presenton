@@ -130,9 +130,10 @@ export function TemplateLibraryControls({
   );
 }
 
-export function TemplateLibraryCard({ template, onOpen }: {
+export function TemplateLibraryCard({ template, onOpen, onExport }: {
   template: TemplateListItem;
   onOpen: () => void;
+  onExport?: () => void;
 }) {
   const t = useTranslations("templates");
   const locale = useLocale();
@@ -170,6 +171,7 @@ export function TemplateLibraryCard({ template, onOpen }: {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="font-manrope">
               <DropdownMenuItem onSelect={onOpen}>{t("openTemplate")}</DropdownMenuItem>
+              {onExport && <DropdownMenuItem onSelect={onExport}>{t("portable.export")}</DropdownMenuItem>}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
