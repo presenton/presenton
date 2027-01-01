@@ -359,6 +359,11 @@ export const getLLMConfigValidationError = (
           return "TinyFish API key is required.";
         }
         break;
+      case "serpapi":
+        if (!isProvided(llmConfig.SERPAPI_API_KEY)) {
+          return "SerpApi API key is required.";
+        }
+        break;
       case "auto":
         break;
       default:

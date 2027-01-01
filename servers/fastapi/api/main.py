@@ -1,4 +1,5 @@
 import os
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -30,6 +31,15 @@ from utils.api_errors import register_error_handlers
 init_sandbox_safe_mimetypes()
 
 
+def _scrub_serpapi_query(event, _hint):
+    # The aiohttp integration records query strings in both spans and breadcrumbs.
+    for item in event.get("spans", (event,)):
+        data = item.get("data") or {}
+        if "http.query" in data and urlsplit(data.get("url") or "").hostname == "serpapi.com":
+            data.pop("http.query")
+    return event
+
+
 def _maybe_init_sentry() -> None:
     sentry_dsn = get_sentry_dsn_env()
     if not sentry_dsn:
@@ -58,6 +68,8 @@ def _maybe_init_sentry() -> None:
         dsn=sentry_dsn,
         send_default_pii=parsed_send_default_pii,
         traces_sample_rate=parsed_sample_rate,
+        before_send_transaction=_scrub_serpapi_query,
+        before_breadcrumb=_scrub_serpapi_query,
     )
 
 

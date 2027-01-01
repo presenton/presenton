@@ -3,6 +3,8 @@ import logging
 from urllib.parse import urlsplit
 
 import pytest
+from aiohttp import web
+from aiohttp.test_utils import TestServer
 from fastapi import HTTPException
 
 from enums.llm_provider import LLMProvider
@@ -743,6 +745,127 @@ def test_tinyfish_search_requires_api_key(monkeypatch):
 
     with pytest.raises(HTTPException, match="TINYFISH_API_KEY is not configured"):
         asyncio.run(web_search._search_tinyfish(FakeSession(), "presentation ai", 3))
+
+
+@pytest.fixture
+def search_serpapi(monkeypatch):
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", "serpapi")
+    monkeypatch.setenv("SERPAPI_API_KEY", "test-serpapi-key")
+
+    def search(handler, max_results=2):
+        async def run():
+            app = web.Application()
+            app.router.add_get("/search.json", handler)
+            app.router.add_get("/redirected", handler)
+            server = TestServer(app)
+            # The stand-in server's access log would contain the request URL.
+            await server.start_server(access_log=None)
+            async with server:
+                monkeypatch.setattr(
+                    web_search, "_SERPAPI_SEARCH_URL", str(server.make_url("/search.json"))
+                )
+                return await web_search.search_web("presentation ai", max_results)
+
+        return asyncio.run(run())
+
+    return search
+
+
+def test_serpapi_search_requests_google_light_and_limits_organic_results(search_serpapi):
+    async def handler(request):
+        assert dict(request.query) == {
+            "engine": "google_light",
+            "q": "presentation ai",
+            "api_key": "test-serpapi-key",
+        }
+        return web.json_response({"organic_results": [
+            {"title": "Presenton &amp; AI", "link": "https://example.com/1", "snippet": "Make slides"},
+            {"title": "Presentations", "link": "https://example.com/2"},
+            {"title": "AI tools", "link": "https://example.com/3"},
+        ]})
+
+    assert search_serpapi(handler) == [
+        web_search.WebSearchResult("Presenton & AI", "https://example.com/1", "Make slides"),
+        web_search.WebSearchResult("Presentations", "https://example.com/2"),
+    ]
+
+
+@pytest.mark.parametrize("payload", [
+    {"organic_results": []},
+    {"error": "Google Light hasn't returned any results for this query."},
+    {"error": "Google hasn't returned any results for this query."},
+])
+def test_serpapi_search_returns_empty_results(search_serpapi, payload):
+    async def handler(request):
+        return web.json_response(payload)
+
+    assert search_serpapi(handler) == []
+
+
+@pytest.mark.parametrize("status, expected, message", [
+    (401, 401, "SerpApi rejected SERPAPI_API_KEY"),
+    (403, 403, "SerpApi account is not allowed to search"),
+    (429, 429, "SerpApi rate limit or search quota reached"),
+    (200, 502, "SerpApi search request failed"),
+])
+def test_serpapi_search_does_not_expose_upstream_error(
+    search_serpapi, caplog, status, expected, message
+):
+    caplog.set_level(logging.DEBUG)
+    async def handler(request):
+        return web.json_response({"error": str(request.rel_url)}, status=status)
+
+    with pytest.raises(HTTPException) as exc:
+        search_serpapi(handler)
+
+    assert "test-serpapi-key" not in str(exc.value)
+    assert "test-serpapi-key" not in caplog.text
+    assert exc.value.status_code == expected
+    assert exc.value.detail == message
+
+
+def test_serpapi_search_does_not_chain_json_error(search_serpapi, caplog):
+    caplog.set_level(logging.DEBUG)
+    async def handler(request):
+        return web.Response(text=str(request.rel_url))
+
+    with pytest.raises(HTTPException, match="SerpApi search request failed") as exc:
+        search_serpapi(handler)
+
+    assert exc.value.status_code == 502
+    assert exc.value.__context__ is None
+    assert "test-serpapi-key" not in caplog.text
+
+
+def test_serpapi_search_refuses_redirects(search_serpapi):
+    requests = []
+
+    async def handler(request):
+        requests.append(request.path)
+        if request.path == "/search.json":
+            return web.Response(
+                status=302,
+                headers={"Location": f"/redirected?{request.query_string}"},
+            )
+        return web.json_response({"organic_results": []})
+
+    with pytest.raises(HTTPException) as exc:
+        search_serpapi(handler)
+
+    assert exc.value.status_code == 502
+    assert requests == ["/search.json"]
+
+
+def test_serpapi_search_requires_key(search_serpapi, monkeypatch):
+    monkeypatch.delenv("SERPAPI_API_KEY")
+
+    async def handler(request):
+        pytest.fail("SerpApi request should not be sent without an API key")
+
+    with pytest.raises(HTTPException, match="SERPAPI_API_KEY is not configured") as exc:
+        search_serpapi(handler)
+
+    assert exc.value.status_code == 400
 
 
 def test_find_linked_urls_dedupes_trims_and_limits():

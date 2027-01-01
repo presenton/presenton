@@ -108,6 +108,13 @@ export const WEB_SEARCH_PROVIDERS: Record<string, WebSearchProviderOption> = {
     apiKeyField: "TINYFISH_API_KEY",
     apiKeyLabel: "TinyFish API key",
   },
+  serpapi: {
+    value: "serpapi",
+    label: "SerpApi",
+    description: "Google search results via SerpApi.",
+    apiKeyField: "SERPAPI_API_KEY",
+    apiKeyLabel: "SerpApi API key",
+  },
   // serper: {
   //   value: "serper",
   //   label: "Serper",

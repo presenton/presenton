@@ -84,6 +84,7 @@ def _web_search_provider_display_name(provider_name: str) -> str:
         "serper": "Serper",
         "firecrawl": "Firecrawl",
         "tinyfish": "TinyFish",
+        "serpapi": "SerpApi",
         "model-native": "model-native web search",
     }.get(provider_name, provider_name)
 
