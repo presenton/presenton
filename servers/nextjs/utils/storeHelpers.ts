@@ -190,8 +190,9 @@ export const getLLMConfigValidationError = (
     const hasApiKey = isProvided(llmConfig.BEDROCK_API_KEY);
     const hasAwsAccess = isProvided(llmConfig.BEDROCK_AWS_ACCESS_KEY_ID);
     const hasAwsSecret = isProvided(llmConfig.BEDROCK_AWS_SECRET_ACCESS_KEY);
-    if (!hasApiKey && !(hasAwsAccess && hasAwsSecret)) {
-      return "Provide Bedrock API key, or AWS access key ID + secret key.";
+    const hasProfile = isProvided(llmConfig.BEDROCK_PROFILE_NAME);
+    if (!hasApiKey && !hasProfile && !(hasAwsAccess && hasAwsSecret)) {
+      return "Provide Bedrock API key, AWS access key ID + secret key, or AWS profile name.";
     }
   } else if (llm === "openrouter") {
     if (!isProvided(llmConfig.OPENROUTER_API_KEY)) {

@@ -10,6 +10,7 @@ from utils.get_env import (
     get_bedrock_api_key_env,
     get_bedrock_aws_access_key_id_env,
     get_bedrock_aws_secret_access_key_env,
+    get_bedrock_profile_name_env,
     get_bedrock_model_env,
     get_cerebras_api_key_env,
     get_fireworks_api_key_env,
@@ -152,10 +153,13 @@ async def check_llm_and_image_provider_api_or_model_availability():
         has_api_key = bool((get_bedrock_api_key_env() or "").strip())
         has_access_key = bool((get_bedrock_aws_access_key_id_env() or "").strip())
         has_secret_key = bool((get_bedrock_aws_secret_access_key_env() or "").strip())
-        if not has_api_key and not (has_access_key and has_secret_key):
+        has_profile = bool((get_bedrock_profile_name_env() or "").strip())
+        if not has_api_key and not has_profile and not (
+            has_access_key and has_secret_key
+        ):
             raise Exception(
                 "Set BEDROCK_API_KEY, or set BEDROCK_AWS_ACCESS_KEY_ID and "
-                "BEDROCK_AWS_SECRET_ACCESS_KEY"
+                "BEDROCK_AWS_SECRET_ACCESS_KEY, or set BEDROCK_PROFILE_NAME"
             )
 
     elif get_llm_provider() == LLMProvider.OPENROUTER:
