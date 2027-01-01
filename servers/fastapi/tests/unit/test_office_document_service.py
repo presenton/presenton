@@ -210,3 +210,109 @@ def test_ignores_phonetic_guides_in_shared_strings(tmp_path):
     )
 
     assert extract_office_document_text(str(path)) == "東京"
+
+
+def test_docx_text_box_and_footnote_paragraphs_are_not_repeated(tmp_path):
+    path = tmp_path / "boxes.docx"
+    _write_zip(
+        path,
+        {
+            "word/document.xml": (
+                "<w:document xmlns:w='w' xmlns:mc='mc'><w:body>"
+                "<w:p><w:r><w:t>Body</w:t></w:r>"
+                "<w:r><mc:AlternateContent>"
+                "<mc:Choice Requires='wps'><w:txbxContent><w:p><w:r><w:t>Box note</w:t></w:r></w:p></w:txbxContent></mc:Choice>"
+                "<mc:Fallback><w:txbxContent><w:p><w:r><w:t>Box note</w:t></w:r></w:p></w:txbxContent></mc:Fallback>"
+                "</mc:AlternateContent></w:r>"
+                "</w:p>"
+                "<w:p><w:r><w:t>After</w:t></w:r></w:p>"
+                "</w:body></w:document>"
+            )
+        },
+    )
+
+    assert extract_office_document_text(str(path)) == "Body\nBox note\nAfter"
+
+
+@pytest.mark.parametrize("name", ["text.odt", "deck.odp"])
+def test_odf_text_box_and_footnote_paragraphs_are_not_repeated(tmp_path, name):
+    path = tmp_path / name
+    _write_zip(
+        path,
+        {
+            "content.xml": (
+                "<document xmlns:text='t' xmlns:draw='d'>"
+                "<text:p>Body<draw:text-box><text:p>Box note</text:p></draw:text-box></text:p>"
+                "<text:p>Note<text:note><text:note-body><text:p>Footnote</text:p>"
+                "</text:note-body></text:note></text:p>"
+                "<text:h>Title</text:h>"
+                "</document>"
+            )
+        },
+    )
+
+    assert extract_office_document_text(str(path)) == (
+        "Body\nBox note\nNote\nFootnote\nTitle"
+    )
+
+
+def test_docx_emoji_kept_from_alternate_content_fallback(tmp_path):
+    path = tmp_path / "emoji.docx"
+    _write_zip(
+        path,
+        {
+            "word/document.xml": (
+                "<w:document xmlns:w='w' xmlns:mc='mc' xmlns:w16se='s'><w:body>"
+                "<w:p><w:r><w:t>Great </w:t></w:r><w:r><mc:AlternateContent>"
+                "<mc:Choice Requires='w16se'><w16se:symEx/></mc:Choice>"
+                "<mc:Fallback><w:t>\U0001F60A</w:t></mc:Fallback>"
+                "</mc:AlternateContent></w:r></w:p>"
+                "</w:body></w:document>"
+            )
+        },
+    )
+
+    assert extract_office_document_text(str(path)) == "Great \U0001F60A"
+
+
+def test_docx_text_box_at_start_of_paragraph_does_not_run_into_body(tmp_path):
+    path = tmp_path / "start.docx"
+    _write_zip(
+        path,
+        {
+            "word/document.xml": (
+                "<w:document xmlns:w='w'><w:body>"
+                "<w:p><w:r><w:txbxContent><w:p><w:r><w:t>Box note</w:t></w:r></w:p>"
+                "</w:txbxContent></w:r><w:r><w:t>Body</w:t></w:r></w:p>"
+                "<w:p><w:r><w:t>See</w:t></w:r><w:r><w:footnote><w:p><w:r>"
+                "<w:t>Footnote</w:t></w:r></w:p></w:footnote></w:r>"
+                "<w:r><w:t> for details.</w:t></w:r></w:p>"
+                "</w:body></w:document>"
+            )
+        },
+    )
+
+    assert extract_office_document_text(str(path)) == (
+        "Box note\nBody\nSee\nFootnote\nfor details."
+    )
+
+
+@pytest.mark.parametrize("name", ["text.odt", "deck.odp"])
+def test_odf_nested_paragraph_does_not_run_into_following_text(tmp_path, name):
+    path = tmp_path / name
+    _write_zip(
+        path,
+        {
+            "content.xml": (
+                "<document xmlns:text='t' xmlns:draw='d'>"
+                "<text:p><draw:text-box><text:p>Box note</text:p></draw:text-box>Body</text:p>"
+                "<text:p>See<text:note><text:note-body><text:p>Footnote</text:p>"
+                "</text:note-body></text:note> for details.</text:p>"
+                "</document>"
+            )
+        },
+    )
+
+    assert extract_office_document_text(str(path)) == (
+        "Box note\nBody\nSee\nFootnote\nfor details."
+    )

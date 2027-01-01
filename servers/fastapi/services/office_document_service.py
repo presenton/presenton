@@ -3,6 +3,7 @@ import os
 import re
 import zipfile
 import zlib
+from collections.abc import Iterator
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -112,17 +113,51 @@ def _read_xml(archive: zipfile.ZipFile, member: str) -> ElementTree.Element:
         raise _DamagedDocumentError(f"Missing {member}") from exc
 
 
+def _outermost(
+    element: ElementTree.Element, names: set[str]
+) -> Iterator[ElementTree.Element]:
+    """Elements called one of `names` that are not inside another such element.
+    A paragraph's text already holds the paragraphs nested in it (text boxes,
+    footnotes), so visiting those again would repeat them."""
+    for child in element:
+        if _local_name(child.tag) in names:
+            yield child
+        else:
+            yield from _outermost(child, names)
+
+
 def _ooxml_text(root: ElementTree.Element) -> str:
     """Text of a paragraph, slide or cell. Runs are joined as stored, since a
     word or number can be split across several of them; only paragraphs,
     breaks and tabs separate text."""
-    parts: list[str] = []
-    for element in root.iter():
+    def visit(element: ElementTree.Element, parts: list[str]) -> None:
         name = _local_name(element.tag)
+        if name == "AlternateContent":
+            # Word stores the same content twice: Choice (newer markup) and
+            # Fallback (plain). Emojis keep their text only in Fallback, and
+            # pptx math only in Choice, so use Fallback when Choice has none.
+            children = {_local_name(child.tag): child for child in element}
+            for key in ("Choice", "Fallback"):
+                if key in children:
+                    chosen: list[str] = []
+                    visit(children[key], chosen)
+                    if "".join(chosen).strip():
+                        parts.extend(chosen)
+                        break
+            return
         if name == "t":
             parts.append(element.text or "")
         else:
             parts.append(_OOXML_SEPARATORS.get(name, ""))
+        for child in element:
+            visit(child, parts)
+        if name == "p":
+            # Close the paragraph so text after a nested one (text box,
+            # footnote) does not run into it.
+            parts.append("\n")
+
+    parts: list[str] = []
+    visit(root, parts)
     lines = (line.strip() for line in "".join(parts).split("\n"))
     return "\n".join(line for line in lines if line)
 
@@ -130,9 +165,7 @@ def _ooxml_text(root: ElementTree.Element) -> str:
 def _extract_docx(archive: zipfile.ZipFile) -> str:
     root = _read_xml(archive, "word/document.xml")
     paragraphs: list[str] = []
-    for paragraph in root.iter():
-        if _local_name(paragraph.tag) != "p":
-            continue
+    for paragraph in _outermost(root, {"p"}):
         text = _ooxml_text(paragraph)
         if text:
             paragraphs.append(text)
@@ -223,17 +256,17 @@ def _odf_text(element: ElementTree.Element) -> str:
         _odf_text(child) + (child.tail or "") for child in element
     )
     # A paragraph can be nested in another one (text boxes, footnotes).
-    return f"\n{text}" if name in {"p", "h"} else text
+    return f"\n{text}\n" if name in {"p", "h"} else text
 
 
 def _extract_odf(archive: zipfile.ZipFile) -> str:
     root = _read_xml(archive, "content.xml")
-    values = [
-        _odf_text(element).strip()
-        for element in root.iter()
-        if _local_name(element.tag) in {"p", "h"}
-    ]
-    return "\n".join(value for value in values if value)
+    lines = (
+        line.strip()
+        for element in _outermost(root, {"p", "h"})
+        for line in _odf_text(element).split("\n")
+    )
+    return "\n".join(line for line in lines if line)
 
 
 def extract_office_document_text(file_path: str) -> str:
