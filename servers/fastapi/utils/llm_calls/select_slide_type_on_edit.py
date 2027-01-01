@@ -85,6 +85,10 @@ async def get_slide_layout_from_prompt(
             validate_schema=True,
         )
         index = SlideLayoutIndex(**content).index
+        if not 0 <= index < len(layout.slides):
+            # The model picked a layout that does not exist (or a negative
+            # index that would wrap around); keep the slide's current layout.
+            index = slide_layout_index
         return layout.slides[index]
 
     except Exception as e:
