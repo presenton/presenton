@@ -299,15 +299,20 @@ def _get_llm_config(*, use_openai_responses_api: bool = False) -> ClientConfig:
                 "aws_session_token": aws_session_token or None,
                 "profile_name": profile_name or None,
             }
-            if not kwargs["api_key"] and not (
-                kwargs["aws_access_key_id"] and kwargs["aws_secret_access_key"]
+            if (
+                not kwargs["api_key"]
+                and not kwargs["profile_name"]
+                and not (
+                    kwargs["aws_access_key_id"] and kwargs["aws_secret_access_key"]
+                )
             ):
                 raise HTTPException(
                     status_code=400,
                     detail=(
                         "Bedrock auth is incomplete. Set BEDROCK_API_KEY, or "
                         "set BEDROCK_AWS_ACCESS_KEY_ID and "
-                        "BEDROCK_AWS_SECRET_ACCESS_KEY."
+                        "BEDROCK_AWS_SECRET_ACCESS_KEY, or set "
+                        "BEDROCK_PROFILE_NAME."
                     ),
                 )
             return BedrockClientConfig(**kwargs)
