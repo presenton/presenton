@@ -21,6 +21,7 @@ from utils.get_env import (
     get_keenable_api_key_env,
     get_keenable_send_context_env,
     get_searxng_base_url_env,
+    get_serpapi_api_key_env,
     get_serper_api_key_env,
     get_tavily_api_key_env,
     get_tinyfish_api_key_env,
@@ -32,6 +33,7 @@ from utils.safe_logging import safe_log, safe_log_exception
 
 LOGGER = logging.getLogger(__name__)
 DEFAULT_MAX_RESULTS = 5
+_SERPAPI_SEARCH_URL = "https://serpapi.com/search.json"
 MAX_LINKED_PAGES = 3
 MAX_LINKED_PAGE_CHARS = 6000
 LINKED_PAGE_TIMEOUT_SECONDS = 20
@@ -199,6 +201,8 @@ async def search_web(
                 results = await _search_webrouter(query, limit)
             elif provider == WebSearchProvider.TINYFISH:
                 results = await _search_tinyfish(session, query, limit)
+            elif provider == WebSearchProvider.SERPAPI:
+                results = await _search_serpapi(session, query, limit)
             else:
                 raise HTTPException(
                     status_code=400,
@@ -495,6 +499,61 @@ async def _search_tinyfish(session: aiohttp.ClientSession, query: str, limit: in
         WebSearchResult(_clean_text(item.get("title")), str(item.get("url") or ""), _clean_text(item.get("snippet")))
         for item in payload.get("results", [])[:limit]
         if item.get("title") and item.get("url")
+    ]
+
+
+async def _search_serpapi(
+    session: aiohttp.ClientSession, query: str, limit: int
+) -> list[WebSearchResult]:
+    try:
+        status, results = await _request_serpapi(session, query, limit)
+    except (aiohttp.ClientError, TimeoutError, ValueError):
+        # Request and decoder exceptions can hold the URL or body. Raise outside
+        # the handler so the original exception is not retained in the traceback.
+        status = 502
+
+    if status == 200:
+        return results
+    if status == 401:
+        raise HTTPException(401, detail="SerpApi rejected SERPAPI_API_KEY")
+    if status == 403:
+        raise HTTPException(403, detail="SerpApi account is not allowed to search")
+    if status == 429:
+        raise HTTPException(429, detail="SerpApi rate limit or search quota reached")
+    raise HTTPException(502, detail="SerpApi search request failed")
+
+
+async def _request_serpapi(
+    session: aiohttp.ClientSession, query: str, limit: int
+) -> tuple[int, list[WebSearchResult]]:
+    async with session.get(
+        _SERPAPI_SEARCH_URL,
+        params={
+            "engine": "google_light",
+            "q": query,
+            "api_key": _required(get_serpapi_api_key_env(), "SERPAPI_API_KEY"),
+        },
+        allow_redirects=False,
+    ) as response:
+        if response.status != 200:
+            return response.status, []
+        payload = await response.json(content_type=None)
+    if not isinstance(payload, dict):
+        return 502, []
+    if "error" in payload:
+        error = payload["error"]
+        if isinstance(error, str) and "hasn't returned any results" in error:
+            return 200, []
+        return 502, []
+    # Google Light has no result-count parameter.
+    return 200, [
+        WebSearchResult(
+            _clean_text(item.get("title")),
+            str(item["link"]),
+            _clean_text(item.get("snippet")),
+        )
+        for item in payload.get("organic_results", [])[:limit]
+        if item.get("title") and item.get("link")
     ]
 
 

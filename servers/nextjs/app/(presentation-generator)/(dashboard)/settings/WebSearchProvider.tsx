@@ -27,6 +27,7 @@ const EXTERNAL_WEB_SEARCH_OPTIONS = [
   "keenable",
   "webrouter",
   "tinyfish",
+  "serpapi",
   // "serper",
   "searxng",
 ] as const;
